@@ -609,11 +609,27 @@ def main():
             "rim_chamfer": RIM_CHAMFER,
         },
         "stl_bytes": os.path.getsize(stl_path),
-        "engineering_catches": [
-            "DIN 6334 M4 hex coupling nut has 7.0 mm AF but 8.08 mm AC across corners.",
-            "15 mm coupler + 2x2.2 mm jam nuts = 19.4 mm, overlapping Node 20/21 reed glass bodies (11.0 mm clear gap) by 4.2 mm/side; 10 mm round 6 mm OD coupler without jam nuts clears cleanly.",
-            "2x500 mm rods leave only 12.5 mm tail above Node 40 (987.5 mm) vs ~32.5 mm needed for epoxy plug + cap + gasket + IP65 + lug + double nuts; add a 50 mm M4 brass anchor stub + coupler.",
-            "Recommended 41 x 1 kOhm resistors (1 kOhm below Node 1 + 1 kOhm above Node 40) so Node 1 reads 0.122 V (~25 counts), preventing collision with 0 V dead-zone pull-down."
+        "v2_architecture": {
+            "controller": "ESP32 + ADS1115 (16-bit I2C @ 3.3 V, A0=SIG, A1=VDD software ratiometric)",
+            "software": "Home Assistant via ESPHome (1 shared package + 3 per-tank configs)",
+            "coupler": "Hex 7.0 mm AF (8.08 mm AC) DIN 6334 M4 brass + thin DIN 439 jam nuts",
+            "reed_attachment": "Option 1: M4 brass solder tags clamped between twin DIN 439 jam nuts",
+            "outer_shroud": "Omitted (sheltered/indoor/potable tanks; flat floor locator cap advised on 3.0 m)",
+            "resistor_value_ohms": 1000,
+            "pulldown_ohms": 1000000,
+            "filter_cap_nf": 100,
+            "tanks": [
+                {"name": "1.2m", "segments_500mm": 3, "rod_len_mm": 1260, "pitch_mm": 62.5, "nodes": 20, "resistors": 21, "top_tail_mm": 41.25, "coupler_end_margin_mm": 14.6, "jam_nuts": 47, "ads1115_cts_per_step": 1257},
+                {"name": "2.0m", "segments_500mm": 4, "rod_len_mm": 2000, "pitch_mm": 100.0, "nodes": 20, "resistors": 21, "top_tail_mm": 50.0, "coupler_end_margin_mm": 33.3, "jam_nuts": 49, "ads1115_cts_per_step": 1257},
+                {"name": "3.0m", "segments_500mm": 6, "rod_len_mm": 3000, "pitch_mm": 125.0, "nodes": 24, "resistors": 25, "top_tail_mm": 62.5, "coupler_end_margin_mm": 45.8, "jam_nuts": 61, "ads1115_cts_per_step": 1056},
+            ],
+            "totals": {"rods_500mm": 13, "couplers": 10, "reeds": 64, "resistors_1k": 67, "solder_tags": 64, "jam_nuts": 157},
+        },
+        "engineering_notes": [
+            "DIN 6334 M4 hex nut is 7.0 mm AF / 8.08 mm AC; flat-aligned Option 1 stack is 11.60 mm (+1.62 mm min wall clr inside Ø16.5 mm ID).",
+            "With 62.5 / 100 / 125 mm pitches, even a 15 mm hex coupler + 2x2.2 mm jam nuts (19.4 mm) has +14.6 to +45.8 mm/side clear gap to glass reeds.",
+            "Every tank has >= 41.25 mm rod tail above its top node (> 32.5 mm required stack) — no extra anchor stub required.",
+            "N + 1 x 1 kOhm resistors (1 kOhm below Node 1 and above Node N) avoid 0 V dead-zone collision; ESPHome compensates 1 MOhm loading mathematically."
         ]
     }
     audit_path = os.path.join(OUT_DIR, "tolerance_audit.json")

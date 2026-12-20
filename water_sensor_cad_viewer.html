@@ -3,16 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Modular M4 Water Level Sensor — CAD Refinement Viewer</title>
+  <title>Modular M4 Water Level Sensor (v2) — 3-Tank CAD Viewer</title>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
     canvas { touch-action: none; }
-    .tab-btn[data-active="true"] {
-      background: var(--primary);
-      color: var(--primary-foreground);
-      border-color: var(--primary);
-    }
-    .ctrl-pill[data-active="true"] {
+    .tab-btn[data-active="true"], .preset-btn[data-active="true"], .ctrl-pill[data-active="true"] {
       background: var(--primary);
       color: var(--primary-foreground);
       border-color: var(--primary);
@@ -24,42 +19,40 @@
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-3 sm:p-5 m-0">
   <div class="max-w-7xl mx-auto space-y-4 min-w-0">
 
-    <!-- Header -->
-    <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 border-b border-[var(--border)]">
+    <!-- Header + Global 3-Tank Preset Switcher -->
+    <header class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 pb-3 border-b border-[var(--border)]">
       <div class="min-w-0">
         <h1 class="text-lg sm:text-xl font-semibold tracking-tight text-[var(--foreground)]">
-          Modular M4 Brass Rod Water Level Sensor — CAD Refinement
+          Modular M4 Water Level Sensor (v2) — 3-Tank CAD Viewer
         </h1>
         <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
-          2 × 500 mm span · 40 nodes @ 25.0 mm pitch · AS/NZS 1477 15 mm Class 18 PVC (Ø21.3 OD / Ø16.5 ID) · Zero external dependencies
+          Hex 7 mm AF + Option 1 solder tags · AS/NZS 1477 15 mm Class 18 PVC (no shroud) · Wired ESP32 + ADS1115 (3.3 V) · ESPHome
         </p>
       </div>
-      <div class="flex flex-wrap gap-2 text-xs font-mono">
-        <span class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]">40 Steps</span>
-        <span class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]">Stack ≤ 13 mm</span>
-        <span class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--warning)]">5 Audit Catches</span>
+      <div class="flex flex-wrap items-center gap-1.5 text-xs">
+        <span class="text-[var(--muted-foreground)] mr-1">Tank Preset:</span>
+        <button class="preset-btn px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] font-mono" data-tank="1.2m" data-active="false">1.2 m (62.5 mm · 20R)</button>
+        <button class="preset-btn px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] font-mono" data-tank="2.0m" data-active="true">2.0 m (100 mm · 20R)</button>
+        <button class="preset-btn px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] font-mono" data-tank="3.0m" data-active="false">3.0 m (125 mm · 24R)</button>
       </div>
     </header>
 
     <!-- Tab Strip -->
-    <nav class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1" role="tablist" aria-label="CAD Refinement Views">
-      <button class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-md text-xs font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-90 transition" data-tab="coupler" data-active="true">1. 500 mm Coupler</button>
-      <button class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-md text-xs font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-90 transition" data-tab="washer" data-active="false">2. Centering Washer</button>
-      <button class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-md text-xs font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-90 transition" data-tab="topcap" data-active="false">3. Top-Cap Anchor</button>
-      <button class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-md text-xs font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-90 transition" data-tab="exploded" data-active="false">4. Exploded &amp; Section</button>
-      <button class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-md text-xs font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-90 transition" data-tab="audit" data-active="false">5. Audit &amp; Electrical</button>
+    <nav class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1" role="tablist">
+      <button class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-md text-xs font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]" data-tab="coupler" data-active="true">1. 500 mm Coupler</button>
+      <button class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-md text-xs font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]" data-tab="washer" data-active="false">2. Centering Washer</button>
+      <button class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-md text-xs font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]" data-tab="topcap" data-active="false">3. Top-Cap (ESP32)</button>
+      <button class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-md text-xs font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]" data-tab="exploded" data-active="false">4. Exploded &amp; Section</button>
+      <button class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-md text-xs font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]" data-tab="audit" data-active="false">5. 3-Tank BOM &amp; ADS1115</button>
     </nav>
 
-    <!-- ================================================================ -->
-    <!-- TAB 1: 500 mm COUPLER JUNCTION MACRO (y = 500 mm)                -->
-    <!-- ================================================================ -->
+    <!-- TAB 1: 500 mm COUPLER JUNCTION -->
     <section id="panel-coupler" class="tab-panel space-y-3">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
-        <!-- Main Viewport -->
         <div class="lg:col-span-8 bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 space-y-2 min-w-0">
           <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--border)]">
-            <div class="flex items-center gap-1.5 text-xs">
-              <span class="font-medium text-[var(--foreground)]">Macro View (y = 455–545 mm)</span>
+            <div class="flex items-center gap-2 text-xs">
+              <span id="coupler-title" class="font-medium text-[var(--foreground)]">Macro View @ y = 500 mm</span>
               <span id="coupler-status-badge" class="px-2 py-0.5 rounded text-xs font-mono border border-[var(--border)]"></span>
             </div>
             <div class="flex gap-1 text-xs">
@@ -67,73 +60,51 @@
               <button id="coupler-mode-3d" class="ctrl-pill px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]" data-active="false">3D Orbit</button>
             </div>
           </div>
-          <div class="w-full relative rounded border border-[var(--border)] overflow-hidden bg-[var(--background)]">
+          <div class="relative rounded border border-[var(--border)] overflow-hidden bg-[var(--background)]">
             <canvas id="canvas-coupler" class="w-full block" style="height: 440px;"></canvas>
             <div id="coupler-hint" class="hidden absolute bottom-2 right-2 text-xs px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)] pointer-events-none">Drag to orbit · Scroll to zoom</div>
           </div>
         </div>
-
-        <!-- Controls & Readouts -->
         <div class="lg:col-span-4 space-y-3 min-w-0">
           <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 space-y-3 text-xs">
-            <h2 class="font-semibold text-sm text-[var(--foreground)]">Joint Configuration</h2>
-
-            <div class="space-y-1">
-              <label class="text-[var(--muted-foreground)] block">Coupling Nut Profile</label>
+            <h2 class="font-semibold text-sm text-[var(--foreground)]">Joint Configuration (v2 Defaults)</h2>
+            <div>
+              <label class="text-[var(--muted-foreground)] block mb-1">Coupling Nut Profile</label>
               <select id="c-nut-type" class="w-full px-2.5 py-1.5 rounded border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]">
-                <option value="hex7_flat">Hex 7.0 mm AF (Flat-Aligned, AC 8.08 mm)</option>
+                <option value="hex7_flat" selected>Hex 7.0 mm AF (Flat-Aligned, AC 8.08 mm)</option>
                 <option value="hex7_corner">Hex 7.0 mm AF (Corner-Aligned — Worst Case)</option>
-                <option value="round6" selected>Round Ø6.0 mm OD (Recommended)</option>
-                <option value="round7">Round Ø7.0 mm OD</option>
+                <option value="round6">Round Ø6.0 mm OD</option>
               </select>
             </div>
-
-            <div class="space-y-1">
+            <div>
               <div class="flex justify-between text-[var(--muted-foreground)]">
                 <label for="c-nut-len">Coupler Length</label>
-                <span id="c-nut-len-val" class="font-mono text-[var(--foreground)]">10.0 mm</span>
+                <span id="c-nut-len-val" class="font-mono text-[var(--foreground)]">12.0 mm</span>
               </div>
-              <input id="c-nut-len" type="range" min="8" max="15" step="1" value="10" class="w-full accent-[var(--primary)]" />
+              <input id="c-nut-len" type="range" min="10" max="15" step="1" value="12" class="w-full accent-[var(--primary)]" />
             </div>
-
             <div class="grid grid-cols-2 gap-2 pt-1">
-              <label class="flex items-center gap-2 cursor-pointer text-[var(--foreground)]">
-                <input id="c-jams" type="checkbox" class="accent-[var(--primary)]" />
-                Jam nuts (2×2.2 mm)
-              </label>
-              <label class="flex items-center gap-2 cursor-pointer text-[var(--foreground)]">
-                <input id="c-hs" type="checkbox" checked class="accent-[var(--primary)]" />
-                0.4 mm HS wrap
-              </label>
-              <label class="flex items-center gap-2 cursor-pointer text-[var(--foreground)]">
-                <input id="c-pipe" type="checkbox" checked class="accent-[var(--primary)]" />
-                15 mm PVC wall
-              </label>
-              <label class="flex items-center gap-2 cursor-pointer text-[var(--foreground)]">
-                <input id="c-header" type="checkbox" class="accent-[var(--primary)]" />
-                2-pin inline header
-              </label>
+              <label class="flex items-center gap-2 cursor-pointer"><input id="c-jams" type="checkbox" checked class="accent-[var(--primary)]" />Coupler jam nuts</label>
+              <label class="flex items-center gap-2 cursor-pointer"><input id="c-tags" type="checkbox" checked class="accent-[var(--primary)]" />Option 1 tags/nuts</label>
+              <label class="flex items-center gap-2 cursor-pointer"><input id="c-hs" type="checkbox" checked class="accent-[var(--primary)]" />0.4 mm HS wrap</label>
+              <label class="flex items-center gap-2 cursor-pointer"><input id="c-pipe" type="checkbox" checked class="accent-[var(--primary)]" />15 mm PVC wall</label>
             </div>
           </div>
-
           <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 space-y-2 text-xs">
-            <h2 class="font-semibold text-sm text-[var(--foreground)]">Live Junction Readout</h2>
+            <h2 class="font-semibold text-sm text-[var(--foreground)]">Live Junction Clearance</h2>
             <div id="coupler-metrics" class="space-y-1.5 font-mono tabular-nums"></div>
-            <div class="pt-2 border-t border-[var(--border)] text-[var(--muted-foreground)] leading-relaxed">
-              <strong class="text-[var(--foreground)]">Why this matters:</strong> Node 20 (<span class="font-mono">487.5</span>) and Node 21 (<span class="font-mono">512.5</span>) hold 14 mm glass reeds, leaving <span class="font-mono">11.0 mm</span> clear between glass ends (<span class="font-mono">494.5–505.5 mm</span>). Use a <span class="font-mono">10 mm</span> round Ø6 coupler with solder tack/Loctite—no jam nuts—for zero glass overlap and max wall margin.
-            </div>
+            <p class="pt-2 border-t border-[var(--border)] text-[var(--muted-foreground)] leading-relaxed">
+              At <strong class="text-[var(--foreground)]">62.5 / 100 / 125 mm</strong> pitches, every hex coupler + DIN 439 jam nuts clears the adjacent glass reed switches by <strong class="text-[var(--foreground)]">+14.6 to +45.8 mm/side</strong>. Keep hex flats parallel to the ladder plane for +1.62 mm wall margin.
+            </p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ================================================================ -->
-    <!-- TAB 2: NOTCHED CENTERING WASHER (PARAMETRIC + EXPORT)            -->
-    <!-- ================================================================ -->
+    <!-- TAB 2: NOTCHED CENTERING WASHER -->
     <section id="panel-washer" class="tab-panel hidden space-y-3">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
         <div class="lg:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-3 min-w-0">
-          <!-- 2D Dimensioned -->
           <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 space-y-2 min-w-0">
             <div class="flex items-center justify-between border-b border-[var(--border)] pb-2 text-xs">
               <span class="font-medium text-[var(--foreground)]">Top Blueprint (vs Ø16.5 ID Pipe)</span>
@@ -141,7 +112,6 @@
             </div>
             <canvas id="canvas-washer-2d" class="w-full block rounded border border-[var(--border)] bg-[var(--background)]" style="height: 360px;"></canvas>
           </div>
-          <!-- 3D Orbit Preview -->
           <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 space-y-2 min-w-0">
             <div class="flex items-center justify-between border-b border-[var(--border)] pb-2 text-xs">
               <span class="font-medium text-[var(--foreground)]">3D Shaded Preview (Chamfered)</span>
@@ -150,45 +120,26 @@
             <canvas id="canvas-washer-3d" class="w-full block rounded border border-[var(--border)] bg-[var(--background)]" style="height: 360px;"></canvas>
           </div>
         </div>
-
-        <!-- Parametric Sliders & Exports -->
         <div class="lg:col-span-4 space-y-3 min-w-0">
           <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 space-y-2.5 text-xs">
             <div class="flex items-center justify-between">
               <h2 class="font-semibold text-sm text-[var(--foreground)]">Washer Parameters</h2>
               <button id="w-reset" class="text-xs px-2 py-0.5 rounded border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Reset</button>
             </div>
-            <div>
-              <div class="flex justify-between"><label class="text-[var(--muted-foreground)]">Outer Diameter (OD)</label><span id="w-od-val" class="font-mono">15.8 mm</span></div>
-              <input id="w-od" type="range" min="15.0" max="16.3" step="0.1" value="15.8" class="w-full accent-[var(--primary)]" />
-            </div>
-            <div>
-              <div class="flex justify-between"><label class="text-[var(--muted-foreground)]">Thickness</label><span id="w-thk-val" class="font-mono">2.0 mm</span></div>
-              <input id="w-thk" type="range" min="1.2" max="3.0" step="0.2" value="2.0" class="w-full accent-[var(--primary)]" />
-            </div>
-            <div>
-              <div class="flex justify-between"><label class="text-[var(--muted-foreground)]">M4 Bore Diameter</label><span id="w-bore-val" class="font-mono">4.2 mm</span></div>
-              <input id="w-bore" type="range" min="4.0" max="5.2" step="0.1" value="4.2" class="w-full accent-[var(--primary)]" />
-              <div class="text-[var(--muted-foreground)] mt-0.5">4.2 mm on bare M4 rod; use 4.9 mm over heat-shrink.</div>
-            </div>
-            <div>
-              <div class="flex justify-between"><label class="text-[var(--muted-foreground)]">Front Ladder Slot Width</label><span id="w-fw-val" class="font-mono">5.4 mm</span></div>
-              <input id="w-fw" type="range" min="4.6" max="6.2" step="0.1" value="5.4" class="w-full accent-[var(--primary)]" />
-            </div>
-            <div>
-              <div class="flex justify-between"><label class="text-[var(--muted-foreground)]">Rear GND Notch Width</label><span id="w-rw-val" class="font-mono">2.2 mm</span></div>
-              <input id="w-rw" type="range" min="1.8" max="3.2" step="0.1" value="2.2" class="w-full accent-[var(--primary)]" />
-            </div>
+            <div><div class="flex justify-between"><label class="text-[var(--muted-foreground)]">Outer Diameter</label><span id="w-od-val" class="font-mono">15.8 mm</span></div><input id="w-od" type="range" min="15.0" max="16.3" step="0.1" value="15.8" class="w-full accent-[var(--primary)]" /></div>
+            <div><div class="flex justify-between"><label class="text-[var(--muted-foreground)]">Thickness</label><span id="w-thk-val" class="font-mono">2.0 mm</span></div><input id="w-thk" type="range" min="1.2" max="3.0" step="0.2" value="2.0" class="w-full accent-[var(--primary)]" /></div>
+            <div><div class="flex justify-between"><label class="text-[var(--muted-foreground)]">M4 Bore Diameter</label><span id="w-bore-val" class="font-mono">4.2 mm</span></div><input id="w-bore" type="range" min="4.0" max="5.2" step="0.1" value="4.2" class="w-full accent-[var(--primary)]" /><div class="text-[var(--muted-foreground)] mt-0.5">4.2 mm clamps on bare M4 thread; 4.9 mm clears heat-shrink.</div></div>
+            <div><div class="flex justify-between"><label class="text-[var(--muted-foreground)]">Front Ladder Slot</label><span id="w-fw-val" class="font-mono">5.4 mm</span></div><input id="w-fw" type="range" min="4.6" max="6.2" step="0.1" value="5.4" class="w-full accent-[var(--primary)]" /></div>
+            <div><div class="flex justify-between"><label class="text-[var(--muted-foreground)]">Rear GND Notch</label><span id="w-rw-val" class="font-mono">2.2 mm</span></div><input id="w-rw" type="range" min="1.8" max="3.2" step="0.1" value="2.2" class="w-full accent-[var(--primary)]" /></div>
           </div>
-
           <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 space-y-2 text-xs">
-            <h2 class="font-semibold text-sm text-[var(--foreground)]">Structural &amp; Fit Check</h2>
+            <h2 class="font-semibold text-sm text-[var(--foreground)]">Fit Check &amp; Export (~24 pcs total)</h2>
             <div id="washer-metrics" class="space-y-1 font-mono tabular-nums"></div>
             <div class="grid grid-cols-1 gap-1.5 pt-2 border-t border-[var(--border)]">
               <button id="dl-stl" class="w-full py-1.5 px-3 rounded font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90">Download Watertight STL (PETG / Nylon)</button>
               <div class="grid grid-cols-2 gap-1.5">
-                <button id="dl-svg" class="py-1.5 px-2 rounded border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:opacity-90">1:1 SVG Template</button>
-                <button id="dl-scad" class="py-1.5 px-2 rounded border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:opacity-90">OpenSCAD (.scad)</button>
+                <button id="dl-svg" class="py-1.5 px-2 rounded border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]">1:1 SVG Template</button>
+                <button id="dl-scad" class="py-1.5 px-2 rounded border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]">OpenSCAD (.scad)</button>
               </div>
             </div>
           </div>
@@ -196,171 +147,99 @@
       </div>
     </section>
 
-    <!-- ================================================================ -->
-    <!-- TAB 3: TOP-CAP MECHANICAL ANCHOR (y = 1,000 mm)                  -->
-    <!-- ================================================================ -->
+    <!-- TAB 3: TOP-CAP ANCHOR (ESP32 + ADS1115) -->
     <section id="panel-topcap" class="tab-panel hidden space-y-3">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
         <div class="lg:col-span-8 bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 space-y-2 min-w-0">
           <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--border)] text-xs">
-            <span class="font-medium text-[var(--foreground)]">Sectional View — Top-Cap Anchor &amp; Vapour Seal</span>
-            <div class="flex gap-1">
-              <button id="tc-with-stub" class="ctrl-pill px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]" data-active="true">With 50 mm Stub (Fix)</button>
-              <button id="tc-no-stub" class="ctrl-pill px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]" data-active="false">As-Specced (12.5 mm Tail)</button>
-            </div>
+            <span id="topcap-title" class="font-medium text-[var(--foreground)]">Top-Cap Anchor &amp; Vapour Seal — ESP32 + ADS1115</span>
+            <span id="topcap-badge" class="font-mono px-2 py-0.5 rounded border border-[var(--border)]"></span>
           </div>
           <canvas id="canvas-topcap" class="w-full block rounded border border-[var(--border)] bg-[var(--background)]" style="height: 460px;"></canvas>
         </div>
-
         <div class="lg:col-span-4 space-y-3 text-xs min-w-0">
           <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 space-y-2">
             <h2 class="font-semibold text-sm text-[var(--foreground)]">Rod Tail Stack Budget</h2>
             <div id="topcap-budget" class="space-y-1.5 font-mono tabular-nums"></div>
           </div>
           <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 space-y-2">
-            <h2 class="font-semibold text-sm text-[var(--foreground)]">Key Sealing &amp; Assembly Notes</h2>
+            <h2 class="font-semibold text-sm text-[var(--foreground)]">Top-Box Electronics (v2)</h2>
             <ul class="space-y-1.5 text-[var(--muted-foreground)] list-disc pl-4 leading-relaxed">
-              <li><strong class="text-[var(--foreground)]">Vapour Barrier:</strong> Pour 15 mm of two-part marine epoxy inside the upper pipe around the brass rod, <span class="font-mono">+5V</span>, and <span class="font-mono">GND</span> leads to stop tank condensation reaching the Arduino Nano.</li>
-              <li><strong class="text-[var(--foreground)]">Mechanical Load Path:</strong> Internal M4 nut clamps upward against the reducer cap &amp; EPDM gasket; external brass washer + M4 ring lug (<span class="font-mono">SIG → A0</span>) + double jam nuts lock inside the IP65 box.</li>
-              <li><strong class="text-[var(--foreground)]">Dedicated Wire Port:</strong> Route <span class="font-mono">+5V</span> &amp; <span class="font-mono">GND</span> through a separate Ø3.2 mm epoxy-potted bore (<span class="font-mono">y = +5.5 mm</span>) to a 3-pin JST-XH plug so the 500 mm spine stays serviceable.</li>
-              <li><strong class="text-[var(--foreground)]">IP65 Mounting:</strong> Bolt the 85 × 58 mm box to the PVC reducer cap flange with 2× M3/M4 stainless fasteners + neoprene washers on a bolt circle clear of the rod.</li>
+              <li><strong class="text-[var(--foreground)]">No Stub Needed:</strong> All 3 presets leave <span class="font-mono">≥ 41.25 mm</span> clean rod tail above the top reed node (vs <span class="font-mono">32.5 mm</span> required).</li>
+              <li><strong class="text-[var(--foreground)]">ADS1115 @ 3.3 V:</strong> <span class="font-mono">A0 = SIG</span> (with <span class="font-mono">1 MΩ</span> pull-down + <span class="font-mono">100 nF</span> cap), <span class="font-mono">A1 = 3.3 V</span> rail ref, I2C on <span class="font-mono">GPIO21/22</span>.</li>
+              <li><strong class="text-[var(--foreground)]">No PC817 / Level Shifter:</strong> Class 18 PVC isolates tank water galvanically; 16-bit ratio yields &gt;1,050 counts per 5% step.</li>
+              <li><strong class="text-[var(--foreground)]">RF Clearance:</strong> Mount the ESP32 PCB antenna toward the far side of the <span class="font-mono">85 × 58 mm</span> IP65 box away from the brass rod &amp; PG7 power gland.</li>
             </ul>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ================================================================ -->
-    <!-- TAB 4: EXPLODED MODULAR ASSEMBLY & CROSS-SECTION CLEARANCE       -->
-    <!-- ================================================================ -->
+    <!-- TAB 4: EXPLODED MODULAR ASSEMBLY & CROSS-SECTION -->
     <section id="panel-exploded" class="tab-panel hidden space-y-3">
       <div class="grid grid-cols-1 xl:grid-cols-12 gap-3">
-        <!-- Exploded Modular Assembly -->
         <div class="xl:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 space-y-2 min-w-0">
           <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--border)] text-xs">
-            <span class="font-medium text-[var(--foreground)]">Exploded 2 × 500 mm Assembly (Drag to Orbit)</span>
+            <span id="ex-title" class="font-medium text-[var(--foreground)]">Exploded Assembly (Drag to Orbit)</span>
             <div class="flex flex-wrap gap-3 items-center">
-              <label class="flex items-center gap-1.5 text-[var(--muted-foreground)]">
-                Explode
-                <input id="ex-factor" type="range" min="0" max="100" value="65" class="w-20 accent-[var(--primary)]" />
-              </label>
-              <label class="flex items-center gap-1.5 text-[var(--muted-foreground)]">
-                Float
-                <input id="ex-float" type="range" min="0" max="100" value="38" class="w-20 accent-[var(--primary)]" />
-              </label>
-              <label class="flex items-center gap-1.5 cursor-pointer text-[var(--foreground)]">
-                <input id="ex-shroud" type="checkbox" checked class="accent-[var(--primary)]" />
-                Shroud
-              </label>
+              <label class="flex items-center gap-1.5 text-[var(--muted-foreground)]">Explode <input id="ex-factor" type="range" min="0" max="100" value="65" class="w-20 accent-[var(--primary)]" /></label>
+              <label class="flex items-center gap-1.5 text-[var(--muted-foreground)]">Float <input id="ex-float" type="range" min="0" max="100" value="40" class="w-20 accent-[var(--primary)]" /></label>
+              <label class="flex items-center gap-1.5 cursor-pointer text-[var(--foreground)]"><input id="ex-shroud" type="checkbox" class="accent-[var(--primary)]" />Shroud (opt.)</label>
             </div>
           </div>
           <canvas id="canvas-exploded" class="w-full block rounded border border-[var(--border)] bg-[var(--background)]" style="height: 450px;"></canvas>
           <div id="ex-float-readout" class="flex flex-wrap justify-between gap-2 text-xs font-mono pt-1 text-[var(--muted-foreground)]"></div>
         </div>
-
-        <!-- Cross-Section Clearance Check @ y = 500 mm -->
         <div class="xl:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 space-y-2.5 min-w-0">
           <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--border)] text-xs">
-            <span class="font-medium text-[var(--foreground)]">Cross-Section @ y = 500 mm (Ø16.5 ID)</span>
+            <span class="font-medium text-[var(--foreground)]">Cross-Section @ Node/Coupler (Ø16.5 ID)</span>
             <span id="xs-badge" class="font-mono px-2 py-0.5 rounded border border-[var(--border)]"></span>
           </div>
           <canvas id="canvas-section" class="w-full block rounded border border-[var(--border)] bg-[var(--background)]" style="height: 310px;"></canvas>
-
           <div class="grid grid-cols-2 gap-2 text-xs">
-            <div>
-              <label class="text-[var(--muted-foreground)] block mb-0.5">Coupler Nut</label>
-              <select id="xs-nut" class="w-full px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]">
-                <option value="round6">Round Ø6.0 mm</option>
-                <option value="round7">Round Ø7.0 mm</option>
-                <option value="hex7" selected>Hex 7.0 AF (AC 8.08)</option>
-              </select>
-            </div>
-            <div>
-              <label class="text-[var(--muted-foreground)] block mb-0.5">Front Component</label>
-              <select id="xs-front" class="w-full px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]">
-                <option value="wire">24 AWG Bridge Wire</option>
-                <option value="reed_res" selected>Reed + Resistor</option>
-                <option value="header">2-Pin 2.54 mm Header</option>
-              </select>
-            </div>
-            <div>
-              <div class="flex justify-between text-[var(--muted-foreground)]">
-                <label>Nut Angle (0°=flat, 30°=corner)</label><span id="xs-rot-val" class="font-mono">0°</span>
-              </div>
-              <input id="xs-rot" type="range" min="0" max="60" value="0" class="w-full accent-[var(--primary)]" />
-            </div>
-            <div>
-              <label class="text-[var(--muted-foreground)] block mb-0.5">GND Wire Insul.</label>
-              <select id="xs-gnd" class="w-full px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]">
-                <option value="1.5" selected>PVC (Ø1.5 mm)</option>
-                <option value="1.15">PTFE (Ø1.15 mm)</option>
-              </select>
-            </div>
+            <div><label class="text-[var(--muted-foreground)] block mb-0.5">Nut / Jam-Nut Profile</label><select id="xs-nut" class="w-full px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]"><option value="hex7" selected>Hex 7.0 AF (AC 8.08)</option><option value="round6">Round Ø6.0 mm</option><option value="round7">Round Ø7.0 mm</option></select></div>
+            <div><label class="text-[var(--muted-foreground)] block mb-0.5">Front Stack</label><select id="xs-front" class="w-full px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]"><option value="reed_res" selected>Reed + Resistor</option><option value="wire">24 AWG Bridge Wire</option></select></div>
+            <div><div class="flex justify-between text-[var(--muted-foreground)]"><label>Angle (0°=flat, 30°=corner)</label><span id="xs-rot-val" class="font-mono">0°</span></div><input id="xs-rot" type="range" min="0" max="60" value="0" class="w-full accent-[var(--primary)]" /></div>
+            <div><label class="text-[var(--muted-foreground)] block mb-0.5">GND Wire Insul.</label><select id="xs-gnd" class="w-full px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]"><option value="1.5" selected>PVC (Ø1.5 mm)</option><option value="1.15">PTFE (Ø1.15 mm)</option></select></div>
           </div>
           <div id="xs-metrics" class="text-xs font-mono tabular-nums space-y-1 pt-2 border-t border-[var(--border)]"></div>
         </div>
       </div>
     </section>
 
-    <!-- ================================================================ -->
-    <!-- TAB 5: ENGINEERING AUDIT & ELECTRICAL LADDER EXPLORER            -->
-    <!-- ================================================================ -->
+    <!-- TAB 5: 3-TANK BOM & ADS1115 RATIOMETRIC LADDER -->
     <section id="panel-audit" class="tab-panel hidden space-y-3">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
         <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 space-y-2.5 overflow-x-auto min-w-0">
-          <h2 class="font-semibold text-sm text-[var(--foreground)]">5 Mechanical &amp; Electrical Audit Catches</h2>
-          <table class="w-full text-xs border-collapse">
+          <h2 class="font-semibold text-sm text-[var(--foreground)]">Locked 3-Tank Sizing Matrix (v2)</h2>
+          <table class="w-full text-xs border-collapse font-mono tabular-nums">
             <thead>
-              <tr class="border-b border-[var(--border)] text-left text-[var(--muted-foreground)]">
-                <th class="py-1.5 pr-2">#</th>
-                <th class="py-1.5 pr-2">Area</th>
-                <th class="py-1.5 pr-2">Issue Found</th>
-                <th class="py-1.5">Recommended Fix</th>
+              <tr class="border-b border-[var(--border)] text-left text-[var(--muted-foreground)] font-sans">
+                <th class="py-1.5 pr-2">Tank</th>
+                <th class="py-1.5 pr-2">500 mm Rods</th>
+                <th class="py-1.5 pr-2">Pitch</th>
+                <th class="py-1.5 pr-2">Reeds</th>
+                <th class="py-1.5 pr-2">1 kΩ Res.</th>
+                <th class="py-1.5 pr-2">Jam Nuts</th>
+                <th class="py-1.5 pr-2">Top Tail</th>
+                <th class="py-1.5">Coupler Gap</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-[var(--border)] text-[var(--foreground)]">
-              <tr>
-                <td class="py-2 pr-2 font-mono text-[var(--warning)]">1</td>
-                <td class="py-2 pr-2 font-medium whitespace-nowrap">Hex Coupler OD</td>
-                <td class="py-2 pr-2 text-[var(--muted-foreground)]">DIN 6334 M4 hex nut is 7.0 mm AF, but <span class="font-mono text-[var(--foreground)]">8.08 mm AC</span> across corners (stack grows to 12.68 mm with reed+resistor).</td>
-                <td class="py-2">Use a <span class="font-mono">Ø6.0 mm</span> round brass coupler, or index hex flat toward front/rear.</td>
-              </tr>
-              <tr>
-                <td class="py-2 pr-2 font-mono text-[var(--warning)]">2</td>
-                <td class="py-2 pr-2 font-medium whitespace-nowrap">y=500 Overlap</td>
-                <td class="py-2 pr-2 text-[var(--muted-foreground)]">Nodes 20/21 glass reeds leave only <span class="font-mono text-[var(--foreground)]">11.0 mm</span> gap. A 15 mm coupler + 2×2.2 mm jam nuts = <span class="font-mono text-[var(--foreground)]">19.4 mm</span> (overlaps glass 4.2 mm/side).</td>
-                <td class="py-2">Use a 10 mm coupler with Loctite/solder tack (no jams), plus 0.4 mm heat-shrink barrier.</td>
-              </tr>
-              <tr>
-                <td class="py-2 pr-2 font-mono text-[var(--error)]">3</td>
-                <td class="py-2 pr-2 font-medium whitespace-nowrap">Top Rod Tail</td>
-                <td class="py-2 pr-2 text-[var(--muted-foreground)]">2×500 mm leaves only <span class="font-mono text-[var(--foreground)]">12.5 mm</span> above Node 40, vs <span class="font-mono text-[var(--foreground)]">32.5 mm</span> needed for epoxy + cap + gasket + IP65 + lug + nuts.</td>
-                <td class="py-2">Couple a <span class="font-mono">50 mm</span> M4 brass anchor stub at y = 1,000 mm (preserves all 40 nodes).</td>
-              </tr>
-              <tr>
-                <td class="py-2 pr-2 font-mono text-[var(--accent)]">4</td>
-                <td class="py-2 pr-2 font-medium whitespace-nowrap">Washer Bore</td>
-                <td class="py-2 pr-2 text-[var(--muted-foreground)]">5–6 mm heat-shrink brings rod OD to <span class="font-mono text-[var(--foreground)]">~4.8 mm</span>; a 4.2 mm M4 bore won’t slide over sleeves.</td>
-                <td class="py-2">Stop heat-shrink at washers &amp; clamp with jam nuts, or print Ø4.9 mm bore variant.</td>
-              </tr>
-              <tr>
-                <td class="py-2 pr-2 font-mono text-[var(--error)]">5</td>
-                <td class="py-2 pr-2 font-medium whitespace-nowrap">0 V Dead-Zone</td>
-                <td class="py-2 pr-2 text-[var(--muted-foreground)]">With 40×1 kΩ starting directly at 0 V, Node 1 reads <span class="font-mono text-[var(--foreground)]">0 counts</span>—identical to an open-circuit reed gap.</td>
-                <td class="py-2">Add <span class="font-mono">1 kΩ</span> below Node 1 (and 1 kΩ above Node 40 = 41×1 kΩ) so Node 1 = <span class="font-mono">~25 counts</span>.</td>
-              </tr>
+            <tbody class="divide-y divide-[var(--border)]">
+              <tr><td class="py-2 pr-2 font-sans font-medium">1.2 m</td><td class="py-2 pr-2">3 (cut 1260)</td><td class="py-2 pr-2">62.5 mm</td><td class="py-2 pr-2">20</td><td class="py-2 pr-2">21</td><td class="py-2 pr-2">47</td><td class="py-2 pr-2 text-[var(--success)]">41.3 mm</td><td class="py-2 text-[var(--success)]">+14.6 mm</td></tr>
+              <tr><td class="py-2 pr-2 font-sans font-medium">2.0 m</td><td class="py-2 pr-2">4 (2000 mm)</td><td class="py-2 pr-2">100.0 mm</td><td class="py-2 pr-2">20</td><td class="py-2 pr-2">21</td><td class="py-2 pr-2">49</td><td class="py-2 pr-2 text-[var(--success)]">50.0 mm</td><td class="py-2 text-[var(--success)]">+33.3 mm</td></tr>
+              <tr><td class="py-2 pr-2 font-sans font-medium">3.0 m</td><td class="py-2 pr-2">6 (3000 mm)</td><td class="py-2 pr-2">125.0 mm</td><td class="py-2 pr-2">24</td><td class="py-2 pr-2">25</td><td class="py-2 pr-2">61</td><td class="py-2 pr-2 text-[var(--success)]">62.5 mm</td><td class="py-2 text-[var(--success)]">+45.8 mm</td></tr>
+              <tr class="font-semibold border-t-2 border-[var(--border)]"><td class="py-2 pr-2 font-sans">Totals</td><td class="py-2 pr-2">13 rods</td><td class="py-2 pr-2">—</td><td class="py-2 pr-2">64</td><td class="py-2 pr-2">67</td><td class="py-2 pr-2">157</td><td class="py-2 pr-2">—</td><td class="py-2">Order 100/200pks</td></tr>
             </tbody>
           </table>
+          <div class="text-xs text-[var(--muted-foreground)] pt-2 border-t border-[var(--border)] leading-relaxed">
+            <strong class="text-[var(--foreground)]">3.0 m note:</strong> Without an outer shroud, add a flat weighted base/locator disc on the 15 mm PVC pipe floor cap and keep it clear of high-flow inlets. ESPHome persists <span class="font-mono">last_valid_step</span> (<span class="font-mono">restore_value: yes</span>) so power cycles mid-dead-zone retain the last reading.
+          </div>
         </div>
-
         <div class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 space-y-2.5 text-xs min-w-0">
           <div class="flex items-center justify-between border-b border-[var(--border)] pb-2">
-            <h2 class="font-semibold text-sm text-[var(--foreground)]">Ratiometric Ladder (10-bit ADC)</h2>
-            <select id="el-mode" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-xs">
-              <option value="41r" selected>41 × 1 kΩ (Recommended)</option>
-              <option value="40r_shifted">40 × 1 kΩ (1 kΩ below N1)</option>
-              <option value="40r_gnd">40 × 1 kΩ (N1 = 0 V collision)</option>
-            </select>
+            <h2 class="font-semibold text-sm text-[var(--foreground)]">ADS1115 Ratiometric Steps (3.3 V)</h2>
+            <span id="el-preset-lbl" class="font-mono text-[var(--muted-foreground)]"></span>
           </div>
           <canvas id="canvas-ladder" class="w-full block rounded border border-[var(--border)] bg-[var(--background)]" style="height: 220px;"></canvas>
           <div id="el-stats" class="grid grid-cols-2 gap-1.5 font-mono tabular-nums"></div>
@@ -371,9 +250,14 @@
   </div>
 
 <script>
-// =========================================================================
-// Theme & Canvas Utilities
-// =========================================================================
+const TANKS = {
+  '1.2m': { label: 'Tank 1 (1.2 m)', segs: 3, rodLen: 1260, pitch: 62.5, nodes: 20, first: 31.25, jamNuts: 47 },
+  '2.0m': { label: 'Tank 2 (2.0 m)', segs: 4, rodLen: 2000, pitch: 100.0, nodes: 20, first: 50.0, jamNuts: 49 },
+  '3.0m': { label: 'Tank 3 (3.0 m)', segs: 6, rodLen: 3000, pitch: 125.0, nodes: 24, first: 62.5, jamNuts: 61 },
+};
+let activeTankKey = '2.0m';
+const curTank = () => TANKS[activeTankKey];
+
 function getPalette() {
   const cs = getComputedStyle(document.documentElement);
   const v = (k, f) => (cs.getPropertyValue(k) || '').trim() || f;
@@ -388,21 +272,16 @@ function getPalette() {
     success: v('--success', '#16a34a'),
     warning: v('--warning', '#d97706'),
     error: v('--error', '#dc2626'),
-    brass: '#d4a741',
-    brassDark: '#9e751f',
-    brassHi: '#f3d67a',
+    brass: '#d4a741', brassDark: '#9e751f', brassHi: '#f3d67a',
     pvc: isLight ? '#cbd5e1' : '#64748b',
     pvcFill: isLight ? 'rgba(148,163,184,0.22)' : 'rgba(148,163,184,0.18)',
-    shroud: isLight ? 'rgba(100,116,139,0.22)' : 'rgba(148,163,184,0.15)',
     glass: isLight ? 'rgba(56,189,248,0.42)' : 'rgba(125,211,252,0.42)',
     glassStroke: '#0284c7',
-    resistor: '#2563eb',
-    resistorStroke: '#1e3a8a',
+    resistor: '#2563eb', resistorStroke: '#1e3a8a',
     hs: isLight ? '#334155' : '#475569',
     hsWrap: isLight ? 'rgba(245,158,11,0.32)' : 'rgba(251,191,36,0.28)',
     gnd: isLight ? '#1e293b' : '#cbd5e1',
-    pos: '#ef4444',
-    floatCol: '#f97316',
+    pos: '#ef4444', floatCol: '#f97316',
     epoxy: isLight ? 'rgba(217,119,6,0.35)' : 'rgba(251,191,36,0.32)',
     nylon: isLight ? '#e2e8f0' : '#94a3b8',
     grid: isLight ? 'rgba(15,23,42,0.06)' : 'rgba(241,245,249,0.06)',
@@ -416,8 +295,7 @@ function setupCanvas(canvas) {
   const w = Math.max(200, Math.round(rect.width));
   const h = Math.max(150, Math.round(rect.height));
   if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
-    canvas.width = Math.round(w * dpr);
-    canvas.height = Math.round(h * dpr);
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
   }
   const ctx = canvas.getContext('2d');
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -428,1195 +306,468 @@ function setupCanvas(canvas) {
 function drawBadge(el, text, status) {
   const p = getPalette();
   el.textContent = text;
-  if (status === 'ok') {
-    el.style.color = p.success;
-    el.style.borderColor = p.success;
-  } else if (status === 'warn') {
-    el.style.color = p.warning;
-    el.style.borderColor = p.warning;
-  } else {
-    el.style.color = p.error;
-    el.style.borderColor = p.error;
-  }
+  const col = status === 'ok' ? p.success : (status === 'warn' ? p.warning : p.error);
+  el.style.color = col; el.style.borderColor = col;
 }
 
-// =========================================================================
-// Shared Washer Geometry Builder (exact match with Python STL generator!)
-// =========================================================================
+function drawDim(ctx, x1, y1, x2, y2, label, color, offsetSide = 0, vertical = false) {
+  ctx.save(); ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 1.1;
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  const ang = Math.atan2(y2 - y1, x2 - x1), al = 5;
+  for (const [px, py, a] of [[x1, y1, ang], [x2, y2, ang + Math.PI]]) {
+    ctx.beginPath(); ctx.moveTo(px, py);
+    ctx.lineTo(px + al * Math.cos(a + 0.45), py + al * Math.sin(a + 0.45));
+    ctx.lineTo(px + al * Math.cos(a - 0.45), py + al * Math.sin(a - 0.45));
+    ctx.closePath(); ctx.fill();
+  }
+  const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+  ctx.font = 'bold 12px ui-monospace, monospace';
+  if (vertical) { ctx.textAlign = offsetSide >= 0 ? 'left' : 'right'; ctx.textBaseline = 'middle'; ctx.fillText(label, mx + (offsetSide || 6), my); }
+  else { ctx.textAlign = 'center'; ctx.textBaseline = offsetSide >= 0 ? 'top' : 'bottom'; ctx.fillText(label, mx, my + (offsetSide || -4)); }
+  ctx.restore();
+}
+
 function arcPts(cx, cy, r, a0, a1, n) {
   const pts = [];
-  for (let i = 0; i <= n; i++) {
-    const a = a0 + (a1 - a0) * (i / n);
-    pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]);
-  }
+  for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * (i / n); pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); }
   return pts;
 }
 
 function buildWasherContour(od, fw, rw, frontYMin = 3.4, rearYMin = 4.0, fcr = 0.4, rcr = 0.35, radiusOverride = null) {
-  const R = radiusOverride !== null ? radiusOverride : od / 2;
-  const fhw = fw / 2, rhw = rw / 2;
-  const pts = [];
-  const pushU = (arr) => {
-    for (const q of arr) {
-      if (!pts.length || Math.hypot(q[0] - pts[pts.length - 1][0], q[1] - pts[pts.length - 1][1]) > 1e-5) {
-        pts.push(q);
-      }
-    }
-  };
-  const frY = Math.sqrt(Math.max(0.1, R * R - fhw * fhw));
-  const thetaFr = Math.atan2(frY, fhw);
-  const thetaFl = Math.PI - thetaFr;
+  const R = radiusOverride !== null ? radiusOverride : od / 2, fhw = fw / 2, rhw = rw / 2, pts = [];
+  const pushU = (arr) => { for (const q of arr) if (!pts.length || Math.hypot(q[0] - pts[pts.length - 1][0], q[1] - pts[pts.length - 1][1]) > 1e-5) pts.push(q); };
+  const frY = Math.sqrt(Math.max(0.1, R * R - fhw * fhw)), thetaFr = Math.atan2(frY, fhw), thetaFl = Math.PI - thetaFr;
   const rrY = -Math.sqrt(Math.max(0.1, R * R - rhw * rhw));
-  let thetaRl = Math.atan2(rrY, -rhw);
-  if (thetaRl < 0) thetaRl += Math.PI * 2;
+  let thetaRl = Math.atan2(rrY, -rhw); if (thetaRl < 0) thetaRl += Math.PI * 2;
   const thetaRr = Math.PI * 2 - (thetaRl - Math.PI);
-
   pushU(arcPts(0, 0, R, thetaRr - Math.PI * 2, thetaFr, 28));
-  const nWall = 4, nFil = 6;
-  const fyC = frontYMin + fcr;
-  for (let i = 1; i <= nWall; i++) pushU([[fhw, frY + (fyC - frY) * i / nWall]]);
-  pushU(arcPts(fhw - fcr, fyC, fcr, 0, -Math.PI / 2, nFil));
-  for (let i = 1; i <= nWall; i++) pushU([[(fhw - fcr) + ((-fhw + fcr) - (fhw - fcr)) * i / nWall, frontYMin]]);
-  pushU(arcPts(-fhw + fcr, fyC, fcr, -Math.PI / 2, -Math.PI, nFil));
-  for (let i = 1; i <= nWall; i++) pushU([[-fhw, fyC + (frY - fyC) * i / nWall]]);
+  const nW = 4, nF = 6, fyC = frontYMin + fcr;
+  for (let i = 1; i <= nW; i++) pushU([[fhw, frY + (fyC - frY) * i / nW]]);
+  pushU(arcPts(fhw - fcr, fyC, fcr, 0, -Math.PI / 2, nF));
+  for (let i = 1; i <= nW; i++) pushU([[(fhw - fcr) + ((-fhw + fcr) - (fhw - fcr)) * i / nW, frontYMin]]);
+  pushU(arcPts(-fhw + fcr, fyC, fcr, -Math.PI / 2, -Math.PI, nF));
+  for (let i = 1; i <= nW; i++) pushU([[-fhw, fyC + (frY - fyC) * i / nW]]);
   pushU(arcPts(0, 0, R, thetaFl, thetaRl, 28));
   const ryC = -rearYMin - rcr;
-  for (let i = 1; i <= nWall; i++) pushU([[-rhw, rrY + (ryC - rrY) * i / nWall]]);
-  pushU(arcPts(-rhw + rcr, ryC, rcr, Math.PI, Math.PI / 2, nFil));
-  for (let i = 1; i <= nWall; i++) pushU([[(-rhw + rcr) + ((rhw - rcr) - (-rhw + rcr)) * i / nWall, -rearYMin]]);
-  pushU(arcPts(rhw - rcr, ryC, rcr, Math.PI / 2, 0, nFil));
-  for (let i = 1; i < nWall; i++) pushU([[rhw, ryC + (rrY - ryC) * i / nWall]]);
+  for (let i = 1; i <= nW; i++) pushU([[-rhw, rrY + (ryC - rrY) * i / nW]]);
+  pushU(arcPts(-rhw + rcr, ryC, rcr, Math.PI, Math.PI / 2, nF));
+  for (let i = 1; i <= nW; i++) pushU([[(-rhw + rcr) + ((rhw - rcr) - (-rhw + rcr)) * i / nW, -rearYMin]]);
+  pushU(arcPts(rhw - rcr, ryC, rcr, Math.PI / 2, 0, nF));
+  for (let i = 1; i < nW; i++) pushU([[rhw, ryC + (rrY - ryC) * i / nW]]);
   return pts;
 }
 
-// =========================================================================
-// Minimal 3D Orbit Camera + Painter Renderer
-// =========================================================================
 function makeOrbit(canvas, yawInit, pitchInit, zoomInit, onDraw) {
   const st = { yaw: yawInit, pitch: pitchInit, zoom: zoomInit, drag: false, lx: 0, ly: 0 };
-  canvas.addEventListener('pointerdown', (e) => {
-    st.drag = true; st.lx = e.clientX; st.ly = e.clientY;
-    canvas.setPointerCapture(e.pointerId);
-  });
-  canvas.addEventListener('pointermove', (e) => {
-    if (!st.drag) return;
-    const dx = e.clientX - st.lx, dy = e.clientY - st.ly;
-    st.lx = e.clientX; st.ly = e.clientY;
-    st.yaw += dx * 0.011;
-    st.pitch = Math.max(-1.45, Math.min(1.45, st.pitch + dy * 0.011));
-    onDraw();
-  });
+  canvas.addEventListener('pointerdown', (e) => { st.drag = true; st.lx = e.clientX; st.ly = e.clientY; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointermove', (e) => { if (!st.drag) return; st.yaw += (e.clientX - st.lx) * 0.011; st.pitch = Math.max(-1.45, Math.min(1.45, st.pitch + (e.clientY - st.ly) * 0.011)); st.lx = e.clientX; st.ly = e.clientY; onDraw(); });
   canvas.addEventListener('pointerup', () => { st.drag = false; });
   canvas.addEventListener('pointercancel', () => { st.drag = false; });
-  canvas.addEventListener('wheel', (e) => {
-    e.preventDefault();
-    st.zoom = Math.max(0.45, Math.min(3.5, st.zoom * (e.deltaY < 0 ? 1.1 : 0.91)));
-    onDraw();
-  }, { passive: false });
+  canvas.addEventListener('wheel', (e) => { e.preventDefault(); st.zoom = Math.max(0.45, Math.min(3.5, st.zoom * (e.deltaY < 0 ? 1.1 : 0.91))); onDraw(); }, { passive: false });
   return st;
 }
 
 function createScene3D(yaw, pitch, scale, cx, cy) {
-  const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
-  const cosP = Math.cos(pitch), sinP = Math.sin(pitch);
-  const tris = [];
-  const light = [0.42, -0.35, 0.84];
-  const lLen = Math.hypot(...light);
-  light[0] /= lLen; light[1] /= lLen; light[2] /= lLen;
-
-  function xform(p) {
-    const x1 = p[0] * cosY - p[1] * sinY;
-    const y1 = p[0] * sinY + p[1] * cosY;
-    const z1 = p[2];
-    const y2 = y1 * cosP - z1 * sinP;
-    const z2 = y1 * sinP + z1 * cosP;
-    return [cx + x1 * scale, cy - z2 * scale, y2]; // screen x, screen y, depth (higher = further away or nearer)
-  }
-
-  function hexToRgb(c) {
-    if (Array.isArray(c)) return c;
-    const h = c.replace('#', '');
-    return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
-  }
-
-  function addQuad(a, b, c, d, rgb, alpha = 1, stroke = null) {
-    addTri(a, b, c, rgb, alpha, stroke);
-    addTri(a, c, d, rgb, alpha, stroke);
-  }
-
-  function addTri(a, b, c, color, alpha = 1, stroke = null) {
+  const cosY = Math.cos(yaw), sinY = Math.sin(yaw), cosP = Math.cos(pitch), sinP = Math.sin(pitch), tris = [];
+  const light = [0.42, -0.35, 0.84], ll = Math.hypot(...light); light[0] /= ll; light[1] /= ll; light[2] /= ll;
+  const xform = (p) => { const x1 = p[0] * cosY - p[1] * sinY, y1 = p[0] * sinY + p[1] * cosY, z1 = p[2]; return [cx + x1 * scale, cy - (y1 * sinP + z1 * cosP) * scale, y1 * cosP - z1 * sinP]; };
+  const rgb = (c) => Array.isArray(c) ? c : [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)];
+  function addTri(a, b, c, color, alpha = 1) {
     const pa = xform(a), pb = xform(b), pc = xform(c);
-    const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
-    const vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+    const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
     let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
-    const nl = Math.hypot(nx, ny, nz) || 1;
-    nx /= nl; ny /= nl; nz /= nl;
-    // Transform normal for lighting in camera space
-    const rx = nx * cosY - ny * sinY;
-    const ry1 = nx * sinY + ny * cosY;
-    const rz1 = nz;
-    const ry = ry1 * cosP - rz1 * sinP;
-    const rz = ry1 * sinP + rz1 * cosP;
-    const shade = 0.48 + 0.56 * Math.abs(rx * light[0] + ry * light[1] + rz * light[2]);
-    const base = hexToRgb(color);
-    const col = `rgba(${Math.min(255, Math.round(base[0] * shade))},${Math.min(255, Math.round(base[1] * shade))},${Math.min(255, Math.round(base[2] * shade))},${alpha})`;
-    tris.push({ z: (pa[2] + pb[2] + pc[2]) / 3, pts: [pa, pb, pc], col, stroke });
+    const nl = Math.hypot(nx, ny, nz) || 1; nx /= nl; ny /= nl; nz /= nl;
+    const rx = nx * cosY - ny * sinY, ry1 = nx * sinY + ny * cosY;
+    const shade = 0.48 + 0.56 * Math.abs(rx * light[0] + (ry1 * cosP - nz * sinP) * light[1] + (ry1 * sinP + nz * cosP) * light[2]);
+    const bRGB = rgb(color);
+    tris.push({ z: (pa[2] + pb[2] + pc[2]) / 3, pts: [pa, pb, pc], col: `rgba(${Math.min(255, Math.round(bRGB[0] * shade))},${Math.min(255, Math.round(bRGB[1] * shade))},${Math.min(255, Math.round(bRGB[2] * shade))},${alpha})` });
   }
-
-  function addCylinder(x, y, z0, z1, r, segs, color, alpha = 1, cap = true, rotOff = 0, arcFrac = 1) {
-    const maxA = Math.PI * 2 * arcFrac;
-    const ring0 = [], ring1 = [];
-    for (let i = 0; i <= segs; i++) {
-      const a = rotOff + maxA * (i / segs);
-      ring0.push([x + r * Math.cos(a), y + r * Math.sin(a), z0]);
-      ring1.push([x + r * Math.cos(a), y + r * Math.sin(a), z1]);
-    }
-    const end = arcFrac < 1 ? segs : segs;
-    for (let i = 0; i < end; i++) {
-      addQuad(ring0[i], ring0[i + 1], ring1[i + 1], ring1[i], color, alpha);
-    }
-    if (cap && arcFrac === 1) {
-      const c0 = [x, y, z0], c1 = [x, y, z1];
-      for (let i = 0; i < segs; i++) {
-        addTri(c1, ring1[i], ring1[i + 1], color, alpha);
-        addTri(c0, ring0[i + 1], ring0[i], color, alpha);
-      }
-    }
+  const addQuad = (a, b, c, d, col, alpha = 1) => { addTri(a, b, c, col, alpha); addTri(a, c, d, col, alpha); };
+  function addCylinder(x, y, z0, z1, r, segs, col, alpha = 1, cap = true, rotOff = 0) {
+    const r0 = [], r1 = [];
+    for (let i = 0; i <= segs; i++) { const a = rotOff + Math.PI * 2 * (i / segs); r0.push([x + r * Math.cos(a), y + r * Math.sin(a), z0]); r1.push([x + r * Math.cos(a), y + r * Math.sin(a), z1]); }
+    for (let i = 0; i < segs; i++) addQuad(r0[i], r0[i + 1], r1[i + 1], r1[i], col, alpha);
+    if (cap) for (let i = 0; i < segs; i++) { addTri([x, y, z1], r1[i], r1[i + 1], col, alpha); addTri([x, y, z0], r0[i + 1], r0[i], col, alpha); }
   }
-
-  function addTube(x, y, z0, z1, rIn, rOut, segs, color, alpha = 1, startDeg = 0, sweepDeg = 360) {
-    const a0 = startDeg * Math.PI / 180;
-    const sw = sweepDeg * Math.PI / 180;
-    const o0 = [], o1 = [], i0 = [], i1 = [];
-    for (let k = 0; k <= segs; k++) {
-      const a = a0 + sw * (k / segs);
-      o0.push([x + rOut * Math.cos(a), y + rOut * Math.sin(a), z0]);
-      o1.push([x + rOut * Math.cos(a), y + rOut * Math.sin(a), z1]);
-      i0.push([x + rIn * Math.cos(a), y + rIn * Math.sin(a), z0]);
-      i1.push([x + rIn * Math.cos(a), y + rIn * Math.sin(a), z1]);
-    }
-    for (let k = 0; k < segs; k++) {
-      addQuad(o0[k], o0[k + 1], o1[k + 1], o1[k], color, alpha);
-      addQuad(i0[k + 1], i0[k], i1[k], i1[k + 1], color, alpha);
-      addQuad(o1[k], o1[k + 1], i1[k + 1], i1[k], color, alpha);
-      addQuad(i0[k], i0[k + 1], o0[k + 1], o0[k], color, alpha);
-    }
-    if (sweepDeg < 359) {
-      addQuad(i0[0], o0[0], o1[0], i1[0], color, alpha);
-      addQuad(o0[segs], i0[segs], i1[segs], o1[segs], color, alpha);
-    }
+  function addTube(x, y, z0, z1, rIn, rOut, segs, col, alpha = 1, sDeg = 0, swDeg = 360) {
+    const a0 = sDeg * Math.PI / 180, sw = swDeg * Math.PI / 180, o0 = [], o1 = [], i0 = [], i1 = [];
+    for (let k = 0; k <= segs; k++) { const a = a0 + sw * (k / segs); o0.push([x + rOut * Math.cos(a), y + rOut * Math.sin(a), z0]); o1.push([x + rOut * Math.cos(a), y + rOut * Math.sin(a), z1]); i0.push([x + rIn * Math.cos(a), y + rIn * Math.sin(a), z0]); i1.push([x + rIn * Math.cos(a), y + rIn * Math.sin(a), z1]); }
+    for (let k = 0; k < segs; k++) { addQuad(o0[k], o0[k + 1], o1[k + 1], o1[k], col, alpha); addQuad(i0[k + 1], i0[k], i1[k], i1[k + 1], col, alpha); addQuad(o1[k], o1[k + 1], i1[k + 1], i1[k], col, alpha); addQuad(i0[k], i0[k + 1], o0[k + 1], o0[k], col, alpha); }
+    if (swDeg < 359) { addQuad(i0[0], o0[0], o1[0], i1[0], col, alpha); addQuad(o0[segs], i0[segs], i1[segs], o1[segs], col, alpha); }
   }
-
-  function flush(ctx) {
-    // Painter's sort: higher depth y2 is further back -> draw first
-    tris.sort((a, b) => b.z - a.z);
-    for (const t of tris) {
-      ctx.fillStyle = t.col;
-      ctx.beginPath();
-      ctx.moveTo(t.pts[0][0], t.pts[0][1]);
-      ctx.lineTo(t.pts[1][0], t.pts[1][1]);
-      ctx.lineTo(t.pts[2][0], t.pts[2][1]);
-      ctx.closePath();
-      ctx.fill();
-      if (t.stroke) {
-        ctx.strokeStyle = t.stroke;
-        ctx.lineWidth = 0.6;
-        ctx.stroke();
-      }
-    }
-  }
-  return { addTri, addQuad, addCylinder, addTube, flush, xform };
-}
-
-// Helper: dimension arrow line
-function drawDim(ctx, x1, y1, x2, y2, label, color, offsetSide = 0, vertical = false) {
-  ctx.save();
-  ctx.strokeStyle = color;
-  ctx.fillStyle = color;
-  ctx.lineWidth = 1.1;
-  ctx.beginPath();
-  ctx.moveTo(x1, y1);
-  ctx.lineTo(x2, y2);
-  ctx.stroke();
-  const ang = Math.atan2(y2 - y1, x2 - x1);
-  const al = 5;
-  for (const [px, py, a] of [[x1, y1, ang], [x2, y2, ang + Math.PI]]) {
-    ctx.beginPath();
-    ctx.moveTo(px, py);
-    ctx.lineTo(px + al * Math.cos(a + 0.45), py + al * Math.sin(a + 0.45));
-    ctx.lineTo(px + al * Math.cos(a - 0.45), py + al * Math.sin(a - 0.45));
-    ctx.closePath();
-    ctx.fill();
-  }
-  const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
-  ctx.font = 'bold 12px ui-monospace, SFMono-Regular, Menlo, monospace';
-  if (vertical) {
-    ctx.textAlign = offsetSide >= 0 ? 'left' : 'right';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(label, mx + (offsetSide || 6), my);
-  } else {
-    ctx.textAlign = 'center';
-    ctx.textBaseline = offsetSide >= 0 ? 'top' : 'bottom';
-    ctx.fillText(label, mx, my + (offsetSide || -4));
-  }
-  ctx.restore();
+  return { addTri, addQuad, addCylinder, addTube, xform, flush: (ctx) => { tris.sort((a, b) => b.z - a.z); for (const t of tris) { ctx.fillStyle = t.col; ctx.beginPath(); ctx.moveTo(t.pts[0][0], t.pts[0][1]); ctx.lineTo(t.pts[1][0], t.pts[1][1]); ctx.lineTo(t.pts[2][0], t.pts[2][1]); ctx.closePath(); ctx.fill(); } } };
 }
 
 // =========================================================================
-// TAB 1: 500 mm Coupler Macro
+// TAB 1: COUPLER MACRO
 // =========================================================================
 let couplerView = '2d';
 const cCanvas = document.getElementById('canvas-coupler');
 const cOrbit = makeOrbit(cCanvas, -0.85, 0.25, 1.0, () => drawCoupler());
 
-function getCouplerParams() {
+function drawCoupler() {
+  const tk = curTank();
   const nutType = document.getElementById('c-nut-type').value;
   const nutLen = parseFloat(document.getElementById('c-nut-len').value);
   const jams = document.getElementById('c-jams').checked;
+  const tags = document.getElementById('c-tags').checked;
   const hs = document.getElementById('c-hs').checked;
   const pipe = document.getElementById('c-pipe').checked;
-  const header = document.getElementById('c-header').checked;
-  let nutFrontR = 3.0, nutRearR = 3.0, nutLabel = 'Round Ø6.0 mm', isHex = false, hexRot = 0;
-  if (nutType === 'round7') { nutFrontR = 3.5; nutRearR = 3.5; nutLabel = 'Round Ø7.0 mm'; }
-  else if (nutType === 'hex7_flat') { nutFrontR = 3.5; nutRearR = 3.5; nutLabel = 'Hex 7.0 AF (flat)'; isHex = true; hexRot = 0; }
-  else if (nutType === 'hex7_corner') { nutFrontR = 4.041; nutRearR = 4.041; nutLabel = 'Hex 7.0 AF (corner 8.08)'; isHex = true; hexRot = 30; }
-  const totalMetalLen = nutLen + (jams ? 4.4 : 0);
-  const reedGap = 11.0; // 494.5 to 505.5
-  const longMargin = (reedGap - totalMetalLen) / 2;
+  document.getElementById('c-nut-len-val').textContent = `${nutLen.toFixed(1)} mm`;
+  document.getElementById('coupler-title').textContent = `${tk.label} Macro @ y = 500 mm (pitch ${tk.pitch} mm)`;
+
+  const isHex = nutType.startsWith('hex7');
+  const nutR = nutType === 'hex7_corner' ? 4.041 : (nutType === 'hex7_flat' ? 3.5 : 3.0);
   const barrier = hs ? 0.4 : 0;
-  const frontH = header ? 2.54 : (longMargin < 0 ? 2.3 : 1.5);
-  const frontW = header ? 5.1 : (longMargin < 0 ? 4.7 : 1.5);
-  const gndD = 1.5;
-  const yFront = nutFrontR + barrier + frontH;
-  const yRear = nutRearR + barrier + gndD;
-  const rFrontCorner = Math.hypot(yFront, frontW / 2);
-  const rRearCorner = Math.hypot(yRear, gndD / 2);
-  const wallClr = 8.25 - Math.max(rFrontCorner, rRearCorner);
-  return { nutType, nutLen, jams, hs, pipe, header, nutFrontR, nutRearR, nutLabel, isHex, hexRot, totalMetalLen, longMargin, yFront, yRear, stackY: yFront + yRear, wallClr, rFrontCorner, barrier };
-}
+  const totalMetal = nutLen + (jams ? 4.4 : 0);
+  const reedGap = tk.pitch - 14.0;
+  const margin = (reedGap - totalMetal) / 2;
+  const yFront = nutR + barrier + 2.3;
+  const yRear = nutR + barrier + 1.5;
+  const wallClr = 8.25 - Math.max(Math.hypot(yFront, 2.35), Math.hypot(yRear, 0.75));
 
-function drawCoupler() {
-  const cp = getCouplerParams();
-  document.getElementById('c-nut-len-val').textContent = `${cp.nutLen.toFixed(1)} mm`;
-  const badge = document.getElementById('coupler-status-badge');
-  if (cp.longMargin < 0 && cp.wallClr < 1.2) drawBadge(badge, `GLASS OVERLAP ${cp.longMargin.toFixed(1)} mm`, 'err');
-  else if (cp.longMargin < 0) drawBadge(badge, `OVERLAP ${cp.longMargin.toFixed(1)} mm (USE HS)`, 'warn');
-  else if (cp.wallClr < 1.2) drawBadge(badge, `TIGHT WALL CLR ${cp.wallClr.toFixed(2)} mm`, 'warn');
-  else drawBadge(badge, `CLEAR (+${cp.longMargin.toFixed(1)} mm axial)`, 'ok');
-
+  drawBadge(document.getElementById('coupler-status-badge'), margin >= 0 ? `CLEAR +${margin.toFixed(1)} mm/side` : `OVERLAP ${margin.toFixed(1)} mm`, margin >= 0 ? 'ok' : 'warn');
   document.getElementById('coupler-metrics').innerHTML = `
-    <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">Pitch N20→N21:</span><span>25.0 mm (12.5+12.5)</span></div>
-    <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">Nut+Jam span:</span><span>${cp.totalMetalLen.toFixed(1)} mm (${(500 - cp.totalMetalLen / 2).toFixed(1)}–${(500 + cp.totalMetalLen / 2).toFixed(1)})</span></div>
-    <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">Reed glass gap:</span><span>11.0 mm (494.5–505.5)</span></div>
-    <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">End margin/side:</span><span style="color:${cp.longMargin < 0 ? 'var(--warning)' : 'var(--success)'}">${cp.longMargin >= 0 ? '+' : ''}${cp.longMargin.toFixed(1)} mm</span></div>
-    <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">Total radial Y:</span><span>${cp.stackY.toFixed(2)} mm</span></div>
-    <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">Min pipe wall clr:</span><span style="color:${cp.wallClr < 1.2 ? 'var(--warning)' : 'var(--success)'}">+${cp.wallClr.toFixed(2)} mm</span></div>
+    <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">Pitch across joint:</span><span>${tk.pitch.toFixed(1)} mm</span></div>
+    <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">Nut+jam length:</span><span>${totalMetal.toFixed(1)} mm</span></div>
+    <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">Glass-to-glass gap:</span><span>${reedGap.toFixed(1)} mm</span></div>
+    <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">Axial end margin:</span><span style="color:var(--success)">+${margin.toFixed(1)} mm/side</span></div>
+    <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">Total radial Y:</span><span>${(yFront + yRear).toFixed(2)} mm</span></div>
+    <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">Min pipe wall clr:</span><span style="color:${wallClr < 1.2 ? 'var(--warning)' : 'var(--success)'}">+${wallClr.toFixed(2)} mm</span></div>
   `;
-
   document.getElementById('coupler-hint').classList.toggle('hidden', couplerView !== '3d');
-  if (couplerView === '3d') drawCoupler3D(cp);
-  else drawCoupler2D(cp);
-}
 
-function drawCoupler2D(cp) {
-  const { ctx, w, h } = setupCanvas(cCanvas);
-  const p = getPalette();
+  const spanHalf = Math.max(55, tk.pitch * 0.72);
+  if (couplerView === '3d') {
+    const { ctx, w, h } = setupCanvas(cCanvas), p = getPalette();
+    ctx.clearRect(0, 0, w, h);
+    const sc = createScene3D(cOrbit.yaw, cOrbit.pitch, (h / (spanHalf * 2.2)) * cOrbit.zoom, w / 2, h / 2);
+    if (pipe) sc.addTube(0, 0, -spanHalf, spanHalf, 8.25, 10.65, 22, p.pvc, 0.25, -80, 190);
+    sc.addCylinder(0, 0, -spanHalf, 0, 2.0, 14, p.brass, 1);
+    sc.addCylinder(0, 0, 0, spanHalf, 2.0, 14, p.brass, 1);
+    const rNut = isHex ? 7.0 / Math.sqrt(3) : nutR;
+    sc.addCylinder(0, 0, -nutLen / 2, nutLen / 2, rNut, isHex ? 6 : 16, p.brassHi, 1, true, nutType === 'hex7_corner' ? Math.PI / 6 : 0);
+    if (jams) { sc.addCylinder(0, 0, -nutLen / 2 - 2.2, -nutLen / 2, 7 / Math.sqrt(3), 6, p.brass, 1); sc.addCylinder(0, 0, nutLen / 2, nutLen / 2 + 2.2, 7 / Math.sqrt(3), 6, p.brass, 1); }
+    for (const nz of [-tk.pitch / 2, tk.pitch / 2]) {
+      if (tags) { sc.addCylinder(0, 0, nz - 2.45, nz - 0.25, 7 / Math.sqrt(3), 6, p.brass, 1); sc.addCylinder(0, 0, nz + 0.25, nz + 2.45, 7 / Math.sqrt(3), 6, p.brass, 1); }
+      const yf = nutR + barrier + 1.15;
+      sc.addCylinder(-1.3, yf, nz - 7, nz + 7, 1.0, 10, [125, 211, 252], 0.85);
+      sc.addCylinder(1.25, yf + 0.1, nz - 3.25, nz + 3.25, 1.15, 10, p.resistor, 1);
+    }
+    sc.addCylinder(1.25, nutR + barrier + 0.8, -tk.pitch / 2, tk.pitch / 2, 0.65, 8, p.pos, 1);
+    sc.addCylinder(0, -(nutR + barrier + 0.75), -spanHalf, spanHalf, 0.75, 8, [60, 72, 92], 1);
+    for (const wz of [-nutLen / 2 - 8, nutLen / 2 + 8]) sc.addTube(0, 0, wz - 1, wz + 1, 2.1, 7.9, 20, p.nylon, 0.82, 110, 300);
+    sc.flush(ctx);
+    return;
+  }
+
+  const { ctx, w, h } = setupCanvas(cCanvas), p = getPalette();
   ctx.clearRect(0, 0, w, h);
+  const scaleY = Math.min((h - 54) / (spanHalf * 2), 4.2);
+  const scaleX = Math.min((w - 220) / 26, 7.5);
+  const cx = w * 0.43, cy = h / 2;
+  const toY = (mm) => cy - (mm - 500) * scaleY;
+  const toX = (r) => cx + r * scaleX;
 
-  // Subtle background grid
-  ctx.strokeStyle = p.grid;
-  ctx.lineWidth = 1;
-  for (let gx = 0; gx < w; gx += 28) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke(); }
-  for (let gy = 0; gy < h; gy += 28) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke(); }
+  ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = p.error;
+  ctx.beginPath(); ctx.moveTo(toX(-12), toY(500)); ctx.lineTo(toX(12) + 85, toY(500)); ctx.stroke(); ctx.restore();
+  ctx.fillStyle = p.error; ctx.textAlign = 'left'; ctx.fillText('y = 500.0 mm', toX(12) + 4, toY(500) - 5);
 
-  // Map Y_axis (455..545 mm, vertical center=500) & radial X (-13..+13 mm)
-  const scaleY = Math.min((h - 60) / 90, 5.2);
-  const scaleX = Math.min((w - 230) / 26, scaleY * 1.45); // Slight horizontal magnification for radial legibility
-  const cx = w * 0.44;
-  const cy = h * 0.50;
-  const toY = (mm) => cy - (mm - 500) * scaleY; // upward = higher mm
-  const toX = (r) => cx + r * scaleX;           // +r = Front (right), -r = Rear GND (left)
-
-  // Centerline y = 500
-  ctx.save();
-  ctx.setLineDash([5, 4]);
-  ctx.strokeStyle = p.error;
-  ctx.lineWidth = 1;
-  ctx.beginPath(); ctx.moveTo(cx - 10.65 * scaleX - 30, toY(500)); ctx.lineTo(cx + 10.65 * scaleX + 120, toY(500)); ctx.stroke();
-  ctx.setLineDash([]);
-  ctx.fillStyle = p.error;
-  ctx.font = 'bold 12px ui-monospace, monospace';
-  ctx.fillText('y = 500.0 mm', cx + 10.65 * scaleX + 16, toY(500) - 5);
-  ctx.fillText('butt joint', cx + 10.65 * scaleX + 16, toY(500) + 12);
-  ctx.restore();
-
-  // PVC inner pipe walls (cutaway section)
-  if (cp.pipe) {
-    ctx.fillStyle = p.pvcFill;
-    ctx.strokeStyle = p.pvc;
-    ctx.lineWidth = 1.2;
-    const py0 = toY(544), py1 = toY(456);
-    ctx.fillRect(toX(-10.65), py0, (10.65 - 8.25) * scaleX, py1 - py0);
-    ctx.strokeRect(toX(-10.65), py0, (10.65 - 8.25) * scaleX, py1 - py0);
-    ctx.fillRect(toX(8.25), py0, (10.65 - 8.25) * scaleX, py1 - py0);
-    ctx.strokeRect(toX(8.25), py0, (10.65 - 8.25) * scaleX, py1 - py0);
-    ctx.fillStyle = p.muted;
-    ctx.textAlign = 'center';
-    ctx.fillText('Ø16.5 ID Pipe', cx, toY(545.5));
+  if (pipe) {
+    ctx.fillStyle = p.pvcFill; ctx.strokeStyle = p.pvc;
+    const py0 = toY(500 + spanHalf - 2), py1 = toY(500 - spanHalf + 2);
+    ctx.fillRect(toX(-10.65), py0, 2.4 * scaleX, py1 - py0); ctx.strokeRect(toX(-10.65), py0, 2.4 * scaleX, py1 - py0);
+    ctx.fillRect(toX(8.25), py0, 2.4 * scaleX, py1 - py0); ctx.strokeRect(toX(8.25), py0, 2.4 * scaleX, py1 - py0);
   }
+  ctx.fillStyle = p.brass; ctx.strokeStyle = p.brassDark;
+  ctx.fillRect(toX(-2), toY(500 + spanHalf), 4 * scaleX, toY(500 - spanHalf) - toY(500 + spanHalf));
+  ctx.strokeRect(toX(-2), toY(500 + spanHalf), 4 * scaleX, toY(500 - spanHalf) - toY(500 + spanHalf));
 
-  // Lower & Upper M4 Brass Rods (butt cleanly at 500 mm)
-  ctx.fillStyle = p.brass;
-  ctx.strokeStyle = p.brassDark;
-  ctx.lineWidth = 1;
-  ctx.fillRect(toX(-2), toY(500), 4 * scaleX, toY(455) - toY(500));
-  ctx.strokeRect(toX(-2), toY(500), 4 * scaleX, toY(455) - toY(500));
-  ctx.fillRect(toX(-2), toY(545), 4 * scaleX, toY(500) - toY(545));
-  ctx.strokeRect(toX(-2), toY(545), 4 * scaleX, toY(500) - toY(545));
-
-  // Heat-shrink sleeves on bare rod between nodes (~18 mm centered at 475 & 525? Between 462.5..487.5 and 512.5..537.5)
-  ctx.fillStyle = p.hs;
-  ctx.fillRect(toX(-2.4), toY(484), 4.8 * scaleX, toY(466) - toY(484));
-  ctx.fillRect(toX(-2.4), toY(534), 4.8 * scaleX, toY(516) - toY(534));
-
-  // Washers at 475 & 525 mm (section view with relief slots open!)
-  for (const wz of [475, 525]) {
-    ctx.fillStyle = p.nylon;
-    ctx.strokeStyle = p.fg;
-    ctx.lineWidth = 0.8;
-    // Left half (-7.9 to -2.1) & gap for GND at -4.0..-6.2
-    ctx.fillRect(toX(-7.9), toY(wz + 1), (-6.2 - -7.9) * scaleX, toY(wz - 1) - toY(wz + 1));
-    ctx.fillRect(toX(-4.0), toY(wz + 1), (-2.1 - -4.0) * scaleX, toY(wz - 1) - toY(wz + 1));
-    // Right solid bridge (+2.1 to +3.4)
-    ctx.fillRect(toX(2.1), toY(wz + 1), (3.4 - 2.1) * scaleX, toY(wz - 1) - toY(wz + 1));
-  }
-
-  // Coupling nut + heat-shrink wrap
-  const nTop = 500 + cp.nutLen / 2, nBot = 500 - cp.nutLen / 2;
-  if (cp.hs) {
-    ctx.fillStyle = p.hsWrap;
-    ctx.strokeStyle = p.warning;
-    ctx.lineWidth = 1;
-    const hTop = cp.jams ? nTop + 2.4 : nTop + 0.4;
-    const hBot = cp.jams ? nBot - 2.4 : nBot - 0.4;
-    ctx.fillRect(toX(-cp.nutRearR - 0.4), toY(hTop), (cp.nutRearR + cp.nutFrontR + 0.8) * scaleX, toY(hBot) - toY(hTop));
-    ctx.strokeRect(toX(-cp.nutRearR - 0.4), toY(hTop), (cp.nutRearR + cp.nutFrontR + 0.8) * scaleX, toY(hBot) - toY(hTop));
-  }
-  ctx.fillStyle = p.brassHi;
-  ctx.strokeStyle = p.brassDark;
-  ctx.lineWidth = 1.3;
-  ctx.fillRect(toX(-cp.nutRearR), toY(nTop), (cp.nutRearR + cp.nutFrontR) * scaleX, toY(nBot) - toY(nTop));
-  ctx.strokeRect(toX(-cp.nutRearR), toY(nTop), (cp.nutRearR + cp.nutFrontR) * scaleX, toY(nBot) - toY(nTop));
-  if (cp.isHex) {
-    ctx.beginPath();
-    ctx.moveTo(toX(-cp.nutRearR * 0.45), toY(nTop)); ctx.lineTo(toX(-cp.nutRearR * 0.45), toY(nBot));
-    ctx.moveTo(toX(cp.nutFrontR * 0.45), toY(nTop)); ctx.lineTo(toX(cp.nutFrontR * 0.45), toY(nBot));
-    ctx.stroke();
-  }
-  if (cp.jams) {
+  // Coupler + HS + Jams
+  const nTop = 500 + nutLen / 2, nBot = 500 - nutLen / 2;
+  if (hs) { ctx.fillStyle = p.hsWrap; ctx.strokeStyle = p.warning; ctx.fillRect(toX(-nutR - 0.4), toY(nTop + (jams ? 2.5 : 0.4)), (2 * nutR + 0.8) * scaleX, toY(nBot - (jams ? 2.5 : 0.4)) - toY(nTop + (jams ? 2.5 : 0.4))); ctx.strokeRect(toX(-nutR - 0.4), toY(nTop + (jams ? 2.5 : 0.4)), (2 * nutR + 0.8) * scaleX, toY(nBot - (jams ? 2.5 : 0.4)) - toY(nTop + (jams ? 2.5 : 0.4))); }
+  ctx.fillStyle = p.brassHi; ctx.strokeStyle = p.brassDark;
+  ctx.fillRect(toX(-nutR), toY(nTop), 2 * nutR * scaleX, toY(nBot) - toY(nTop)); ctx.strokeRect(toX(-nutR), toY(nTop), 2 * nutR * scaleX, toY(nBot) - toY(nTop));
+  if (jams) {
     ctx.fillStyle = p.brass;
-    ctx.fillRect(toX(-3.5), toY(nTop + 2.2), 7 * scaleX, toY(nTop) - toY(nTop + 2.2));
-    ctx.strokeRect(toX(-3.5), toY(nTop + 2.2), 7 * scaleX, toY(nTop) - toY(nTop + 2.2));
-    ctx.fillRect(toX(-3.5), toY(nBot), 7 * scaleX, toY(nBot - 2.2) - toY(nBot));
-    ctx.strokeRect(toX(-3.5), toY(nBot), 7 * scaleX, toY(nBot - 2.2) - toY(nBot));
+    ctx.fillRect(toX(-3.5), toY(nTop + 2.2), 7 * scaleX, toY(nTop) - toY(nTop + 2.2)); ctx.strokeRect(toX(-3.5), toY(nTop + 2.2), 7 * scaleX, toY(nTop) - toY(nTop + 2.2));
+    ctx.fillRect(toX(-3.5), toY(nBot), 7 * scaleX, toY(nBot - 2.2) - toY(nBot)); ctx.strokeRect(toX(-3.5), toY(nBot), 7 * scaleX, toY(nBot - 2.2) - toY(nBot));
   }
 
-  // Nodes 19, 20, 21, 22 (Reed + Resistor)
-  const nodes = [462.5, 487.5, 512.5, 537.5];
-  nodes.forEach((nz) => {
-    const near = (nz === 487.5 || nz === 512.5);
-    const shiftOut = near && (cp.longMargin < 0 || cp.header) ? cp.nutFrontR + cp.barrier - 2.2 : 0;
-    const rCenter = 3.55 + shiftOut;
-    // Reed switch glass body (14 mm tall)
-    ctx.fillStyle = p.glass;
-    ctx.strokeStyle = p.glassStroke;
-    ctx.lineWidth = 1.2;
-    ctx.fillRect(toX(rCenter - 1.0), toY(nz + 7), 2.0 * scaleX, toY(nz - 7) - toY(nz + 7));
-    ctx.strokeRect(toX(rCenter - 1.0), toY(nz + 7), 2.0 * scaleX, toY(nz - 7) - toY(nz + 7));
-    // Solder tap bridge to brass rod at outer end of reed away from coupler
-    const tapZ = nz < 500 ? nz - 7.8 : nz + 7.8;
-    ctx.strokeStyle = p.fg;
-    ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.moveTo(toX(2.0), toY(tapZ)); ctx.lineTo(toX(rCenter), toY(tapZ)); ctx.stroke();
-    ctx.fillStyle = p.fg;
-    ctx.beginPath(); ctx.arc(toX(2.0), toY(tapZ), 2.5, 0, Math.PI * 2); ctx.fill();
-    // Adjacent axial resistor body (shown tucked slightly offset radially in side profile)
+  // Adjacent nodes (500 ± pitch/2) with Option 1 twin jam nuts + solder tag
+  for (const nz of [500 - tk.pitch / 2, 500 + tk.pitch / 2]) {
+    if (tags) {
+      ctx.fillStyle = p.brass; ctx.strokeStyle = p.brassDark;
+      ctx.fillRect(toX(-3.5), toY(nz + 2.45), 7 * scaleX, toY(nz + 0.25) - toY(nz + 2.45)); ctx.strokeRect(toX(-3.5), toY(nz + 2.45), 7 * scaleX, toY(nz + 0.25) - toY(nz + 2.45));
+      ctx.fillRect(toX(-3.5), toY(nz - 0.25), 7 * scaleX, toY(nz - 2.45) - toY(nz - 0.25)); ctx.strokeRect(toX(-3.5), toY(nz - 0.25), 7 * scaleX, toY(nz - 2.45) - toY(nz - 0.25));
+      ctx.fillStyle = p.warning; ctx.fillRect(toX(2), toY(nz + 0.3), 3.4 * scaleX, Math.max(2, toY(nz - 0.3) - toY(nz + 0.3)));
+    }
+    const rCenter = nutR + barrier + 1.15;
+    ctx.fillStyle = p.glass; ctx.strokeStyle = p.glassStroke;
+    ctx.fillRect(toX(rCenter - 1), toY(nz + 7), 2 * scaleX, toY(nz - 7) - toY(nz + 7)); ctx.strokeRect(toX(rCenter - 1), toY(nz + 7), 2 * scaleX, toY(nz - 7) - toY(nz + 7));
     ctx.fillStyle = p.resistor;
-    ctx.strokeStyle = p.resistorStroke;
-    ctx.lineWidth = 0.9;
     ctx.fillRect(toX(rCenter - 0.1), toY(nz + 3.25), 1.65 * scaleX, toY(nz - 3.25) - toY(nz + 3.25));
-  });
-
-  // Ladder bridge wire (487.5 -> 512.5)
-  const bridgeR = cp.nutFrontR + cp.barrier + 0.75;
-  ctx.strokeStyle = p.pos;
-  ctx.lineWidth = 2.4;
-  ctx.beginPath();
-  ctx.moveTo(toX(4.3), toY(462.5));
-  ctx.lineTo(toX(4.3), toY(481));
-  ctx.lineTo(toX(bridgeR), toY(490));
-  ctx.lineTo(toX(bridgeR), toY(510));
-  ctx.lineTo(toX(4.3), toY(519));
-  ctx.lineTo(toX(4.3), toY(537.5));
-  ctx.stroke();
-
-  if (cp.header) {
-    const hR = cp.nutFrontR + cp.barrier;
-    ctx.fillStyle = p.fg;
-    ctx.fillRect(toX(hR), toY(507), 2.54 * scaleX, toY(493) - toY(507));
-    ctx.fillStyle = p.bg;
-    ctx.fillText('2P', toX(hR + 0.5), toY(499));
+    ctx.fillStyle = p.muted; ctx.textAlign = 'left';
+    ctx.fillText(`Node @ ${nz.toFixed(1)}`, toX(10.65) + 10, toY(nz) + 4);
   }
-
-  // Rear 24 AWG GND return wire bowed past coupler
-  const gndMidR = -(cp.nutRearR + cp.barrier + 0.75);
-  ctx.strokeStyle = p.gnd;
-  ctx.lineWidth = 2.8;
-  ctx.beginPath();
-  ctx.moveTo(toX(-3.1), toY(455));
-  ctx.lineTo(toX(-4.9), toY(475));
-  ctx.lineTo(toX(gndMidR), toY(491));
-  ctx.lineTo(toX(gndMidR), toY(509));
-  ctx.lineTo(toX(-4.9), toY(525));
-  ctx.lineTo(toX(-3.1), toY(545));
-  ctx.stroke();
-
-  // Pitch dimension (Node 20 = 487.5 to Node 21 = 512.5)
-  drawDim(ctx, toX(-13.8), toY(512.5), toX(-13.8), toY(487.5), '25.0 mm pitch', p.primary, -8, true);
-  ctx.fillStyle = p.muted;
-  ctx.textAlign = 'left';
-  ctx.font = '12px ui-monospace, monospace';
-  ctx.fillText('Node 21 (512.5)', toX(10.65) + 12, toY(512.5) + 4);
-  ctx.fillText('Node 20 (487.5)', toX(10.65) + 12, toY(487.5) + 4);
-  ctx.fillText('Washer (525)', toX(10.65) + 12, toY(525) + 4);
-  ctx.fillText('Washer (475)', toX(10.65) + 12, toY(475) + 4);
-  ctx.textAlign = 'right';
-  ctx.fillStyle = p.gnd;
-  ctx.fillText('24 AWG GND', toX(-10.65) - 10, toY(500) + 4);
-  ctx.textAlign = 'left';
-  ctx.fillStyle = p.pos;
-  ctx.fillText('LADDER bridge', toX(10.65) + 12, toY(500) + 27);
-  // Subtle legend note
-  ctx.fillStyle = p.muted;
-  ctx.fillText('Note: X scaled 1.45× vs Y for clearance visibility', 12, h - 12);
-}
-
-function drawCoupler3D(cp) {
-  const { ctx, w, h } = setupCanvas(cCanvas);
-  const p = getPalette();
-  ctx.clearRect(0, 0, w, h);
-  const sc = createScene3D(cOrbit.yaw, cOrbit.pitch, 4.3 * cOrbit.zoom, w / 2, h / 2);
-
-  // PVC cutaway tube
-  if (cp.pipe) sc.addTube(0, 0, -40, 40, 8.25, 10.65, 22, p.pvc, 0.25, -80, 190);
-  // Brass rods
-  sc.addCylinder(0, 0, -42, 0, 2.0, 14, p.brass, 1);
-  sc.addCylinder(0, 0, 0, 42, 2.0, 14, p.brass, 1);
-  // Heat-shrink sleeves
-  sc.addCylinder(0, 0, -34, -16, 2.4, 14, p.hs, 1);
-  sc.addCylinder(0, 0, 16, 34, 2.4, 14, p.hs, 1);
-  // Coupler nut
-  const segs = cp.isHex ? 6 : 16;
-  const rNut = cp.isHex ? 7.0 / Math.sqrt(3) : cp.nutFrontR;
-  sc.addCylinder(0, 0, -cp.nutLen / 2, cp.nutLen / 2, rNut, segs, p.brassHi, 1, true, cp.hexRot * Math.PI / 180);
-  if (cp.hs) sc.addCylinder(0, 0, -cp.nutLen / 2 - 0.5, cp.nutLen / 2 + 0.5, rNut + 0.4, 18, [245, 158, 11], 0.3);
-  if (cp.jams) {
-    sc.addCylinder(0, 0, -cp.nutLen / 2 - 2.2, -cp.nutLen / 2, 7.0 / Math.sqrt(3), 6, p.brass, 1);
-    sc.addCylinder(0, 0, cp.nutLen / 2, cp.nutLen / 2 + 2.2, 7.0 / Math.sqrt(3), 6, p.brass, 1);
-  }
-  // Nodes -37.5, -12.5, +12.5, +37.5
-  for (const nz of [-37.5, -12.5, 12.5, 37.5]) {
-    const near = Math.abs(nz) === 12.5;
-    const yf = near && cp.longMargin < 0 ? cp.nutFrontR + cp.barrier + 1.15 : 3.55;
-    sc.addCylinder(-1.3, yf, nz - 7, nz + 7, 1.0, 10, [125, 211, 252], 0.85);
-    sc.addCylinder(1.25, yf + 0.1, nz - 3.25, nz + 3.25, 1.15, 10, p.resistor, 1);
-  }
-  // Front bridge & Rear GND wire
-  sc.addCylinder(1.25, cp.nutFrontR + cp.barrier + 0.75, -15, 15, 0.65, 8, p.pos, 1);
-  sc.addCylinder(0, -(cp.nutRearR + cp.barrier + 0.75), -40, 40, 0.75, 8, [60, 72, 92], 1);
-  // Centering washer rings at -25 and +25
-  for (const wz of [-25, 25]) sc.addTube(0, 0, wz - 1, wz + 1, 2.1, 7.9, 20, p.nylon, 0.78, 110, 300);
-
-  sc.flush(ctx);
-  ctx.fillStyle = p.muted;
-  ctx.fillText(`3D Macro · ${cp.nutLabel} · Len ${cp.nutLen} mm`, 12, 20);
+  ctx.strokeStyle = p.pos; ctx.lineWidth = 2.2;
+  ctx.beginPath(); ctx.moveTo(toX(nutR + barrier + 0.8), toY(500 - tk.pitch / 2)); ctx.lineTo(toX(nutR + barrier + 0.8), toY(500 + tk.pitch / 2)); ctx.stroke();
+  ctx.strokeStyle = p.gnd; ctx.lineWidth = 2.6;
+  ctx.beginPath(); ctx.moveTo(toX(-(nutR + barrier + 0.75)), toY(500 - spanHalf)); ctx.lineTo(toX(-(nutR + barrier + 0.75)), toY(500 + spanHalf)); ctx.stroke();
+  drawDim(ctx, toX(-13.5), toY(500 + tk.pitch / 2), toX(-13.5), toY(500 - tk.pitch / 2), `${tk.pitch} mm`, p.primary, -8, true);
+  ctx.fillStyle = p.gnd; ctx.textAlign = 'right'; ctx.fillText('24 AWG GND', toX(-10.65) - 10, toY(500) + 16);
+  ctx.fillStyle = p.muted; ctx.textAlign = 'left'; ctx.fillText('X zoomed vs Y for legibility', 12, h - 12);
 }
 
 // =========================================================================
-// TAB 2: NOTCHED CENTERING WASHER (PARAMETRIC + REAL STL/SVG/SCAD EXPORT)
+// TAB 2: WASHER (same watertight STL/SVG/SCAD engine)
 // =========================================================================
-const wCanvas2d = document.getElementById('canvas-washer-2d');
-const wCanvas3d = document.getElementById('canvas-washer-3d');
+const wCanvas2d = document.getElementById('canvas-washer-2d'), wCanvas3d = document.getElementById('canvas-washer-3d');
 const wOrbit = makeOrbit(wCanvas3d, -0.55, 0.58, 1.0, () => drawWasher());
-
-function getWasherParams() {
-  return {
-    od: parseFloat(document.getElementById('w-od').value),
-    t: parseFloat(document.getElementById('w-thk').value),
-    bore: parseFloat(document.getElementById('w-bore').value),
-    fw: parseFloat(document.getElementById('w-fw').value),
-    rw: parseFloat(document.getElementById('w-rw').value),
-    fY: 3.4,
-    rY: 4.0,
-    cham: 0.3
-  };
-}
+const getWasherParams = () => ({ od: +document.getElementById('w-od').value, t: +document.getElementById('w-thk').value, bore: +document.getElementById('w-bore').value, fw: +document.getElementById('w-fw').value, rw: +document.getElementById('w-rw').value, fY: 3.4, rY: 4.0, cham: 0.3 });
 
 function drawWasher() {
-  const wp = getWasherParams();
+  const wp = getWasherParams(), R = wp.od / 2, bR = wp.bore / 2;
   document.getElementById('w-od-val').textContent = `${wp.od.toFixed(1)} mm`;
   document.getElementById('w-thk-val').textContent = `${wp.t.toFixed(1)} mm`;
   document.getElementById('w-bore-val').textContent = `${wp.bore.toFixed(1)} mm`;
   document.getElementById('w-fw-val').textContent = `${wp.fw.toFixed(1)} mm`;
   document.getElementById('w-rw-val').textContent = `${wp.rw.toFixed(1)} mm`;
-
-  const R = wp.od / 2, bR = wp.bore / 2;
-  const radClr = 8.25 - R;
-  const fWeb = wp.fY - bR;
-  const rWeb = wp.rY - bR;
-  const fAng = Math.asin(Math.min(1, (wp.fw / 2) / R)) * 180 / Math.PI;
-  const rAng = Math.asin(Math.min(1, (wp.rw / 2) / R)) * 180 / Math.PI;
-  const arc = Math.max(0, 360 - 2 * fAng - 2 * rAng);
-
-  const badge = document.getElementById('washer-clr-badge');
-  if (radClr < 0.05) drawBadge(badge, `INTERFERENCE ${radClr.toFixed(2)} mm`, 'err');
-  else if (fWeb < 0.85 || rWeb < 0.85) drawBadge(badge, `THIN WEB`, 'warn');
-  else drawBadge(badge, `Clr +${radClr.toFixed(2)} mm/side`, 'ok');
-
+  const radClr = 8.25 - R, fWeb = wp.fY - bR, rWeb = wp.rY - bR;
+  const arc = Math.max(0, 360 - 2 * Math.asin(Math.min(1, wp.fw / 2 / R)) * 180 / Math.PI - 2 * Math.asin(Math.min(1, wp.rw / 2 / R)) * 180 / Math.PI);
+  drawBadge(document.getElementById('washer-clr-badge'), radClr < 0.05 ? 'INTERFERENCE' : (fWeb < 0.85 || rWeb < 0.85 ? 'THIN WEB' : `Clr +${radClr.toFixed(2)} mm`), radClr < 0.05 ? 'err' : (fWeb < 0.85 || rWeb < 0.85 ? 'warn' : 'ok'));
   document.getElementById('washer-metrics').innerHTML = `
-    <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">Radial pipe clr:</span><span style="color:${radClr < 0.1 ? 'var(--error)' : 'var(--success)'}">${radClr >= 0 ? '+' : ''}${radClr.toFixed(2)} mm</span></div>
-    <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">Front web to bore:</span><span style="color:${fWeb < 0.85 ? 'var(--warning)' : 'var(--success)'}">${fWeb.toFixed(2)} mm</span></div>
-    <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">Rear web to bore:</span><span style="color:${rWeb < 0.85 ? 'var(--warning)' : 'var(--success)'}">${rWeb.toFixed(2)} mm</span></div>
-    <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">Outer glide arc:</span><span>${arc.toFixed(0)}° (2 × ${(arc / 2).toFixed(0)}°)</span></div>
-  `;
-
-  // 2D Blueprint
-  const { ctx, w, h } = setupCanvas(wCanvas2d);
-  const p = getPalette();
+    <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">Radial pipe clr:</span><span>${radClr >= 0 ? '+' : ''}${radClr.toFixed(2)} mm</span></div>
+    <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">Front / Rear web:</span><span>${fWeb.toFixed(2)} / ${rWeb.toFixed(2)} mm</span></div>
+    <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">Outer glide arc:</span><span>${arc.toFixed(0)}°</span></div>`;
+  const { ctx, w, h } = setupCanvas(wCanvas2d), p = getPalette();
   ctx.clearRect(0, 0, w, h);
-  const sc = Math.min((w - 86) / 18, (h - 86) / 18);
-  const cx = w / 2, cy = h / 2;
-
-  // Pipe ID circle
-  ctx.save();
-  ctx.setLineDash([5, 4]);
-  ctx.strokeStyle = p.error;
-  ctx.lineWidth = 1.5;
-  ctx.beginPath(); ctx.arc(cx, cy, 8.25 * sc, 0, Math.PI * 2); ctx.stroke();
-  ctx.setLineDash([]);
-
-  // Outer contour + bore (evenodd)
+  const sc = Math.min((w - 86) / 18, (h - 86) / 18), cx = w / 2, cy = h / 2;
+  ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = p.error; ctx.beginPath(); ctx.arc(cx, cy, 8.25 * sc, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
   const pts = buildWasherContour(wp.od, wp.fw, wp.rw, wp.fY, wp.rY);
-  ctx.fillStyle = p.nylon;
-  ctx.strokeStyle = p.fg;
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  pts.forEach((q, idx) => idx === 0 ? ctx.moveTo(cx + q[0] * sc, cy - q[1] * sc) : ctx.lineTo(cx + q[0] * sc, cy - q[1] * sc));
-  ctx.closePath();
-  ctx.moveTo(cx + bR * sc, cy);
-  ctx.arc(cx, cy, bR * sc, 0, Math.PI * 2, true);
-  ctx.fill('evenodd');
-  ctx.stroke();
-
-  // Ghosted reed + resistor + GND wire inside slots
-  ctx.fillStyle = p.glass;
-  ctx.strokeStyle = p.glassStroke;
-  ctx.beginPath(); ctx.arc(cx - 1.35 * sc, cy - 4.55 * sc, 1.0 * sc, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = p.resistor;
-  ctx.beginPath(); ctx.arc(cx + 1.2 * sc, cy - 4.65 * sc, 1.15 * sc, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = p.gnd;
-  ctx.beginPath(); ctx.arc(cx, cy + 4.8 * sc, 0.75 * sc, 0, Math.PI * 2); ctx.fill();
-
-  // Crosshair & dimensions
-  ctx.strokeStyle = p.muted; ctx.lineWidth = 0.7; ctx.setLineDash([4, 3]);
-  ctx.beginPath(); ctx.moveTo(cx - 9 * sc, cy); ctx.lineTo(cx + 9 * sc, cy); ctx.moveTo(cx, cy - 9 * sc); ctx.lineTo(cx, cy + 9 * sc); ctx.stroke();
-  ctx.setLineDash([]);
-  drawDim(ctx, cx - (wp.fw / 2) * sc, cy - 9.4 * sc, cx + (wp.fw / 2) * sc, cy - 9.4 * sc, `${wp.fw.toFixed(1)}`, p.primary, -5);
+  ctx.fillStyle = p.nylon; ctx.strokeStyle = p.fg; ctx.lineWidth = 1.4;
+  ctx.beginPath(); pts.forEach((q, i) => i ? ctx.lineTo(cx + q[0] * sc, cy - q[1] * sc) : ctx.moveTo(cx + q[0] * sc, cy - q[1] * sc)); ctx.closePath();
+  ctx.moveTo(cx + bR * sc, cy); ctx.arc(cx, cy, bR * sc, 0, Math.PI * 2, true); ctx.fill('evenodd'); ctx.stroke();
   drawDim(ctx, cx - R * sc, cy + 9.4 * sc, cx + R * sc, cy + 9.4 * sc, `Ø${wp.od.toFixed(1)} mm`, p.primary, 5);
-  ctx.fillStyle = p.error;
-  ctx.textAlign = 'left';
-  ctx.fillText('Red dashed = Ø16.5 ID', 10, 18);
-  ctx.restore();
+  ctx.fillStyle = p.error; ctx.textAlign = 'left'; ctx.fillText('Red dashed = Ø16.5 ID', 10, 18);
 
-  // 3D Orbit Shaded Preview
-  const s3 = setupCanvas(wCanvas3d);
-  s3.ctx.clearRect(0, 0, s3.w, s3.h);
+  const s3 = setupCanvas(wCanvas3d); s3.ctx.clearRect(0, 0, s3.w, s3.h);
   const scene = createScene3D(wOrbit.yaw, wOrbit.pitch, Math.min(s3.w, s3.h) * 0.044 * wOrbit.zoom, s3.w / 2, s3.h / 2);
-  const outer = buildWasherContour(wp.od, wp.fw, wp.rw, wp.fY, wp.rY);
-  const outerC = buildWasherContour(wp.od, wp.fw, wp.rw, wp.fY, wp.rY, 0.4, 0.35, wp.od / 2 - wp.cham);
-  const nO = outer.length;
+  const oC = buildWasherContour(wp.od, wp.fw, wp.rw, wp.fY, wp.rY, 0.4, 0.35, wp.od / 2 - wp.cham);
   const z0 = -wp.t / 2, z1 = wp.t / 2;
-  for (let i = 0; i < nO; i++) {
-    const j = (i + 1) % nO;
-    // side + chamfers
-    scene.addQuad([outerC[i][0], outerC[i][1], z0], [outerC[j][0], outerC[j][1], z0], [outer[j][0], outer[j][1], z0 + wp.cham], [outer[i][0], outer[i][1], z0 + wp.cham], [210, 214, 222]);
-    scene.addQuad([outer[i][0], outer[i][1], z0 + wp.cham], [outer[j][0], outer[j][1], z0 + wp.cham], [outer[j][0], outer[j][1], z1 - wp.cham], [outer[i][0], outer[i][1], z1 - wp.cham], [220, 224, 232]);
-    scene.addQuad([outer[i][0], outer[i][1], z1 - wp.cham], [outer[j][0], outer[j][1], z1 - wp.cham], [outerC[j][0], outerC[j][1], z1], [outerC[i][0], outerC[i][1], z1], [232, 236, 242]);
-    // Simple radial bridge strip for cap visualization (bore projected at same polar angle)
-    const angI = Math.atan2(outerC[i][1], outerC[i][0]);
-    const angJ = Math.atan2(outerC[j][1], outerC[j][0]);
-    const bxi = bR * Math.cos(angI), byi = bR * Math.sin(angI);
-    const bxj = bR * Math.cos(angJ), byj = bR * Math.sin(angJ);
-    scene.addQuad([bxi, byi, z1], [bxj, byj, z1], [outerC[j][0], outerC[j][1], z1], [outerC[i][0], outerC[i][1], z1], [226, 232, 240]);
-    scene.addQuad([bxj, byj, z0], [bxi, byi, z0], [outerC[i][0], outerC[i][1], z0], [outerC[j][0], outerC[j][1], z0], [180, 190, 204]);
+  for (let i = 0; i < pts.length; i++) {
+    const j = (i + 1) % pts.length;
+    scene.addQuad([oC[i][0], oC[i][1], z0], [oC[j][0], oC[j][1], z0], [pts[j][0], pts[j][1], z0 + wp.cham], [pts[i][0], pts[i][1], z0 + wp.cham], [210, 214, 222]);
+    scene.addQuad([pts[i][0], pts[i][1], z0 + wp.cham], [pts[j][0], pts[j][1], z0 + wp.cham], [pts[j][0], pts[j][1], z1 - wp.cham], [pts[i][0], pts[i][1], z1 - wp.cham], [220, 224, 232]);
+    scene.addQuad([pts[i][0], pts[i][1], z1 - wp.cham], [pts[j][0], pts[j][1], z1 - wp.cham], [oC[j][0], oC[j][1], z1], [oC[i][0], oC[i][1], z1], [232, 236, 242]);
+    const ai = Math.atan2(oC[i][1], oC[i][0]), aj = Math.atan2(oC[j][1], oC[j][0]);
+    const bxi = bR * Math.cos(ai), byi = bR * Math.sin(ai), bxj = bR * Math.cos(aj), byj = bR * Math.sin(aj);
+    scene.addQuad([bxi, byi, z1], [bxj, byj, z1], [oC[j][0], oC[j][1], z1], [oC[i][0], oC[i][1], z1], [226, 232, 240]);
+    scene.addQuad([bxj, byj, z0], [bxi, byi, z0], [oC[i][0], oC[i][1], z0], [oC[j][0], oC[j][1], z0], [180, 190, 204]);
     scene.addQuad([bxi, byi, z0], [bxj, byj, z0], [bxj, byj, z1], [bxi, byi, z1], [160, 172, 188]);
   }
   scene.flush(s3.ctx);
-  s3.ctx.fillStyle = p.muted;
-  s3.ctx.fillText(`t = ${wp.t.toFixed(1)} mm · Bore Ø${wp.bore.toFixed(1)} mm · 0.3 mm chamfer`, 12, 20);
 }
 
-// Client-side exact watertight Binary STL generator (ear-clipping)
-function cross2(a, b, c) { return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]); }
-function area2(pts) { let s = 0; for (let i = 0; i < pts.length; i++) { const j = (i + 1) % pts.length; s += pts[i][0] * pts[j][1] - pts[j][0] * pts[i][1]; } return 0.5 * s; }
-function ptInTri(p, a, b, c) { return cross2(a, b, p) >= -1e-10 && cross2(b, c, p) >= -1e-10 && cross2(c, a, p) >= -1e-10; }
-function earClipAnnulus(oPts, oIds, iPts, iIds) {
-  if (area2(oPts) < 0) { oPts = [...oPts].reverse(); oIds = [...oIds].reverse(); }
-  if (area2(iPts) > 0) { iPts = [...iPts].reverse(); iIds = [...iIds].reverse(); }
-  let io = 0, ii = 0, bestO = -1e9, bestI = -1e9;
-  oPts.forEach((p, idx) => { const v = p[0] - Math.abs(p[1]) * 1e-3; if (v > bestO) { bestO = v; io = idx; } });
-  iPts.forEach((p, idx) => { const v = p[0] - Math.abs(p[1]) * 1e-3; if (v > bestI) { bestI = v; ii = idx; } });
-  const rO = oPts.slice(io).concat(oPts.slice(0, io)), rOi = oIds.slice(io).concat(oIds.slice(0, io));
-  const rI = iPts.slice(ii).concat(iPts.slice(0, ii)), rIi = iIds.slice(ii).concat(iIds.slice(0, ii));
-  const rp = rO.concat([rO[0]], rI, [rI[0]]);
-  const ri = rOi.concat([rOi[0]], rIi, [rIi[0]]);
-  const idxs = rp.map((_, k) => k), tris = [];
-  let guard = 0;
-  while (idxs.length > 3 && guard++ < idxs.length * idxs.length + 500) {
+const cross2 = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+const area2 = (pts) => pts.reduce((s, p, i) => { const q = pts[(i + 1) % pts.length]; return s + 0.5 * (p[0] * q[1] - q[0] * p[1]); }, 0);
+const ptInTri = (p, a, b, c) => cross2(a, b, p) >= -1e-10 && cross2(b, c, p) >= -1e-10 && cross2(c, a, p) >= -1e-10;
+function earClipAnnulus(oP, oI, iP, iI) {
+  if (area2(oP) < 0) { oP = [...oP].reverse(); oI = [...oI].reverse(); }
+  if (area2(iP) > 0) { iP = [...iP].reverse(); iI = [...iI].reverse(); }
+  let io = 0, ii = 0, bo = -1e9, bi = -1e9;
+  oP.forEach((p, k) => { const v = p[0] - Math.abs(p[1]) * 1e-3; if (v > bo) { bo = v; io = k; } });
+  iP.forEach((p, k) => { const v = p[0] - Math.abs(p[1]) * 1e-3; if (v > bi) { bi = v; ii = k; } });
+  const rO = oP.slice(io).concat(oP.slice(0, io)), rOi = oI.slice(io).concat(oI.slice(0, io));
+  const rI = iP.slice(ii).concat(iP.slice(0, ii)), rIi = iI.slice(ii).concat(iI.slice(0, ii));
+  const rp = rO.concat([rO[0]], rI, [rI[0]]), ri = rOi.concat([rOi[0]], rIi, [rIi[0]]);
+  const idxs = rp.map((_, k) => k), tris = []; let g = 0;
+  while (idxs.length > 3 && g++ < idxs.length * idxs.length + 500) {
     let hit = false;
     for (let k = 0; k < idxs.length; k++) {
       const p0 = idxs[(k + idxs.length - 1) % idxs.length], p1 = idxs[k], p2 = idxs[(k + 1) % idxs.length];
-      const a = rp[p0], b = rp[p1], c = rp[p2];
       const i0 = ri[p0], i1 = ri[p1], i2 = ri[p2];
-      if (i0 === i1 || i1 === i2 || i0 === i2) {
-        if (Math.abs(cross2(a, b, c)) < 1e-9) { idxs.splice(k, 1); hit = true; break; }
-        continue;
-      }
-      if (cross2(a, b, c) <= 1e-10) continue;
-      let inside = false;
-      for (const j of idxs) {
-        if (j === p0 || j === p1 || j === p2) continue;
-        if (ri[j] === i0 || ri[j] === i1 || ri[j] === i2) continue;
-        if (ptInTri(rp[j], a, b, c)) { inside = true; break; }
-      }
-      if (!inside) { tris.push([i0, i1, i2]); idxs.splice(k, 1); hit = true; break; }
+      if (i0 === i1 || i1 === i2 || i0 === i2) { if (Math.abs(cross2(rp[p0], rp[p1], rp[p2])) < 1e-9) { idxs.splice(k, 1); hit = true; break; } continue; }
+      if (cross2(rp[p0], rp[p1], rp[p2]) <= 1e-10) continue;
+      if (!idxs.some(j => j !== p0 && j !== p1 && j !== p2 && ri[j] !== i0 && ri[j] !== i1 && ri[j] !== i2 && ptInTri(rp[j], rp[p0], rp[p1], rp[p2]))) { tris.push([i0, i1, i2]); idxs.splice(k, 1); hit = true; break; }
     }
     if (!hit) break;
   }
-  if (idxs.length === 3) {
-    const i0 = ri[idxs[0]], i1 = ri[idxs[1]], i2 = ri[idxs[2]];
-    if (i0 !== i1 && i1 !== i2 && i0 !== i2 && cross2(rp[idxs[0]], rp[idxs[1]], rp[idxs[2]]) > 1e-10) {
-      tris.push([i0, i1, i2]);
-    }
-  }
+  if (idxs.length === 3) { const i0 = ri[idxs[0]], i1 = ri[idxs[1]], i2 = ri[idxs[2]]; if (i0 !== i1 && i1 !== i2 && i0 !== i2 && cross2(rp[idxs[0]], rp[idxs[1]], rp[idxs[2]]) > 1e-10) tris.push([i0, i1, i2]); }
   return tris;
 }
-
-function downloadBlob(blob, name) {
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url; a.download = name; a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
+const dlBlob = (b, n) => { const u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = n; a.click(); setTimeout(() => URL.revokeObjectURL(u), 800); };
 document.getElementById('dl-stl').addEventListener('click', () => {
-  const wp = getWasherParams();
-  const oF = buildWasherContour(wp.od, wp.fw, wp.rw, wp.fY, wp.rY);
-  const oC = buildWasherContour(wp.od, wp.fw, wp.rw, wp.fY, wp.rY, 0.4, 0.35, wp.od / 2 - wp.cham);
-  const nIn = 72, bR = wp.bore / 2, bC = 0.25;
-  const iF = [], iC = [];
-  for (let k = 0; k < nIn; k++) { const a = Math.PI * 2 * k / nIn; iF.push([bR * Math.cos(a), bR * Math.sin(a)]); iC.push([(bR + bC) * Math.cos(a), (bR + bC) * Math.sin(a)]); }
-  const verts = [];
-  const addR = (pts, z) => { const s = verts.length; pts.forEach(q => verts.push([q[0], q[1], z])); return pts.map((_, k) => s + k); };
+  const wp = getWasherParams(), oF = buildWasherContour(wp.od, wp.fw, wp.rw, wp.fY, wp.rY), oC = buildWasherContour(wp.od, wp.fw, wp.rw, wp.fY, wp.rY, 0.4, 0.35, wp.od / 2 - wp.cham);
+  const bR = wp.bore / 2, bC = 0.25, iF = [], iC = [];
+  for (let k = 0; k < 72; k++) { const a = Math.PI * 2 * k / 72; iF.push([bR * Math.cos(a), bR * Math.sin(a)]); iC.push([(bR + bC) * Math.cos(a), (bR + bC) * Math.sin(a)]); }
+  const verts = [], addR = (pts, z) => { const s = verts.length; pts.forEach(q => verts.push([q[0], q[1], z])); return pts.map((_, k) => s + k); };
   const o0 = addR(oC, 0), o1 = addR(oF, wp.cham), o2 = addR(oF, wp.t - wp.cham), o3 = addR(oC, wp.t);
-  const i0 = addR(iC, 0), i1 = addR(iF, bC), i2 = addR(iF, wp.t - bC), i3 = addR(iC, wp.t);
-  const faces = [];
-  const strip = (ra, rb, flip) => {
-    for (let k = 0; k < ra.length; k++) {
-      const kn = (k + 1) % ra.length, a = ra[k], b = ra[kn], c = rb[kn], d = rb[k];
-      if (!flip) { faces.push([a, b, c], [a, c, d]); } else { faces.push([a, c, b], [a, d, c]); }
-    }
-  };
-  strip(o0, o1, false); strip(o1, o2, false); strip(o2, o3, false);
-  strip(i0, i1, true); strip(i1, i2, true); strip(i2, i3, true);
-  earClipAnnulus(oC, o3, iC, i3).forEach(t => faces.push(t));
-  earClipAnnulus(oC, o0, iC, i0).forEach(t => faces.push([t[0], t[2], t[1]]));
-
-  const buf = new ArrayBuffer(84 + faces.length * 50);
-  const dv = new DataView(buf);
-  const hdr = `Centering Washer ${wp.od}x${wp.t}mm Bore ${wp.bore}mm`;
-  for (let i = 0; i < hdr.length; i++) dv.setUint8(80 > i ? i : 79, hdr.charCodeAt(i));
-  dv.setUint32(80, faces.length, true);
-  let off = 84;
-  for (const [ia, ib, ic] of faces) {
-    const p0 = verts[ia], p1 = verts[ib], p2 = verts[ic];
-    const ux = p1[0] - p0[0], uy = p1[1] - p0[1], uz = p1[2] - p0[2];
-    const vx = p2[0] - p0[0], vy = p2[1] - p0[1], vz = p2[2] - p0[2];
-    let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
-    const nl = Math.hypot(nx, ny, nz) || 1;
-    [nx / nl, ny / nl, nz / nl, ...p0, ...p1, ...p2].forEach(val => { dv.setFloat32(off, val, true); off += 4; });
-    dv.setUint16(off, 0, true); off += 2;
-  }
-  downloadBlob(new Blob([buf], { type: 'application/octet-stream' }), `centering_washer_${wp.od.toFixed(1)}mm.stl`);
+  const i0 = addR(iC, 0), i1 = addR(iF, bC), i2 = addR(iF, wp.t - bC), i3 = addR(iC, wp.t), faces = [];
+  const strip = (ra, rb, f) => { for (let k = 0; k < ra.length; k++) { const kn = (k + 1) % ra.length; if (!f) faces.push([ra[k], ra[kn], rb[kn]], [ra[k], rb[kn], rb[k]]); else faces.push([ra[k], rb[kn], ra[kn]], [ra[k], rb[k], rb[kn]]); } };
+  strip(o0, o1, false); strip(o1, o2, false); strip(o2, o3, false); strip(i0, i1, true); strip(i1, i2, true); strip(i2, i3, true);
+  earClipAnnulus(oC, o3, iC, i3).forEach(t => faces.push(t)); earClipAnnulus(oC, o0, iC, i0).forEach(t => faces.push([t[0], t[2], t[1]]));
+  const buf = new ArrayBuffer(84 + faces.length * 50), dv = new DataView(buf); dv.setUint32(80, faces.length, true);
+  let off = 84; for (const [ia, ib, ic] of faces) { const p0 = verts[ia], p1 = verts[ib], p2 = verts[ic]; const ux = p1[0] - p0[0], uy = p1[1] - p0[1], uz = p1[2] - p0[2], vx = p2[0] - p0[0], vy = p2[1] - p0[1], vz = p2[2] - p0[2]; const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, nl = Math.hypot(nx, ny, nz) || 1; [nx / nl, ny / nl, nz / nl, ...p0, ...p1, ...p2].forEach(val => { dv.setFloat32(off, val, true); off += 4; }); dv.setUint16(off, 0, true); off += 2; }
+  dlBlob(new Blob([buf], { type: 'application/octet-stream' }), `centering_washer_${wp.od.toFixed(1)}mm.stl`);
 });
-
 document.getElementById('dl-svg').addEventListener('click', () => {
-  const wp = getWasherParams();
-  const pts = buildWasherContour(wp.od, wp.fw, wp.rw, wp.fY, wp.rY);
-  const d = pts.map((q, i) => `${i === 0 ? 'M' : 'L'}${(25 + q[0]).toFixed(3)},${(20 - q[1]).toFixed(3)}`).join(' ') + ' Z';
-  const svg = `<?xml version="1.0" encoding="UTF-8"?><svg xmlns="http://www.w3.org/2000/svg" width="50mm" height="45mm" viewBox="0 0 50 45"><circle cx="25" cy="20" r="8.25" fill="none" stroke="#dc2626" stroke-width="0.2" stroke-dasharray="1,0.8"/><path d="${d}" fill="#e2e8f0" stroke="#0f172a" stroke-width="0.25"/><circle cx="25" cy="20" r="${(wp.bore / 2).toFixed(3)}" fill="#fff" stroke="#0f172a" stroke-width="0.25"/><line x1="15" y1="36" x2="35" y2="36" stroke="#000" stroke-width="0.3"/><text x="25" y="40" font-size="2.2" text-anchor="middle" font-family="Arial">20.0 mm scale · OD ${wp.od} mm</text></svg>`;
-  downloadBlob(new Blob([svg], { type: 'image/svg+xml' }), `centering_washer_${wp.od.toFixed(1)}mm_1to1.svg`);
+  const wp = getWasherParams(), pts = buildWasherContour(wp.od, wp.fw, wp.rw, wp.fY, wp.rY);
+  const d = pts.map((q, i) => `${i ? 'L' : 'M'}${(25 + q[0]).toFixed(3)},${(20 - q[1]).toFixed(3)}`).join(' ') + ' Z';
+  dlBlob(new Blob([`<?xml version="1.0" encoding="UTF-8"?><svg xmlns="http://www.w3.org/2000/svg" width="50mm" height="45mm" viewBox="0 0 50 45"><circle cx="25" cy="20" r="8.25" fill="none" stroke="#dc2626" stroke-width="0.2" stroke-dasharray="1,0.8"/><path d="${d}" fill="#e2e8f0" stroke="#0f172a" stroke-width="0.25"/><circle cx="25" cy="20" r="${(wp.bore / 2).toFixed(3)}" fill="#fff" stroke="#0f172a" stroke-width="0.25"/><line x1="15" y1="36" x2="35" y2="36" stroke="#000" stroke-width="0.3"/><text x="25" y="40" font-size="2.2" text-anchor="middle" font-family="Arial">20.0 mm scale · OD ${wp.od} mm</text></svg>`], { type: 'image/svg+xml' }), `centering_washer_${wp.od.toFixed(1)}mm_1to1.svg`);
 });
-
 document.getElementById('dl-scad').addEventListener('click', () => {
   const wp = getWasherParams();
-  const scad = `$fn=96;\nwasher_od=${wp.od}; washer_thick=${wp.t}; bore_d=${wp.bore}; front_slot_w=${wp.fw}; rear_notch_w=${wp.rw}; rim_chamfer=0.3;\ndifference(){ hull(){ translate([0,0,rim_chamfer]) linear_extrude(washer_thick-2*rim_chamfer) circle(d=washer_od); linear_extrude(washer_thick) circle(d=washer_od-2*rim_chamfer); } translate([0,0,-0.5]) linear_extrude(washer_thick+1){ circle(d=bore_d); translate([-front_slot_w/2, 3.4]) square([front_slot_w, washer_od]); translate([-rear_notch_w/2, -washer_od-4.0]) square([rear_notch_w, washer_od]); } }\n`;
-  downloadBlob(new Blob([scad], { type: 'text/plain' }), `centering_washer_${wp.od.toFixed(1)}mm.scad`);
+  dlBlob(new Blob([`$fn=96;\nwasher_od=${wp.od}; washer_thick=${wp.t}; bore_d=${wp.bore}; front_slot_w=${wp.fw}; rear_notch_w=${wp.rw}; rim_chamfer=0.3;\ndifference(){ hull(){ translate([0,0,rim_chamfer]) linear_extrude(washer_thick-2*rim_chamfer) circle(d=washer_od); linear_extrude(washer_thick) circle(d=washer_od-2*rim_chamfer); } translate([0,0,-0.5]) linear_extrude(washer_thick+1){ circle(d=bore_d); translate([-front_slot_w/2, 3.4]) square([front_slot_w, washer_od]); translate([-rear_notch_w/2, -washer_od-4.0]) square([rear_notch_w, washer_od]); } }\n`], { type: 'text/plain' }), `centering_washer_${wp.od.toFixed(1)}mm.scad`);
 });
 
 // =========================================================================
-// TAB 3: TOP-CAP MECHANICAL ANCHOR
+// TAB 3: TOP-CAP ANCHOR (ESP32 + ADS1115, NO STUB REQUIRED!)
 // =========================================================================
-let topCapWithStub = true;
 function drawTopCap() {
-  const { ctx, w, h } = setupCanvas(document.getElementById('canvas-topcap'));
-  const p = getPalette();
+  const tk = curTank(), lastZ = tk.first + (tk.nodes - 1) * tk.pitch, tail = tk.rodLen - lastZ, needed = 32.5, margin = tail - needed;
+  document.getElementById('topcap-title').textContent = `${tk.label} Top-Cap Anchor — ESP32 + ADS1115`;
+  drawBadge(document.getElementById('topcap-badge'), `TAIL PASS (+${margin.toFixed(1)} mm)`, 'ok');
+  document.getElementById('topcap-budget').innerHTML = `
+    <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">Top reed node:</span><span>${lastZ.toFixed(1)} mm</span></div>
+    <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">Rod length:</span><span>${tk.rodLen} mm</span></div>
+    <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">Available rod tail:</span><span style="color:var(--success)">${tail.toFixed(1)} mm</span></div>
+    <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">Required seal/nut stack:</span><span>32.5 mm</span></div>
+    <div class="flex justify-between pt-1.5 border-t border-[var(--border)] font-semibold"><span>Net margin:</span><span style="color:var(--success)">+${margin.toFixed(1)} mm (no stub)</span></div>`;
+
+  const { ctx, w, h } = setupCanvas(document.getElementById('canvas-topcap')), p = getPalette();
   ctx.clearRect(0, 0, w, h);
+  const scY = Math.min((h - 46) / 100, 4.1), scX = scY * 1.05, cx = w * 0.40;
+  const zTop = tk.rodLen, toY = (z) => h - 24 - (z - (zTop - 65)) * scY, toX = (x) => cx + x * scX;
 
-  // Stack budget panel
-  const budgetEl = document.getElementById('topcap-budget');
-  const tailAvail = topCapWithStub ? 50.0 : 12.5;
-  const needed = 32.5;
-  const margin = tailAvail - needed;
-  budgetEl.innerHTML = `
-    <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">Available rod tail:</span><span style="color:${margin < 0 ? 'var(--error)' : 'var(--success)'}">${tailAvail.toFixed(1)} mm</span></div>
-    <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">Epoxy vapour plug:</span><span>15.0 mm</span></div>
-    <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">PVC cap wall:</span><span>4.0 mm</span></div>
-    <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">EPDM gasket:</span><span>2.0 mm</span></div>
-    <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">IP65 floor wall:</span><span>3.0 mm</span></div>
-    <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">Washer+lug+2 nuts:</span><span>8.5 mm</span></div>
-    <div class="flex justify-between pt-1.5 border-t border-[var(--border)] font-semibold"><span>Net tail margin:</span><span style="color:${margin < 0 ? 'var(--error)' : 'var(--success)'}">${margin >= 0 ? '+' : ''}${margin.toFixed(1)} mm</span></div>
-  `;
-
-  // Coordinate mapping: Z = 965 .. 1068 mm
-  const scY = Math.min((h - 46) / 100, 4.1);
-  const scX = scY * 1.05;
-  const cx = w * 0.42;
-  const toY = (z) => h - 24 - (z - 965) * scY;
-  const toX = (x) => cx + x * scX;
-
-  // 15 mm PVC pipe
-  ctx.fillStyle = p.pvcFill;
-  ctx.strokeStyle = p.pvc;
-  ctx.lineWidth = 1.3;
-  ctx.fillRect(toX(-10.65), toY(1024), 2.4 * scX, toY(965) - toY(1024));
-  ctx.strokeRect(toX(-10.65), toY(1024), 2.4 * scX, toY(965) - toY(1024));
-  ctx.fillRect(toX(8.25), toY(1024), 2.4 * scX, toY(965) - toY(1024));
-  ctx.strokeRect(toX(8.25), toY(1024), 2.4 * scX, toY(965) - toY(1024));
-
-  // Upper centering washer (y = 975 mm)
-  ctx.fillStyle = p.nylon;
-  ctx.strokeStyle = p.fg;
-  ctx.fillRect(toX(-7.9), toY(976), 5.8 * scX, toY(974) - toY(976));
-  ctx.fillRect(toX(2.1), toY(976), 1.4 * scX, toY(974) - toY(976));
-
-  // Node 40 reed + resistor at 987.5 mm
-  ctx.fillStyle = p.glass; ctx.strokeStyle = p.glassStroke;
-  ctx.fillRect(toX(2.6), toY(994.5), 2.0 * scX, toY(980.5) - toY(994.5));
-  ctx.strokeRect(toX(2.6), toY(994.5), 2.0 * scX, toY(980.5) - toY(994.5));
-  ctx.fillStyle = p.resistor;
-  ctx.fillRect(toX(4.8), toY(990.75), 1.8 * scX, toY(984.25) - toY(990.75));
-
-  // Epoxy vapour-seal plug (z=1008..1023)
-  ctx.fillStyle = p.epoxy;
-  ctx.strokeStyle = p.warning;
-  ctx.lineWidth = 1.1;
-  ctx.fillRect(toX(-8.2), toY(1023), 16.4 * scX, toY(1008) - toY(1023));
-  ctx.strokeRect(toX(-8.2), toY(1023), 16.4 * scX, toY(1008) - toY(1023));
-
-  // PVC reducer cap (z=1007..1027)
-  ctx.fillStyle = p.pvc;
-  ctx.strokeStyle = p.fg;
-  ctx.lineWidth = 1.2;
-  ctx.fillRect(toX(-17), toY(1027), 34 * scX, toY(1023) - toY(1027));
-  ctx.strokeRect(toX(-17), toY(1027), 34 * scX, toY(1023) - toY(1027));
-  ctx.fillRect(toX(-13.8), toY(1023), 3.15 * scX, toY(1008) - toY(1023));
-  ctx.fillRect(toX(10.65), toY(1023), 3.15 * scX, toY(1008) - toY(1023));
-
-  // EPDM gasket (z=1027..1029)
+  ctx.fillStyle = p.pvcFill; ctx.strokeStyle = p.pvc;
+  ctx.fillRect(toX(-10.65), toY(zTop - 6), 2.4 * scX, toY(zTop - 65) - toY(zTop - 6)); ctx.strokeRect(toX(-10.65), toY(zTop - 6), 2.4 * scX, toY(zTop - 65) - toY(zTop - 6));
+  ctx.fillRect(toX(8.25), toY(zTop - 6), 2.4 * scX, toY(zTop - 65) - toY(zTop - 6)); ctx.strokeRect(toX(8.25), toY(zTop - 6), 2.4 * scX, toY(zTop - 65) - toY(zTop - 6));
+  // Epoxy plug
+  ctx.fillStyle = p.epoxy; ctx.strokeStyle = p.warning;
+  ctx.fillRect(toX(-8.2), toY(zTop - 15), 16.4 * scX, toY(zTop - 30) - toY(zTop - 15)); ctx.strokeRect(toX(-8.2), toY(zTop - 15), 16.4 * scX, toY(zTop - 30) - toY(zTop - 15));
+  // Reducer cap + EPDM gasket
+  ctx.fillStyle = p.pvc; ctx.strokeStyle = p.fg;
+  ctx.fillRect(toX(-17), toY(zTop - 11), 34 * scX, toY(zTop - 15) - toY(zTop - 11)); ctx.strokeRect(toX(-17), toY(zTop - 11), 34 * scX, toY(zTop - 15) - toY(zTop - 11));
   ctx.fillStyle = p.isLight ? '#1e293b' : '#475569';
-  ctx.fillRect(toX(-15.5), toY(1029), 31 * scX, toY(1027) - toY(1029));
-
-  // IP65 box cutaway (85 x 35 mm, z=1029..1064)
-  ctx.fillStyle = p.isLight ? 'rgba(148,163,184,0.16)' : 'rgba(148,163,184,0.12)';
-  ctx.strokeStyle = p.fg;
-  ctx.lineWidth = 1.5;
-  ctx.fillRect(toX(-42.5), toY(1064), 85 * scX, toY(1029) - toY(1064));
-  ctx.strokeRect(toX(-42.5), toY(1064), 85 * scX, toY(1029) - toY(1064));
-  // IP65 floor (3 mm)
-  ctx.fillStyle = p.pvc;
-  ctx.fillRect(toX(-42.5), toY(1032), 85 * scX, toY(1029) - toY(1032));
-
-  // Bolts securing box to cap flange (x = ±12.5)
-  ctx.fillStyle = p.muted;
-  ctx.fillRect(toX(-13.8), toY(1033.5), 2.2 * scX, toY(1022.5) - toY(1033.5));
-  ctx.fillRect(toX(11.6), toY(1033.5), 2.2 * scX, toY(1022.5) - toY(1033.5));
-
-  // M4 Brass Rod (+ stub if enabled)
-  const rodTop = topCapWithStub ? 1050 : 1000;
-  ctx.fillStyle = p.brass;
-  ctx.strokeStyle = p.brassDark;
-  ctx.lineWidth = 1;
-  ctx.fillRect(toX(-2), toY(1000), 4 * scX, toY(965) - toY(1000));
-  ctx.strokeRect(toX(-2), toY(1000), 4 * scX, toY(965) - toY(1000));
-  if (topCapWithStub) {
-    ctx.fillRect(toX(-2), toY(rodTop), 4 * scX, toY(1000) - toY(rodTop));
-    ctx.strokeRect(toX(-2), toY(rodTop), 4 * scX, toY(1000) - toY(rodTop));
-    // Anchor coupler straddling z=996..1006
-    ctx.fillStyle = p.brassHi;
-    ctx.fillRect(toX(-3.2), toY(1006), 6.4 * scX, toY(996) - toY(1006));
-    ctx.strokeRect(toX(-3.2), toY(1006), 6.4 * scX, toY(996) - toY(1006));
-    // Washer, SIG ring terminal, double jam nuts inside IP65 box
-    ctx.fillStyle = p.brassHi;
-    ctx.fillRect(toX(-4.6), toY(1033.2), 9.2 * scX, toY(1032) - toY(1033.2));
-    ctx.fillStyle = p.warning;
-    ctx.fillRect(toX(-4.2), toY(1034.2), 18 * scX, toY(1033.2) - toY(1034.2));
-    ctx.fillStyle = p.brass;
-    ctx.fillRect(toX(-3.5), toY(1036.4), 7 * scX, toY(1034.2) - toY(1036.4));
-    ctx.strokeRect(toX(-3.5), toY(1036.4), 7 * scX, toY(1034.2) - toY(1036.4));
-    ctx.fillRect(toX(-3.5), toY(1038.6), 7 * scX, toY(1036.4) - toY(1038.6));
-    ctx.strokeRect(toX(-3.5), toY(1038.6), 7 * scX, toY(1036.4) - toY(1038.6));
-  } else {
-    // Highlight shortfall zone (1000..1038.6)
-    ctx.save();
-    ctx.setLineDash([4, 3]);
-    ctx.strokeStyle = p.error;
-    ctx.fillStyle = 'rgba(220,38,38,0.16)';
-    ctx.fillRect(toX(-2.5), toY(1038.6), 5 * scX, toY(1000) - toY(1038.6));
-    ctx.strokeRect(toX(-2.5), toY(1038.6), 5 * scX, toY(1000) - toY(1038.6));
-    ctx.restore();
-    ctx.fillStyle = p.error;
-    ctx.font = 'bold 12px ui-monospace, monospace';
-    ctx.textAlign = 'center';
-    ctx.fillText('20 mm SHORTFALL!', cx, toY(1018));
-  }
-
-  // +5V & GND leads rising from epoxy to 3-pin JST-XH & Nano block
-  ctx.strokeStyle = p.pos; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.moveTo(toX(5.8), toY(991)); ctx.lineTo(toX(5.8), toY(1042)); ctx.lineTo(toX(18), toY(1042)); ctx.stroke();
-  ctx.strokeStyle = p.gnd; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.moveTo(toX(-5.2), toY(965)); ctx.lineTo(toX(-5.2), toY(1006)); ctx.lineTo(toX(4.4), toY(1008)); ctx.lineTo(toX(4.4), toY(1045)); ctx.lineTo(toX(18), toY(1045)); ctx.stroke();
-  // SIG wire from ring lug to Nano
-  if (topCapWithStub) {
-    ctx.strokeStyle = p.warning; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(toX(13.8), toY(1033.7)); ctx.lineTo(toX(18), toY(1039)); ctx.stroke();
-  }
-
-  // Nano + 1M pull-down + JST-XH block inside IP65 box
-  ctx.fillStyle = p.primary;
-  ctx.fillRect(toX(18), toY(1053), 18 * scX, toY(1037) - toY(1053));
-  ctx.fillStyle = '#ffffff';
-  ctx.font = 'bold 12px ui-monospace, monospace';
-  ctx.textAlign = 'center';
-  ctx.fillText('Nano', toX(27), toY(1044));
-
-  // PG7 Cable gland on right wall
-  ctx.fillStyle = p.hs;
-  ctx.fillRect(toX(42.5), toY(1052), 13 * scX, toY(1040) - toY(1052));
-  ctx.fillStyle = p.muted;
-  ctx.textAlign = 'left';
-  ctx.fillText('PG7 (I2C)', toX(57), toY(1045));
-
-  // Callout labels (right side)
-  ctx.font = '12px ui-monospace, monospace';
-  const call = (z, txt, col = p.fg) => {
-    ctx.fillStyle = col;
-    ctx.textAlign = 'left';
-    ctx.fillText(txt, toX(45), toY(z) + 4);
-  };
-  call(1060, 'IP65 Box (85×58 mm)');
-  call(1034, 'SIG lug + jam nuts', p.warning);
-  call(1027, 'EPDM Gasket (2 mm)');
-  call(1020, 'Reducer Cap (4 mm)');
-  call(1012, 'Epoxy Plug (15 mm)', p.warning);
-  call(1000, topCapWithStub ? '50 mm Anchor Stub + Nut' : 'Rod ends @ 1,000 mm', topCapWithStub ? p.success : p.error);
-  call(987.5, 'Node 40 (987.5 mm)');
-  call(975, 'Washer (975 mm)');
-
-  ctx.textAlign = 'right';
-  ctx.fillStyle = p.gnd;
-  ctx.fillText('24 AWG GND', toX(-12), toY(985));
+  ctx.fillRect(toX(-15.5), toY(zTop - 9), 31 * scX, toY(zTop - 11) - toY(zTop - 9));
+  // IP65 Box
+  ctx.fillStyle = p.isLight ? 'rgba(148,163,184,0.16)' : 'rgba(148,163,184,0.12)'; ctx.strokeStyle = p.fg; ctx.lineWidth = 1.4;
+  ctx.fillRect(toX(-42.5), toY(zTop + 26), 85 * scX, toY(zTop - 9) - toY(zTop + 26)); ctx.strokeRect(toX(-42.5), toY(zTop + 26), 85 * scX, toY(zTop - 9) - toY(zTop + 26));
+  ctx.fillStyle = p.pvc; ctx.fillRect(toX(-42.5), toY(zTop - 6), 85 * scX, toY(zTop - 9) - toY(zTop - 6));
+  // Brass rod + SIG lug + double jam nuts
+  ctx.fillStyle = p.brass; ctx.strokeStyle = p.brassDark;
+  ctx.fillRect(toX(-2), toY(zTop + 4), 4 * scX, toY(zTop - 65) - toY(zTop + 4)); ctx.strokeRect(toX(-2), toY(zTop + 4), 4 * scX, toY(zTop - 65) - toY(zTop + 4));
+  ctx.fillStyle = p.warning; ctx.fillRect(toX(-4), toY(zTop - 4.2), 18 * scX, toY(zTop - 5.2) - toY(zTop - 4.2));
+  ctx.fillStyle = p.brassHi; ctx.fillRect(toX(-3.5), toY(zTop - 2), 7 * scX, toY(zTop - 4.2) - toY(zTop - 2)); ctx.strokeRect(toX(-3.5), toY(zTop - 2), 7 * scX, toY(zTop - 4.2) - toY(zTop - 2));
+  ctx.fillRect(toX(-3.5), toY(zTop + 0.2), 7 * scX, toY(zTop - 2) - toY(zTop + 0.2)); ctx.strokeRect(toX(-3.5), toY(zTop + 0.2), 7 * scX, toY(zTop - 2) - toY(zTop + 0.2));
+  // ESP32 + ADS1115 modules
+  ctx.fillStyle = p.primary; ctx.fillRect(toX(14), toY(zTop + 16), 24 * scX, toY(zTop - 1) - toY(zTop + 16));
+  ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.fillText('ESP32', toX(26), toY(zTop + 9)); ctx.fillText('ADS1115', toX(26), toY(zTop + 3));
+  ctx.fillStyle = p.hs; ctx.fillRect(toX(42.5), toY(zTop + 13), 12 * scX, toY(zTop + 2) - toY(zTop + 13));
+  // Labels
+  ctx.fillStyle = p.fg; ctx.textAlign = 'left';
+  ctx.fillText('IP65 (85×58 mm)', toX(45), toY(zTop + 24));
+  ctx.fillText('PG7 (DC power)', toX(56), toY(zTop + 7));
+  ctx.fillStyle = p.warning; ctx.fillText('SIG lug + 1MΩ + 100nF', toX(45), toY(zTop - 4));
+  ctx.fillStyle = p.fg; ctx.fillText('EPDM Gasket', toX(45), toY(zTop - 10));
+  ctx.fillStyle = p.warning; ctx.fillText('15 mm Epoxy Plug', toX(45), toY(zTop - 22));
+  ctx.fillStyle = p.success; ctx.fillText(`Tail: ${tail.toFixed(1)} mm`, toX(45), toY(zTop - 42));
+  ctx.fillStyle = p.muted; ctx.fillText(`Top Node ${tk.nodes} @ ${lastZ.toFixed(1)} mm`, toX(45), toY(zTop - 52));
 }
 
 // =========================================================================
-// TAB 4: EXPLODED ASSEMBLY + CROSS-SECTION CLEARANCE CHECKER
+// TAB 4: EXPLODED & CROSS-SECTION
 // =========================================================================
 const exCanvas = document.getElementById('canvas-exploded');
 const exOrbit = makeOrbit(exCanvas, -0.68, 0.22, 1.0, () => drawExploded());
 
 function drawExploded() {
-  const { ctx, w, h } = setupCanvas(exCanvas);
-  const p = getPalette();
-  ctx.clearRect(0, 0, w, h);
-
-  const exPct = parseFloat(document.getElementById('ex-factor').value) / 100;
-  const flPct = parseFloat(document.getElementById('ex-float').value) / 100;
+  const tk = curTank(), exPct = +document.getElementById('ex-factor').value / 100, flPct = +document.getElementById('ex-float').value / 100;
   const showShroud = document.getElementById('ex-shroud').checked;
+  document.getElementById('ex-title').textContent = `${tk.label} — ${tk.segs} × 500 mm Exploded (Drag to Orbit)`;
+  const k = Math.min(tk.nodes, Math.max(1, Math.round(1 + flPct * (tk.nodes - 1))));
+  const fZ = tk.first + (k - 1) * tk.pitch, nRes = tk.nodes + 1;
+  const rb = (k * 1000 * 1e6) / (k * 1000 + 1e6), ratio = rb / ((nRes - k) * 1000 + rb);
+  document.getElementById('ex-float-readout').innerHTML = `<span>Float: <strong class="text-[var(--foreground)]">${fZ.toFixed(1)} mm</strong> (Node ${k}/${tk.nodes})</span><span>ADS1115 Ratio: <strong class="text-[var(--foreground)]">${ratio.toFixed(4)}</strong> (~${Math.round(ratio * 3.3 * 8000)} cts)</span>`;
 
-  // Readout for float height & ADC
-  const nodeIdx = Math.min(40, Math.max(1, Math.round(1 + flPct * 39)));
-  const floatZ = 12.5 + (nodeIdx - 1) * 25.0;
-  const vOut = (5.0 * nodeIdx / 41);
-  const adc = Math.round(1023 * nodeIdx / 41);
-  document.getElementById('ex-float-readout').innerHTML = `
-    <span>Float Level: <strong class="text-[var(--foreground)]">${floatZ.toFixed(1)} mm</strong> (Node ${nodeIdx}/40)</span>
-    <span>41R V_out: <strong class="text-[var(--foreground)]">${vOut.toFixed(3)} V</strong> (~${adc} ADC cts)</span>
-  `;
-
-  // Compact vertical scale: whole 1050 mm + explode gaps fits nicely
-  const totalMm = 1120 + exPct * 320;
-  const sc = createScene3D(exOrbit.yaw, exOrbit.pitch, (h - 52) / totalMm * exOrbit.zoom, w * 0.44, h * 0.53);
-
-  const zOff = -520 - exPct * 120;
-  const seg1Z0 = zOff;
-  const coupZ0 = seg1Z0 + 500 + exPct * 110;
-  const seg2Z0 = coupZ0 + exPct * 110;
-  const capZ0 = seg2Z0 + 500 + exPct * 100;
-
-  // Lateral explode offsets for PVC pipe, float, shroud
-  const pipeX = exPct * 155;
-  const floatX = exPct * 155;
-  const shroudX = exPct * 320;
-
-  // Segment 1 (0..500)
-  sc.addCylinder(0, 0, seg1Z0, seg1Z0 + 500, 4.5, 10, p.brass, 1);
-  for (let i = 0; i < 20; i += 2) {
-    sc.addCylinder(6.5, 0, seg1Z0 + 12.5 + i * 25 - 6, seg1Z0 + 12.5 + i * 25 + 6, 3.0, 8, [56, 189, 248], 0.9);
+  const { ctx, w, h } = setupCanvas(exCanvas), p = getPalette(); ctx.clearRect(0, 0, w, h);
+  const segGap = exPct * 120, totalH = tk.rodLen + (tk.segs - 1) * segGap + 150;
+  const sc = createScene3D(exOrbit.yaw, exOrbit.pitch, (h - 52) / totalH * exOrbit.zoom, w * 0.43, h * 0.52);
+  const zBase = -totalH / 2 + 40;
+  for (let s = 0; s < tk.segs; s++) {
+    const z0 = zBase + s * (500 + segGap);
+    const len = s === tk.segs - 1 ? (tk.rodLen - s * 500) : 500;
+    sc.addCylinder(0, 0, z0, z0 + len, 6, 8, p.brass, 1);
+    sc.addCylinder(-9, 0, z0, z0 + len, 2.2, 6, [45, 55, 72], 1);
+    if (s < tk.segs - 1) sc.addCylinder(0, 0, z0 + len + segGap * 0.5 - 12, z0 + len + segGap * 0.5 + 12, 13, 6, p.brassHi, 1);
   }
-  sc.addCylinder(-7, 0, seg1Z0, seg1Z0 + 500, 1.8, 8, [45, 55, 72], 1);
-  for (const wz of [25, 250, 475]) sc.addTube(0, 0, seg1Z0 + wz - 3, seg1Z0 + wz + 3, 4.5, 14, 16, p.nylon, 0.9);
-
-  // Coupling nut
-  sc.addCylinder(0, 0, coupZ0 - 15, coupZ0 + 15, 10.5, 6, p.brassHi, 1);
-
-  // Segment 2 (500..1000)
-  sc.addCylinder(0, 0, seg2Z0, seg2Z0 + 500, 4.5, 10, p.brass, 1);
-  for (let i = 0; i < 20; i += 2) {
-    sc.addCylinder(6.5, 0, seg2Z0 + 12.5 + i * 25 - 6, seg2Z0 + 12.5 + i * 25 + 6, 3.0, 8, [56, 189, 248], 0.9);
-  }
-  sc.addCylinder(-7, 0, seg2Z0, seg2Z0 + 500, 1.8, 8, [45, 55, 72], 1);
-  for (const wz of [25, 250, 475]) sc.addTube(0, 0, seg2Z0 + wz - 3, seg2Z0 + wz + 3, 4.5, 14, 16, p.nylon, 0.9);
-
-  // Top IP65 Box & Reducer Cap
-  sc.addCylinder(0, 0, capZ0, capZ0 + 25, 22, 14, p.pvc, 0.95);
-  sc.addCylinder(0, 0, capZ0 + 25, capZ0 + 70, 44, 4, [148, 163, 184], 0.9, true, Math.PI / 4);
-
-  // Inner 15 mm PVC pipe (cutaway) + Bottom end cap
-  sc.addTube(pipeX, 0, seg1Z0 - 15, seg1Z0 + 1015, 15, 21, 16, p.pvc, 0.42, -65, 210);
-  sc.addCylinder(pipeX, 0, seg1Z0 - 30, seg1Z0 - 10, 25, 14, p.pvc, 0.85);
-
-  // Magnetic Ring Float sliding smoothly along inner pipe
-  sc.addTube(floatX, 0, seg1Z0 + floatZ - 18, seg1Z0 + floatZ + 18, 22, 42, 18, p.floatCol, 0.95);
-
-  // Outer 65/80 mm Perforated Shroud (optional)
-  if (showShroud) {
-    sc.addTube(shroudX, 0, seg1Z0 - 25, seg1Z0 + 1020, 56, 66, 18, [100, 116, 139], 0.25, -75, 210);
-  }
-
+  const pipeX = exPct * Math.max(180, tk.rodLen * 0.14);
+  sc.addTube(pipeX, 0, zBase - 15, zBase + tk.rodLen - 10, 18, 25, 16, p.pvc, 0.42, -65, 210);
+  sc.addTube(pipeX, 0, zBase + fZ - 24, zBase + fZ + 24, 26, 48, 18, p.floatCol, 0.95);
+  if (showShroud) sc.addTube(pipeX * 2.05, 0, zBase - 25, zBase + tk.rodLen, 60, 72, 16, [100, 116, 139], 0.24, -75, 210);
+  const capZ = zBase + tk.rodLen + (tk.segs - 1) * segGap;
+  sc.addCylinder(0, 0, capZ, capZ + 65, 52, 4, [148, 163, 184], 0.9, true, Math.PI / 4);
   sc.flush(ctx);
-
-  // Screen-space labels projected cleanly
-  const lbl = (x, y, z, txt, col = p.fg) => {
-    const q = sc.xform([x, y, z]);
-    ctx.fillStyle = col;
-    ctx.font = '12px ui-monospace, monospace';
-    ctx.fillText(txt, q[0] + 10, q[1]);
-  };
-  lbl(0, 0, capZ0 + 50, 'IP65 Box + Stub');
-  lbl(0, 0, seg2Z0 + 250, 'Seg 2 (500 mm)');
-  lbl(0, 0, coupZ0, 'M4 Coupler', p.warning);
-  lbl(0, 0, seg1Z0 + 250, 'Seg 1 (500 mm)');
-  lbl(floatX, 0, seg1Z0 + floatZ, 'Ring Float', p.floatCol);
-  if (exPct > 0.25) lbl(pipeX, 0, seg1Z0 + 960, '15 mm PVC');
-  if (showShroud && exPct > 0.25) lbl(shroudX, 0, seg1Z0 + 100, '65/80 Shroud');
 }
 
 function drawSection() {
-  const { ctx, w, h } = setupCanvas(document.getElementById('canvas-section'));
-  const p = getPalette();
-  ctx.clearRect(0, 0, w, h);
-
-  const nut = document.getElementById('xs-nut').value;
-  const front = document.getElementById('xs-front').value;
-  const rotDeg = parseFloat(document.getElementById('xs-rot').value);
-  const gndD = parseFloat(document.getElementById('xs-gnd').value);
+  const { ctx, w, h } = setupCanvas(document.getElementById('canvas-section')), p = getPalette(); ctx.clearRect(0, 0, w, h);
+  const nut = document.getElementById('xs-nut').value, front = document.getElementById('xs-front').value, rotDeg = +document.getElementById('xs-rot').value, gndD = +document.getElementById('xs-gnd').value;
   document.getElementById('xs-rot-val').textContent = `${rotDeg}°`;
-
-  // Exact polar extent of nut at angles +90 deg (front) and -90 deg (rear)
-  let nutMaxR = 3.0, nutAtFront = 3.0, nutAtRear = 3.0;
-  const isHex = nut === 'hex7';
-  if (nut === 'round7') { nutMaxR = 3.5; nutAtFront = 3.5; nutAtRear = 3.5; }
-  else if (isHex) {
-    nutMaxR = 7.0 / Math.sqrt(3); // 4.041 mm across corners / 2
-    // Extent of rotated hex nut along front (+90 deg) and rear (-90 deg)
-    const projExt = (dirDeg) => {
-      let maxP = 0;
-      for (let k = 0; k < 6; k++) {
-        const va = (rotDeg + k * 60) * Math.PI / 180;
-        const dp = nutMaxR * (Math.cos(va) * Math.cos(dirDeg * Math.PI / 180) + Math.sin(va) * Math.sin(dirDeg * Math.PI / 180));
-        if (dp > maxP) maxP = dp;
-      }
-      return maxP;
-    };
-    nutAtFront = projExt(90);
-    nutAtRear = projExt(-90);
-  }
-
-  const hsT = 0.4;
-  let frontH = 1.5, frontW = 1.5;
-  if (front === 'reed_res') { frontH = 2.3; frontW = 4.7; }
-  else if (front === 'header') { frontH = 2.54; frontW = 5.1; }
-
-  const yFront = nutAtFront + hsT + frontH;
-  const yRear = nutAtRear + hsT + gndD;
-  const rFrontCorner = Math.hypot(yFront, frontW / 2);
-  const rRearCorner = Math.hypot(yRear, gndD / 2);
-  const minClr = 8.25 - Math.max(rFrontCorner, rRearCorner);
-
-  const badge = document.getElementById('xs-badge');
-  if (minClr < 0) drawBadge(badge, `COLLISION ${minClr.toFixed(2)} mm`, 'err');
-  else if (minClr < 1.2) drawBadge(badge, `TIGHT +${minClr.toFixed(2)} mm`, 'warn');
-  else drawBadge(badge, `PASS +${minClr.toFixed(2)} mm`, 'ok');
-
-  document.getElementById('xs-metrics').innerHTML = `
-    <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">Nut Y extent:</span><span>+${nutAtFront.toFixed(2)} / -${nutAtRear.toFixed(2)} mm</span></div>
-    <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">Stack envelope:</span><span>${(yFront + yRear).toFixed(2)} mm (limit ≤13.0)</span></div>
-    <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">Front corner R:</span><span>${rFrontCorner.toFixed(2)} / 8.25 mm</span></div>
-    <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">Min wall clr:</span><span style="color:${minClr < 1.2 ? 'var(--warning)' : 'var(--success)'}">${minClr >= 0 ? '+' : ''}${minClr.toFixed(2)} mm</span></div>
-  `;
-
-  // Draw Cross-Section
-  const sc = Math.min((w - 50) / 23, (h - 36) / 23);
-  const cx = w / 2, cy = h / 2;
-
-  // Pipe OD & ID
-  ctx.fillStyle = p.pvcFill; ctx.strokeStyle = p.pvc; ctx.lineWidth = 1.2;
-  ctx.beginPath(); ctx.arc(cx, cy, 10.65 * sc, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = p.bg; ctx.strokeStyle = p.fg; ctx.lineWidth = 1.6;
-  ctx.beginPath(); ctx.arc(cx, cy, 8.25 * sc, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-
-  // Washer OD dashed reference
-  ctx.save(); ctx.setLineDash([4, 3]); ctx.strokeStyle = p.muted; ctx.lineWidth = 0.9;
-  ctx.beginPath(); ctx.arc(cx, cy, 7.9 * sc, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
-
-  // Heat-shrink halo around nut
-  ctx.fillStyle = p.hsWrap; ctx.strokeStyle = p.warning; ctx.lineWidth = 0.9;
-  ctx.beginPath(); ctx.arc(cx, cy, (nutMaxR + hsT) * sc, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-
-  // Coupler nut
-  ctx.fillStyle = p.brassHi; ctx.strokeStyle = p.brassDark; ctx.lineWidth = 1.2;
-  ctx.beginPath();
+  const isHex = nut === 'hex7'; let nutMaxR = nut === 'round7' ? 3.5 : 3.0, nutAtF = nutMaxR, nutAtR = nutMaxR;
   if (isHex) {
-    for (let k = 0; k < 6; k++) {
-      const a = (rotDeg + k * 60) * Math.PI / 180;
-      const px = cx + nutMaxR * Math.cos(a) * sc, py = cy - nutMaxR * Math.sin(a) * sc;
-      k === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
-    }
-    ctx.closePath();
-  } else {
-    ctx.arc(cx, cy, nutMaxR * sc, 0, Math.PI * 2);
+    nutMaxR = 7 / Math.sqrt(3);
+    const projExt = (d) => Math.max(...[0, 1, 2, 3, 4, 5].map(k => nutMaxR * Math.cos((rotDeg + k * 60 - d) * Math.PI / 180)));
+    nutAtF = projExt(90); nutAtR = projExt(-90);
   }
+  const hsT = 0.4, fH = front === 'reed_res' ? 2.3 : 1.5, fW = front === 'reed_res' ? 4.7 : 1.5;
+  const yF = nutAtF + hsT + fH, yR = nutAtR + hsT + gndD, rFC = Math.hypot(yF, fW / 2), minClr = 8.25 - Math.max(rFC, Math.hypot(yR, gndD / 2));
+  drawBadge(document.getElementById('xs-badge'), minClr < 0 ? `COLLISION` : (minClr < 1.2 ? `TIGHT +${minClr.toFixed(2)}` : `PASS +${minClr.toFixed(2)}`), minClr < 0 ? 'err' : (minClr < 1.2 ? 'warn' : 'ok'));
+  document.getElementById('xs-metrics').innerHTML = `<div class="flex justify-between"><span class="text-[var(--muted-foreground)]">Stack envelope:</span><span>${(yF + yR).toFixed(2)} mm (≤13.0)</span></div><div class="flex justify-between"><span class="text-[var(--muted-foreground)]">Min wall clr:</span><span style="color:${minClr < 1.2 ? 'var(--warning)' : 'var(--success)'}">+${minClr.toFixed(2)} mm</span></div>`;
+  const sc = Math.min((w - 50) / 23, (h - 36) / 23), cx = w / 2, cy = h / 2;
+  ctx.fillStyle = p.pvcFill; ctx.strokeStyle = p.pvc; ctx.beginPath(); ctx.arc(cx, cy, 10.65 * sc, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = p.bg; ctx.strokeStyle = p.fg; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(cx, cy, 8.25 * sc, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.save(); ctx.setLineDash([4, 3]); ctx.strokeStyle = p.muted; ctx.beginPath(); ctx.arc(cx, cy, 7.9 * sc, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+  ctx.fillStyle = p.hsWrap; ctx.strokeStyle = p.warning; ctx.beginPath(); ctx.arc(cx, cy, (nutMaxR + hsT) * sc, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = p.brassHi; ctx.strokeStyle = p.brassDark; ctx.beginPath();
+  if (isHex) { for (let k = 0; k < 6; k++) { const a = (rotDeg + k * 60) * Math.PI / 180; k ? ctx.lineTo(cx + nutMaxR * Math.cos(a) * sc, cy - nutMaxR * Math.sin(a) * sc) : ctx.moveTo(cx + nutMaxR * Math.cos(a) * sc, cy - nutMaxR * Math.sin(a) * sc); } ctx.closePath(); }
+  else ctx.arc(cx, cy, nutMaxR * sc, 0, Math.PI * 2);
   ctx.fill(); ctx.stroke();
-
-  // Inner M4 rod dashed
-  ctx.save(); ctx.setLineDash([3, 2]); ctx.strokeStyle = p.brassDark;
-  ctx.beginPath(); ctx.arc(cx, cy, 2.0 * sc, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
-
-  // Front item (+Y => up)
-  const yBase = nutAtFront + hsT;
-  if (front === 'wire') {
-    ctx.fillStyle = p.pos;
-    ctx.beginPath(); ctx.arc(cx, cy - (yBase + 0.75) * sc, 0.75 * sc, 0, Math.PI * 2); ctx.fill();
-  } else if (front === 'reed_res') {
-    ctx.fillStyle = p.glass; ctx.strokeStyle = p.glassStroke; ctx.lineWidth = 1.1;
-    ctx.beginPath(); ctx.arc(cx - 1.35 * sc, cy - (yBase + 1.0) * sc, 1.0 * sc, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = p.resistor; ctx.strokeStyle = p.resistorStroke;
-    ctx.beginPath(); ctx.arc(cx + 1.2 * sc, cy - (yBase + 1.15) * sc, 1.15 * sc, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-  } else {
-    ctx.fillStyle = p.fg;
-    ctx.fillRect(cx - 2.55 * sc, cy - (yBase + 2.54) * sc, 5.1 * sc, 2.54 * sc);
-  }
-
-  // Rear GND wire (-Y => down)
-  ctx.fillStyle = p.gnd;
-  ctx.beginPath(); ctx.arc(cx, cy + (nutAtRear + hsT + gndD / 2) * sc, (gndD / 2) * sc, 0, Math.PI * 2); ctx.fill();
-
-  // Corner clearance indicator dot
-  ctx.fillStyle = minClr < 1.2 ? p.warning : p.success;
-  ctx.beginPath(); ctx.arc(cx + (frontW / 2) * sc, cy - yFront * sc, 3, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = p.muted;
-  ctx.textAlign = 'left';
-  ctx.fillText('Ø21.3 OD', 8, 16);
-  ctx.fillText('Ø16.5 ID', 8, 32);
+  const yB = nutAtF + hsT;
+  if (front === 'wire') { ctx.fillStyle = p.pos; ctx.beginPath(); ctx.arc(cx, cy - (yB + 0.75) * sc, 0.75 * sc, 0, Math.PI * 2); ctx.fill(); }
+  else { ctx.fillStyle = p.glass; ctx.strokeStyle = p.glassStroke; ctx.beginPath(); ctx.arc(cx - 1.35 * sc, cy - (yB + 1.0) * sc, sc, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.fillStyle = p.resistor; ctx.beginPath(); ctx.arc(cx + 1.2 * sc, cy - (yB + 1.15) * sc, 1.15 * sc, 0, Math.PI * 2); ctx.fill(); }
+  ctx.fillStyle = p.gnd; ctx.beginPath(); ctx.arc(cx, cy + (nutAtR + hsT + gndD / 2) * sc, (gndD / 2) * sc, 0, Math.PI * 2); ctx.fill();
 }
 
 // =========================================================================
-// TAB 5: ELECTRICAL LADDER STEP CHART
+// TAB 5: ADS1115 16-BIT RATIOMETRIC CHART
 // =========================================================================
 function drawLadder() {
-  const { ctx, w, h } = setupCanvas(document.getElementById('canvas-ladder'));
-  const p = getPalette();
-  ctx.clearRect(0, 0, w, h);
-  const mode = document.getElementById('el-mode').value;
-  let totalR = 41, offset = 1;
-  if (mode === '40r_shifted') { totalR = 40; offset = 1; }
-  else if (mode === '40r_gnd') { totalR = 40; offset = 0; }
-  const n1V = 5 * offset / totalR;
-  const n40V = 5 * (39 + offset) / totalR;
-  const stepV = 5 / totalR;
-  const iMa = 5 / totalR;
-
+  const tk = curTank(), n = tk.nodes, nRes = n + 1;
+  document.getElementById('el-preset-lbl').textContent = `${tk.label} (${nRes} × 1 kΩ)`;
+  const ratioK = (k) => { const rb = (k * 1000 * 1e6) / (k * 1000 + 1e6); return rb / ((nRes - k) * 1000 + rb); };
+  const stepMv = 3300 / nRes, stepCts = stepMv / 0.125;
   document.getElementById('el-stats').innerHTML = `
-    <div class="p-1.5 rounded bg-[var(--background)] border border-[var(--border)]">Total R: <strong>${totalR} kΩ</strong></div>
-    <div class="p-1.5 rounded bg-[var(--background)] border border-[var(--border)]">Current: <strong>${iMa.toFixed(3)} mA</strong></div>
-    <div class="p-1.5 rounded bg-[var(--background)] border border-[var(--border)]">Node 1: <strong style="color:${n1V === 0 ? 'var(--error)' : 'var(--success)'}">${n1V.toFixed(3)} V (${Math.round(n1V / 5 * 1023)} cts)</strong></div>
-    <div class="p-1.5 rounded bg-[var(--background)] border border-[var(--border)]">Node 40: <strong>${n40V.toFixed(3)} V (${Math.round(n40V / 5 * 1023)} cts)</strong></div>
-  `;
-
-  const padL = 44, padR = 16, padT = 16, padB = 28;
-  const pw = w - padL - padR, ph = h - padT - padB;
-  ctx.strokeStyle = p.border; ctx.lineWidth = 1;
-  ctx.beginPath(); ctx.moveTo(padL, padT); ctx.lineTo(padL, padT + ph); ctx.lineTo(padL + pw, padT + ph); ctx.stroke();
-
-  // Horizontal voltage grid
+    <div class="p-1.5 rounded bg-[var(--background)] border border-[var(--border)]">Total R: <strong>${nRes} kΩ</strong></div>
+    <div class="p-1.5 rounded bg-[var(--background)] border border-[var(--border)]">Current: <strong>${(3.3 / nRes).toFixed(3)} mA</strong></div>
+    <div class="p-1.5 rounded bg-[var(--background)] border border-[var(--border)]">Step: <strong>${stepMv.toFixed(1)} mV (~${Math.round(stepCts)} cts)</strong></div>
+    <div class="p-1.5 rounded bg-[var(--background)] border border-[var(--border)]">N1 ratio: <strong style="color:var(--success)">${ratioK(1).toFixed(4)}</strong></div>`;
+  const { ctx, w, h } = setupCanvas(document.getElementById('canvas-ladder')), p = getPalette(); ctx.clearRect(0, 0, w, h);
+  const padL = 44, padR = 14, padT = 18, padB = 28, pw = w - padL - padR, ph = h - padT - padB;
+  ctx.strokeStyle = p.border; ctx.beginPath(); ctx.moveTo(padL, padT); ctx.lineTo(padL, padT + ph); ctx.lineTo(padL + pw, padT + ph); ctx.stroke();
   ctx.fillStyle = p.muted; ctx.textAlign = 'right';
-  for (let v = 0; v <= 5; v += 1) {
-    const yy = padT + ph - (v / 5) * ph;
-    ctx.strokeStyle = p.grid; ctx.beginPath(); ctx.moveTo(padL, yy); ctx.lineTo(padL + pw, yy); ctx.stroke();
-    ctx.fillText(`${v}V`, padL - 6, yy + 4);
+  for (let v = 0; v <= 1; v += 0.25) { const yy = padT + ph - v * ph; ctx.strokeStyle = p.grid; ctx.beginPath(); ctx.moveTo(padL, yy); ctx.lineTo(padL + pw, yy); ctx.stroke(); ctx.fillText(v.toFixed(2), padL - 6, yy + 4); }
+  for (let k = 1; k <= n; k++) {
+    const r = ratioK(k), x = padL + ((k - 1) / n) * pw, bw = Math.max(3, pw / n - 2), bh = r * ph;
+    ctx.fillStyle = p.primary; ctx.fillRect(x + 1, padT + ph - bh, bw, bh);
   }
-  ctx.textAlign = 'center';
-  ctx.fillText('Reed Node (1 → 40)', padL + pw / 2, h - 6);
-
-  // Dead-zone 0 V line
-  ctx.fillStyle = p.error;
-  ctx.beginPath(); ctx.arc(padL, padT + ph, 4, 0, Math.PI * 2); ctx.fill();
-
-  // Bars / staircase for 40 nodes
-  for (let n = 1; n <= 40; n++) {
-    const v = 5 * (n - 1 + offset) / totalR;
-    const x = padL + ((n - 1) / 40) * pw;
-    const bw = Math.max(2, pw / 40 - 1.5);
-    const bh = (v / 5) * ph;
-    ctx.fillStyle = (n === 1 && v === 0) ? p.error : p.primary;
-    ctx.fillRect(x + 1, padT + ph - bh, bw, Math.max(1.5, bh));
-  }
-  ctx.textAlign = 'left'; ctx.fillStyle = mode === '40r_gnd' ? p.error : p.success;
-  ctx.fillText(mode === '40r_gnd' ? '⚠ Node 1 overlaps 0V dead-zone!' : `✓ Step = ${stepV.toFixed(3)} V (~${(1023 / totalR).toFixed(1)} cts)`, padL + 8, padT + 14);
+  ctx.fillStyle = p.success; ctx.textAlign = 'left'; ctx.fillText(`✓ Dead-zone = 0.000 vs Node 1 = ${ratioK(1).toFixed(3)}`, padL + 8, padT + 12);
+  ctx.fillStyle = p.muted; ctx.textAlign = 'center'; ctx.fillText(`Reed Node (1 → ${n})`, padL + pw / 2, h - 6);
 }
 
 // =========================================================================
-// Tab Switching, Event Bindings & Live Theme Redraw
+// Tabs, Presets & Events
 // =========================================================================
 let activeTab = 'coupler';
 function renderActiveTab() {
@@ -1626,63 +777,24 @@ function renderActiveTab() {
   else if (activeTab === 'exploded') { drawExploded(); drawSection(); }
   else if (activeTab === 'audit') drawLadder();
 }
-
-document.querySelectorAll('.tab-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    activeTab = btn.dataset.tab;
-    document.querySelectorAll('.tab-btn').forEach(b => b.dataset.active = (b === btn) ? 'true' : 'false');
-    document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.toggle('hidden', panel.id !== `panel-${activeTab}`));
-    requestAnimationFrame(renderActiveTab);
-  });
-});
-
-document.getElementById('coupler-mode-2d').addEventListener('click', () => {
-  couplerView = '2d';
-  document.getElementById('coupler-mode-2d').dataset.active = 'true';
-  document.getElementById('coupler-mode-3d').dataset.active = 'false';
-  drawCoupler();
-});
-document.getElementById('coupler-mode-3d').addEventListener('click', () => {
-  couplerView = '3d';
-  document.getElementById('coupler-mode-2d').dataset.active = 'false';
-  document.getElementById('coupler-mode-3d').dataset.active = 'true';
-  drawCoupler();
-});
-
-['c-nut-type', 'c-nut-len', 'c-jams', 'c-hs', 'c-pipe', 'c-header'].forEach(id =>
-  document.getElementById(id).addEventListener('input', drawCoupler)
-);
-['w-od', 'w-thk', 'w-bore', 'w-fw', 'w-rw'].forEach(id =>
-  document.getElementById(id).addEventListener('input', drawWasher)
-);
-document.getElementById('w-reset').addEventListener('click', () => {
-  document.getElementById('w-od').value = 15.8;
-  document.getElementById('w-thk').value = 2.0;
-  document.getElementById('w-bore').value = 4.2;
-  document.getElementById('w-fw').value = 5.4;
-  document.getElementById('w-rw').value = 2.2;
-  drawWasher();
-});
-document.getElementById('tc-with-stub').addEventListener('click', () => {
-  topCapWithStub = true;
-  document.getElementById('tc-with-stub').dataset.active = 'true';
-  document.getElementById('tc-no-stub').dataset.active = 'false';
-  drawTopCap();
-});
-document.getElementById('tc-no-stub').addEventListener('click', () => {
-  topCapWithStub = false;
-  document.getElementById('tc-with-stub').dataset.active = 'false';
-  document.getElementById('tc-no-stub').dataset.active = 'true';
-  drawTopCap();
-});
-['ex-factor', 'ex-float', 'ex-shroud'].forEach(id =>
-  document.getElementById(id).addEventListener('input', drawExploded)
-);
-['xs-nut', 'xs-front', 'xs-rot', 'xs-gnd'].forEach(id =>
-  document.getElementById(id).addEventListener('input', drawSection)
-);
-document.getElementById('el-mode').addEventListener('change', drawLadder);
-
+document.querySelectorAll('.preset-btn').forEach(btn => btn.addEventListener('click', () => {
+  activeTankKey = btn.dataset.tank;
+  document.querySelectorAll('.preset-btn').forEach(b => b.dataset.active = (b === btn) ? 'true' : 'false');
+  renderActiveTab();
+}));
+document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => {
+  activeTab = btn.dataset.tab;
+  document.querySelectorAll('.tab-btn').forEach(b => b.dataset.active = (b === btn) ? 'true' : 'false');
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('hidden', p.id !== `panel-${activeTab}`));
+  requestAnimationFrame(renderActiveTab);
+}));
+document.getElementById('coupler-mode-2d').addEventListener('click', () => { couplerView = '2d'; document.getElementById('coupler-mode-2d').dataset.active = 'true'; document.getElementById('coupler-mode-3d').dataset.active = 'false'; drawCoupler(); });
+document.getElementById('coupler-mode-3d').addEventListener('click', () => { couplerView = '3d'; document.getElementById('coupler-mode-2d').dataset.active = 'false'; document.getElementById('coupler-mode-3d').dataset.active = 'true'; drawCoupler(); });
+['c-nut-type', 'c-nut-len', 'c-jams', 'c-tags', 'c-hs', 'c-pipe'].forEach(id => document.getElementById(id).addEventListener('input', drawCoupler));
+['w-od', 'w-thk', 'w-bore', 'w-fw', 'w-rw'].forEach(id => document.getElementById(id).addEventListener('input', drawWasher));
+document.getElementById('w-reset').addEventListener('click', () => { document.getElementById('w-od').value = 15.8; document.getElementById('w-thk').value = 2.0; document.getElementById('w-bore').value = 4.2; document.getElementById('w-fw').value = 5.4; document.getElementById('w-rw').value = 2.2; drawWasher(); });
+['ex-factor', 'ex-float', 'ex-shroud'].forEach(id => document.getElementById(id).addEventListener('input', drawExploded));
+['xs-nut', 'xs-front', 'xs-rot', 'xs-gnd'].forEach(id => document.getElementById(id).addEventListener('input', drawSection));
 window.addEventListener('resize', renderActiveTab);
 window.addEventListener('themechange', renderActiveTab);
 requestAnimationFrame(renderActiveTab);

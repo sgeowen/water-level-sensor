@@ -1,0 +1,14 @@
+# Tank 2 (~2.0 m) — 4 x 500 mm rods (2,000 mm), 100.0 mm pitch, 20 nodes (21 x 1 kOhm)
+substitutions:
+  device_name: "water-tank-2m"
+  friendly_name: "Water Tank 2.0m"
+  num_nodes: "20"
+  pitch_mm: "100.0"
+  first_node_mm: "50.0"
+  r_step_ohms: "1000.0"
+  r_pulldown_ohms: "1000000.0"
+  tank_capacity_l: "0.0"    # Set actual tank litres when known
+  match_tol_frac: "0.30"
+
+packages:
+  tank: !include water_tank_common.yaml

@@ -1,0 +1,197 @@
+# Shared ESPHome package for Modular M4 Brass Rod Water Level Sensors
+# Uses ADS1115 (16-bit I2C @ 3.3 V) in software-ratiometric mode (A0=SIG, A1=VDD).
+# Handles 1 MOhm pull-down loading mathematically and latches last valid step across dead-zones.
+#
+# Required substitutions in each per-tank YAML:
+#   device_name       : unique ESPHome node name
+#   friendly_name     : display name in Home Assistant
+#   num_nodes         : active reed switch count (e.g. 20 or 24)
+#   pitch_mm          : node-to-node spacing in mm (e.g. 62.5, 100.0, 125.0)
+#   first_node_mm     : Node 1 height above rod datum (pitch_mm / 2)
+#   r_step_ohms       : axial ladder resistor value (1000.0)
+#   r_pulldown_ohms   : dead-zone pull-down resistor value (1000000.0)
+#   tank_capacity_l   : optional full tank volume in litres (0 if unused)
+#   match_tol_frac    : max allowed |ratio - expected| as fraction of 1 step (0.30)
+
+esphome:
+  name: ${device_name}
+  friendly_name: ${friendly_name}
+
+esp32:
+  board: esp32dev
+  framework:
+    type: arduino
+
+logger:
+
+api:
+  encryption:
+    key: !secret api_key
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  ap:
+    ssid: "${device_name}-fallback"
+    password: !secret ap_password
+
+captive_portal:
+
+# Persistent last-valid reed step (survives mid-tank dead-zone & power cycles)
+globals:
+  - id: last_valid_step
+    type: int
+    restore_value: yes
+    initial_value: '0'
+  - id: in_dead_zone
+    type: bool
+    restore_value: no
+    initial_value: 'true'
+
+i2c:
+  sda: GPIO21
+  scl: GPIO22
+  frequency: 100kHz
+
+ads1115:
+  - address: 0x48
+    id: adc_ads1115
+
+sensor:
+  # Ladder reference rail (3.3 V wired to ADS1115 A1)
+  - platform: ads1115
+    ads1115_id: adc_ads1115
+    multiplexer: 'A1_GND'
+    gain: 4.096
+    id: vdd_ref
+    name: "Ladder VDD Reference"
+    entity_category: diagnostic
+    update_interval: 30s
+
+  # Wiper voltage (M4 brass rod SIG wired to ADS1115 A0 + 1M pull-down + 100nF cap)
+  - platform: ads1115
+    ads1115_id: adc_ads1115
+    multiplexer: 'A0_GND'
+    gain: 4.096
+    id: v_sig
+    name: "Sensor Wiper Voltage"
+    entity_category: diagnostic
+    update_interval: 2s
+    filters:
+      - median:
+          window_size: 3
+          send_every: 1
+          send_first_at: 1
+    on_value:
+      then:
+        - lambda: |-
+            const float vdd = id(vdd_ref).state;
+            if (isnan(vdd) || vdd < 2.0f) return;
+
+            const int n_nodes = ${num_nodes};
+            const int n_res = n_nodes + 1;   // 1 resistor below N1 + 1 above N_last
+            const float r_step = ${r_step_ohms};
+            const float r_pd = ${r_pulldown_ohms};
+            const float ratio = x / vdd;
+            const float dead_thresh = 0.5f / (float)n_res;
+
+            id(sensor_ratio).publish_state(ratio);
+
+            // Dead-zone: float resting between reed switches -> hold last valid step
+            if (ratio < dead_thresh) {
+              id(in_dead_zone) = true;
+              id(dead_zone_flag).publish_state(true);
+              return;
+            }
+
+            // Match nearest node accounting for 1 MOhm pull-down loading
+            int best_k = -1;
+            float best_err = 999.0f;
+            for (int k = 1; k <= n_nodes; k++) {
+              const float r_bot = k * r_step;
+              const float r_top = (n_res - k) * r_step;
+              const float r_eff = (r_bot * r_pd) / (r_bot + r_pd);
+              const float expected = r_eff / (r_top + r_eff);
+              const float err = fabsf(ratio - expected);
+              if (err < best_err) {
+                best_err = err;
+                best_k = k;
+              }
+            }
+
+            const float max_err = (${match_tol_frac}) / (float)n_res;
+            if (best_k >= 1 && best_err <= max_err) {
+              id(last_valid_step) = best_k;
+              id(in_dead_zone) = false;
+              id(dead_zone_flag).publish_state(false);
+
+              const float pct = (n_nodes > 1)
+                ? (100.0f * (float)(best_k - 1) / (float)(n_nodes - 1))
+                : 0.0f;
+              const float depth_mm = ${first_node_mm} + (float)(best_k - 1) * ${pitch_mm};
+              id(active_step).publish_state(best_k);
+              id(level_percent).publish_state(pct);
+              id(water_depth_mm).publish_state(depth_mm);
+              if (${tank_capacity_l} > 0.0f) {
+                id(volume_l).publish_state((pct / 100.0f) * ${tank_capacity_l});
+              }
+            }
+
+  - platform: template
+    id: sensor_ratio
+    name: "Ratiometric Ratio"
+    accuracy_decimals: 4
+    entity_category: diagnostic
+
+  - platform: template
+    id: active_step
+    name: "Active Reed Node"
+    accuracy_decimals: 0
+    icon: mdi:counter
+    lambda: 'return id(last_valid_step) > 0 ? (float)id(last_valid_step) : NAN;'
+    update_interval: 30s
+
+  - platform: template
+    id: level_percent
+    name: "Level"
+    unit_of_measurement: "%"
+    accuracy_decimals: 1
+    icon: mdi:water-percent
+    lambda: |-
+      if (id(last_valid_step) <= 0) return NAN;
+      return 100.0f * (float)(id(last_valid_step) - 1) / (float)(${num_nodes} - 1);
+    update_interval: 30s
+
+  - platform: template
+    id: water_depth_mm
+    name: "Depth"
+    unit_of_measurement: "mm"
+    accuracy_decimals: 1
+    icon: mdi:ruler
+    lambda: |-
+      if (id(last_valid_step) <= 0) return NAN;
+      return ${first_node_mm} + (float)(id(last_valid_step) - 1) * ${pitch_mm};
+    update_interval: 30s
+
+  - platform: template
+    id: volume_l
+    name: "Estimated Volume"
+    unit_of_measurement: "L"
+    accuracy_decimals: 0
+    icon: mdi:water
+    lambda: |-
+      if (id(last_valid_step) <= 0 || ${tank_capacity_l} <= 0.0f) return NAN;
+      float pct = (float)(id(last_valid_step) - 1) / (float)(${num_nodes} - 1);
+      return pct * ${tank_capacity_l};
+    update_interval: 30s
+
+binary_sensor:
+  - platform: template
+    id: dead_zone_flag
+    name: "Between Reeds (Holding)"
+    entity_category: diagnostic
+    lambda: 'return id(in_dead_zone);'
