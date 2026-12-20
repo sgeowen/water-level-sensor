@@ -1,0 +1,36 @@
+{
+  "washer_mesh": {
+    "vertices": 1040,
+    "edges": 3120,
+    "faces": 2080,
+    "euler": 0,
+    "bad_edges": 0,
+    "volume_mm3": 296.0,
+    "est_unbeveled_volume_mm3": 300.55,
+    "top_cap_area_mm2": 134.508,
+    "bbox_mm": [
+      15.8,
+      15.247,
+      2.0
+    ]
+  },
+  "washer_params_mm": {
+    "od": 15.8,
+    "thickness": 2.0,
+    "bore_d": 4.2,
+    "front_slot_w": 5.4,
+    "front_slot_y_min": 3.4,
+    "front_web_mm": 1.3,
+    "rear_notch_w": 2.2,
+    "rear_notch_y_min": -4.0,
+    "rear_web_mm": 1.9,
+    "rim_chamfer": 0.3
+  },
+  "stl_bytes": 104084,
+  "engineering_catches": [
+    "DIN 6334 M4 hex coupling nut has 7.0 mm AF but 8.08 mm AC across corners.",
+    "15 mm coupler + 2x2.2 mm jam nuts = 19.4 mm, overlapping Node 20/21 reed glass bodies (11.0 mm clear gap) by 4.2 mm/side; 10 mm round 6 mm OD coupler without jam nuts clears cleanly.",
+    "2x500 mm rods leave only 12.5 mm tail above Node 40 (987.5 mm) vs ~32.5 mm needed for epoxy plug + cap + gasket + IP65 + lug + double nuts; add a 50 mm M4 brass anchor stub + coupler.",
+    "Recommended 41 x 1 kOhm resistors (1 kOhm below Node 1 + 1 kOhm above Node 40) so Node 1 reads 0.122 V (~25 counts), preventing collision with 0 V dead-zone pull-down."
+  ]
+}
