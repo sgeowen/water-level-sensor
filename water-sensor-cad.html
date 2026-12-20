@@ -1,0 +1,4136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Modular M4 Brass Rod Water Level Sensor — 3D CAD Pro (3-Tank Suite)</title>
+  <meta name="description" content="High-fidelity Three.js 3D CAD viewer, 1D float/magnet/ADS1115 simulator, spatial DRC clash analyzer, 4-sheet 2D SVG/DXF/1:1 PDF drawings studio, printable STL pack, and live BOM tracker for the Modular M4 Brass Rod 3-Tank Water Level Sensor." />
+  <link rel="icon" href="data:," />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+
+  <!-- Three.js 0.160.0 ES Module Import Map -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <style>
+:root {
+  --bg: #080c14;
+  --surface: rgba(13, 19, 31, 0.90);
+  --surface-solid: #0d131f;
+  --surface-elev: #141d2e;
+  --surface-hover: #1b273d;
+  --border: rgba(148, 163, 184, 0.18);
+  --border-strong: rgba(148, 163, 184, 0.34);
+  --text: #e8eef7;
+  --text-muted: #94a3b8;
+  --text-dim: #64748b;
+  --accent-brass: #eab308;
+  --accent-cyan: #38bdf8;
+  --accent-emerald: #34d399;
+  --accent-amber: #f59e0b;
+  --accent-orange: #fb923c;
+  --accent-rose: #fb7185;
+  --topbar-h: 54px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --shadow-panel: 0 18px 42px rgba(0, 0, 0, 0.48);
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+  background-color: var(--bg); font-family: var(--font-sans); color: var(--text);
+  user-select: none; -webkit-font-smoothing: antialiased;
+}
+
+.hidden { display: none !important; }
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+#viewport {
+  position: fixed; inset: 0; width: 100vw; height: 100vh; touch-action: none;
+}
+#viewport canvas { display: block; width: 100%; height: 100%; }
+
+.cad-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
+.cad-scroll::-webkit-scrollbar-track { background: transparent; }
+.cad-scroll::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.28); border-radius: 999px; }
+.cad-scroll::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.48); }
+
+/* ==================== TOP NAVIGATION BAR ==================== */
+.cad-topbar {
+  position: fixed; top: 0; left: 0; right: 0; height: var(--topbar-h); z-index: 40;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 0 12px;
+  background: var(--surface); backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border);
+}
+
+.cad-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.cad-brand-swatch {
+  width: 10px; height: 32px; border-radius: 4px; flex-shrink: 0;
+  background: linear-gradient(180deg, #facc15 0%, #ca8a04 55%, #0284c7 100%);
+  box-shadow: 0 0 14px rgba(250, 204, 21, 0.35);
+}
+.cad-brand-text { min-width: 0; }
+.cad-brand-row { display: flex; align-items: center; gap: 8px; }
+.cad-title {
+  margin: 0; font-size: 13.5px; font-weight: 700; letter-spacing: -0.01em;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.cad-subtitle {
+  margin: 1px 0 0; font-size: 11px; color: var(--text-muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.cad-badge-fit {
+  font-family: var(--font-mono); font-size: 10.5px; font-weight: 600;
+  padding: 2px 7px; border-radius: 999px; white-space: nowrap;
+  background: rgba(52, 211, 153, 0.14); color: var(--accent-emerald);
+  border: 1px solid rgba(52, 211, 153, 0.38);
+}
+
+.cad-toolbar {
+  display: flex; align-items: center; gap: 6px; overflow-x: auto; padding: 2px 0;
+}
+.cad-toolbar::-webkit-scrollbar { display: none; }
+
+.preset-group {
+  display: inline-flex; align-items: center; gap: 2px; padding: 2px;
+  border-radius: 8px; background: rgba(15, 23, 42, 0.72); border: 1px solid var(--border);
+}
+.preset-pill {
+  border: 0; background: transparent; color: var(--text-muted);
+  font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+  padding: 5px 8px; border-radius: 6px; cursor: pointer; white-space: nowrap; transition: 0.14s;
+}
+.preset-pill:hover { color: var(--text); background: var(--surface-hover); }
+.preset-pill.is-active { background: var(--accent-cyan); color: #080c14; }
+
+.tb-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 10px; border-radius: 7px; border: 1px solid var(--border);
+  background: var(--surface-elev); color: var(--text); font-size: 11.5px; font-weight: 600;
+  cursor: pointer; white-space: nowrap; transition: 0.14s;
+}
+.tb-btn:hover { background: var(--surface-hover); border-color: var(--border-strong); }
+.tb-btn.is-active {
+  background: rgba(56, 189, 248, 0.16); color: var(--accent-cyan);
+  border-color: rgba(56, 189, 248, 0.45);
+}
+.tb-btn-status.is-ok {
+  border-color: rgba(52, 211, 153, 0.42); color: var(--accent-emerald);
+  background: rgba(52, 211, 153, 0.10);
+}
+.tb-btn-status.is-warn {
+  border-color: rgba(245, 158, 11, 0.48); color: var(--accent-amber);
+  background: rgba(245, 158, 11, 0.12);
+}
+.tb-btn-status.is-err {
+  border-color: rgba(251, 113, 133, 0.55); color: var(--accent-rose);
+  background: rgba(251, 113, 133, 0.14);
+}
+.status-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.tb-pill-count {
+  font-family: var(--font-mono); font-size: 10.5px; padding: 1px 5px;
+  border-radius: 999px; background: rgba(148, 163, 184, 0.18);
+}
+
+/* ==================== LEFT TELEMETRY HUD ==================== */
+.cad-hud {
+  position: fixed; top: calc(var(--topbar-h) + 10px); left: 12px; z-index: 30;
+  width: 320px; max-width: calc(100vw - 24px);
+  display: flex; flex-direction: column; gap: 8px; pointer-events: none;
+}
+.cad-hud > * { pointer-events: auto; }
+
+.hud-metrics-grid {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px;
+  padding: 8px; border-radius: var(--radius-md);
+  background: var(--surface); backdrop-filter: blur(12px);
+  border: 1px solid var(--border); box-shadow: var(--shadow-panel);
+}
+.hud-cell {
+  padding: 6px 8px; border-radius: 7px; background: rgba(20, 29, 46, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.12);
+}
+.hud-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); }
+.hud-value { font-family: var(--font-mono); font-size: 14px; font-weight: 700; margin-top: 2px; }
+.hud-value.brass { color: var(--accent-brass); }
+.hud-value.cyan { color: var(--accent-cyan); }
+.hud-value.emerald { color: var(--accent-emerald); }
+.hud-value.amber { color: var(--accent-amber); }
+.hud-sub { font-family: var(--font-mono); font-size: 10.5px; color: var(--text-muted); margin-top: 1px; }
+
+.hud-sim-card {
+  padding: 10px; border-radius: var(--radius-md);
+  background: var(--surface); backdrop-filter: blur(12px);
+  border: 1px solid var(--border); box-shadow: var(--shadow-panel);
+  display: flex; flex-direction: column; gap: 8px;
+}
+.card-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  font-size: 11.5px; font-weight: 700; color: var(--text);
+}
+.hud-sim-canvas {
+  width: 100%; height: 96px; border-radius: 6px;
+  background: rgba(8, 12, 20, 0.85); border: 1px solid var(--border);
+}
+
+/* ==================== RIGHT INSPECTOR DOCK ==================== */
+.cad-dock {
+  position: fixed; top: calc(var(--topbar-h) + 10px); right: 12px; bottom: 56px; z-index: 30;
+  width: 304px; max-width: calc(100vw - 24px);
+  display: flex; flex-direction: column; gap: 8px;
+  padding: 10px; border-radius: var(--radius-md);
+  background: var(--surface); backdrop-filter: blur(14px);
+  border: 1px solid var(--border); box-shadow: var(--shadow-panel);
+  overflow-y: auto;
+}
+.dock-section {
+  padding-bottom: 9px; border-bottom: 1px solid var(--border);
+  display: flex; flex-direction: column; gap: 6px;
+}
+.dock-section:last-child { border-bottom: 0; padding-bottom: 0; }
+.dock-title {
+  font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
+  color: var(--text-muted); display: flex; align-items: center; justify-content: space-between;
+}
+
+.ctrl-row { display: flex; flex-direction: column; gap: 3px; font-size: 11.5px; }
+.ctrl-row-head { display: flex; justify-content: space-between; color: var(--text-muted); }
+.ctrl-row-head strong { color: var(--text); font-family: var(--font-mono); font-size: 11px; }
+.ctrl-row input[type="range"] { width: 100%; accent-color: var(--accent-cyan); cursor: pointer; }
+.ctrl-select {
+  width: 100%; padding: 5px 8px; border-radius: 6px; font-size: 11.5px;
+  background: var(--surface-elev); color: var(--text); border: 1px solid var(--border);
+}
+.chk-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px 8px; font-size: 11.5px; }
+.chk-label { display: flex; align-items: center; gap: 6px; cursor: pointer; color: var(--text); }
+.chk-label input { accent-color: var(--accent-cyan); cursor: pointer; }
+
+.btn-row { display: flex; flex-wrap: wrap; gap: 5px; }
+.mini-btn {
+  flex: 1 1 auto; padding: 5px 8px; border-radius: 6px; font-size: 11px; font-weight: 600;
+  border: 1px solid var(--border); background: var(--surface-elev); color: var(--text);
+  cursor: pointer; text-align: center; transition: 0.12s;
+}
+.mini-btn:hover { background: var(--surface-hover); border-color: var(--border-strong); }
+.mini-btn.primary { background: var(--accent-cyan); color: #080c14; border-color: var(--accent-cyan); }
+.mini-btn.primary:hover { filter: brightness(1.08); }
+.mini-btn.is-active { background: rgba(56, 189, 248, 0.18); color: var(--accent-cyan); border-color: rgba(56, 189, 248, 0.5); }
+
+.drc-list { display: flex; flex-direction: column; gap: 4px; font-size: 11px; }
+.drc-item {
+  display: flex; align-items: flex-start; gap: 6px; padding: 5px 7px; border-radius: 6px;
+  background: rgba(20, 29, 46, 0.72); border: 1px solid var(--border); cursor: pointer;
+}
+.drc-item:hover { border-color: var(--border-strong); }
+.drc-tag { font-family: var(--font-mono); font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 4px; flex-shrink: 0; }
+.drc-tag.ok { background: rgba(52, 211, 153, 0.16); color: var(--accent-emerald); }
+.drc-tag.warn { background: rgba(245, 158, 11, 0.18); color: var(--accent-amber); }
+.drc-tag.err { background: rgba(251, 113, 133, 0.20); color: var(--accent-rose); }
+
+/* ==================== BOTTOM CAMERA PRESET BAR ==================== */
+.cam-bar {
+  position: fixed; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 35;
+  max-width: calc(100vw - 24px);
+  display: flex; align-items: center; gap: 4px; padding: 4px 6px;
+  border-radius: 10px; background: var(--surface); backdrop-filter: blur(14px);
+  border: 1px solid var(--border); box-shadow: var(--shadow-panel);
+  overflow-x: auto;
+}
+.cam-bar::-webkit-scrollbar { display: none; }
+.cam-btn {
+  border: 1px solid transparent; background: transparent; color: var(--text-muted);
+  font-size: 11.5px; font-weight: 600; padding: 5px 9px; border-radius: 7px;
+  cursor: pointer; white-space: nowrap; transition: 0.14s;
+}
+.cam-btn:hover { color: var(--text); background: var(--surface-hover); }
+.cam-btn.is-active {
+  color: var(--accent-cyan); background: rgba(56, 189, 248, 0.15);
+  border-color: rgba(56, 189, 248, 0.40);
+}
+
+/* ==================== MODAL OVERLAYS (DRAWINGS, BOM, STLS) ==================== */
+.cad-modal-backdrop {
+  position: fixed; inset: 0; z-index: 60;
+  background: rgba(4, 7, 14, 0.72); backdrop-filter: blur(8px);
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+}
+.cad-modal {
+  width: min(1140px, 100%); max-height: calc(100vh - 32px);
+  display: flex; flex-direction: column; overflow: hidden;
+  border-radius: var(--radius-lg); background: var(--surface-solid);
+  border: 1px solid var(--border-strong); box-shadow: 0 28px 64px rgba(0, 0, 0, 0.65);
+}
+.cad-modal.narrow { width: min(760px, 100%); }
+.modal-head {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 12px 16px; border-bottom: 1px solid var(--border); background: var(--surface-elev);
+}
+.modal-head h2 { margin: 0; font-size: 14.5px; font-weight: 700; }
+.modal-body { padding: 14px 16px; overflow: auto; flex: 1; }
+
+.sheet-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.svg-preview-box {
+  width: 100%; background: #ffffff; border-radius: 8px; padding: 8px;
+  border: 1px solid var(--border); overflow: auto; max-height: 62vh;
+}
+.svg-preview-box svg { display: block; width: 100%; height: auto; }
+
+.bom-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+.bom-search {
+  flex: 1 1 200px; padding: 7px 10px; border-radius: 7px; font-size: 12px;
+  background: var(--surface-elev); color: var(--text); border: 1px solid var(--border);
+}
+.bom-progress-track { height: 6px; width: 100%; border-radius: 999px; background: var(--surface-elev); overflow: hidden; margin-bottom: 10px; }
+.bom-progress-fill { height: 100%; background: linear-gradient(90deg, #38bdf8, #34d399); transition: width 0.2s; }
+.bom-list { display: flex; flex-direction: column; gap: 6px; }
+.bom-row {
+  display: flex; align-items: flex-start; gap: 10px; padding: 8px 10px; border-radius: 8px;
+  background: var(--surface-elev); border: 1px solid var(--border); cursor: pointer;
+}
+.bom-row:hover { border-color: var(--accent-cyan); }
+.bom-row.is-done { opacity: 0.62; }
+.bom-row.is-done .bom-row-name { text-decoration: line-through; }
+.bom-row-cb { margin-top: 3px; accent-color: var(--accent-emerald); cursor: pointer; }
+.bom-row-body { flex: 1; min-width: 0; }
+.bom-row-top { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.bom-row-name { font-size: 12.5px; font-weight: 600; color: var(--text); }
+.bom-qty-badge {
+  font-family: var(--font-mono); font-size: 11px; font-weight: 700; white-space: nowrap;
+  padding: 2px 7px; border-radius: 999px; background: rgba(56, 189, 248, 0.15); color: var(--accent-cyan);
+}
+.bom-row-spec { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+.bom-row-meta { font-size: 10.5px; color: var(--text-dim); margin-top: 3px; display: flex; gap: 10px; }
+
+.stl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px; }
+.stl-card {
+  padding: 12px; border-radius: 10px; background: var(--surface-elev);
+  border: 1px solid var(--border); display: flex; flex-direction: column; gap: 6px;
+}
+.stl-card h3 { margin: 0; font-size: 13px; color: var(--text); }
+.stl-meta { font-family: var(--font-mono); font-size: 11px; color: var(--accent-cyan); }
+.stl-desc { font-size: 11.5px; color: var(--text-muted); line-height: 1.45; flex: 1; }
+
+/* ==================== RESPONSIVE BREAKPOINTS ==================== */
+@media (max-width: 960px) {
+  .cad-subtitle { display: none; }
+  .cad-hud { width: 260px; }
+  .cad-dock { width: 268px; }
+}
+@media (max-width: 680px) {
+  .cad-hud { display: none; }
+  .cad-dock { top: auto; left: 8px; right: 8px; bottom: 54px; width: auto; max-height: 44vh; }
+}
+
+/* ==================== 1:1 ENGINEERING PDF PRINT MODE ==================== */
+@media print {
+  body > *:not(#print-sheet-container) { display: none !important; }
+  #print-sheet-container {
+    display: block !important; position: static !important;
+    background: #ffffff !important; padding: 0 !important; margin: 0 !important;
+  }
+  #print-sheet-container svg { width: 100%; height: auto; }
+}
+  </style>
+</head>
+<body>
+  <!-- Full-Bleed Three.js WebGL Viewport -->
+  <main id="viewport" aria-label="3D CAD Viewport"></main>
+
+  <!-- Hidden 1:1 Engineering Print Container -->
+  <div id="print-sheet-container" class="hidden"></div>
+
+  <!-- Top Navigation & Action Bar -->
+  <nav id="cad-topbar" class="cad-topbar" aria-label="CAD Controls">
+    <div class="cad-brand">
+      <span class="cad-brand-swatch" aria-hidden="true"></span>
+      <div class="cad-brand-text">
+        <div class="cad-brand-row">
+          <h1 class="cad-title">M4 Brass Water Level Sensor &mdash; 3D CAD Pro</h1>
+          <span id="hud-fit-badge" class="cad-badge-fit">CLR +1.62 mm</span>
+        </div>
+        <p class="cad-subtitle">3-Tank Suite (1.2 / 2.0 / 3.0 m) &bull; Hex 7 mm AF &bull; Option 1 Solder Tags &bull; ESP32 + ADS1115 16-Bit</p>
+      </div>
+    </div>
+
+    <div class="cad-toolbar">
+      <div class="preset-group" role="group" aria-label="Tank Depth Preset">
+        <button class="preset-pill" data-tank="1.2m" title="Tank 1: 1.2m (62.5 mm pitch, 20 nodes)">1.2m</button>
+        <button class="preset-pill is-active" data-tank="2.0m" title="Tank 2: 2.0m (100 mm pitch, 20 nodes)">2.0m</button>
+        <button class="preset-pill" data-tank="3.0m" title="Tank 3: 3.0m (125 mm pitch, 24 nodes)">3.0m</button>
+      </div>
+
+      <button id="btn-clash-pill" type="button" class="tb-btn tb-btn-status is-ok" title="Inspect DRC & spatial clearance report">
+        <span class="status-dot"></span>
+        <span id="clash-pill-text">0 CLASHES</span>
+      </button>
+      <button id="btn-toggle-sim" type="button" class="tb-btn is-active" title="Toggle 1D Float / ADS1115 Simulator (F)">Float Sim</button>
+      <button id="btn-open-drawings" type="button" class="tb-btn" title="Open 2D Parametric Drawings Studio (D)">Drawings / DXF</button>
+      <button id="btn-open-stls" type="button" class="tb-btn" title="Download Watertight 3D-Printable STLs">Print STLs</button>
+      <button id="btn-open-bom" type="button" class="tb-btn" title="Open Persistent BOM Tracker (B)">
+        <span>BOM</span>
+        <span id="bom-pill-count" class="tb-pill-count">0/18</span>
+      </button>
+      <button id="btn-toggle-dims" type="button" class="tb-btn is-active" title="Toggle 3D Engineering Dimensions">Dims</button>
+      <button id="btn-toggle-ui" type="button" class="tb-btn is-active" title="Hide / Show Inspector Panels">Hide UI</button>
+    </div>
+  </nav>
+
+  <!-- Left Live Telemetry HUD + 1D Simulator Card -->
+  <aside id="details-hud" class="cad-hud">
+    <div class="hud-metrics-grid">
+      <div class="hud-cell">
+        <div class="hud-label">Active Tank</div>
+        <div id="hud-tank-dim" class="hud-value brass">2,000 mm</div>
+        <div id="hud-tank-sub" class="hud-sub">4×500 · 100 mm pitch</div>
+      </div>
+      <div class="hud-cell">
+        <div class="hud-label">Water / Float</div>
+        <div id="hud-float-pct" class="hud-value cyan">42.1%</div>
+        <div id="hud-float-node" class="hud-sub">Node 9/20 · 850 mm</div>
+      </div>
+      <div class="hud-cell">
+        <div class="hud-label">ADS1115 16-Bit</div>
+        <div id="hud-adc-ratio" class="hud-value emerald">0.4267</div>
+        <div id="hud-adc-cts" class="hud-sub">11,264 cts · 1.408 V</div>
+      </div>
+      <div class="hud-cell">
+        <div class="hud-label">Min Pipe Clr</div>
+        <div id="hud-min-clr" class="hud-value emerald">+1.62 mm</div>
+        <div id="hud-tail-margin" class="hud-sub">Tail +17.5 mm</div>
+      </div>
+    </div>
+
+    <!-- Compact Live 1D Float / ADS1115 Ratiometric Simulator HUD -->
+    <div id="sim-hud-card" class="hud-sim-card">
+      <div class="card-head">
+        <span>1D Float &amp; ADS1115 Simulator</span>
+        <span id="sim-state-pill" class="drc-tag ok">REED CLOSED</span>
+      </div>
+      <canvas id="sim-waveform-canvas" class="hud-sim-canvas"></canvas>
+      <div class="ctrl-row">
+        <div class="ctrl-row-head">
+          <span>Water Level</span>
+          <strong id="sim-level-val">850.0 mm</strong>
+        </div>
+        <input id="inp-float-level" type="range" min="0" max="2000" step="1" value="850" />
+      </div>
+      <div class="btn-row">
+        <button id="btn-sim-play" type="button" class="mini-btn primary">Auto Cycle</button>
+        <button id="btn-sim-step-up" type="button" class="mini-btn">+1 Node</button>
+        <button id="btn-sim-step-dn" type="button" class="mini-btn">-1 Node</button>
+        <button id="btn-sim-fault" type="button" class="mini-btn" title="Cycle fault injection">Fault: None</button>
+      </div>
+      <div class="ctrl-row" style="font-size:10.5px;color:var(--text-muted);">
+        <div class="ctrl-row-head">
+          <span>ESPHome Match:</span>
+          <strong id="sim-esphome-out">Step 9 (42.1%) · Err 0.0001</strong>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Right Collapsible Inspector Dock -->
+  <aside id="inspector-dock" class="cad-dock cad-scroll">
+    <div class="dock-section">
+      <div class="dock-title">Assembly &amp; Cutaway</div>
+      <div class="ctrl-row">
+        <div class="ctrl-row-head"><span>Explode Factor</span><strong id="val-explode">0%</strong></div>
+        <input id="inp-explode" type="range" min="0" max="100" step="1" value="0" />
+      </div>
+      <div class="ctrl-row">
+        <div class="ctrl-row-head"><span>PVC Pipe Cutaway</span><strong id="val-cutaway">190°</strong></div>
+        <input id="inp-cutaway" type="range" min="0" max="360" step="5" value="190" />
+      </div>
+      <div class="ctrl-row">
+        <div class="ctrl-row-head"><span>Hex Nut Angle (0°=flat)</span><strong id="val-hexrot">0°</strong></div>
+        <input id="inp-hexrot" type="range" min="0" max="60" step="1" value="0" />
+      </div>
+      <div class="ctrl-row">
+        <div class="ctrl-row-head"><span>IP65 Box Lid Opacity</span><strong id="val-lid">28%</strong></div>
+        <input id="inp-lid" type="range" min="0" max="100" step="2" value="28" />
+      </div>
+      <div class="chk-grid">
+        <label class="chk-label"><input id="chk-pvc" type="checkbox" checked />15 mm PVC</label>
+        <label class="chk-label"><input id="chk-water" type="checkbox" checked />Water Column</label>
+        <label class="chk-label"><input id="chk-flux" type="checkbox" checked />Mag Flux Ring</label>
+        <label class="chk-label"><input id="chk-jigs" type="checkbox" checked />Jigs Bench</label>
+        <label class="chk-label"><input id="chk-shroud" type="checkbox" />Opt. Shroud</label>
+        <label class="chk-label"><input id="chk-postfx" type="checkbox" />GTAO + Bloom</label>
+      </div>
+    </div>
+
+    <div class="dock-section">
+      <div class="dock-title">Section Clipping Planes</div>
+      <div class="ctrl-row">
+        <div class="ctrl-row-head"><span>Clip Y (Height)</span><strong id="val-clipy">OFF</strong></div>
+        <input id="inp-clipy" type="range" min="0" max="100" step="1" value="100" />
+      </div>
+      <div class="ctrl-row">
+        <div class="ctrl-row-head"><span>Clip X (Axial Split)</span><strong id="val-clipx">OFF</strong></div>
+        <input id="inp-clipx" type="range" min="-100" max="100" step="1" value="100" />
+      </div>
+      <div class="btn-row">
+        <button id="btn-clip-coupler" type="button" class="mini-btn">Slice @ y=500</button>
+        <button id="btn-clip-reset" type="button" class="mini-btn">Reset Clips</button>
+      </div>
+    </div>
+
+    <div class="dock-section">
+      <div class="dock-title">Electrical Excitation (ADS1115)</div>
+      <div class="ctrl-row">
+        <div class="ctrl-row-head"><span>Ladder VDD Rail</span><strong id="val-vdd">3.30 V</strong></div>
+        <input id="inp-vdd" type="range" min="3.00" max="3.60" step="0.02" value="3.30" />
+      </div>
+      <div class="ctrl-row">
+        <div class="ctrl-row-head"><span>Resistor Tolerance</span><strong id="val-tol">±1.0%</strong></div>
+        <input id="inp-tol" type="range" min="0" max="5" step="0.5" value="1.0" />
+      </div>
+    </div>
+
+    <div class="dock-section">
+      <div class="dock-title">
+        <span>Spatial &amp; Electrical DRC</span>
+        <span id="drc-summary-lbl" class="mono">5/5 PASS</span>
+      </div>
+      <div id="drc-list" class="drc-list"></div>
+    </div>
+  </aside>
+
+  <!-- Bottom Camera Preset Bar -->
+  <footer id="cam-bar" class="cam-bar" aria-label="Camera Views">
+    <button class="cam-btn is-active" data-cam="overview">Full Probe</button>
+    <button class="cam-btn" data-cam="coupler">y=500 Coupler</button>
+    <button class="cam-btn" data-cam="node">Option 1 Node</button>
+    <button class="cam-btn" data-cam="washer">Washer Section</button>
+    <button class="cam-btn" data-cam="topcap">Top-Cap ESP32</button>
+    <button class="cam-btn" data-cam="foot">Floor Foot</button>
+    <button class="cam-btn" data-cam="jigs">Workshop Jigs</button>
+  </footer>
+
+  <!-- Modal 1: 2D Parametric Engineering Drawings Studio -->
+  <div id="modal-drawings" class="cad-modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="cad-modal">
+      <div class="modal-head">
+        <h2>2D Parametric Engineering Drawings Studio (SVG / AutoCAD R12 DXF / 1:1 PDF / CSV)</h2>
+        <div class="btn-row">
+          <button id="btn-dl-svg" type="button" class="mini-btn primary">Download SVG</button>
+          <button id="btn-dl-dxf" type="button" class="mini-btn">Download DXF</button>
+          <button id="btn-dl-csv" type="button" class="mini-btn">Cut-List CSV</button>
+          <button id="btn-print-pdf" type="button" class="mini-btn">1:1 Print PDF</button>
+          <button id="btn-close-drawings" type="button" class="mini-btn">Close</button>
+        </div>
+      </div>
+      <div class="modal-body cad-scroll">
+        <div class="sheet-tabs">
+          <button class="mini-btn is-active" data-sheet="1">Sheet 1: 3-Tank GA &amp; Rod Schedule</button>
+          <button class="mini-btn" data-sheet="2">Sheet 2: y=500 Coupler &amp; Cross-Section</button>
+          <button class="mini-btn" data-sheet="3">Sheet 3: 1:1 Printable Templates</button>
+          <button class="mini-btn" data-sheet="4">Sheet 4: IP65 Tray &amp; ADS1115 Schematic</button>
+        </div>
+        <div id="drawing-svg-host" class="svg-preview-box"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2: Watertight 3D-Printable STL Workbench -->
+  <div id="modal-stls" class="cad-modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="cad-modal narrow">
+      <div class="modal-head">
+        <h2>3D-Printable Hardware &amp; Workshop Jigs (Watertight Binary STLs)</h2>
+        <button id="btn-close-stls" type="button" class="mini-btn">Close</button>
+      </div>
+      <div class="modal-body cad-scroll">
+        <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:12px;padding:10px;border-radius:8px;background:var(--surface-elev);border:1px solid var(--border);font-size:11.5px;">
+          <label class="ctrl-row" style="flex:1 1 150px;">
+            <span class="ctrl-row-head"><span>Washer OD</span><strong id="val-stl-wod">15.8 mm</strong></span>
+            <input id="inp-stl-wod" type="range" min="15.0" max="16.3" step="0.1" value="15.8" />
+          </label>
+          <label class="ctrl-row" style="flex:1 1 150px;">
+            <span class="ctrl-row-head"><span>Washer Bore</span><strong id="val-stl-wbore">4.2 mm</strong></span>
+            <input id="inp-stl-wbore" type="range" min="4.0" max="5.2" step="0.1" value="4.2" />
+          </label>
+          <span style="color:var(--text-muted);font-size:11px;">All 5 STLs print flat with <strong>zero supports</strong> (PETG / Nylon).</span>
+        </div>
+        <div id="stl-cards-grid" class="stl-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 3: Persistent BOM Tracker -->
+  <div id="modal-bom" class="cad-modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="cad-modal narrow">
+      <div class="modal-head">
+        <h2>Bill of Materials Tracker &mdash; <span id="bom-scope-title">Consolidated 3-Tank Build</span></h2>
+        <div class="btn-row">
+          <button id="btn-bom-scope" type="button" class="mini-btn">Switch to Single Tank</button>
+          <button id="btn-bom-csv" type="button" class="mini-btn primary">Export BOM CSV</button>
+          <button id="btn-close-bom" type="button" class="mini-btn">Close</button>
+        </div>
+      </div>
+      <div class="modal-body cad-scroll">
+        <div class="bom-toolbar">
+          <input id="bom-search" type="search" class="bom-search" placeholder="Search parts, Bunnings/AliExpress/Jaycar, specs…" />
+          <span id="bom-progress-text" class="mono" style="font-size:12px;color:var(--accent-emerald);">0 / 18 (0%)</span>
+        </div>
+        <div class="bom-progress-track"><div id="bom-progress-bar" class="bom-progress-fill" style="width:0%"></div></div>
+        <div id="bom-list" class="bom-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+import * as THREE from 'three';
+
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+
+import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
+
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+
+
+// --- Module: src/config/constants.js ---
+/**
+ * Locked metric engineering constants (1 unit = 1 mm) for the
+ * Modular M4 Brass Rod & Axial Resistor 3-Tank Water Level Sensor (v2.1).
+ */
+
+const M = {
+  // M4 Brass Spine & Fasteners (CuZn39Pb3 / C36000)
+  segLen: 500.0,
+  rodOd: 4.0,
+  rodR: 2.0,
+  hsOd: 4.8,
+  hsR: 2.4,
+  couplerLen: 12.0,        // 10-15 mm DIN 6334 M4 hex coupling nut
+  couplerMaxLen: 15.0,     // Worst-case DIN 6334 length used in conservative DRC
+  hexAf: 7.0,              // Flat-to-flat width (mm)
+  hexAc: 7.0 / Math.cos(Math.PI / 6), // 8.0829 mm across corners
+  jamNutH: 2.2,            // DIN 439 thin M4 brass jam nut height
+  solderTagThk: 0.5,       // Stamped M4 brass ring solder tag thickness
+  hsBarrierThk: 0.4,       // Thin insulating heat-shrink over coupler/jam nuts
+
+  // Active Components inside 15 mm PVC
+  reedOd: 2.0,
+  reedR: 1.0,
+  reedLen: 14.0,
+  reedX: -1.30,
+  resOd: 2.3,
+  resR: 1.15,
+  resLen: 6.5,
+  resX: 1.25,
+  gndWireOd: 1.5,          // 24 AWG PVC insulated
+  gndWirePtfeOd: 1.15,     // 24 AWG PTFE insulated
+  ladderGap: 0.4,
+
+  // Centering Washer (15.8 mm OD x 2.0 mm, PETG / Nylon)
+  washerOd: 15.8,
+  washerThk: 2.0,
+  washerBore: 4.2,
+  washerFrontW: 5.4,
+  washerFrontYMin: 3.4,
+  washerRearW: 2.2,
+  washerRearYMin: 4.0,
+
+  // AS/NZS 1477 Metric Pressure PVC (Class 18 DN15)
+  pipeOd: 21.3,
+  pipeId: 16.5,            // Conservative minimum ID
+  pipeOuterR: 10.65,
+  pipeInnerR: 8.25,
+  endCapOd: 27.2,
+  endCapH: 18.0,
+
+  // Optional 65 mm Pressure PVC Shroud (omitted by default in v2)
+  shroudOd: 75.0,
+  shroudId: 68.0,
+
+  // Toroidal PP/PE Magnetic Ring Float
+  floatId: 26.0,
+  floatOd: 50.0,
+  floatH: 36.0,
+  magnetBandH: 12.0,
+  reedPullInMm: 9.5,       // Axial half-band to close reed switch
+  reedDropOutMm: 12.0,     // Axial half-band to release reed switch (hysteresis)
+
+  // Floor Stabilizer Foot (Ø90 x 28 mm)
+  footFlangeOd: 90.0,
+  footFlangeH: 5.0,
+  footHubOd: 38.0,
+  footHubH: 28.0,
+  footCapSocketId: 27.6,
+  floorY: -29.0,
+
+  // Top-Cap Vapour Seal & IP65 Enclosure (85 x 58 x 35 mm)
+  epoxyPlugH: 15.0,
+  capWallH: 4.0,
+  epdmGasketH: 2.0,
+  ip65W: 85.0,
+  ip65D: 58.0,
+  ip65H: 35.0,
+  ip65Wall: 3.0,
+  topStackReqMm: 32.5,     // 15 epoxy + 4 cap + 2 gasket + 3 box floor + 8.5 washer/lug/2 nuts
+  wirePortOffsetZ: 5.5,    // Dedicated Ø3.3 mm +3.3V/GND wire bore
+
+  // Electrical — ESP32 + ADS1115 16-bit I2C @ 3.3 V (Software Ratiometric)
+  rStepOhms: 1000.0,       // 1 kOhm 1% metal film
+  rPulldownOhms: 1000000.0,// 1 MOhm dead-zone pull-down
+  filterCapNf: 100.0,
+  vddNom: 3.30,
+  adsPgaV: 4.096,
+  adsLsbV: 4.096 / 32768.0,// 0.000125 V/count (0.125 mV/LSB)
+  matchTolFrac: 0.30,      // Matches esphome/water_tank_common.yaml
+
+  // Workshop Jigs Bench Offset (to the right of main probe)
+  jigsBenchX: 255.0,
+  jigsBenchZ: 0.0
+};
+
+const TANKS = {
+  '1.2m': {
+    id: '1.2m',
+    label: 'Tank 1 (~1.2 m)',
+    shortLabel: '1.2m',
+    segments: 3,
+    rodLen: 1260.0,        // 3 x 500 mm, top trimmed to 1,260 mm
+    pitch: 62.5,
+    nodesPerSeg: 8,
+    nodes: 20,
+    firstNodeY: 31.25,
+    resistors: 21,         // N + 1 (1 below N1, 1 above N20)
+    couplers: 2,
+    jamNuts: 47,           // 40 node + 4 coupler + 3 top-cap/lug
+    washers: 5,
+    pipeLenMm: 1255,
+    wireLenM: 1.35,
+    capacityL: 1000,
+    esphomeFile: 'esphome/tank_1_2m.yaml'
+  },
+  '2.0m': {
+    id: '2.0m',
+    label: 'Tank 2 (~2.0 m)',
+    shortLabel: '2.0m',
+    segments: 4,
+    rodLen: 2000.0,
+    pitch: 100.0,
+    nodesPerSeg: 5,
+    nodes: 20,
+    firstNodeY: 50.0,
+    resistors: 21,
+    couplers: 3,
+    jamNuts: 49,           // 40 node + 6 coupler + 3 top-cap/lug
+    washers: 8,
+    pipeLenMm: 1995,
+    wireLenM: 2.10,
+    capacityL: 5000,
+    esphomeFile: 'esphome/tank_2m.yaml'
+  },
+  '3.0m': {
+    id: '3.0m',
+    label: 'Tank 3 (~3.0 m)',
+    shortLabel: '3.0m',
+    segments: 6,
+    rodLen: 3000.0,
+    pitch: 125.0,
+    nodesPerSeg: 4,
+    nodes: 24,
+    firstNodeY: 62.5,
+    resistors: 25,
+    couplers: 5,
+    jamNuts: 61,           // 48 node + 10 coupler + 3 top-cap/lug
+    washers: 11,
+    pipeLenMm: 2995,
+    wireLenM: 3.10,
+    capacityL: 22500,
+    esphomeFile: 'esphome/tank_3m.yaml'
+  }
+};
+
+const TANK_KEYS = ['1.2m', '2.0m', '3.0m'];
+
+const TOTALS_3_TANK = {
+  rods500mm: 13,
+  couplers: 10,
+  reeds: 64,
+  resistors1k: 67,
+  solderTags: 64,
+  jamNuts: 157,
+  washers: 24,
+  pipeTotalM: 6.5,
+  wireTotalM: 7.0
+};
+
+const BEACON_DUR = 2.6;
+
+// --- Module: src/state/appState.js ---
+const state = {
+  tankKey: '2.0m',
+  explodePct: 0,           // 0..100
+  cutawayDeg: 190,         // 0..360 PVC open cutaway arc (0 = solid pipe)
+  hexRotDeg: 0,            // 0 = flat-aligned (recommended), 30 = corner worst-case
+  lidOpacity: 0.28,        // IP65 enclosure translucent cover opacity
+  showPvc: true,
+  showWater: true,
+  showFlux: true,
+  showJigs: true,
+  showShroud: false,
+  showDims: true,
+  showUi: true,
+  showSimCard: true,
+  postFxOn: false,
+  clipYPct: 100,           // 100 = OFF
+  clipXPct: 100,           // 100 = OFF
+  vdd: M.vddNom,           // 3.00..3.60 V
+  resTolPct: 1.0,          // ±% worst-case deterministic tolerance skew
+  washerOd: M.washerOd,
+  washerBore: M.washerBore,
+  activeSheet: 1,
+  activeCam: 'overview',
+  bomScope: 'all'          // 'all' (3-tank consolidated) | 'single' (active tank)
+};
+
+const sim = {
+  levelMm: 850.0,
+  autoPlay: false,
+  autoDir: 1,
+  speedMmPerSec: 115.0,
+  faultMode: 'none',       // 'none' | 'power_cycle_dz' | 'open_gnd' | 'vdd_sag' | 'res_skew'
+  closedNodes: [],         // Currently closed reed indices (1-based)
+  lastValidStep: 9,        // Persistent ESPHome latch
+  inDeadZone: false,
+  vSig: 1.408,
+  vddMeas: 3.30,
+  ratio: 0.4267,
+  adcCounts: 11264,
+  matchStep: 9,
+  matchErr: 0.0,
+  pct: 42.1,
+  depthMm: 850.0,
+  history: []              // Recent ratio samples for oscilloscope strip
+};
+
+const camLerp = {
+  active: false,
+  startPos: new THREE.Vector3(),
+  endPos: new THREE.Vector3(),
+  startTarget: new THREE.Vector3(),
+  endTarget: new THREE.Vector3(),
+  t: 0
+};
+
+const ctx = {
+  scene: null,
+  camera: null,
+  renderer: null,
+  controls: null,
+  composer: null,
+  gtaoPass: null,
+  bloomPass: null,
+  postFxSupported: true,
+  keyLight: null,
+  groundPlane: null,
+  clipPlanes: [],
+  mats: null,
+  groups: {},
+  reedVisuals: [],         // { nodeIdx, y, bladeTop, bladeBot, glowRing }
+  floatGroup: null,
+  waterMesh: null,
+  meniscusMesh: null,
+  fluxRing: null,
+  drcResult: null,
+  beaconTimer: 0,
+  keysHeld: new Set(),
+  needsRender: true
+};
+
+function getTank() {
+  return TANKS[state.tankKey] || TANKS['2.0m'];
+}
+
+// --- Module: src/three/textures.js ---
+function makeCanvas(w, h) {
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  return { c, ctx: c.getContext('2d') };
+}
+
+/** Helical 0.7 mm pitch M4 metric thread bump map. */
+function createMetricThreadBumpTexture() {
+  const { c, ctx } = makeCanvas(256, 256);
+  ctx.fillStyle = '#505050';
+  ctx.fillRect(0, 0, 256, 256);
+  const rows = 32;
+  const pitch = 256 / rows;
+  for (let i = -2; i <= rows + 2; i++) {
+    const y = i * pitch;
+    const g = ctx.createLinearGradient(0, y, 0, y + pitch);
+    g.addColorStop(0.0, '#181818');
+    g.addColorStop(0.35, '#9e9e9e');
+    g.addColorStop(0.50, '#ffffff');
+    g.addColorStop(0.68, '#888888');
+    g.addColorStop(1.0, '#181818');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(256, y + pitch * 0.45);
+    ctx.lineTo(256, y + pitch * 1.45);
+    ctx.lineTo(0, y + pitch);
+    ctx.closePath();
+    ctx.fill();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(1, 24);
+  return tex;
+}
+
+/** Anisotropic brushed CuZn39Pb3 machined brass roughness/bump map. */
+function createMachinedBrassTexture() {
+  const { c, ctx } = makeCanvas(256, 256);
+  ctx.fillStyle = '#808080';
+  ctx.fillRect(0, 0, 256, 256);
+  for (let y = 0; y < 256; y += 2) {
+    const v = 104 + Math.round(((Math.sin(y * 1.9) + Math.cos(y * 4.3)) * 0.5) * 34);
+    ctx.fillStyle = `rgb(${v},${v},${v})`;
+    ctx.fillRect(0, y, 256, 2);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  return tex;
+}
+
+/** 1% Metal-Film Blue 1.00 kOhm 5-band axial resistor texture (Brown-Black-Black-Brown-Brown). */
+function createMetalFilmResistorTexture() {
+  const { c, ctx } = makeCanvas(256, 256);
+  // Metal film sky-blue lacquer body
+  const bg = ctx.createLinearGradient(0, 0, 0, 256);
+  bg.addColorStop(0.0, '#2b6cb0');
+  bg.addColorStop(0.5, '#3b82f6');
+  bg.addColorStop(1.0, '#1d4ed8');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, 256, 256);
+
+  // 5-band 1 kOhm 1%: Brown (1), Black (0), Black (0), Brown (x10), Brown (±1%)
+  const bands = [
+    { y: 34, h: 20, col: '#78350f' },
+    { y: 74, h: 18, col: '#0f172a' },
+    { y: 110, h: 18, col: '#0f172a' },
+    { y: 146, h: 18, col: '#78350f' },
+    { y: 202, h: 20, col: '#78350f' }
+  ];
+  bands.forEach((b) => {
+    ctx.fillStyle = b.col;
+    ctx.fillRect(0, b.y, 256, b.h);
+  });
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+/** Subtle polyolefin matte heat-shrink & PETG print layer grain. */
+function createPolyolefinBumpTexture() {
+  const { c, ctx } = makeCanvas(128, 128);
+  ctx.fillStyle = '#707070';
+  ctx.fillRect(0, 0, 128, 128);
+  for (let i = 0; i < 420; i++) {
+    const x = (i * 37) % 128;
+    const y = (i * 73) % 128;
+    const v = 95 + ((i * 19) % 45);
+    ctx.fillStyle = `rgb(${v},${v},${v})`;
+    ctx.fillRect(x, y, 3, 2);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(3, 6);
+  return tex;
+}
+
+/** AS/NZS 1477 DN15 Class 18 Pressure PVC pipe surface with crisp ink print stripe. */
+function createPvcPipeTexture() {
+  const { c, ctx } = makeCanvas(512, 512);
+  ctx.fillStyle = '#dfe6ee';
+  ctx.fillRect(0, 0, 512, 512);
+  // Subtle extrusion gloss variation
+  for (let x = 0; x < 512; x += 16) {
+    ctx.fillStyle = x % 32 === 0 ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.04)';
+    ctx.fillRect(x, 0, 8, 512);
+  }
+  // Vertical technical pipe specification ink print
+  ctx.save();
+  ctx.translate(256, 256);
+  ctx.rotate(-Math.PI / 2);
+  ctx.fillStyle = '#1e3a8a';
+  ctx.font = 'bold 16px monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText('AS/NZS 1477  DN15  PN18  CLASS 18  PRESSURE PVC-U  OD 21.3mm', 0, 6);
+  ctx.restore();
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(1, 3);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+/** Crisp silkscreen PCB top texture for ESP32 DevKit or ADS1115 breakout. */
+function createPcbModuleTexture(kind) {
+  const { c, ctx } = makeCanvas(256, 512);
+  if (kind === 'esp32') {
+    ctx.fillStyle = '#111827';
+    ctx.fillRect(0, 0, 256, 512);
+    // PCB meander Wi-Fi antenna at top
+    ctx.fillStyle = '#1f2937';
+    ctx.fillRect(16, 12, 224, 90);
+    ctx.strokeStyle = '#eab308';
+    ctx.lineWidth = 7;
+    ctx.beginPath();
+    ctx.moveTo(42, 92); ctx.lineTo(42, 28); ctx.lineTo(84, 28); ctx.lineTo(84, 78);
+    ctx.lineTo(126, 78); ctx.lineTo(126, 28); ctx.lineTo(170, 28); ctx.lineTo(170, 78);
+    ctx.lineTo(212, 78); ctx.lineTo(212, 28);
+    ctx.stroke();
+    // RF shield can
+    ctx.fillStyle = '#cbd5e1';
+    ctx.fillRect(36, 114, 184, 168);
+    ctx.strokeStyle = '#64748b';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(36, 114, 184, 168);
+    ctx.fillStyle = '#0f172a';
+    ctx.font = 'bold 26px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('ESP-WROOM', 128, 192);
+    ctx.font = 'bold 20px monospace';
+    ctx.fillText('ESP32-S', 128, 224);
+    // Pin headers
+    for (let i = 0; i < 15; i++) {
+      const py = 120 + i * 24;
+      ctx.fillStyle = '#eab308';
+      ctx.beginPath(); ctx.arc(16, py, 6, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(240, py, 6, 0, Math.PI * 2); ctx.fill();
+    }
+    // USB-C port at bottom
+    ctx.fillStyle = '#94a3b8';
+    ctx.fillRect(88, 466, 80, 40);
+    ctx.fillStyle = '#38bdf8';
+    ctx.font = 'bold 18px monospace';
+    ctx.fillText('ESPHOME I2C', 128, 360);
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '15px monospace';
+    ctx.fillText('SDA:21 SCL:22', 128, 390);
+  } else {
+    // ADS1115 16-bit I2C Blue Breakout
+    ctx.fillStyle = '#1e3a8a';
+    ctx.fillRect(0, 0, 256, 512);
+    ctx.strokeStyle = '#93c5fd';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(10, 10, 236, 492);
+    // TSSOP-10 IC
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(78, 180, 100, 110);
+    ctx.fillStyle = '#e2e8f0';
+    ctx.font = 'bold 24px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('ADS1115', 128, 92);
+    ctx.font = '18px monospace';
+    ctx.fillText('16-BIT ADC', 128, 124);
+    ctx.fillStyle = '#fbbf24';
+    ctx.font = 'bold 18px monospace';
+    ctx.fillText('0x48 @ 3.3V', 128, 354);
+    ctx.fillStyle = '#bae6fd';
+    ctx.font = '16px monospace';
+    ctx.fillText('A0:SIG  A1:VDD', 128, 396);
+    for (let i = 0; i < 10; i++) {
+      ctx.fillStyle = '#eab308';
+      ctx.beginPath(); ctx.arc(26 + i * 22.5, 466, 7, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+/** Crisp 3D sprite label badge texture for engineering dimensions and callouts. */
+function createBadgeTexture(line1, line2 = null, accent = '#38bdf8', textCol = '#e8eef7') {
+  const { c, ctx } = makeCanvas(512, line2 ? 128 : 88);
+  const w = c.width, h = c.height;
+  ctx.fillStyle = 'rgba(13, 19, 31, 0.90)';
+  ctx.strokeStyle = accent;
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.roundRect(6, 6, w - 12, h - 12, 16);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = textCol;
+  ctx.font = 'bold 34px "JetBrains Mono", monospace';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(line1, w / 2, line2 ? 44 : h / 2 + 2);
+  if (line2) {
+    ctx.fillStyle = accent;
+    ctx.font = '600 24px "JetBrains Mono", monospace';
+    ctx.fillText(line2, w / 2, 90);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+// --- Module: src/three/materials.js ---
+function createMaterials() {
+  const threadBump = createMetricThreadBumpTexture();
+  const brassTex = createMachinedBrassTexture();
+  const resMap = createMetalFilmResistorTexture();
+  const polyBump = createPolyolefinBumpTexture();
+  const pvcMap = createPvcPipeTexture();
+  const esp32Map = createPcbModuleTexture('esp32');
+  const adsMap = createPcbModuleTexture('ads1115');
+
+  const m = {
+    brassRod: new THREE.MeshStandardMaterial({
+      color: 0xe6b647, metalness: 0.92, roughness: 0.24,
+      bumpMap: threadBump, bumpScale: 0.52, roughnessMap: brassTex
+    }),
+    brassNut: new THREE.MeshStandardMaterial({
+      color: 0xdba531, metalness: 0.94, roughness: 0.20,
+      bumpMap: brassTex, bumpScale: 0.08
+    }),
+    brassTag: new THREE.MeshStandardMaterial({
+      color: 0xf4c95d, metalness: 0.90, roughness: 0.22,
+      side: THREE.DoubleSide
+    }),
+    solderTin: new THREE.MeshStandardMaterial({
+      color: 0xe2e8f0, metalness: 0.95, roughness: 0.16
+    }),
+    heatShrinkBlack: new THREE.MeshStandardMaterial({
+      color: 0x1e2530, metalness: 0.06, roughness: 0.68,
+      bumpMap: polyBump, bumpScale: 0.12
+    }),
+    heatShrinkBarrier: new THREE.MeshPhysicalMaterial({
+      color: 0xf59e0b, roughness: 0.28, metalness: 0.04, clearcoat: 0.4,
+      transparent: true, opacity: 0.34, depthWrite: false, side: THREE.DoubleSide
+    }),
+    reedGlass: new THREE.MeshPhysicalMaterial({
+      color: 0xe0f2fe, roughness: 0.06, metalness: 0.02, envMapIntensity: 1.8,
+      clearcoat: 1.0, clearcoatRoughness: 0.05,
+      transparent: true, opacity: 0.42, depthWrite: false, side: THREE.DoubleSide
+    }),
+    reedBlade: new THREE.MeshStandardMaterial({
+      color: 0xf8fafc, metalness: 0.95, roughness: 0.14
+    }),
+    reedBladeActive: new THREE.MeshStandardMaterial({
+      color: 0x38bdf8, emissive: 0x0ea5e9, emissiveIntensity: 0.95,
+      metalness: 0.65, roughness: 0.18
+    }),
+    resistorBody: new THREE.MeshPhysicalMaterial({
+      map: resMap, roughness: 0.28, metalness: 0.08, clearcoat: 0.42
+    }),
+    leadWire: new THREE.MeshStandardMaterial({
+      color: 0xd8e1ec, metalness: 0.92, roughness: 0.20
+    }),
+    wireGnd: new THREE.MeshStandardMaterial({
+      color: 0x1e293b, roughness: 0.52, metalness: 0.05
+    }),
+    wirePos: new THREE.MeshStandardMaterial({
+      color: 0xef4444, roughness: 0.42, metalness: 0.06
+    }),
+    wireSig: new THREE.MeshStandardMaterial({
+      color: 0xfacc15, roughness: 0.42, metalness: 0.06
+    }),
+    wireSda: new THREE.MeshStandardMaterial({
+      color: 0x22c55e, roughness: 0.44, metalness: 0.05
+    }),
+    wireScl: new THREE.MeshStandardMaterial({
+      color: 0x38bdf8, roughness: 0.44, metalness: 0.05
+    }),
+    petgWhite: new THREE.MeshPhysicalMaterial({
+      color: 0xe9edf3, roughness: 0.36, metalness: 0.03, clearcoat: 0.22,
+      bumpMap: polyBump, bumpScale: 0.06, side: THREE.DoubleSide
+    }),
+    petgSlate: new THREE.MeshPhysicalMaterial({
+      color: 0x475569, roughness: 0.40, metalness: 0.08, clearcoat: 0.18,
+      bumpMap: polyBump, bumpScale: 0.06, side: THREE.DoubleSide
+    }),
+    petgTeal: new THREE.MeshPhysicalMaterial({
+      color: 0x0d9488, roughness: 0.34, metalness: 0.06, clearcoat: 0.25,
+      bumpMap: polyBump, bumpScale: 0.06, side: THREE.DoubleSide
+    }),
+    pvcPipe: new THREE.MeshPhysicalMaterial({
+      map: pvcMap, color: 0xe6edf5, roughness: 0.28, metalness: 0.03,
+      clearcoat: 0.35, clearcoatRoughness: 0.18,
+      transparent: true, opacity: 0.56, side: THREE.DoubleSide
+    }),
+    pvcFitting: new THREE.MeshPhysicalMaterial({
+      color: 0xd9e2ec, roughness: 0.32, metalness: 0.03, clearcoat: 0.30,
+      side: THREE.DoubleSide
+    }),
+    pvcBlueWeld: new THREE.MeshPhysicalMaterial({
+      color: 0x0284c7, roughness: 0.18, clearcoat: 0.65,
+      transparent: true, opacity: 0.85
+    }),
+    shroudPvc: new THREE.MeshPhysicalMaterial({
+      color: 0x94a3b8, roughness: 0.36, metalness: 0.05, clearcoat: 0.20,
+      transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide
+    }),
+    floatOrange: new THREE.MeshPhysicalMaterial({
+      color: 0xf97316, roughness: 0.30, metalness: 0.04, clearcoat: 0.40
+    }),
+    ringMagnet: new THREE.MeshStandardMaterial({
+      color: 0x334155, metalness: 0.82, roughness: 0.32
+    }),
+    fluxCyan: new THREE.MeshStandardMaterial({
+      color: 0x22d3ee, emissive: 0x06b6d4, emissiveIntensity: 0.72,
+      transparent: true, opacity: 0.34, depthWrite: false, side: THREE.DoubleSide
+    }),
+    waterLiquid: new THREE.MeshStandardMaterial({
+      color: 0x0ea5e9, emissive: 0x0369a1, emissiveIntensity: 0.22,
+      roughness: 0.14, metalness: 0.08,
+      transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide
+    }),
+    waterMeniscus: new THREE.MeshStandardMaterial({
+      color: 0x7dd3fc, emissive: 0x38bdf8, emissiveIntensity: 0.55,
+      roughness: 0.14, transparent: true, opacity: 0.82
+    }),
+    epoxyAmber: new THREE.MeshPhysicalMaterial({
+      color: 0xd97706, roughness: 0.14, metalness: 0.04, clearcoat: 0.90,
+      transparent: true, opacity: 0.72, side: THREE.DoubleSide
+    }),
+    epdmBlack: new THREE.MeshStandardMaterial({
+      color: 0x11151c, roughness: 0.88, metalness: 0.04
+    }),
+    ip65Box: new THREE.MeshPhysicalMaterial({
+      color: 0xcbd5e1, roughness: 0.34, metalness: 0.06, clearcoat: 0.28,
+      transparent: true, opacity: 0.34, depthWrite: false, side: THREE.DoubleSide
+    }),
+    ip65Lid: new THREE.MeshPhysicalMaterial({
+      color: 0xe2e8f0, roughness: 0.24, metalness: 0.04, clearcoat: 0.55,
+      transparent: true, opacity: 0.28, depthWrite: false, side: THREE.DoubleSide
+    }),
+    esp32Pcb: new THREE.MeshStandardMaterial({
+      map: esp32Map, roughness: 0.38, metalness: 0.18
+    }),
+    ads1115Pcb: new THREE.MeshStandardMaterial({
+      map: adsMap, roughness: 0.36, metalness: 0.16
+    }),
+    jstWhite: new THREE.MeshStandardMaterial({
+      color: 0xf8fafc, roughness: 0.42, metalness: 0.05
+    }),
+    glandDark: new THREE.MeshStandardMaterial({
+      color: 0x334155, roughness: 0.46, metalness: 0.10
+    }),
+    benchSlate: new THREE.MeshStandardMaterial({
+      color: 0x111a2b, roughness: 0.72, metalness: 0.18
+    }),
+    clashRed: new THREE.MeshStandardMaterial({
+      color: 0xf43f5e, emissive: 0xe11d48, emissiveIntensity: 1.15,
+      transparent: true, opacity: 0.85, depthTest: false
+    }),
+    warnAmber: new THREE.MeshStandardMaterial({
+      color: 0xf59e0b, emissive: 0xd97706, emissiveIntensity: 0.85,
+      transparent: true, opacity: 0.72, depthTest: false
+    }),
+    beaconCyan: new THREE.MeshStandardMaterial({
+      color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 1.25,
+      transparent: true, opacity: 0.85, depthTest: false
+    })
+  };
+
+  Object.values(m).forEach((mat) => {
+    mat.userData = { shared: true };
+    mat.clippingPlanes = ctx.clipPlanes;
+  });
+  return m;
+}
+
+function applyClippingToGroup(grp) {
+  if (!grp) return;
+  grp.traverse((n) => {
+    if (n.isMesh && n.material) {
+      const list = Array.isArray(n.material) ? n.material : [n.material];
+      list.forEach((mat) => { mat.clippingPlanes = ctx.clipPlanes; });
+    }
+  });
+}
+
+function disposeGroup(grp) {
+  if (!grp) return;
+  while (grp.children.length > 0) {
+    const ch = grp.children[0];
+    grp.remove(ch);
+    ch.traverse((n) => {
+      if (n.geometry) n.geometry.dispose();
+      if (n.material) {
+        const list = Array.isArray(n.material) ? n.material : [n.material];
+        list.forEach((mat) => {
+          if (!mat.userData || !mat.userData.shared) {
+            if (mat.map) mat.map.dispose();
+            mat.dispose();
+          }
+        });
+      }
+    });
+  }
+}
+
+// --- Module: src/three/camera.js ---
+function flyCamera(pos, target) {
+  camLerp.active = true;
+  camLerp.startPos.copy(ctx.camera.position);
+  camLerp.endPos.copy(pos);
+  camLerp.startTarget.copy(ctx.controls.target);
+  camLerp.endTarget.copy(target);
+  camLerp.t = 0;
+  ctx.needsRender = true;
+}
+
+function getDefaultCameraPose() {
+  const tk = getTank();
+  const midY = tk.rodLen * 0.48;
+  // Frame full height from floor foot (-29) to IP65 box (+55) with generous top/bottom margins
+  const dist = tk.rodLen * 1.52 + 340;
+  return {
+    pos: new THREE.Vector3(dist * 0.34, midY + 120, dist * 0.94),
+    target: new THREE.Vector3(state.showJigs ? 45 : 0, midY, 0)
+  };
+}
+
+function applyCameraPreset(name) {
+  const tk = getTank();
+  state.activeCam = name;
+  document.querySelectorAll('.cam-btn').forEach((b) => {
+    b.classList.toggle('is-active', b.dataset.cam === name);
+  });
+
+  if (name === 'overview') {
+    const def = getDefaultCameraPose();
+    flyCamera(def.pos, def.target);
+  } else if (name === 'coupler') {
+    flyCamera(new THREE.Vector3(76, 520, 118), new THREE.Vector3(0, 500, 0));
+  } else if (name === 'node') {
+    const nodeY = tk.firstNodeY + Math.floor(tk.nodes * 0.4) * tk.pitch;
+    flyCamera(new THREE.Vector3(46, nodeY + 16, 72), new THREE.Vector3(0, nodeY, 3));
+  } else if (name === 'washer') {
+    flyCamera(new THREE.Vector3(34, 540, 54), new THREE.Vector3(0, 513, 0));
+  } else if (name === 'topcap') {
+    const topY = tk.rodLen;
+    flyCamera(new THREE.Vector3(114, topY + 42, 152), new THREE.Vector3(4, topY + 8, 0));
+  } else if (name === 'foot') {
+    flyCamera(new THREE.Vector3(106, 40, 146), new THREE.Vector3(0, 2, 0));
+  } else if (name === 'jigs') {
+    flyCamera(new THREE.Vector3(M.jigsBenchX + 18, 178, 352), new THREE.Vector3(M.jigsBenchX, M.floorY + 12, 8));
+  }
+}
+
+function triggerBeacon(targetCoords) {
+  if (!ctx.groups.beacon) return;
+  ctx.groups.beacon.position.set(targetCoords[0], targetCoords[1], targetCoords[2]);
+  ctx.groups.beacon.visible = true;
+  ctx.beaconTimer = BEACON_DUR;
+}
+
+// --- Module: src/three/postfx.js ---
+/**
+ * Lazily initializes GPU post-processing (GTAO + UnrealBloom + OutputPass)
+ * with graceful fallback on software WebGL renderers.
+ */
+function ensurePostProcessing() {
+  if (ctx.composer) return true;
+  if (!ctx.renderer || !ctx.scene || !ctx.camera) return false;
+  try {
+    const gl = ctx.renderer.getContext();
+    const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+    const gpuName = dbg
+      ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || '')
+      : String(gl.getParameter(gl.RENDERER) || '');
+    if (/SwiftShader|llvmpipe|Software|Basic Render/i.test(gpuName)) {
+      state.postFxOn = false;
+      ctx.postFxSupported = false;
+      const cb = document.getElementById('chk-postfx');
+      if (cb) cb.checked = false;
+      return false;
+    }
+
+    ctx.composer = new EffectComposer(ctx.renderer);
+    ctx.composer.addPass(new RenderPass(ctx.scene, ctx.camera));
+
+    ctx.gtaoPass = new GTAOPass(ctx.scene, ctx.camera, window.innerWidth, window.innerHeight);
+    ctx.gtaoPass.output = GTAOPass.OUTPUT.Default;
+    ctx.gtaoPass.updateGtaoMaterial({ radius: 16.0, distanceExponent: 1.7, thickness: 10.0, scale: 1.0, samples: 8 });
+    ctx.composer.addPass(ctx.gtaoPass);
+
+    ctx.bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.16, 0.36, 0.90);
+    ctx.composer.addPass(ctx.bloomPass);
+    ctx.composer.addPass(new OutputPass());
+    ctx.postFxSupported = true;
+    return true;
+  } catch (err) {
+    console.warn('Post-processing fallback to direct WebGL render:', err);
+    ctx.composer = null;
+    ctx.postFxSupported = false;
+    state.postFxOn = false;
+    return false;
+  }
+}
+
+// --- Module: src/scene/stlExporter.js ---
+/**
+ * Pure ES Module Watertight Binary STL Mesh Builders (Zero Three.js dependency).
+ * Generates identical geometry to generate_cad_assets.py for all 5 printable parts,
+ * used both for live in-browser STL downloads and exact Three.js BufferGeometry meshes.
+ */
+
+function arcPts(cx, cy, r, a0, a1, n) {
+  const pts = [];
+  for (let i = 0; i <= n; i++) {
+    const a = a0 + (a1 - a0) * (i / n);
+    pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]);
+  }
+  return pts;
+}
+
+function circlePts(cx, cy, r, n = 64) {
+  const pts = [];
+  for (let i = 0; i < n; i++) {
+    const a = (Math.PI * 2 * i) / n;
+    pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]);
+  }
+  return pts;
+}
+
+function polyAreaSigned(pts) {
+  let s = 0;
+  for (let i = 0; i < pts.length; i++) {
+    const a = pts[i], b = pts[(i + 1) % pts.length];
+    s += a[0] * b[1] - b[0] * a[1];
+  }
+  return 0.5 * s;
+}
+
+function cross2(a, b, c) {
+  return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+}
+
+function ptInTri(p, a, b, c) {
+  return cross2(a, b, p) >= -1e-9 && cross2(b, c, p) >= -1e-9 && cross2(c, a, p) >= -1e-9;
+}
+
+function findBridgeVertex(outerPts, holePt) {
+  const [mx, my] = holePt;
+  const n = outerPts.length;
+  let bestX = Infinity;
+  let bestEdge = null;
+  for (let i = 0; i < n; i++) {
+    const [ax, ay] = outerPts[i];
+    const [bx, by] = outerPts[(i + 1) % n];
+    if ((ay > my) === (by > my)) continue;
+    const t = (my - ay) / (by - ay);
+    const ix = ax + t * (bx - ax);
+    if (ix >= mx - 1e-9 && ix < bestX) {
+      bestX = ix;
+      bestEdge = [i, (i + 1) % n];
+    }
+  }
+  if (!bestEdge) {
+    let bestIdx = 0, bestScore = -Infinity;
+    for (let i = 0; i < n; i++) {
+      const sc = outerPts[i][0] - Math.abs(outerPts[i][1] - my) * 0.01;
+      if (sc > bestScore) { bestScore = sc; bestIdx = i; }
+    }
+    return bestIdx;
+  }
+  const [i0, i1] = bestEdge;
+  const pIdx = outerPts[i0][0] >= outerPts[i1][0] ? i0 : i1;
+  const p = outerPts[pIdx];
+  let triA = holePt, triB = [bestX, my], triC = p;
+  if (cross2(triA, triB, triC) < 0) [triB, triC] = [triC, triB];
+  let bestCand = pIdx, bestAng = Infinity, bestDist = Math.hypot(p[0] - mx, p[1] - my);
+  for (let k = 0; k < n; k++) {
+    if (k === i0 || k === i1) continue;
+    const q = outerPts[k];
+    if (q[0] < mx - 1e-9) continue;
+    if (ptInTri(q, triA, triB, triC)) {
+      const ang = Math.abs(Math.atan2(q[1] - my, q[0] - mx));
+      const dist = Math.hypot(q[0] - mx, q[1] - my);
+      if (ang < bestAng - 1e-9 || (Math.abs(ang - bestAng) < 1e-9 && dist < bestDist)) {
+        bestAng = ang; bestDist = dist; bestCand = k;
+      }
+    }
+  }
+  return bestCand;
+}
+
+function earClipWithHoles(outerPts, outerIds, holes) {
+  let oPts = [...outerPts], oIds = [...outerIds];
+  if (polyAreaSigned(oPts) < 0) { oPts.reverse(); oIds.reverse(); }
+
+  const normHoles = holes.map(([hp, hi]) => {
+    const p = [...hp], id = [...hi];
+    if (polyAreaSigned(p) > 0) { p.reverse(); id.reverse(); }
+    let rm = 0;
+    for (let k = 1; k < p.length; k++) if (p[k][0] > p[rm][0]) rm = k;
+    return { maxX: p[rm][0], rm, p, id };
+  }).sort((a, b) => b.maxX - a.maxX);
+
+  let ringPts = [...oPts], ringIds = [...oIds];
+  for (const h of normHoles) {
+    const hp = h.p.slice(h.rm).concat(h.p.slice(0, h.rm));
+    const hi = h.id.slice(h.rm).concat(h.id.slice(0, h.rm));
+    const vIdx = findBridgeVertex(ringPts, hp[0]);
+    ringPts = ringPts.slice(0, vIdx + 1).concat(hp, [hp[0], ringPts[vIdx]], ringPts.slice(vIdx + 1));
+    ringIds = ringIds.slice(0, vIdx + 1).concat(hi, [hi[0], ringIds[vIdx]], ringIds.slice(vIdx + 1));
+  }
+
+  const idxs = ringPts.map((_, k) => k);
+  const tris = [];
+  let guard = 0;
+  const maxGuard = idxs.length * idxs.length + 800;
+  while (idxs.length > 3 && guard++ < maxGuard) {
+    let clipped = false;
+    const m = idxs.length;
+    for (let k = 0; k < m; k++) {
+      const iP = idxs[(k + m - 1) % m], iC = idxs[k], iN = idxs[(k + 1) % m];
+      const a = ringPts[iP], b = ringPts[iC], c = ringPts[iN];
+      const ia = ringIds[iP], ib = ringIds[iC], ic = ringIds[iN];
+      if (ia === ib || ib === ic || ia === ic) {
+        if (Math.abs(cross2(a, b, c)) < 1e-8) { idxs.splice(k, 1); clipped = true; break; }
+        continue;
+      }
+      if (cross2(a, b, c) <= 1e-9) continue;
+      let inside = false;
+      for (const j of idxs) {
+        if (j === iP || j === iC || j === iN) continue;
+        if (ringIds[j] === ia || ringIds[j] === ib || ringIds[j] === ic) continue;
+        if (ptInTri(ringPts[j], a, b, c)) { inside = true; break; }
+      }
+      if (!inside) { tris.push([ia, ib, ic]); idxs.splice(k, 1); clipped = true; break; }
+    }
+    if (!clipped) break;
+  }
+  if (idxs.length === 3) {
+    const ia = ringIds[idxs[0]], ib = ringIds[idxs[1]], ic = ringIds[idxs[2]];
+    if (ia !== ib && ib !== ic && ia !== ic && cross2(ringPts[idxs[0]], ringPts[idxs[1]], ringPts[idxs[2]]) > 1e-9) {
+      tris.push([ia, ib, ic]);
+    }
+  }
+  return tris;
+}
+
+function buildRectilinearSolid(xs, ys, zs, occFn) {
+  const nx = xs.length - 1, ny = ys.length - 1, nz = zs.length - 1;
+  const occ = Array.from({ length: nx }, (_, i) =>
+    Array.from({ length: ny }, (_, j) =>
+      Array.from({ length: nz }, (_, k) =>
+        Boolean(occFn(0.5 * (xs[i] + xs[i + 1]), 0.5 * (ys[j] + ys[j + 1]), 0.5 * (zs[k] + zs[k + 1])))
+      )
+    )
+  );
+  const vMap = new Map();
+  const verts = [];
+  const vid = (ix, iy, iz) => {
+    const key = `${ix},${iy},${iz}`;
+    let idx = vMap.get(key);
+    if (idx === undefined) {
+      idx = verts.length;
+      vMap.set(key, idx);
+      verts.push([xs[ix], ys[iy], zs[iz]]);
+    }
+    return idx;
+  };
+  const isOcc = (i, j, k) => i >= 0 && i < nx && j >= 0 && j < ny && k >= 0 && k < nz && occ[i][j][k];
+  const faces = [];
+  for (let i = 0; i < nx; i++) {
+    for (let j = 0; j < ny; j++) {
+      for (let k = 0; k < nz; k++) {
+        if (!occ[i][j][k]) continue;
+        if (!isOcc(i, j, k + 1)) { const a = vid(i, j, k + 1), b = vid(i + 1, j, k + 1), c = vid(i + 1, j + 1, k + 1), d = vid(i, j + 1, k + 1); faces.push([a, b, c], [a, c, d]); }
+        if (!isOcc(i, j, k - 1)) { const a = vid(i, j, k), b = vid(i, j + 1, k), c = vid(i + 1, j + 1, k), d = vid(i + 1, j, k); faces.push([a, b, c], [a, c, d]); }
+        if (!isOcc(i + 1, j, k)) { const a = vid(i + 1, j, k), b = vid(i + 1, j + 1, k), c = vid(i + 1, j + 1, k + 1), d = vid(i + 1, j, k + 1); faces.push([a, b, c], [a, c, d]); }
+        if (!isOcc(i - 1, j, k)) { const a = vid(i, j + 1, k), b = vid(i, j, k), c = vid(i, j, k + 1), d = vid(i, j + 1, k + 1); faces.push([a, b, c], [a, c, d]); }
+        if (!isOcc(i, j + 1, k)) { const a = vid(i + 1, j + 1, k), b = vid(i, j + 1, k), c = vid(i, j + 1, k + 1), d = vid(i + 1, j + 1, k + 1); faces.push([a, b, c], [a, c, d]); }
+        if (!isOcc(i, j - 1, k)) { const a = vid(i, j, k), b = vid(i + 1, j, k), c = vid(i + 1, j, k + 1), d = vid(i, j, k + 1); faces.push([a, b, c], [a, c, d]); }
+      }
+    }
+  }
+  return { verts, faces };
+}
+
+function addStrip(faces, ra, rb, flip = false) {
+  const m = ra.length;
+  for (let k = 0; k < m; k++) {
+    const kn = (k + 1) % m;
+    if (!flip) faces.push([ra[k], ra[kn], rb[kn]], [ra[k], rb[kn], rb[k]]);
+    else faces.push([ra[k], rb[kn], ra[kn]], [ra[k], rb[k], rb[kn]]);
+  }
+}
+
+function buildWasherMeshData({ od = 15.8, t = 2.0, bore = 4.2, fw = 5.4, rw = 2.2 } = {}) {
+  const fY = 3.4, rY = 4.0, fcr = 0.4, rcr = 0.35, cham = 0.3, bC = 0.25;
+  const contour = (R) => {
+    const fhw = fw / 2, rhw = rw / 2, pts = [];
+    const pushU = (arr) => { for (const q of arr) if (!pts.length || Math.hypot(q[0] - pts[pts.length - 1][0], q[1] - pts[pts.length - 1][1]) > 1e-5) pts.push(q); };
+    const frY = Math.sqrt(Math.max(0.1, R * R - fhw * fhw)), tFr = Math.atan2(frY, fhw), tFl = Math.PI - tFr;
+    const rrY = -Math.sqrt(Math.max(0.1, R * R - rhw * rhw));
+    let tRl = Math.atan2(rrY, -rhw); if (tRl < 0) tRl += Math.PI * 2;
+    const tRr = Math.PI * 2 - (tRl - Math.PI);
+    pushU(arcPts(0, 0, R, tRr - Math.PI * 2, tFr, 32));
+    const fyC = fY + fcr;
+    for (let i = 1; i <= 4; i++) pushU([[fhw, frY + (fyC - frY) * i / 4]]);
+    pushU(arcPts(fhw - fcr, fyC, fcr, 0, -Math.PI / 2, 6));
+    for (let i = 1; i <= 4; i++) pushU([[(fhw - fcr) + ((-fhw + fcr) - (fhw - fcr)) * i / 4, fY]]);
+    pushU(arcPts(-fhw + fcr, fyC, fcr, -Math.PI / 2, -Math.PI, 6));
+    for (let i = 1; i <= 4; i++) pushU([[-fhw, fyC + (frY - fyC) * i / 4]]);
+    pushU(arcPts(0, 0, R, tFl, tRl, 32));
+    const ryC = -rY - rcr;
+    for (let i = 1; i <= 4; i++) pushU([[-rhw, rrY + (ryC - rrY) * i / 4]]);
+    pushU(arcPts(-rhw + rcr, ryC, rcr, Math.PI, Math.PI / 2, 6));
+    for (let i = 1; i <= 4; i++) pushU([[(-rhw + rcr) + ((rhw - rcr) - (-rhw + rcr)) * i / 4, -rY]]);
+    pushU(arcPts(rhw - rcr, ryC, rcr, Math.PI / 2, 0, 6));
+    for (let i = 1; i < 4; i++) pushU([[rhw, ryC + (rrY - ryC) * i / 4]]);
+    if (pts.length > 1 && Math.hypot(pts[pts.length - 1][0] - pts[0][0], pts[pts.length - 1][1] - pts[0][1]) < 1e-5) pts.pop();
+    return pts;
+  };
+  const oF = contour(od / 2), oC = contour(od / 2 - cham);
+  const bR = bore / 2, iF = circlePts(0, 0, bR, 64), iC = circlePts(0, 0, bR + bC, 64);
+  const verts = [], addR = (pts, z) => { const s = verts.length; pts.forEach(q => verts.push([q[0], q[1], z])); return pts.map((_, k) => s + k); };
+  const o0 = addR(oC, 0), o1 = addR(oF, cham), o2 = addR(oF, t - cham), o3 = addR(oC, t);
+  const i0 = addR(iC, 0), i1 = addR(iF, bC), i2 = addR(iF, t - bC), i3 = addR(iC, t);
+  const faces = [];
+  addStrip(faces, o0, o1, false); addStrip(faces, o1, o2, false); addStrip(faces, o2, o3, false);
+  addStrip(faces, i0, i1, true); addStrip(faces, i1, i2, true); addStrip(faces, i2, i3, true);
+  earClipWithHoles(oC, o3, [[iC, i3]]).forEach(tr => faces.push(tr));
+  earClipWithHoles(oC, o0, [[iC, i0]]).forEach(tr => faces.push([tr[0], tr[2], tr[1]]));
+  return { verts, faces };
+}
+
+function buildSolderingJigMeshData() {
+  const datums = [7.5, 70.0, 107.5, 132.5];
+  const xSet = new Set([0.0, 140.0]);
+  datums.forEach(d => { xSet.add(d - 3.3); xSet.add(d - 0.6); xSet.add(d + 0.6); xSet.add(d + 3.3); });
+  const xs = [...xSet].sort((a, b) => a - b);
+  const ys = [-14.0, -5.6, -4.0, -3.575, -2.2, 2.2, 3.575, 4.0, 6.4, 10.5, 14.0];
+  const zs = [0.0, 2.4, 4.5, 5.4, 5.6, 10.5, 12.0];
+  return buildRectilinearSolid(xs, ys, zs, (cx, cy, cz) => {
+    if (Math.abs(cy) < 2.2 && cz > 4.5) return false;
+    if (Math.abs(cy) < 3.575 && cz > 2.4 && datums.some(d => Math.abs(cx - d) < 3.3)) return false;
+    if (cy > 4.0 && cy < 6.4 && cz > 5.4) return false;
+    if (cy > -5.6 && cy < -4.0 && cz > 5.6) return false;
+    if (cy > 10.5 && cz > 10.5 && datums.some(d => Math.abs(cx - d) < 0.6)) return false;
+    return true;
+  });
+}
+
+function buildIp65TrayMeshData() {
+  const xs = [-38.5, -36.0, -34.0, -31.5, -14.0, -11.0, 5.0, 7.0, 8.0, 9.0, 31.5, 36.5, 38.5];
+  const ys = [-25.0, -22.5, -20.5, -18.0, -17.0, -14.5, -9.0, -4.5, -2.5, 2.5, 4.5, 9.0, 14.5, 17.0, 18.0, 20.5, 22.5, 25.0];
+  const zs = [0.0, 2.5, 5.5, 8.0, 8.5];
+  return buildRectilinearSolid(xs, ys, zs, (cx, cy, cz) => {
+    if (Math.abs(cx) > 31.5 && Math.abs(cy) > 18.0) return false;
+    if (cx > -11.0 && cx < 5.0 && cy > -9.0 && cy < 9.0) return false;
+    if (cz < 2.5) return true;
+    if (cx > 8.0 && cx < 36.5 && ((cy > 14.5 && cy < 17.0) || (cy > -17.0 && cy < -14.5)) && cz < 8.5) return true;
+    if (cx > 7.0 && cx < 9.0 && cy > -17.0 && cy < 17.0 && cz < 5.5) return true;
+    if (cx > -36.0 && cx < -14.0 && ((cy > 20.5 && cy < 22.5) || (cy > 2.5 && cy < 4.5)) && cz < 8.5) return true;
+    if (cx > -36.0 && cx < -34.0 && cy > 2.5 && cy < 22.5 && cz < 8.5) return true;
+    if (cx > -36.0 && cx < -14.0 && ((cy > -22.5 && cy < -20.5) || (cy > -4.5 && cy < -2.5)) && cz < 8.0) return true;
+    if (cx > -36.0 && cx < -34.0 && cy > -22.5 && cy < -2.5 && cz < 8.0) return true;
+    return false;
+  });
+}
+
+function buildFloorFootMeshData() {
+  const flangeR = 45.0, flangeH = 5.0, hubR = 19.0, hubH = 28.0, capR = 13.8, drainR = 4.0, cham = 0.5;
+  const hw = 4.0, rimAng = Math.asin(hw / flangeR), xRim = Math.sqrt(flangeR * flangeR - hw * hw);
+  const fPts = [];
+  const addU = (p) => { if (!fPts.length || Math.hypot(p[0] - fPts[fPts.length - 1][0], p[1] - fPts[fPts.length - 1][1]) > 1e-5) fPts.push(p); };
+  for (let q = 0; q < 4; q++) {
+    const base = (q * Math.PI) / 2;
+    arcPts(0, 0, flangeR, base + rimAng, base + Math.PI / 2 - rimAng, 16).forEach(addU);
+    const sa = base + Math.PI / 2, cs = Math.cos(sa), sn = Math.sin(sa);
+    const rot = (u, v) => [u * cs - v * sn, u * sn + v * cs];
+    addU(rot(xRim, -hw)); addU(rot(21.0, -hw)); addU(rot(21.0, hw)); addU(rot(xRim, hw));
+  }
+  if (fPts.length > 1 && Math.hypot(fPts[fPts.length - 1][0] - fPts[0][0], fPts[fPts.length - 1][1] - fPts[0][1]) < 1e-5) fPts.pop();
+
+  const hPts = circlePts(0, 0, hubR, 64), htPts = circlePts(0, 0, hubR - cham, 64);
+  const cPts = circlePts(0, 0, capR, 64), ctPts = circlePts(0, 0, capR + cham, 64);
+  const dPts = circlePts(0, 0, drainR, 40);
+  const verts = [], addR = (pts, z) => { const s = verts.length; pts.forEach(q => verts.push([q[0], q[1], z])); return pts.map((_, k) => s + k); };
+  const f0 = addR(fPts, 0), f5 = addR(fPts, flangeH);
+  const d0 = addR(dPts, 0), d5 = addR(dPts, flangeH);
+  const h5 = addR(hPts, flangeH), h27 = addR(hPts, hubH - cham), h28 = addR(htPts, hubH);
+  const c5 = addR(cPts, flangeH), c27 = addR(cPts, hubH - cham), c28 = addR(ctPts, hubH);
+  const faces = [];
+  addStrip(faces, f0, f5, false); addStrip(faces, d0, d5, true);
+  addStrip(faces, h5, h27, false); addStrip(faces, h27, h28, false);
+  addStrip(faces, c5, c27, true); addStrip(faces, c27, c28, true);
+  earClipWithHoles(fPts, f0, [[dPts, d0]]).forEach(tr => faces.push([tr[0], tr[2], tr[1]]));
+  earClipWithHoles(fPts, f5, [[hPts, h5]]).forEach(tr => faces.push(tr));
+  earClipWithHoles(cPts, c5, [[dPts, d5]]).forEach(tr => faces.push(tr));
+  earClipWithHoles(htPts, h28, [[ctPts, c28]]).forEach(tr => faces.push(tr));
+  return { verts, faces };
+}
+
+function buildPottingCollarMeshData() {
+  const notchedLeft = (r, nx, hy, n = 48) => {
+    const xr = -Math.sqrt(r * r - hy * hy);
+    const pts = arcPts(0, 0, r, Math.atan2(-hy, xr), Math.atan2(hy, xr), n);
+    pts.push([nx, hy], [nx, -hy]);
+    return pts;
+  };
+  const flPts = notchedLeft(12.0, -5.2, 4.0, 48);
+  const spPts = notchedLeft(8.15, -4.2, 4.5, 48);
+  const stPts = notchedLeft(7.80, -4.2, 4.5, 48);
+  const rodH = circlePts(0, 0, 2.1, 40), wireH = circlePts(0, 5.5, 1.65, 36);
+  const verts = [], addR = (pts, z) => { const s = verts.length; pts.forEach(q => verts.push([q[0], q[1], z])); return pts.map((_, k) => s + k); };
+  const fl0 = addR(flPts, 0), fl4 = addR(flPts, 4.0);
+  const s4 = addR(spPts, 4.0), s13 = addR(spPts, 13.65), s14 = addR(stPts, 14.0);
+  const r0 = addR(rodH, 0), r14 = addR(rodH, 14.0), w0 = addR(wireH, 0), w14 = addR(wireH, 14.0);
+  const faces = [];
+  addStrip(faces, fl0, fl4, false); addStrip(faces, s4, s13, false); addStrip(faces, s13, s14, false);
+  addStrip(faces, r0, r14, true); addStrip(faces, w0, w14, true);
+  earClipWithHoles(flPts, fl0, [[rodH, r0], [wireH, w0]]).forEach(tr => faces.push([tr[0], tr[2], tr[1]]));
+  earClipWithHoles(flPts, fl4, [[spPts, s4]]).forEach(tr => faces.push(tr));
+  earClipWithHoles(stPts, s14, [[rodH, r14], [wireH, w14]]).forEach(tr => faces.push(tr));
+  return { verts, faces };
+}
+
+function verifyMeshManifold(verts, faces) {
+  const ec = new Map();
+  let vol = 0;
+  for (const [a, b, c] of faces) {
+    const p0 = verts[a], p1 = verts[b], p2 = verts[c];
+    vol += (p0[0] * (p1[1] * p2[2] - p1[2] * p2[1]) + p0[1] * (p1[2] * p2[0] - p1[0] * p2[2]) + p0[2] * (p1[0] * p2[1] - p1[1] * p2[0])) / 6;
+    for (const k of [`${a},${b}`, `${b},${c}`, `${c},${a}`]) ec.set(k, (ec.get(k) || 0) + 1);
+  }
+  let bad = 0;
+  for (const [k, cnt] of ec.entries()) {
+    const [u, v] = k.split(',');
+    if (cnt !== 1 || ec.get(`${v},${u}`) !== 1) bad++;
+  }
+  const used = new Set();
+  faces.forEach(f => { used.add(f[0]); used.add(f[1]); used.add(f[2]); });
+  const euler = used.size - ec.size / 2 + faces.length;
+  return { vertices: used.size, faces: faces.length, euler, badEdges: bad, volumeMm3: Math.abs(vol) };
+}
+
+function encodeBinaryStl(verts, faces, header = 'Water Level Sensor CAD Pro') {
+  const buf = new ArrayBuffer(84 + faces.length * 50);
+  const dv = new DataView(buf);
+  for (let i = 0; i < Math.min(80, header.length); i++) dv.setUint8(i, header.charCodeAt(i));
+  dv.setUint32(80, faces.length, true);
+  let off = 84;
+  for (const [ia, ib, ic] of faces) {
+    const p0 = verts[ia], p1 = verts[ib], p2 = verts[ic];
+    const ux = p1[0] - p0[0], uy = p1[1] - p0[1], uz = p1[2] - p0[2];
+    const vx = p2[0] - p0[0], vy = p2[1] - p0[1], vz = p2[2] - p0[2];
+    const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+    const nl = Math.hypot(nx, ny, nz) || 1;
+    const vals = [nx / nl, ny / nl, nz / nl, p0[0], p0[1], p0[2], p1[0], p1[1], p1[2], p2[0], p2[1], p2[2]];
+    for (const v of vals) { dv.setFloat32(off, v, true); off += 4; }
+    dv.setUint16(off, 0, true);
+    off += 2;
+  }
+  return buf;
+}
+
+const PRINTABLE_PARTS = [
+  {
+    id: 'washer',
+    name: 'Notched Centering Washer',
+    file: 'centering_washer_15.8mm.stl',
+    dims: 'Ø15.8 × 2.0 mm (customizable)',
+    qty3Tank: '24 pcs (5 + 8 + 11)',
+    desc: 'Centers M4 brass rod inside Ø16.5 mm Class 18 PVC ID with 5.4 mm front ladder slot, 2.2 mm rear GND notch, and 0.3 mm glide chamfers.',
+    build: (opts) => buildWasherMeshData(opts)
+  },
+  {
+    id: 'jig',
+    name: 'Pitch & Hex-Flat Soldering Jig',
+    file: 'soldering_pitch_jig_140mm.stl',
+    dims: '140.0 × 28.0 × 12.0 mm',
+    qty3Tank: '1 workshop fixture',
+    desc: 'Locks twin DIN 439 jam nuts flat-aligned at exact 0 / 62.5 / 100 / 125 mm datums while holding reed switches, 1 kΩ resistors, and GND wire.',
+    build: () => buildSolderingJigMeshData()
+  },
+  {
+    id: 'tray',
+    name: 'IP65 ESP32 + ADS1115 Carrier Tray',
+    file: 'ip65_esp32_ads1115_tray.stl',
+    dims: '77.0 × 50.0 × 8.5 mm',
+    qty3Tank: '3 pcs (1 per IP65 box)',
+    desc: 'Drops inside the 85 × 58 mm IP65 box around corner screw pillars, holding ESP32 (antenna at far +X), ADS1115, JST-XH, and 1 MΩ/100 nF clear of the M4 rod.',
+    build: () => buildIp65TrayMeshData()
+  },
+  {
+    id: 'foot',
+    name: '3.0 m Anti-Sway Floor Stabilizer Foot',
+    file: 'pvc15_floor_stabilizer_foot.stl',
+    dims: 'Ø90.0 × 28.0 mm',
+    qty3Tank: '3 pcs (essential on 3.0 m)',
+    desc: 'Fits over AS/NZS 1477 DN15 PVC bottom end cap (Ø27.6 mm socket) with 4× 8 mm radial sediment-flush slots for unshrouded vertical stability.',
+    build: () => buildFloorFootMeshData()
+  },
+  {
+    id: 'collar',
+    name: 'Top-Cap Drill & Epoxy Potting Collar',
+    file: 'top_cap_epoxy_potting_collar.stl',
+    dims: 'Ø24.0 × 14.0 mm',
+    qty3Tank: '3 pcs (1 per tank)',
+    desc: 'Print-bed-ready concentric M4 rod (Ø4.2) + wire-port (Ø3.3 @ y=+5.5) drill guide and 15 mm marine-epoxy pouring alignment collar.',
+    build: () => buildPottingCollarMeshData()
+  }
+];
+
+// --- Module: src/scene/spineAssembly.js ---
+/** Convert STL-space (X, Y, Z-up) mesh data into Three.js (X, Y-up, Z-front) BufferGeometry. */
+function meshDataToThreeGeo(data, swapZUpToYUp = true) {
+  const { verts, faces } = data;
+  const pos = new Float32Array(faces.length * 9);
+  let ptr = 0;
+  for (let i = 0; i < faces.length; i++) {
+    const f = faces[i];
+    for (let k = 0; k < 3; k++) {
+      const v = verts[f[k]];
+      if (swapZUpToYUp) {
+        // STL (x, y_front, z_up) -> Three (x, z_up, y_front)
+        // Wait: (x, y, z) -> (x, z, y) flips handedness! Use (x, z, -y) OR mirror X->-X?
+        // Better: rotateX(-PI/2) maps (x, y, z) -> (x, z, -y) which preserves right-handed winding!
+        // To keep +Y_stl (Front slot) pointing toward +Z_three (Front camera), rotateX(-PI/2) then rotateY(PI):
+        // (x, y, z) -> (-x, z, y) — determinant = (-1)*(-1) = +1 (right-handed, preserves outward normals!)
+        pos[ptr++] = -v[0];
+        pos[ptr++] = v[2];
+        pos[ptr++] = v[1];
+      } else {
+        pos[ptr++] = v[0];
+        pos[ptr++] = v[1];
+        pos[ptr++] = v[2];
+      }
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.computeVertexNormals();
+  return geo;
+}
+
+function buildSpineAssembly() {
+  const grp = ctx.groups.spine;
+  disposeGroup(grp);
+  ctx.reedVisuals = [];
+
+  const tk = getTank();
+  const mats = ctx.mats;
+  const exGap = (state.explodePct / 100) * 95.0;
+  const hexRotRad = (state.hexRotDeg * Math.PI) / 180;
+  const hexR = M.hexAc / 2;
+
+  // Radial projection of rotated hex nut along +Z (Front) and -Z (Rear)
+  const hexProj = (dirDeg) => {
+    let mx = 0;
+    for (let k = 0; k < 6; k++) {
+      const a = ((state.hexRotDeg + k * 60) * Math.PI) / 180;
+      const dp = hexR * (Math.cos(a) * Math.cos((dirDeg * Math.PI) / 180) + Math.sin(a) * Math.sin((dirDeg * Math.PI) / 180));
+      if (dp > mx) mx = dp;
+    }
+    return mx;
+  };
+  const frontNutZ = hexProj(90);
+  const rearNutZ = hexProj(-90);
+  const ladderZ = frontNutZ + M.hsBarrierThk + 1.15;
+  const gndZ = -(rearNutZ + M.hsBarrierThk + M.gndWireOd / 2);
+
+  // Shared geometries for instancing/reuse across all segments & nodes
+  const hexNutGeo = new THREE.CylinderGeometry(hexR, hexR, M.jamNutH, 6);
+  const couplerGeo = new THREE.CylinderGeometry(hexR, hexR, M.couplerLen, 6);
+  const couplerHsGeo = new THREE.CylinderGeometry(hexR + M.hsBarrierThk, hexR + M.hsBarrierThk, M.couplerLen + 2 * M.jamNutH + 0.8, 20);
+  const tagRingGeo = new THREE.CylinderGeometry(3.7, 3.7, M.solderTagThk, 18);
+  const tagTabGeo = new THREE.BoxGeometry(3.2, M.solderTagThk, 4.6);
+  const reedGlassGeo = new THREE.CylinderGeometry(M.reedR, M.reedR, M.reedLen, 16);
+  const reedCapGeo = new THREE.CylinderGeometry(M.reedR * 0.92, M.reedR * 0.92, 0.8, 12);
+  const reedBladeGeo = new THREE.BoxGeometry(0.45, 5.2, 0.14);
+  const resBodyGeo = new THREE.CylinderGeometry(M.resR, M.resR, M.resLen, 16);
+  const resCapGeo = new THREE.CylinderGeometry(M.resR * 1.04, M.resR * 1.04, 1.1, 14);
+  const leadGeo = new THREE.CylinderGeometry(0.28, 0.28, 1, 8);
+  const solderBlobGeo = new THREE.SphereGeometry(0.68, 10, 8);
+  const glowRingGeo = new THREE.TorusGeometry(2.6, 0.24, 10, 24);
+  const washerGeo = meshDataToThreeGeo(
+    buildWasherMeshData({ od: state.washerOd, bore: state.washerBore }),
+    true
+  );
+
+  // Build each 500 mm modular brass rod segment
+  for (let s = 0; s < tk.segments; s++) {
+    const segZ0 = s * M.segLen;
+    const segLen = s === tk.segments - 1 ? (tk.rodLen - segZ0) : M.segLen;
+    const yShift = s * exGap;
+    const segGrp = new THREE.Group();
+    segGrp.position.y = yShift;
+
+    // 1. M4 Brass Threaded Rod Segment
+    const rodGeo = new THREE.CylinderGeometry(M.rodR, M.rodR, segLen, 18);
+    const rodMesh = new THREE.Mesh(rodGeo, mats.brassRod);
+    rodMesh.position.y = segZ0 + segLen / 2;
+    rodMesh.castShadow = true;
+    rodMesh.receiveShadow = true;
+    segGrp.add(rodMesh);
+
+    // 2. Rear 24 AWG Insulated GND Return Wire
+    const gndGeo = new THREE.CylinderGeometry(M.gndWireOd / 2, M.gndWireOd / 2, segLen, 10);
+    const gndMesh = new THREE.Mesh(gndGeo, mats.wireGnd);
+    gndMesh.position.set(0, segZ0 + segLen / 2, gndZ);
+    gndMesh.castShadow = true;
+    segGrp.add(gndMesh);
+
+    // Micro zip-ties holding GND wire every 100 mm
+    for (let ty = segZ0 + 50; ty < segZ0 + segLen - 20; ty += 100) {
+      const tie = new THREE.Mesh(new THREE.TorusGeometry(M.rodR + 0.85, 0.22, 6, 16), mats.heatShrinkBlack);
+      tie.rotation.x = Math.PI / 2;
+      tie.position.set(0, ty, -0.6);
+      segGrp.add(tie);
+    }
+
+    // 3. Populate Reed Nodes & Heat-Shrink Sleeves inside this segment
+    let prevNodeY = null;
+    for (let k = 1; k <= tk.nodes; k++) {
+      const ny = tk.firstNodeY + (k - 1) * tk.pitch;
+      if (ny < segZ0 || ny >= segZ0 + segLen - 15) continue;
+
+      const nodeGrp = new THREE.Group();
+      nodeGrp.position.y = ny;
+
+      // Option 1: Twin DIN 439 thin M4 brass jam nuts clamping stamped M4 brass solder tag
+      const nutBot = new THREE.Mesh(hexNutGeo, mats.brassNut);
+      nutBot.position.y = -(M.solderTagThk / 2 + M.jamNutH / 2);
+      nutBot.rotation.y = hexRotRad;
+      nutBot.castShadow = true;
+      nodeGrp.add(nutBot);
+
+      const nutTop = new THREE.Mesh(hexNutGeo, mats.brassNut);
+      nutTop.position.y = M.solderTagThk / 2 + M.jamNutH / 2;
+      nutTop.rotation.y = hexRotRad;
+      nutTop.castShadow = true;
+      nodeGrp.add(nutTop);
+
+      const tagRing = new THREE.Mesh(tagRingGeo, mats.brassTag);
+      nodeGrp.add(tagRing);
+      const tagTab = new THREE.Mesh(tagTabGeo, mats.brassTag);
+      tagTab.position.set(0, 0, 3.0);
+      nodeGrp.add(tagTab);
+
+      // Solder fillet from tag tab to glass reed lower lead
+      const blob = new THREE.Mesh(solderBlobGeo, mats.solderTin);
+      blob.position.set(M.reedX, -M.reedLen / 2 - 1.2, ladderZ - 0.5);
+      nodeGrp.add(blob);
+
+      // Glass Reed Switch (MKA-14103, 2.0 x 14.0 mm) with internal gold-tipped ferromagnetic blades
+      const reedGrp = new THREE.Group();
+      reedGrp.position.set(M.reedX, 0, ladderZ);
+      const glass = new THREE.Mesh(reedGlassGeo, mats.reedGlass);
+      reedGrp.add(glass);
+      const capT = new THREE.Mesh(reedCapGeo, mats.solderTin);
+      capT.position.y = M.reedLen / 2;
+      const capB = new THREE.Mesh(reedCapGeo, mats.solderTin);
+      capB.position.y = -M.reedLen / 2;
+      reedGrp.add(capT, capB);
+
+      const bladeTop = new THREE.Mesh(reedBladeGeo, mats.reedBlade);
+      bladeTop.position.set(0, 2.2, 0.22);
+      const bladeBot = new THREE.Mesh(reedBladeGeo, mats.reedBlade);
+      bladeBot.position.set(0, -2.2, -0.22);
+      reedGrp.add(bladeTop, bladeBot);
+
+      // Active reed cyan glow halo (shown when actuated by ring magnet)
+      const glowRing = new THREE.Mesh(glowRingGeo, mats.reedBladeActive);
+      glowRing.rotation.x = Math.PI / 2;
+      glowRing.visible = false;
+      reedGrp.add(glowRing);
+
+      // Reed top/bottom leads connecting to resistor bus and brass tag
+      const rLead = new THREE.Mesh(leadGeo, mats.leadWire);
+      rLead.scale.set(1, M.reedLen + 4.4, 1);
+      reedGrp.add(rLead);
+      nodeGrp.add(reedGrp);
+
+      // Track for live float/magnet simulation updates
+      ctx.reedVisuals.push({
+        nodeIdx: k,
+        worldY: ny,
+        bladeTop,
+        bladeBot,
+        glowRing
+      });
+
+      // 1 kOhm 1% Metal-Film Blue Axial Resistor alongside reed
+      const resGrp = new THREE.Group();
+      resGrp.position.set(M.resX, 0, ladderZ + 0.12);
+      const resBody = new THREE.Mesh(resBodyGeo, mats.resistorBody);
+      resBody.castShadow = true;
+      resGrp.add(resBody);
+      const rcT = new THREE.Mesh(resCapGeo, mats.resistorBody);
+      rcT.position.y = M.resLen / 2 - 0.55;
+      const rcB = new THREE.Mesh(resCapGeo, mats.resistorBody);
+      rcB.position.y = -M.resLen / 2 + 0.55;
+      resGrp.add(rcT, rcB);
+      const resLead = new THREE.Mesh(leadGeo, mats.leadWire);
+      resLead.scale.set(1, tk.pitch * 0.92, 1);
+      resGrp.add(resLead);
+      nodeGrp.add(resGrp);
+
+      // Horizontal bridge wire tying reed top lead into resistor ladder node
+      const bridge = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, M.resX - M.reedX, 8), mats.leadWire);
+      bridge.rotation.z = Math.PI / 2;
+      bridge.position.set((M.reedX + M.resX) / 2, M.reedLen / 2 + 1.8, ladderZ + 0.05);
+      nodeGrp.add(bridge);
+
+      // Heat-shrink insulating sleeve on bare brass rod between previous node and current node
+      if (prevNodeY !== null) {
+        const slLen = tk.pitch - 10.0;
+        const hsMesh = new THREE.Mesh(new THREE.CylinderGeometry(M.hsR, M.hsR, slLen, 16), mats.heatShrinkBlack);
+        hsMesh.position.y = (prevNodeY + ny) / 2;
+        segGrp.add(hsMesh);
+      }
+      prevNodeY = ny;
+      segGrp.add(nodeGrp);
+    }
+
+    // Extra top/bottom guard-band resistors (1 kOhm below Node 1, 1 kOhm above Node N)
+    if (s === 0) {
+      const rBot = new THREE.Mesh(resBodyGeo, mats.resistorBody);
+      rBot.position.set(M.resX, tk.firstNodeY - 16, ladderZ + 0.12);
+      segGrp.add(rBot);
+    }
+    if (s === tk.segments - 1) {
+      const lastY = tk.firstNodeY + (tk.nodes - 1) * tk.pitch;
+      const rTop = new THREE.Mesh(resBodyGeo, mats.resistorBody);
+      rTop.position.set(M.resX, lastY + 16, ladderZ + 0.12);
+      segGrp.add(rTop);
+      // Red +3.3V feeder wire up into top-cap epoxy plug
+      const feedLen = Math.max(12, tk.rodLen - (lastY + 16));
+      const feed = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.65, feedLen, 10), mats.wirePos);
+      feed.position.set(M.resX, lastY + 16 + feedLen / 2, ladderZ + 0.12);
+      segGrp.add(feed);
+    }
+
+    // Centering washers on each segment (adjacent to bottom joint & mid-segment)
+    const washerYs = segLen > 320 ? [15.0, 250.0, 485.0] : [15.0, segLen - 32.0];
+    washerYs.forEach((wy) => {
+      const gy = segZ0 + wy;
+      if (gy < tk.rodLen - 28) {
+        const wMesh = new THREE.Mesh(washerGeo, mats.petgWhite);
+        wMesh.position.y = gy - M.washerThk / 2;
+        wMesh.castShadow = true;
+        wMesh.receiveShadow = true;
+        segGrp.add(wMesh);
+      }
+    });
+
+    grp.add(segGrp);
+
+    // 4. Inter-Segment DIN 6334 Hex 7 mm AF Coupler + Twin DIN 439 Jam Nuts + 0.4 mm HS Barrier
+    if (s < tk.segments - 1) {
+      const jointY = (s + 1) * M.segLen + (s + 0.5) * exGap;
+      const cGrp = new THREE.Group();
+      cGrp.position.y = jointY;
+
+      const cNut = new THREE.Mesh(couplerGeo, mats.brassNut);
+      cNut.rotation.y = hexRotRad;
+      cNut.castShadow = true;
+      cGrp.add(cNut);
+
+      const jBot = new THREE.Mesh(hexNutGeo, mats.brassNut);
+      jBot.position.y = -(M.couplerLen / 2 + M.jamNutH / 2);
+      jBot.rotation.y = hexRotRad;
+      cGrp.add(jBot);
+
+      const jTop = new THREE.Mesh(hexNutGeo, mats.brassNut);
+      jTop.position.y = M.couplerLen / 2 + M.jamNutH / 2;
+      jTop.rotation.y = hexRotRad;
+      cGrp.add(jTop);
+
+      const hsWrap = new THREE.Mesh(couplerHsGeo, mats.heatShrinkBarrier);
+      cGrp.add(hsWrap);
+
+      // Continuous red ladder jumper past coupler
+      const jumper = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, M.couplerLen + 26, 8), mats.wirePos);
+      jumper.position.set(M.resX, 0, ladderZ + 0.12);
+      cGrp.add(jumper);
+
+      grp.add(cGrp);
+    }
+  }
+
+  applyClippingToGroup(grp);
+}
+
+// --- Module: src/scene/housingAndFloat.js ---
+/** Build an open-ended cylindrical pipe shell with optional radial cutaway opening toward +Z (front). */
+function createCutawayPipe(rIn, rOut, height, cutawayDeg, segs = 40) {
+  const openRad = (Math.min(355, Math.max(0, cutawayDeg)) * Math.PI) / 180;
+  const sweep = Math.PI * 2 - openRad;
+  // Open symmetrically around +Z (Three.js CylinderGeometry angle 0 is +Z!)
+  const startTheta = openRad / 2;
+
+  const grp = new THREE.Group();
+  const outer = new THREE.CylinderGeometry(rOut, rOut, height, segs, 1, true, startTheta, sweep);
+  const inner = new THREE.CylinderGeometry(rIn, rIn, height, segs, 1, true, startTheta, sweep);
+  const topRing = new THREE.RingGeometry(rIn, rOut, segs, 1, startTheta - Math.PI / 2, sweep);
+  const botRing = new THREE.RingGeometry(rIn, rOut, segs, 1, startTheta - Math.PI / 2, sweep);
+  return { outer, inner, topRing, botRing, startTheta, sweep, openRad };
+}
+
+function buildHousingAndFloat() {
+  const grp = ctx.groups.housing;
+  disposeGroup(grp);
+
+  const tk = getTank();
+  const mats = ctx.mats;
+  const exX = (state.explodePct / 100) * 95.0;
+  const pipeH = tk.rodLen - 12.0;
+  const pipeBottomY = -8.0;
+
+  const housingSub = new THREE.Group();
+  housingSub.position.x = exX;
+
+  // 1. AS/NZS 1477 15 mm Class 18 Pressure PVC Pipe (21.3 OD / 16.5 ID)
+  if (state.showPvc) {
+    const p = createCutawayPipe(M.pipeInnerR, M.pipeOuterR, pipeH, state.cutawayDeg, 44);
+    const outMesh = new THREE.Mesh(p.outer, mats.pvcPipe);
+    outMesh.position.y = pipeBottomY + pipeH / 2;
+    outMesh.castShadow = true;
+    outMesh.receiveShadow = true;
+    housingSub.add(outMesh);
+
+    const inMesh = new THREE.Mesh(p.inner, mats.pvcPipe);
+    inMesh.position.y = pipeBottomY + pipeH / 2;
+    housingSub.add(inMesh);
+
+    // Cutaway wall edge caps if cutaway active
+    if (p.openRad > 0.05) {
+      const wallW = M.pipeOuterR - M.pipeInnerR;
+      const wallMidR = (M.pipeOuterR + M.pipeInnerR) / 2;
+      for (const ang of [p.startTheta, p.startTheta + p.sweep]) {
+        const edge = new THREE.Mesh(new THREE.BoxGeometry(wallW, pipeH, 0.25), mats.pvcFitting);
+        edge.position.set(Math.sin(ang) * wallMidR, pipeBottomY + pipeH / 2, Math.cos(ang) * wallMidR);
+        edge.rotation.y = ang + Math.PI / 2;
+        housingSub.add(edge);
+      }
+    }
+
+    // Solvent-welded DN15 bottom end cap + blue primer/cement weld bead
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(M.endCapOd / 2, M.endCapOd / 2, M.endCapH, 32), mats.pvcFitting);
+    cap.position.y = pipeBottomY - 6.0;
+    cap.castShadow = true;
+    housingSub.add(cap);
+
+    const blueBead = new THREE.Mesh(new THREE.TorusGeometry(M.pipeOuterR + 0.3, 0.7, 10, 32), mats.pvcBlueWeld);
+    blueBead.rotation.x = Math.PI / 2;
+    blueBead.position.y = pipeBottomY + 3.0;
+    housingSub.add(blueBead);
+
+    // Nylon cable-tie bottom float stop aligned with Node 1
+    const stopRing = new THREE.Mesh(new THREE.TorusGeometry(M.pipeOuterR + 1.4, 1.35, 10, 32), mats.heatShrinkBlack);
+    stopRing.rotation.x = Math.PI / 2;
+    stopRing.position.y = tk.firstNodeY - M.floatH / 2;
+    housingSub.add(stopRing);
+  }
+
+  // 2. 3D-Printable Anti-Sway Floor Stabilizer Foot (Ø90 x 28 mm, exact STL mesh)
+  const footGeo = meshDataToThreeGeo(buildFloorFootMeshData(), true);
+  const footMesh = new THREE.Mesh(footGeo, mats.petgTeal);
+  footMesh.position.y = M.floorY;
+  footMesh.castShadow = true;
+  footMesh.receiveShadow = true;
+  housingSub.add(footMesh);
+
+  // 3. Toroidal PP/PE Magnetic Ring Float (26 ID / 50 OD / 36 H)
+  const floatGrp = new THREE.Group();
+  floatGrp.position.y = sim.levelMm;
+
+  // Lathe profile for smoothly rounded toroidal float body
+  const fProf = [
+    new THREE.Vector2(M.floatId / 2, -M.floatH / 2 + 2.5),
+    new THREE.Vector2(M.floatId / 2 + 2.5, -M.floatH / 2),
+    new THREE.Vector2(M.floatOd / 2 - 3.0, -M.floatH / 2),
+    new THREE.Vector2(M.floatOd / 2, -M.floatH / 2 + 3.5),
+    new THREE.Vector2(M.floatOd / 2, M.floatH / 2 - 3.5),
+    new THREE.Vector2(M.floatOd / 2 - 3.0, M.floatH / 2),
+    new THREE.Vector2(M.floatId / 2 + 2.5, M.floatH / 2),
+    new THREE.Vector2(M.floatId / 2, M.floatH / 2 - 2.5),
+    new THREE.Vector2(M.floatId / 2, -M.floatH / 2 + 2.5)
+  ];
+  // Slight 115-deg front cutout on float when cutaway active so magnet & reed interaction are visible!
+  const flSweep = state.cutawayDeg > 60 ? Math.PI * 1.42 : Math.PI * 2;
+  const flStart = state.cutawayDeg > 60 ? Math.PI * 0.29 : 0;
+  const floatMesh = new THREE.Mesh(new THREE.LatheGeometry(fProf, 36, flStart, flSweep), mats.floatOrange);
+  floatMesh.castShadow = true;
+  floatMesh.receiveShadow = true;
+  floatGrp.add(floatMesh);
+
+  // Embedded dark ferrite ring magnet band inside the float core
+  const magMesh = new THREE.Mesh(
+    new THREE.CylinderGeometry(M.floatId / 2 + 4.8, M.floatId / 2 + 4.8, M.magnetBandH, 28, 1, true, flStart, flSweep),
+    mats.ringMagnet
+  );
+  floatGrp.add(magMesh);
+
+  // Magnetic flux coupling torus indicator
+  const fluxRing = new THREE.Mesh(new THREE.TorusGeometry(M.pipeOuterR + 4.5, 2.2, 12, 36), mats.fluxCyan);
+  fluxRing.rotation.x = Math.PI / 2;
+  fluxRing.visible = state.showFlux;
+  floatGrp.add(fluxRing);
+  ctx.fluxRing = fluxRing;
+
+  housingSub.add(floatGrp);
+  ctx.floatGroup = floatGrp;
+
+  // 4. Translucent Water Level Column + Meniscus Surface Ring
+  const waterR = state.showShroud ? 32.0 : 62.0;
+  const waterGeo = new THREE.CylinderGeometry(waterR, waterR, 1.0, 36);
+  const waterMesh = new THREE.Mesh(waterGeo, mats.waterLiquid);
+  waterMesh.visible = state.showWater;
+  housingSub.add(waterMesh);
+  ctx.waterMesh = waterMesh;
+
+  const menGeo = new THREE.RingGeometry(M.floatOd / 2 + 1.0, waterR, 40);
+  const menMesh = new THREE.Mesh(menGeo, mats.waterMeniscus);
+  menMesh.rotation.x = -Math.PI / 2;
+  menMesh.visible = state.showWater;
+  housingSub.add(menMesh);
+  ctx.meniscusMesh = menMesh;
+
+  // 5. Optional 65 mm Outer Pressure PVC Shroud (OFF by default in v2!)
+  if (state.showShroud) {
+    const sh = createCutawayPipe(M.shroudId / 2, M.shroudOd / 2, tk.rodLen + 5, 160, 36);
+    const shMesh = new THREE.Mesh(sh.outer, mats.shroudPvc);
+    shMesh.position.set(exX * 0.8, M.floorY + 25 + (tk.rodLen + 5) / 2, 0);
+    housingSub.add(shMesh);
+  }
+
+  grp.add(housingSub);
+  updateWaterAndFloatPose();
+  applyClippingToGroup(grp);
+}
+
+function updateWaterAndFloatPose() {
+  const tk = getTank();
+  const minY = tk.firstNodeY;
+  const maxY = tk.firstNodeY + (tk.nodes - 1) * tk.pitch;
+  const clamped = Math.max(0, Math.min(tk.rodLen - 25, sim.levelMm));
+  const floatY = Math.max(minY, Math.min(maxY, clamped));
+
+  if (ctx.floatGroup) ctx.floatGroup.position.y = floatY;
+  if (ctx.fluxRing) ctx.fluxRing.visible = state.showFlux;
+
+  const waterH = Math.max(2.0, clamped - M.floorY);
+  if (ctx.waterMesh) {
+    ctx.waterMesh.visible = state.showWater && clamped > M.floorY + 3;
+    ctx.waterMesh.scale.set(1, waterH, 1);
+    ctx.waterMesh.position.y = M.floorY + waterH / 2;
+  }
+  if (ctx.meniscusMesh) {
+    ctx.meniscusMesh.visible = state.showWater && clamped > M.floorY + 3;
+    ctx.meniscusMesh.position.y = clamped;
+  }
+}
+
+// --- Module: src/scene/topBoxEsp32.js ---
+function buildTopBoxEsp32() {
+  const grp = ctx.groups.topBox;
+  disposeGroup(grp);
+
+  const tk = getTank();
+  const mats = ctx.mats;
+  const exY = (state.explodePct / 100) * (tk.segments * 95.0 + 40.0);
+  const topY = tk.rodLen + exY;
+  const capBaseY = topY - 30.0; // Clean 32.5 mm stack fits inside every tank's >=41.25 mm rod tail
+
+  const boxGrp = new THREE.Group();
+  boxGrp.position.y = capBaseY;
+
+  // 1. 15 mm Marine Epoxy Vapour-Seal Plug inside upper 15 mm PVC pipe
+  const epoxy = new THREE.Mesh(
+    new THREE.CylinderGeometry(M.pipeInnerR - 0.1, M.pipeInnerR - 0.1, M.epoxyPlugH, 32),
+    mats.epoxyAmber
+  );
+  epoxy.position.y = M.epoxyPlugH / 2;
+  boxGrp.add(epoxy);
+
+  // 2. 3D-Printable Top-Cap Epoxy Potting Alignment Collar (inverted so spigot drops into pipe)
+  const collarGeo = meshDataToThreeGeo(buildPottingCollarMeshData(), true);
+  const collarMesh = new THREE.Mesh(collarGeo, mats.petgTeal);
+  collarMesh.rotation.z = Math.PI; // Flip from bed-print orientation so flange sits on pipe rim & spigot points down
+  collarMesh.position.y = M.epoxyPlugH + 3.8;
+  boxGrp.add(collarMesh);
+
+  // 3. PVC Reducer Cap (Ø34 flange + skirt over Ø21.3 pipe)
+  const capFlange = new THREE.Mesh(new THREE.CylinderGeometry(17.0, 17.0, M.capWallH, 32), mats.pvcFitting);
+  capFlange.position.y = M.epoxyPlugH + M.capWallH / 2;
+  capFlange.castShadow = true;
+  boxGrp.add(capFlange);
+
+  const capSkirt = new THREE.Mesh(
+    new THREE.CylinderGeometry(M.pipeOuterR + 3.0, M.pipeOuterR + 3.0, 14.0, 32, 1, true, 0.5, Math.PI * 1.7),
+    mats.pvcFitting
+  );
+  capSkirt.position.y = M.epoxyPlugH - 7.0;
+  boxGrp.add(capSkirt);
+
+  // 4. EPDM Sealing Gasket (2 mm)
+  const gasket = new THREE.Mesh(new THREE.CylinderGeometry(15.8, 15.8, M.epdmGasketH, 32), mats.epdmBlack);
+  gasket.position.y = M.epoxyPlugH + M.capWallH + M.epdmGasketH / 2;
+  boxGrp.add(gasket);
+
+  // 5. IP65 Enclosure (85 x 58 x 35 mm)
+  const boxFloorY = M.epoxyPlugH + M.capWallH + M.epdmGasketH;
+  const floorMesh = new THREE.Mesh(new THREE.BoxGeometry(M.ip65W, M.ip65Wall, M.ip65D), mats.pvcFitting);
+  floorMesh.position.y = boxFloorY + M.ip65Wall / 2;
+  floorMesh.castShadow = true;
+  floorMesh.receiveShadow = true;
+  boxGrp.add(floorMesh);
+
+  // 4 Translucent IP65 Box Walls (front wall very subtle so interior is unobstructed)
+  const wallH = M.ip65H - M.ip65Wall;
+  const wallMidY = boxFloorY + M.ip65Wall + wallH / 2;
+  const sideWallGeo = new THREE.BoxGeometry(M.ip65Wall, wallH, M.ip65D);
+  const fbWallGeo = new THREE.BoxGeometry(M.ip65W - 2 * M.ip65Wall, wallH, M.ip65Wall);
+
+  const leftW = new THREE.Mesh(sideWallGeo, mats.ip65Box);
+  leftW.position.set(-M.ip65W / 2 + M.ip65Wall / 2, wallMidY, 0);
+  const rightW = new THREE.Mesh(sideWallGeo, mats.ip65Box);
+  rightW.position.set(M.ip65W / 2 - M.ip65Wall / 2, wallMidY, 0);
+  const backW = new THREE.Mesh(fbWallGeo, mats.ip65Box);
+  backW.position.set(0, wallMidY, -M.ip65D / 2 + M.ip65Wall / 2);
+  const frontW = new THREE.Mesh(fbWallGeo, mats.ip65Lid);
+  frontW.position.set(0, wallMidY, M.ip65D / 2 - M.ip65Wall / 2);
+  const topLid = new THREE.Mesh(new THREE.BoxGeometry(M.ip65W, 2.2, M.ip65D), mats.ip65Lid);
+  topLid.position.y = boxFloorY + M.ip65H + 1.1;
+  mats.ip65Lid.opacity = state.lidOpacity;
+  mats.ip65Lid.visible = state.lidOpacity > 0.02;
+  boxGrp.add(leftW, rightW, backW, frontW, topLid);
+
+  // 6. 3D-Printable Internal ESP32 + ADS1115 Carrier Tray (exact STL mesh!)
+  const trayGeo = meshDataToThreeGeo(buildIp65TrayMeshData(), true);
+  const trayMesh = new THREE.Mesh(trayGeo, mats.petgSlate);
+  trayMesh.position.y = boxFloorY + M.ip65Wall + 0.1;
+  trayMesh.castShadow = true;
+  trayMesh.receiveShadow = true;
+  boxGrp.add(trayMesh);
+
+  // 7. M4 Brass Flat Washer + SIG Solder Ring Terminal + Double DIN 439 Lock Nuts
+  const nutBaseY = boxFloorY + M.ip65Wall;
+  const fWasher = new THREE.Mesh(new THREE.CylinderGeometry(4.5, 4.5, 0.9, 20), mats.brassNut);
+  fWasher.position.y = nutBaseY + 0.45;
+  boxGrp.add(fWasher);
+
+  const sigLug = new THREE.Mesh(new THREE.CylinderGeometry(4.0, 4.0, 0.8, 18), mats.brassTag);
+  sigLug.position.y = nutBaseY + 1.3;
+  boxGrp.add(sigLug);
+  const sigArm = new THREE.Mesh(new THREE.BoxGeometry(10.0, 0.8, 3.0), mats.brassTag);
+  sigArm.position.set(-5.0, nutBaseY + 1.3, 0);
+  boxGrp.add(sigArm);
+
+  const hexR = M.hexAc / 2;
+  for (let i = 0; i < 2; i++) {
+    const ln = new THREE.Mesh(new THREE.CylinderGeometry(hexR, hexR, M.jamNutH, 6), mats.brassNut);
+    ln.position.y = nutBaseY + 2.8 + i * M.jamNutH;
+    boxGrp.add(ln);
+  }
+
+  // 8. ESP32 DevKit (+X bay, PCB antenna facing far +X clear of brass rod!)
+  // Remember meshDataToThreeGeo maps STL +X -> Three -X! So ESP32 bay (+8..+36.5 in STL) is at Three X in [-36.5..-8.0]
+  // Wait: let's flip trayMesh.rotation.y = Math.PI so STL +X matches Three +X (ESP32 on the right +X side, ADS1115 on the left -X side)!
+  trayMesh.rotation.y = Math.PI;
+  // With rotation.y = PI: Three (x, y, z) = (stlX, stlZ, -stlY).
+  // Wait: anchor window is stlX in [-11, 5], stlY in [-9, 9] -> centered around Three X = -3, Z = 0. Perfect!
+  const espMesh = new THREE.Mesh(new THREE.BoxGeometry(27.0, 3.2, 31.0), mats.esp32Pcb);
+  espMesh.position.set(22.2, nutBaseY + 5.2, 0);
+  espMesh.castShadow = true;
+  boxGrp.add(espMesh);
+
+  // 9. ADS1115 16-Bit I2C Breakout (left rear bay: X = -25, Z = -12.5)
+  const adsMesh = new THREE.Mesh(new THREE.BoxGeometry(18.0, 2.2, 16.5), mats.ads1115Pcb);
+  adsMesh.position.set(-25.0, nutBaseY + 4.4, -12.5);
+  adsMesh.castShadow = true;
+  boxGrp.add(adsMesh);
+
+  // 10. 3-Pin JST-XH Sensor Plug + 1 MOhm Pull-Down + 100 nF Ceramic Cap (left front bay: X = -25, Z = +12.5)
+  const jst = new THREE.Mesh(new THREE.BoxGeometry(10.0, 6.2, 5.8), mats.jstWhite);
+  jst.position.set(-25.0, nutBaseY + 5.8, 12.5);
+  boxGrp.add(jst);
+
+  const r1m = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.15, 6.5, 12), mats.resistorBody);
+  r1m.rotation.z = Math.PI / 2;
+  r1m.position.set(-24.0, nutBaseY + 4.2, 7.0);
+  boxGrp.add(r1m);
+
+  const cap100n = new THREE.Mesh(new THREE.SphereGeometry(1.8, 12, 10), mats.brassTag);
+  cap100n.scale.set(1.0, 1.2, 0.5);
+  cap100n.position.set(-19.5, nutBaseY + 4.5, 13.0);
+  boxGrp.add(cap100n);
+
+  // 11. Color-Coded Internal Harness (SIG yellow, +3.3V red, GND black, SDA green, SCL cyan)
+  const addWire = (pts, mat, rad = 0.55) => {
+    const curve = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(p[0], p[1], p[2])));
+    boxGrp.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 16, rad, 8, false), mat));
+  };
+  // SIG: ring lug -> JST -> ADS1115 A0
+  addWire([[-8, nutBaseY + 1.5, 0], [-16, nutBaseY + 7, 5], [-25, nutBaseY + 8, 11], [-25, nutBaseY + 7, -6]], mats.wireSig);
+  // +3.3V & GND rising from epoxy wire port -> JST -> ADS1115 A1 & ESP32
+  addWire([[1.0, 2, M.wirePortOffsetZ], [1.0, nutBaseY + 8, M.wirePortOffsetZ], [-18, nutBaseY + 9, 12], [-22, nutBaseY + 7, -10]], mats.wirePos);
+  addWire([[-1.0, 2, M.wirePortOffsetZ], [-1.0, nutBaseY + 7, M.wirePortOffsetZ], [-20, nutBaseY + 7, 14], [-28, nutBaseY + 6, -12]], mats.wireGnd);
+  // I2C SDA/SCL between ESP32 & ADS1115
+  addWire([[10, nutBaseY + 7, -6], [0, nutBaseY + 12, -14], [-17, nutBaseY + 6.5, -14]], mats.wireSda);
+  addWire([[10, nutBaseY + 7, -10], [0, nutBaseY + 13.5, -17], [-17, nutBaseY + 6.5, -17]], mats.wireScl);
+
+  // 12. PG7 Cable Gland on Right (+X) Wall for Wired DC Power
+  const gland = new THREE.Mesh(new THREE.CylinderGeometry(6.2, 6.2, 14.0, 16), mats.glandDark);
+  gland.rotation.z = Math.PI / 2;
+  gland.position.set(M.ip65W / 2 + 7.0, boxFloorY + 18.0, 0);
+  boxGrp.add(gland);
+  const pwrCord = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 2.4, 42.0, 12), mats.wireGnd);
+  pwrCord.rotation.z = Math.PI / 2;
+  pwrCord.position.set(M.ip65W / 2 + 34.0, boxFloorY + 18.0, 0);
+  boxGrp.add(pwrCord);
+
+  grp.add(boxGrp);
+  applyClippingToGroup(grp);
+}
+
+// --- Module: src/scene/jigsBench.js ---
+function makeBenchLabel(text, sub, accent = '#38bdf8') {
+  const mat = new THREE.SpriteMaterial({ map: createBadgeTexture(text, sub, accent), transparent: true, depthTest: false });
+  const sp = new THREE.Sprite(mat);
+  sp.scale.set(44, 11.5, 1);
+  return sp;
+}
+
+/**
+ * Workshop Jigs & Printable Hardware Showcase Bench placed cleanly beside the main probe.
+ * Every part uses the EXACT watertight STL mesh generated by stlExporter.js.
+ */
+function buildJigsBench() {
+  const grp = ctx.groups.jigsBench;
+  disposeGroup(grp);
+  if (!state.showJigs) return;
+
+  const mats = ctx.mats;
+  const bench = new THREE.Group();
+  bench.position.set(M.jigsBenchX, M.floorY, M.jigsBenchZ);
+
+  // Dark anodized slate print-bed showcase plate (260 x 190 x 4 mm)
+  const pad = new THREE.Mesh(new THREE.BoxGeometry(260, 4.0, 190), mats.benchSlate);
+  pad.position.y = 2.0;
+  pad.receiveShadow = true;
+  bench.add(pad);
+
+  const deckY = 4.0;
+
+  // 1. Soldering Pitch & Hex-Flat Jig (140 x 28 x 12 mm) — centered front
+  const jigGeo = meshDataToThreeGeo(buildSolderingJigMeshData(), true);
+  const jigMesh = new THREE.Mesh(jigGeo, mats.petgTeal);
+  jigMesh.position.set(70.0, deckY, 56.0); // STL X=[0..140] maps to Three X=[0..-140], shift +70 to center
+  jigMesh.castShadow = true;
+  jigMesh.receiveShadow = true;
+  bench.add(jigMesh);
+  const lblJig = makeBenchLabel('PITCH & HEX-FLAT JIG', '0 / 62.5 / 100 / 125 mm', '#2dd4bf');
+  lblJig.position.set(0, deckY + 24, 56.0);
+  bench.add(lblJig);
+
+  // 2. IP65 ESP32 + ADS1115 Carrier Tray (77 x 50 x 8.5 mm) — rear left
+  const trayGeo = meshDataToThreeGeo(buildIp65TrayMeshData(), true);
+  const trayMesh = new THREE.Mesh(trayGeo, mats.petgSlate);
+  trayMesh.rotation.y = Math.PI;
+  trayMesh.position.set(-55.0, deckY, -34.0);
+  trayMesh.castShadow = true;
+  trayMesh.receiveShadow = true;
+  bench.add(trayMesh);
+  const lblTray = makeBenchLabel('IP65 CARRIER TRAY', '77×50×8.5 mm · ESP32+ADS', '#38bdf8');
+  lblTray.position.set(-55.0, deckY + 24, -34.0);
+  bench.add(lblTray);
+
+  // 3. 3.0 m Anti-Sway Floor Stabilizer Foot (Ø90 x 28 mm) — rear right
+  const footGeo = meshDataToThreeGeo(buildFloorFootMeshData(), true);
+  const footMesh = new THREE.Mesh(footGeo, mats.petgWhite);
+  footMesh.position.set(62.0, deckY, -34.0);
+  footMesh.castShadow = true;
+  footMesh.receiveShadow = true;
+  bench.add(footMesh);
+  const lblFoot = makeBenchLabel('3.0m FLOOR FOOT', 'Ø90×28 mm · 4 Silt Slots', '#facc15');
+  lblFoot.position.set(62.0, deckY + 42, -34.0);
+  bench.add(lblFoot);
+
+  // 4. Top-Cap Epoxy Potting Collar (Ø24 x 14 mm) — center-left
+  const collarGeo = meshDataToThreeGeo(buildPottingCollarMeshData(), true);
+  const collarMesh = new THREE.Mesh(collarGeo, mats.petgTeal);
+  collarMesh.position.set(-14.0, deckY, 8.0);
+  collarMesh.castShadow = true;
+  bench.add(collarMesh);
+  const lblCollar = makeBenchLabel('POTTING COLLAR', 'Ø24×14 · Drill Guide', '#fb923c');
+  lblCollar.position.set(-14.0, deckY + 26, 8.0);
+  bench.add(lblCollar);
+
+  // 5. Notched Centering Washer (Ø15.8 x 2 mm) — center-right (stack of 2 for visibility)
+  const wGeo = meshDataToThreeGeo(buildWasherMeshData({ od: state.washerOd, bore: state.washerBore }), true);
+  const wMesh = new THREE.Mesh(wGeo, mats.petgWhite);
+  wMesh.position.set(-92.0, deckY, 24.0);
+  wMesh.castShadow = true;
+  bench.add(wMesh);
+  const lblWash = makeBenchLabel('CENTERING WASHER', `Ø${state.washerOd.toFixed(1)}×2.0 · Bore Ø${state.washerBore.toFixed(1)}`, '#34d399');
+  lblWash.position.set(-92.0, deckY + 18, 24.0);
+  bench.add(lblWash);
+
+  grp.add(bench);
+  applyClippingToGroup(grp);
+}
+
+// --- Module: src/scene/dimensions3d.js ---
+function addDimLine(grp, p1, p2, label1, label2, accent = '#38bdf8', scale = 72) {
+  const pts = [new THREE.Vector3(...p1), new THREE.Vector3(...p2)];
+  const line = new THREE.Line(
+    new THREE.BufferGeometry().setFromPoints(pts),
+    new THREE.LineBasicMaterial({ color: accent, transparent: true, opacity: 0.72 })
+  );
+  grp.add(line);
+
+  const mid = pts[0].clone().add(pts[1]).multiplyScalar(0.5);
+  const sp = new THREE.Sprite(
+    new THREE.SpriteMaterial({ map: createBadgeTexture(label1, label2, accent), transparent: true, depthTest: false })
+  );
+  sp.position.copy(mid);
+  sp.scale.set(scale, label2 ? scale * 0.27 : scale * 0.20, 1);
+  grp.add(sp);
+}
+
+function buildDimensions3d() {
+  const grp = ctx.groups.dims;
+  disposeGroup(grp);
+  if (!state.showDims) return;
+
+  const tk = getTank();
+  const exGap = (state.explodePct / 100) * 95.0;
+  const topY = tk.rodLen + (tk.segments - 1) * exGap;
+  const lastNodeY = tk.firstNodeY + (tk.nodes - 1) * tk.pitch;
+  const tailMm = tk.rodLen - lastNodeY;
+
+  // Overall Probe Height Callout (-X rail)
+  addDimLine(
+    grp,
+    [-78, 0, 0],
+    [-78, topY, 0],
+    `ACTIVE PROBE ${tk.rodLen.toFixed(0)} mm`,
+    `${tk.segments}×500 mm · ${tk.nodes} Reeds @ ${tk.pitch} mm`,
+    '#38bdf8',
+    120
+  );
+
+  // y = 500 mm Inter-Segment Joint Callout (neatly offset to -X)
+  addDimLine(
+    grp,
+    [-54, 500 + exGap * 0.5, 0],
+    [-14, 500 + exGap * 0.5, 0],
+    'y = 500 mm COUPLER',
+    `7 AF + Jams · +${((tk.pitch - 14 - 19.4) / 2).toFixed(1)} mm/side`,
+    '#eab308',
+    46
+  );
+
+  // Top-Cap Rod Tail & ESP32 IP65 Callout (placed cleanly ABOVE IP65 box)
+  addDimLine(
+    grp,
+    [0, topY + 36, 0],
+    [0, topY + 76, 0],
+    'IP65 ESP32 + ADS1115',
+    `Tail ${tailMm.toFixed(1)} mm (Req 32.5) · No Stub`,
+    '#34d399',
+    54
+  );
+
+  // Floor Stabilizer Foot Callout
+  addDimLine(
+    grp,
+    [-72, M.floorY + 14, 0],
+    [-46, M.floorY + 14, 0],
+    'DN15 + Ø90 FOOT',
+    'No Shroud · 4 Silt Slots',
+    '#fb923c',
+    48
+  );
+}
+
+// --- Module: src/analysis/clashCheck.js ---
+/**
+ * Pure spatial & electrical DRC analyzer (Node.js + Browser compatible).
+ * Evaluates all 5 critical mechanical and ADS1115 electrical tolerances.
+ */
+function evaluateDrc({
+  tankKey = '2.0m',
+  hexRotDeg = 0,
+  washerOd = M.washerOd,
+  washerBore = M.washerBore,
+  resTolPct = 1.0,
+  couplerLen = M.couplerMaxLen
+} = {}) {
+  const tk = TANKS[tankKey] || TANKS['2.0m'];
+  const hexR = M.hexAc / 2;
+
+  const projExt = (dirDeg) => {
+    let mx = 0;
+    for (let k = 0; k < 6; k++) {
+      const a = ((hexRotDeg + k * 60) * Math.PI) / 180;
+      const dp = hexR * (Math.cos(a) * Math.cos((dirDeg * Math.PI) / 180) + Math.sin(a) * Math.sin((dirDeg * Math.PI) / 180));
+      if (dp > mx) mx = dp;
+    }
+    return mx;
+  };
+
+  // 1. Radial Pipe Clearance inside Ø16.50 mm conservative Class 18 ID
+  const nutFrontZ = projExt(90);
+  const nutRearZ = projExt(-90);
+  const frontW = M.reedOd + M.ladderGap + M.resOd; // 4.70 mm side-by-side reed + resistor
+  const yFront = nutFrontZ + M.hsBarrierThk + M.resOd;
+  const yRear = nutRearZ + M.hsBarrierThk + M.gndWireOd;
+  const rFrontCorner = Math.hypot(yFront, frontW / 2);
+  const rRearCorner = Math.hypot(yRear, M.gndWireOd / 2);
+  const minPipeClr = M.pipeInnerR - Math.max(rFrontCorner, rRearCorner);
+  const stackEnvMm = yFront + yRear;
+
+  // 2. Axial Clearance between Coupler + Twin Jam Nuts and Adjacent 14 mm Glass Reeds
+  const couplerStack = couplerLen + 2 * M.jamNutH; // 19.4 mm worst-case @ 15 mm coupler
+  const glassGap = tk.pitch - M.reedLen;
+  const axialMargin = (glassGap - couplerStack) / 2;
+
+  // 3. Centering Washer Radial Glide Clearance & Radial Web Thickness
+  const washerPipeClr = M.pipeInnerR - washerOd / 2;
+  const washerFrontWeb = M.washerFrontYMin - washerBore / 2;
+  const washerRearWeb = M.washerRearYMin - washerBore / 2;
+  const minWasherWeb = Math.min(washerFrontWeb, washerRearWeb);
+
+  // 4. Top-Cap Rod Tail Margin above Highest Reed Node
+  const lastNodeY = tk.firstNodeY + (tk.nodes - 1) * tk.pitch;
+  const tailMm = tk.rodLen - lastNodeY;
+  const tailMargin = tailMm - M.topStackReqMm;
+
+  // 5. Worst-Case Resistor Tolerance + 1 MOhm Pull-Down Loading vs ESPHome Match Window
+  const nRes = tk.resistors;
+  const stepRatio = 1.0 / nRes;
+  const tolFrac = resTolPct / 100;
+  let worstErrFracOfStep = 0;
+  for (let k = 1; k <= tk.nodes; k++) {
+    // Expected ratio with 1 MOhm pull-down compensated (exact ESPHome formula)
+    const rBotNom = k * M.rStepOhms;
+    const rTopNom = (nRes - k) * M.rStepOhms;
+    const rEffNom = (rBotNom * M.rPulldownOhms) / (rBotNom + M.rPulldownOhms);
+    const expRatio = rEffNom / (rTopNom + rEffNom);
+    // Worst-case opposite tolerance skew (+tol on bottom, -tol on top)
+    const rBotMax = rBotNom * (1 + tolFrac);
+    const rTopMin = rTopNom * (1 - tolFrac);
+    const rEffSkew = (rBotMax * M.rPulldownOhms) / (rBotMax + M.rPulldownOhms);
+    const skewRatio = rEffSkew / (rTopMin + rEffSkew);
+    const errSteps = Math.abs(skewRatio - expRatio) / stepRatio;
+    if (errSteps > worstErrFracOfStep) worstErrFracOfStep = errSteps;
+  }
+
+  const checks = [
+    {
+      id: 'pipe-radial',
+      name: 'Radial Stack vs Ø16.5 ID',
+      status: minPipeClr < 0 ? 'err' : (minPipeClr < 1.2 ? 'warn' : 'ok'),
+      value: `${minPipeClr >= 0 ? '+' : ''}${minPipeClr.toFixed(2)} mm`,
+      detail: `Stack ${stackEnvMm.toFixed(2)} mm · corner R ${rFrontCorner.toFixed(2)}/8.25 mm`,
+      focus: [0, 500, 4]
+    },
+    {
+      id: 'coupler-axial',
+      name: 'y=500 Coupler to Reed Glass',
+      status: axialMargin < 0 ? 'err' : (axialMargin < 3.0 ? 'warn' : 'ok'),
+      value: `${axialMargin >= 0 ? '+' : ''}${axialMargin.toFixed(1)} mm/side`,
+      detail: `${glassGap.toFixed(1)} mm glass gap vs ${couplerStack.toFixed(1)} mm nut+jams`,
+      focus: [0, 500, 0]
+    },
+    {
+      id: 'washer-fit',
+      name: 'Centering Washer Fit & Web',
+      status: washerPipeClr <= 0 ? 'err' : (washerPipeClr < 0.15 || minWasherWeb < 0.85 ? 'warn' : 'ok'),
+      value: `+${washerPipeClr.toFixed(2)} mm clr`,
+      detail: `OD Ø${washerOd.toFixed(1)} · min web ${minWasherWeb.toFixed(2)} mm`,
+      focus: [0, 513, 0]
+    },
+    {
+      id: 'top-tail',
+      name: 'Top-Cap Rod Tail Stack',
+      status: tailMargin < 0 ? 'err' : (tailMargin < 5.0 ? 'warn' : 'ok'),
+      value: `${tailMargin >= 0 ? '+' : ''}${tailMargin.toFixed(1)} mm`,
+      detail: `Tail ${tailMm.toFixed(1)} mm vs 32.5 mm seal/nut budget`,
+      focus: [0, tk.rodLen - 10, 0]
+    },
+    {
+      id: 'adc-window',
+      name: 'ADS1115 Tolerance Window',
+      status: worstErrFracOfStep >= M.matchTolFrac ? 'err' : (worstErrFracOfStep > M.matchTolFrac * 0.72 ? 'warn' : 'ok'),
+      value: `${(worstErrFracOfStep * 100).toFixed(1)}% step`,
+      detail: `Worst ±${resTolPct.toFixed(1)}% drift vs ${(M.matchTolFrac * 100).toFixed(0)}% ESPHome gate`,
+      focus: [-22, tk.rodLen + 6, -10]
+    }
+  ];
+
+  const clashes = checks.filter((c) => c.status === 'err').length;
+  const warnings = checks.filter((c) => c.status === 'warn').length;
+
+  return {
+    tankKey,
+    clashes,
+    warnings,
+    passCount: checks.filter((c) => c.status === 'ok').length,
+    totalCount: checks.length,
+    minPipeClr,
+    stackEnvMm,
+    axialMargin,
+    tailMargin,
+    worstErrFracOfStep,
+    checks
+  };
+}
+
+// --- Module: src/simulation/sensorSim.js ---
+/**
+ * Exact software-ratiometric expected ratio for reed node k (1..N)
+ * with N+1 resistors (1 kOhm below Node 1 and above Node N) and 1 MOhm pull-down.
+ * Matches esphome/water_tank_common.yaml bit-for-bit.
+ */
+function expectedNodeRatio(k, numNodes, rStep = M.rStepOhms, rPd = M.rPulldownOhms) {
+  const nRes = numNodes + 1;
+  const rBot = k * rStep;
+  const rTop = (nRes - k) * rStep;
+  const rEff = (rBot * rPd) / (rBot + rPd);
+  return rEff / (rTop + rEff);
+}
+
+/**
+ * Deterministic resistor tolerance profile for Monte-Carlo / worst-case testing.
+ * Returns array of N+1 actual resistor values (Ohms).
+ */
+function buildResistorChain(numNodes, tolPct = 1.0, skewWorstCase = false) {
+  const nRes = numNodes + 1;
+  const frac = tolPct / 100;
+  const arr = [];
+  for (let i = 0; i < nRes; i++) {
+    if (skewWorstCase) {
+      // Worst-case midpoint split: bottom half +tol, top half -tol
+      arr.push(M.rStepOhms * (i < Math.floor(nRes / 2) ? 1 + frac : 1 - frac));
+    } else {
+      // Deterministic pseudo-random within ±tolPct
+      const s = Math.sin((i + 1) * 12.9898) * 43758.5453;
+      const u = (s - Math.floor(s)) * 2 - 1; // [-1, +1]
+      arr.push(M.rStepOhms * (1 + u * frac));
+    }
+  }
+  return arr;
+}
+
+/**
+ * Solve 1D magnetic reed switch actuation, ratiometric voltage divider,
+ * 16-bit ADS1115 quantization, and exact ESPHome node matching.
+ */
+function solveSensorStep({
+  tankKey = '2.0m',
+  levelMm = 850.0,
+  prevClosed = [],
+  lastValidStep = 0,
+  vdd = M.vddNom,
+  resTolPct = 1.0,
+  faultMode = 'none'
+} = {}) {
+  const tk = TANKS[tankKey] || TANKS['2.0m'];
+  const minY = tk.firstNodeY;
+  const maxY = tk.firstNodeY + (tk.nodes - 1) * tk.pitch;
+  const floatY = Math.max(minY, Math.min(maxY, levelMm));
+
+  // 1. Magnetic reed pull-in / drop-out hysteresis
+  const prevSet = new Set(prevClosed);
+  const closedNodes = [];
+  for (let k = 1; k <= tk.nodes; k++) {
+    const ny = tk.firstNodeY + (k - 1) * tk.pitch;
+    const dist = Math.abs(floatY - ny);
+    const thresh = prevSet.has(k) ? M.reedDropOutMm : M.reedPullInMm;
+    if (dist <= thresh) closedNodes.push(k);
+  }
+
+  // 2. Apply optional fault injection
+  const effVdd = faultMode === 'vdd_sag' ? 3.05 : vdd;
+  const effLast = faultMode === 'power_cycle_dz' ? 0 : lastValidStep;
+  const chain = buildResistorChain(tk.nodes, resTolPct, faultMode === 'res_skew');
+
+  let vSig = 0.0;
+  if (closedNodes.length > 0) {
+    if (faultMode === 'open_gnd') {
+      // Broken bottom GND return wire -> divider floats up to VDD through upper resistors & 1M pull-down
+      const kHi = closedNodes[closedNodes.length - 1];
+      let rTop = 0;
+      for (let i = kHi; i < chain.length; i++) rTop += chain[i];
+      vSig = effVdd * (M.rPulldownOhms / (rTop + M.rPulldownOhms));
+    } else {
+      // Single or adjacent dual-reed closure (shorted segments between kLo..kHi)
+      const kLo = closedNodes[0];
+      const kHi = closedNodes[closedNodes.length - 1];
+      let rBot = 0;
+      for (let i = 0; i < kLo; i++) rBot += chain[i];
+      let rTop = 0;
+      for (let i = kHi; i < chain.length; i++) rTop += chain[i];
+      const rEff = (rBot * M.rPulldownOhms) / (rBot + M.rPulldownOhms);
+      vSig = effVdd * (rEff / (rTop + rEff));
+    }
+  }
+
+  // 3. 16-bit ADS1115 quantization (PGA ±4.096 V => 0.125 mV/LSB)
+  const adcCounts = Math.max(0, Math.min(32767, Math.round(vSig / M.adsLsbV)));
+  const vddCounts = Math.max(1, Math.min(32767, Math.round(effVdd / M.adsLsbV)));
+  const vSigQuant = adcCounts * M.adsLsbV;
+  const vddQuant = vddCounts * M.adsLsbV;
+  const ratio = vSigQuant / vddQuant;
+
+  // 4. Exact ESPHome matching logic (mirrors esphome/water_tank_common.yaml)
+  const nRes = tk.resistors;
+  const deadThresh = 0.5 / nRes;
+  let inDeadZone = false;
+  let matchStep = effLast;
+  let matchErr = 0.0;
+  let faultFlag = null;
+
+  if (ratio < deadThresh) {
+    inDeadZone = true;
+  } else {
+    let bestK = -1;
+    let bestErr = 999;
+    for (let k = 1; k <= tk.nodes; k++) {
+      const exp = expectedNodeRatio(k, tk.nodes);
+      const err = Math.abs(ratio - exp);
+      if (err < bestErr) {
+        bestErr = err;
+        bestK = k;
+      }
+    }
+    const maxErr = M.matchTolFrac / nRes;
+    matchErr = bestErr;
+    if (bestK >= 1 && bestErr <= maxErr) {
+      matchStep = bestK;
+    } else {
+      faultFlag = 'OUT_OF_WINDOW';
+    }
+  }
+
+  const pct = matchStep > 0 ? (100.0 * (matchStep - 1)) / (tk.nodes - 1) : null;
+  const depthMm = matchStep > 0 ? tk.firstNodeY + (matchStep - 1) * tk.pitch : null;
+
+  return {
+    floatY,
+    closedNodes,
+    inDeadZone,
+    vSig: vSigQuant,
+    vddMeas: vddQuant,
+    ratio,
+    adcCounts,
+    matchStep,
+    lastValidStep: matchStep,
+    matchErr,
+    faultFlag,
+    pct,
+    depthMm
+  };
+}
+
+/** Draw live ratiometric staircase & current ADS1115 wiper marker onto the HUD mini-canvas. */
+function renderSimWaveform(canvas, tankKey, simState) {
+  if (!canvas) return;
+  const tk = TANKS[tankKey] || TANKS['2.0m'];
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = Math.max(200, Math.round(canvas.clientWidth || 280));
+  const h = Math.max(80, Math.round(canvas.clientHeight || 96));
+  if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+  }
+  const c = canvas.getContext('2d');
+  c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  c.clearRect(0, 0, w, h);
+
+  const padL = 28, padR = 8, padT = 10, padB = 16;
+  const pw = w - padL - padR, ph = h - padT - padB;
+
+  // Grid lines
+  c.strokeStyle = 'rgba(148,163,184,0.16)';
+  c.lineWidth = 1;
+  c.beginPath();
+  c.moveTo(padL, padT); c.lineTo(padL, padT + ph); c.lineTo(padL + pw, padT + ph);
+  c.stroke();
+
+  // Bars for expected ratio of all N nodes
+  const bw = Math.max(2, pw / tk.nodes - 1.5);
+  for (let k = 1; k <= tk.nodes; k++) {
+    const r = expectedNodeRatio(k, tk.nodes);
+    const x = padL + ((k - 1) / tk.nodes) * pw + 1;
+    const bh = r * ph;
+    const isClosed = simState.closedNodes.includes(k);
+    const isLatched = simState.lastValidStep === k;
+    c.fillStyle = isClosed ? '#38bdf8' : (isLatched ? '#34d399' : 'rgba(148,163,184,0.28)');
+    c.fillRect(x, padT + ph - bh, bw, bh);
+  }
+
+  // Live horizontal ratio line
+  const ry = padT + ph - Math.min(1, Math.max(0, simState.ratio)) * ph;
+  c.strokeStyle = simState.inDeadZone ? '#f59e0b' : (simState.faultFlag ? '#fb7185' : '#38bdf8');
+  c.lineWidth = 1.4;
+  c.setLineDash([4, 3]);
+  c.beginPath(); c.moveTo(padL, ry); c.lineTo(padL + pw, ry); c.stroke();
+  c.setLineDash([]);
+
+  // Axis labels
+  c.fillStyle = '#94a3b8';
+  c.font = '10px "JetBrains Mono", monospace';
+  c.textAlign = 'right';
+  c.fillText('1.0', padL - 4, padT + 4);
+  c.fillText('0.0', padL - 4, padT + ph + 3);
+  c.textAlign = 'left';
+  c.fillStyle = simState.inDeadZone ? '#f59e0b' : '#34d399';
+  c.fillText(
+    simState.faultFlag
+      ? `FAULT: ${simState.faultFlag}`
+      : (simState.inDeadZone ? `HOLD Step ${simState.lastValidStep || '?'}` : `LOCK Step ${simState.matchStep}/${tk.nodes}`),
+    padL + 6,
+    padT + 10
+  );
+}
+
+// --- Module: src/scene/rebuild.js ---
+function updateClippingPlanes() {
+  const tk = getTank();
+  if (!ctx.clipPlanes || ctx.clipPlanes.length < 2) return;
+  const maxY = tk.rodLen + 260;
+  const clipYVal = state.clipYPct >= 100 ? 9999 : M.floorY + (state.clipYPct / 100) * (maxY - M.floorY);
+  const clipXVal = state.clipXPct >= 100 ? 9999 : (state.clipXPct / 100) * 65.0;
+  ctx.clipPlanes[0].constant = clipXVal;
+  ctx.clipPlanes[1].constant = clipYVal;
+  ctx.needsRender = true;
+}
+
+function refreshSimulationAndHud() {
+  const tk = getTank();
+  const res = solveSensorStep({
+    tankKey: state.tankKey,
+    levelMm: sim.levelMm,
+    prevClosed: sim.closedNodes,
+    lastValidStep: sim.lastValidStep,
+    vdd: state.vdd,
+    resTolPct: state.resTolPct,
+    faultMode: sim.faultMode
+  });
+
+  Object.assign(sim, res);
+  updateWaterAndFloatPose();
+  if (ctx.renderer) ctx.renderer.shadowMap.needsUpdate = true;
+  ctx.needsRender = true;
+
+  // Animate internal reed blades & glowing cyan ring on actuated reed switch(es)
+  const closedSet = new Set(sim.closedNodes);
+  ctx.reedVisuals.forEach((rv) => {
+    const active = closedSet.has(rv.nodeIdx);
+    rv.glowRing.visible = active;
+    rv.bladeTop.material = active ? ctx.mats.reedBladeActive : ctx.mats.reedBlade;
+    rv.bladeBot.material = active ? ctx.mats.reedBladeActive : ctx.mats.reedBlade;
+    rv.bladeTop.position.z = active ? 0.03 : 0.22;
+    rv.bladeBot.position.z = active ? -0.03 : -0.22;
+  });
+
+  // Update Left Telemetry HUD
+  const setText = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+  setText('hud-tank-dim', `${tk.rodLen.toLocaleString()} mm`);
+  setText('hud-tank-sub', `${tk.segments}×500 · ${tk.pitch} mm pitch`);
+  setText('hud-float-pct', sim.pct !== null ? `${sim.pct.toFixed(1)}%` : 'WAIT');
+  setText('hud-float-node', sim.lastValidStep > 0 ? `Node ${sim.lastValidStep}/${tk.nodes} · ${sim.depthMm.toFixed(0)} mm` : 'No lock yet');
+  setText('hud-adc-ratio', sim.ratio.toFixed(4));
+  setText('hud-adc-cts', `${sim.adcCounts.toLocaleString()} cts · ${sim.vSig.toFixed(3)} V`);
+  setText('sim-level-val', `${sim.levelMm.toFixed(1)} mm`);
+
+  const pill = document.getElementById('sim-state-pill');
+  if (pill) {
+    if (sim.faultFlag) {
+      pill.textContent = sim.faultFlag;
+      pill.className = 'drc-tag err';
+    } else if (sim.inDeadZone) {
+      pill.textContent = 'DEAD-ZONE HOLD';
+      pill.className = 'drc-tag warn';
+    } else {
+      pill.textContent = `REED #${sim.closedNodes.join(',')} CLOSED`;
+      pill.className = 'drc-tag ok';
+    }
+  }
+  setText(
+    'sim-esphome-out',
+    sim.lastValidStep > 0
+      ? `Step ${sim.lastValidStep} (${sim.pct.toFixed(1)}%) · Err ${sim.matchErr.toFixed(4)}`
+      : 'Holding Unknown (Power Cycle)'
+  );
+
+  renderSimWaveform(document.getElementById('sim-waveform-canvas'), state.tankKey, sim);
+}
+
+function refreshDrcAndVisuals() {
+  const drc = evaluateDrc({
+    tankKey: state.tankKey,
+    hexRotDeg: state.hexRotDeg,
+    washerOd: state.washerOd,
+    washerBore: state.washerBore,
+    resTolPct: state.resTolPct
+  });
+  ctx.drcResult = drc;
+
+  // Update 3D DRC highlight rings
+  const cGrp = ctx.groups.clash;
+  disposeGroup(cGrp);
+  drc.checks.forEach((chk) => {
+    if (chk.status === 'ok') return;
+    const mat = chk.status === 'err' ? ctx.mats.clashRed : ctx.mats.warnAmber;
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(13.5, 0.9, 12, 32), mat);
+    ring.rotation.x = Math.PI / 2;
+    ring.position.set(chk.focus[0], chk.focus[1], chk.focus[2]);
+    cGrp.add(ring);
+  });
+
+  // Update Topbar & HUD Badges
+  const fitBadge = document.getElementById('hud-fit-badge');
+  if (fitBadge) fitBadge.textContent = `CLR ${drc.minPipeClr >= 0 ? '+' : ''}${drc.minPipeClr.toFixed(2)} mm`;
+  const clashBtn = document.getElementById('btn-clash-pill');
+  const clashTxt = document.getElementById('clash-pill-text');
+  if (clashBtn && clashTxt) {
+    clashBtn.className = `tb-btn tb-btn-status ${drc.clashes > 0 ? 'is-err' : (drc.warnings > 0 ? 'is-warn' : 'is-ok')}`;
+    clashTxt.textContent = drc.clashes > 0
+      ? `${drc.clashes} CLASH${drc.clashes > 1 ? 'ES' : ''}`
+      : (drc.warnings > 0 ? `${drc.warnings} WARN` : '0 CLASHES');
+  }
+  const minClrEl = document.getElementById('hud-min-clr');
+  if (minClrEl) {
+    minClrEl.textContent = `${drc.minPipeClr >= 0 ? '+' : ''}${drc.minPipeClr.toFixed(2)} mm`;
+    minClrEl.className = `hud-value ${drc.minPipeClr < 1.2 ? 'amber' : 'emerald'}`;
+  }
+  const tailEl = document.getElementById('hud-tail-margin');
+  if (tailEl) tailEl.textContent = `Tail ${drc.tailMargin >= 0 ? '+' : ''}${drc.tailMargin.toFixed(1)} mm`;
+  const sumEl = document.getElementById('drc-summary-lbl');
+  if (sumEl) sumEl.textContent = `${drc.passCount}/${drc.totalCount} PASS`;
+
+  const listEl = document.getElementById('drc-list');
+  if (listEl) {
+    listEl.innerHTML = '';
+    drc.checks.forEach((chk) => {
+      const row = document.createElement('div');
+      row.className = 'drc-item';
+      row.innerHTML = `
+        <span class="drc-tag ${chk.status}">${chk.status === 'ok' ? 'PASS' : (chk.status === 'warn' ? 'WARN' : 'FAIL')}</span>
+        <div style="flex:1;min-width:0;">
+          <div style="display:flex;justify-content:space-between;gap:6px;">
+            <strong>${chk.name}</strong>
+            <span class="mono">${chk.value}</span>
+          </div>
+          <div style="color:var(--text-muted);font-size:10.5px;">${chk.detail}</div>
+        </div>
+      `;
+      row.addEventListener('click', () => {
+        flyCamera(
+          new THREE.Vector3(chk.focus[0] + 62, chk.focus[1] + 24, chk.focus[2] + 88),
+          new THREE.Vector3(chk.focus[0], chk.focus[1], chk.focus[2])
+        );
+        triggerBeacon(chk.focus);
+      });
+      listEl.appendChild(row);
+    });
+  }
+}
+
+function rebuildAll() {
+  buildSpineAssembly();
+  buildHousingAndFloat();
+  buildTopBoxEsp32();
+  buildJigsBench();
+  buildDimensions3d();
+  updateClippingPlanes();
+  refreshDrcAndVisuals();
+  refreshSimulationAndHud();
+}
+
+// --- Module: src/drawings/drawingsStudio.js ---
+/**
+ * 4-Sheet Parametric 2D Engineering Drawings Studio
+ * Exports:
+ *  - Clean scale-accurate SVG (Sheets 1-4)
+ *  - AutoCAD R12 DXF (LINES, CIRCLES, TEXT on structured layers)
+ *  - Cut-List & ADS1115 Node Ratio CSV
+ */
+
+function buildDrawingSvg(sheetNum = 1, { tankKey = '2.0m', washerOd = M.washerOd, washerBore = M.washerBore } = {}) {
+  const tk = TANKS[tankKey] || TANKS['2.0m'];
+  const s = Number(sheetNum) || 1;
+  const header = (title, sub) => `
+    <rect width="297" height="210" fill="#ffffff"/>
+    <rect x="6" y="6" width="285" height="198" fill="none" stroke="#0f172a" stroke-width="0.45"/>
+    <rect x="6" y="6" width="285" height="16" fill="#f8fafc" stroke="#0f172a" stroke-width="0.35"/>
+    <text x="11" y="13.5" font-size="4.4" font-weight="bold" fill="#0f172a" font-family="Arial,sans-serif">${title}</text>
+    <text x="11" y="19.0" font-size="2.5" fill="#475569" font-family="monospace">${sub}</text>
+    <text x="286" y="13.5" font-size="3.2" font-weight="bold" text-anchor="end" fill="#0284c7" font-family="monospace">SHEET ${s}/4 · REV v2.1</text>
+    <text x="286" y="19.0" font-size="2.3" text-anchor="end" fill="#64748b" font-family="monospace">UNITS: MILLIMETERS · AS/NZS 1477 DN15</text>
+  `;
+
+  if (s === 1) {
+    // Sheet 1: 3-Tank General Assembly, Rod Cut Schedule & Modular 500 mm Architecture
+    const cols = TANK_KEYS.map((key, idx) => {
+      const t = TANKS[key];
+      const cx = 42 + idx * 54;
+      const sc = 135 / 3000;
+      const h = t.rodLen * sc;
+      const yBot = 178;
+      const yTop = yBot - h;
+      const segLines = [];
+      for (let sg = 1; sg < t.segments; sg++) {
+        const sy = yBot - sg * 500 * sc;
+        segLines.push(`<line x1="${cx - 7}" y1="${sy.toFixed(1)}" x2="${cx + 7}" y2="${sy.toFixed(1)}" stroke="#d97706" stroke-width="0.5"/>`);
+      }
+      const nodeTicks = [];
+      for (let k = 1; k <= t.nodes; k++) {
+        const ny = yBot - (t.firstNodeY + (k - 1) * t.pitch) * sc;
+        nodeTicks.push(`<line x1="${cx + 2}" y1="${ny.toFixed(1)}" x2="${cx + 5.5}" y2="${ny.toFixed(1)}" stroke="#0284c7" stroke-width="0.3"/>`);
+      }
+      return `
+        <rect x="${cx - 4}" y="${yTop.toFixed(1)}" width="8" height="${h.toFixed(1)}" fill="#e2e8f0" stroke="#475569" stroke-width="0.35"/>
+        <line x1="${cx}" y1="${yBot}" x2="${cx}" y2="${yTop.toFixed(1)}" stroke="#b45309" stroke-width="0.9"/>
+        ${segLines.join('')}
+        ${nodeTicks.join('')}
+        <rect x="${cx - 9}" y="${(yTop - 7).toFixed(1)}" width="18" height="7" fill="#cbd5e1" stroke="#0f172a" stroke-width="0.35"/>
+        <rect x="${cx - 10}" y="${yBot}" width="20" height="3.2" fill="#0d9488" stroke="#0f172a" stroke-width="0.3"/>
+        <text x="${cx}" y="188" font-size="3.1" font-weight="bold" text-anchor="middle" fill="#0f172a">${t.label}</text>
+        <text x="${cx}" y="193" font-size="2.3" text-anchor="middle" fill="#0284c7" font-family="monospace">${t.rodLen} mm · ${t.nodes}R @ ${t.pitch}</text>
+        <text x="${cx}" y="197.5" font-size="2.1" text-anchor="middle" fill="#475569" font-family="monospace">${t.segments}×500 · ${t.resistors}×1kΩ</text>
+      `;
+    }).join('');
+
+    const rows = TANK_KEYS.map((key, idx) => {
+      const t = TANKS[key];
+      const ry = 56 + idx * 14;
+      const tail = (t.rodLen - (t.firstNodeY + (t.nodes - 1) * t.pitch)).toFixed(1);
+      const gap = ((t.pitch - 14 - 19.4) / 2).toFixed(1);
+      return `
+        <rect x="182" y="${ry}" width="102" height="12" fill="${key === tankKey ? '#eff6ff' : '#ffffff'}" stroke="#cbd5e1" stroke-width="0.25"/>
+        <text x="185" y="${ry + 7.5}" font-size="2.5" font-family="monospace" fill="#0f172a">${t.shortLabel}  ${t.segments}×500  ${t.pitch}mm  ${t.nodes}R  ${t.resistors}kΩ  Tail ${tail}  Gap +${gap}</text>
+      `;
+    }).join('');
+
+    return `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="297mm" height="210mm" viewBox="0 0 297 210">
+  ${header('SHEET 1 — 3-TANK GENERAL ASSEMBLY & MODULAR 500 mm ROD SCHEDULE', 'Active Preset: ' + tk.label + ' · Hex 7 mm AF Couplers · Option 1 Solder Tags · No Outer Shroud')}
+  ${cols}
+  <text x="182" y="38" font-size="3.6" font-weight="bold" fill="#0f172a">MODULAR 500 mm CUT &amp; PITCH SCHEDULE</text>
+  <text x="182" y="45" font-size="2.3" fill="#475569" font-family="monospace">Every tank uses integer nodes/500 mm and pitch/2 ends.</text>
+  <rect x="182" y="48" width="102" height="7" fill="#0f172a"/>
+  <text x="185" y="52.8" font-size="2.3" font-family="monospace" fill="#ffffff">TANK  RODS   PITCH   N    R_TOT  TAIL     CLR</text>
+  ${rows}
+  <rect x="182" y="106" width="102" height="84" fill="#f8fafc" stroke="#94a3b8" stroke-width="0.3"/>
+  <text x="186" y="114" font-size="3.1" font-weight="bold" fill="#0f172a">ASSEMBLY NOTES (ALL 3 TANKS)</text>
+  <text x="186" y="122" font-size="2.4" fill="#334155">1. Trim Tank 1 top rod to 1,260 mm (leaves 41.25 mm tail).</text>
+  <text x="186" y="129" font-size="2.4" fill="#334155">2. Lock hex 7 mm AF couplers &amp; Option 1 jam nuts FLAT to</text>
+  <text x="186" y="135" font-size="2.4" fill="#334155">   ladder plane using soldering_pitch_jig_140mm.stl.</text>
+  <text x="186" y="142" font-size="2.4" fill="#334155">3. Wrap every coupler + jam-nut group in 0.4 mm HS sleeve.</text>
+  <text x="186" y="149" font-size="2.4" fill="#334155">4. Seat DN15 PVC end cap in pvc15_floor_stabilizer_foot.stl.</text>
+  <text x="186" y="156" font-size="2.4" fill="#334155">5. Pour 15 mm marine epoxy using top_cap_epoxy_potting_collar.</text>
+  <text x="186" y="163" font-size="2.4" fill="#334155">6. Wire ADS1115 A0=SIG (1M + 100nF), A1=3.3V, SDA21/SCL22.</text>
+  <text x="186" y="176" font-size="2.5" font-weight="bold" fill="#0284c7" font-family="monospace">TOTALS: 13 Rods · 10 Couplers · 64 Reeds · 67×1kΩ · 157 Nuts</text>
+</svg>`;
+  }
+
+  if (s === 2) {
+    // Sheet 2: y = 500 mm Coupler Macro & Radial Cross-Section
+    const sc = 4.5, cx = 212, cy = 116;
+    const hexPoly = (rot) => {
+      const rc = (M.hexAc / 2) * sc;
+      return Array.from({ length: 6 }, (_, k) => {
+        const a = ((rot + k * 60) * Math.PI) / 180;
+        return `${(cx + rc * Math.cos(a)).toFixed(2)},${(cy - rc * Math.sin(a)).toFixed(2)}`;
+      }).join(' ');
+    };
+    const gapMm = ((tk.pitch - 14 - 19.4) / 2).toFixed(1);
+    return `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="297mm" height="210mm" viewBox="0 0 297 210">
+  ${header('SHEET 2 — y = 500 mm COUPLER JUNCTION & RADIAL CROSS-SECTION', `Active Preset: ${tk.label} · Pitch ${tk.pitch} mm · Axial End Margin +${gapMm} mm/side`)}
+  <!-- Left: Longitudinal Elevation @ y=500 -->
+  <text x="16" y="34" font-size="3.4" font-weight="bold" fill="#0f172a">LONGITUDINAL CUTAWAY @ y = 500.0 mm</text>
+  <line x1="16" y1="116" x2="106" y2="116" stroke="#dc2626" stroke-width="0.35" stroke-dasharray="2,1.2"/>
+  <text x="108" y="117" font-size="2.5" text-anchor="start" fill="#dc2626" font-family="monospace">y = 500.0 mm BUTT</text>
+  <!-- PVC Pipe Walls -->
+  <rect x="44" y="42" width="6" height="148" fill="#e2e8f0" stroke="#64748b" stroke-width="0.3"/>
+  <rect x="96" y="42" width="6" height="148" fill="#e2e8f0" stroke="#64748b" stroke-width="0.3"/>
+  <!-- M4 Brass Rod -->
+  <rect x="68" y="42" width="10" height="148" fill="#eab308" stroke="#854d0e" stroke-width="0.35"/>
+  <!-- DIN 6334 Coupler + 2x DIN 439 Jam Nuts + HS -->
+  <rect x="62" y="96" width="22" height="40" fill="#fef3c7" fill-opacity="0.55" stroke="#d97706" stroke-width="0.35" stroke-dasharray="1.2,0.8"/>
+  <rect x="64" y="104" width="18" height="24" fill="#d97706" stroke="#78350f" stroke-width="0.4"/>
+  <rect x="64" y="99" width="18" height="5" fill="#ca8a04" stroke="#78350f" stroke-width="0.35"/>
+  <rect x="64" y="128" width="18" height="5" fill="#ca8a04" stroke="#78350f" stroke-width="0.35"/>
+  <!-- Adjacent Option 1 Nodes -->
+  <rect x="64" y="54" width="18" height="11" fill="#ca8a04" stroke="#78350f" stroke-width="0.35"/>
+  <rect x="82" y="50" width="5" height="19" fill="#bae6fd" stroke="#0284c7" stroke-width="0.35"/>
+  <rect x="88" y="55" width="4.5" height="9" fill="#2563eb" stroke="#1e3a8a" stroke-width="0.3"/>
+  <rect x="64" y="167" width="18" height="11" fill="#ca8a04" stroke="#78350f" stroke-width="0.35"/>
+  <rect x="82" y="163" width="5" height="19" fill="#bae6fd" stroke="#0284c7" stroke-width="0.35"/>
+  <rect x="88" y="168" width="4.5" height="9" fill="#2563eb" stroke="#1e3a8a" stroke-width="0.3"/>
+  <!-- Bridge & GND wires -->
+  <line x1="90.2" y1="64" x2="90.2" y2="168" stroke="#ef4444" stroke-width="0.8"/>
+  <line x1="57" y1="42" x2="57" y2="190" stroke="#1e293b" stroke-width="1.1"/>
+  <text x="73" y="198" font-size="2.5" text-anchor="middle" fill="#0f172a" font-family="monospace">Pitch ${tk.pitch} mm · Clear Margin +${gapMm} mm/side</text>
+
+  <!-- Right: True-Scale 4.5x Cross Section @ y = 500 mm -->
+  <text x="${cx}" y="34" font-size="3.4" font-weight="bold" text-anchor="middle" fill="#0f172a">CROSS-SECTION @ COUPLER (4.5× SCALE)</text>
+  <circle cx="${cx}" cy="${cy}" r="${(M.pipeOuterR * sc).toFixed(2)}" fill="#e2e8f0" stroke="#64748b" stroke-width="0.4"/>
+  <circle cx="${cx}" cy="${cy}" r="${(M.pipeInnerR * sc).toFixed(2)}" fill="#ffffff" stroke="#0f172a" stroke-width="0.5"/>
+  <circle cx="${cx}" cy="${cy}" r="${((washerOd / 2) * sc).toFixed(2)}" fill="none" stroke="#0284c7" stroke-width="0.3" stroke-dasharray="1.8,1.0"/>
+  <circle cx="${cx}" cy="${cy}" r="${((M.hexAc / 2 + 0.4) * sc).toFixed(2)}" fill="#fef3c7" fill-opacity="0.5" stroke="#d97706" stroke-width="0.35"/>
+  <polygon points="${hexPoly(0)}" fill="#eab308" stroke="#78350f" stroke-width="0.45"/>
+  <circle cx="${cx}" cy="${cy}" r="${(M.rodR * sc).toFixed(2)}" fill="#ca8a04" stroke="#713f12" stroke-width="0.3" stroke-dasharray="1.2,0.8"/>
+  <circle cx="${(cx - 1.3 * sc).toFixed(2)}" cy="${(cy - 4.9 * sc).toFixed(2)}" r="${(1.0 * sc).toFixed(2)}" fill="#bae6fd" stroke="#0369a1" stroke-width="0.35"/>
+  <circle cx="${(cx + 1.25 * sc).toFixed(2)}" cy="${(cy - 5.05 * sc).toFixed(2)}" r="${(1.15 * sc).toFixed(2)}" fill="#2563eb" stroke="#1e3a8a" stroke-width="0.35"/>
+  <circle cx="${cx}" cy="${(cy + 4.65 * sc).toFixed(2)}" r="${(0.75 * sc).toFixed(2)}" fill="#1e293b"/>
+  <text x="${cx}" y="176" font-size="2.6" text-anchor="middle" fill="#0f172a" font-family="monospace">Ø21.3 OD / Ø16.5 ID · Flat-Aligned Hex Stack 11.60 mm</text>
+  <text x="${cx}" y="182" font-size="2.5" text-anchor="middle" fill="#16a34a" font-family="monospace">Min Wall Clearance: +1.62 mm (Corner AC 8.08 = +1.11 mm)</text>
+</svg>`;
+  }
+
+  if (s === 3) {
+    // Sheet 3: 1:1 Printable Fabrication Templates (Washer, Top-Cap Drill Pattern, 140 mm Jig, 20 mm scale bar)
+    const rW = washerOd / 2, rB = washerBore / 2;
+    return `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="297mm" height="210mm" viewBox="0 0 297 210">
+  ${header('SHEET 3 — 1:1 TRUE-SCALE PRINTABLE FABRICATION & DRILL TEMPLATES', 'PRINT AT 100% SCALE (DO NOT FIT TO PAGE) · VERIFY 20.0 mm & 100.0 mm CALIBRATION BARS')}
+  <!-- 1:1 Centering Washer -->
+  <text x="44" y="36" font-size="3.2" font-weight="bold" text-anchor="middle" fill="#0f172a">1:1 CENTERING WASHER</text>
+  <circle cx="44" cy="54" r="8.25" fill="none" stroke="#dc2626" stroke-width="0.25" stroke-dasharray="1.2,0.8"/>
+  <circle cx="44" cy="54" r="${rW.toFixed(2)}" fill="#e2e8f0" stroke="#0f172a" stroke-width="0.35"/>
+  <rect x="${(44 - 2.7).toFixed(2)}" y="${(54 - rW - 0.5).toFixed(2)}" width="5.4" height="${(rW - 3.4 + 0.5).toFixed(2)}" fill="#ffffff" stroke="#0f172a" stroke-width="0.25"/>
+  <rect x="${(44 - 1.1).toFixed(2)}" y="${(54 + 4.0).toFixed(2)}" width="2.2" height="${(rW - 4.0 + 0.5).toFixed(2)}" fill="#ffffff" stroke="#0f172a" stroke-width="0.25"/>
+  <circle cx="44" cy="54" r="${rB.toFixed(2)}" fill="#ffffff" stroke="#0f172a" stroke-width="0.3"/>
+  <text x="44" y="70" font-size="2.3" text-anchor="middle" font-family="monospace" fill="#475569">Ø${washerOd.toFixed(1)} OD · Ø${washerBore.toFixed(1)} Bore</text>
+
+  <!-- 1:1 Top-Cap & IP65 Floor Drill Template -->
+  <text x="120" y="36" font-size="3.2" font-weight="bold" text-anchor="middle" fill="#0f172a">1:1 TOP-CAP &amp; IP65 DRILL GUIDE</text>
+  <rect x="77.5" y="42" width="85" height="58" fill="#f8fafc" stroke="#0f172a" stroke-width="0.35"/>
+  <circle cx="120" cy="71" r="17.0" fill="none" stroke="#64748b" stroke-width="0.3" stroke-dasharray="1.5,1"/>
+  <circle cx="120" cy="71" r="2.1" fill="#ffffff" stroke="#dc2626" stroke-width="0.35"/>
+  <circle cx="120" cy="65.5" r="1.65" fill="#ffffff" stroke="#0284c7" stroke-width="0.35"/>
+  <circle cx="107.5" cy="71" r="1.6" fill="#ffffff" stroke="#0f172a" stroke-width="0.3"/>
+  <circle cx="132.5" cy="71" r="1.6" fill="#ffffff" stroke="#0f172a" stroke-width="0.3"/>
+  <text x="120" y="106" font-size="2.3" text-anchor="middle" font-family="monospace" fill="#475569">85×58 IP65 · Center Ø4.2 M4 · +5.5mm Ø3.3 Wire · ±12.5mm M3 Mount</text>
+
+  <!-- 1:1 Soldering Pitch Jig (140 x 28 mm) -->
+  <text x="148" y="128" font-size="3.2" font-weight="bold" text-anchor="middle" fill="#0f172a">1:1 SOLDERING PITCH &amp; HEX-FLAT JIG (140.0 × 28.0 mm)</text>
+  <rect x="78" y="134" width="140" height="28" fill="#e2e8f0" stroke="#0f172a" stroke-width="0.4"/>
+  <rect x="78" y="145.8" width="140" height="4.4" fill="#cbd5e1" stroke="#475569" stroke-width="0.25"/>
+  ${[7.5, 70.0, 107.5, 132.5].map((d) => `
+    <rect x="${(78 + d - 3.3).toFixed(2)}" y="144.42" width="6.6" height="7.15" fill="#fde68a" stroke="#b45309" stroke-width="0.3"/>
+    <text x="${(78 + d).toFixed(2)}" y="168" font-size="2.4" text-anchor="middle" font-family="monospace" fill="#0284c7">+${(d - 7.5).toFixed(1)}</text>
+  `).join('')}
+
+  <!-- 20.0 mm & 100.0 mm Scale Calibration Bars -->
+  <g transform="translate(22, 184)">
+    <line x1="0" y1="0" x2="20" y2="0" stroke="#0f172a" stroke-width="0.5"/>
+    <line x1="0" y1="-3" x2="0" y2="3" stroke="#0f172a" stroke-width="0.5"/>
+    <line x1="20" y1="-3" x2="20" y2="3" stroke="#0f172a" stroke-width="0.5"/>
+    <text x="10" y="6" font-size="2.5" text-anchor="middle" font-weight="bold" font-family="monospace">20.0 mm CHECK</text>
+  </g>
+  <g transform="translate(98, 184)">
+    <line x1="0" y1="0" x2="100" y2="0" stroke="#0f172a" stroke-width="0.5"/>
+    <line x1="0" y1="-3" x2="0" y2="3" stroke="#0f172a" stroke-width="0.5"/>
+    <line x1="50" y1="-2" x2="50" y2="2" stroke="#0f172a" stroke-width="0.35"/>
+    <line x1="100" y1="-3" x2="100" y2="3" stroke="#0f172a" stroke-width="0.5"/>
+    <text x="50" y="6" font-size="2.5" text-anchor="middle" font-weight="bold" font-family="monospace">100.0 mm TRUE-SCALE CHECK</text>
+  </g>
+</svg>`;
+  }
+
+  // Sheet 4: IP65 Tray Wiring Schematic & Expected ADS1115 Node Ratio Table
+  const tableRows = [];
+  const half = Math.ceil(tk.nodes / 2);
+  const drawCols = (x0, y, k) => {
+    const r = expectedNodeRatio(k, tk.nodes);
+    const v = r * M.vddNom;
+    const c = Math.round(v / M.adsLsbV);
+    return `
+      <text x="${x0}" y="${y}" font-size="2.35" font-family="monospace" fill="#0f172a">N${String(k).padStart(2, '0')}</text>
+      <text x="${x0 + 11}" y="${y}" font-size="2.35" font-family="monospace" fill="#0284c7">${r.toFixed(4)}</text>
+      <text x="${x0 + 27}" y="${y}" font-size="2.35" font-family="monospace" fill="#0f172a">${v.toFixed(3)}V</text>
+      <text x="${x0 + 44}" y="${y}" font-size="2.35" font-family="monospace" fill="#16a34a">${c}</text>
+    `;
+  };
+  for (let i = 0; i < half; i++) {
+    const k1 = i + 1;
+    const k2 = i + 1 + half;
+    const y = (51 + i * 11.4).toFixed(1);
+    const bg = i % 2 === 0 ? `<rect x="160" y="${(46.2 + i * 11.4).toFixed(1)}" width="126" height="7.4" fill="#f8fafc"/>` : '';
+    tableRows.push(bg + drawCols(162, y, k1) + (k2 <= tk.nodes ? drawCols(225, y, k2) : ''));
+  }
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="297mm" height="210mm" viewBox="0 0 297 210">
+  ${header('SHEET 4 — ESP32 + ADS1115 RATIOMETRIC SCHEMATIC & NODE TABLE', `Active Preset: ${tk.label} · ${tk.resistors}×1 kΩ (1%) + 1 MΩ Pull-Down + 100 nF · Zero PC817`)}
+  <!-- Wiring Block Diagram -->
+  <rect x="14" y="34" width="54" height="50" fill="#eff6ff" stroke="#1e3a8a" stroke-width="0.45"/>
+  <text x="41" y="42" font-size="3.2" font-weight="bold" text-anchor="middle" fill="#1e3a8a">ESP32 DEVKIT</text>
+  <text x="17" y="51" font-size="2.35" font-family="monospace">3V3   -&gt; Ladder + ADS VDD</text>
+  <text x="17" y="59" font-size="2.35" font-family="monospace">IO21  -&gt; ADS1115 SDA</text>
+  <text x="17" y="67" font-size="2.35" font-family="monospace">IO22  -&gt; ADS1115 SCL</text>
+  <text x="17" y="75" font-size="2.35" font-family="monospace">GND   -&gt; Common GND</text>
+
+  <rect x="84" y="34" width="66" height="50" fill="#fefce8" stroke="#b45309" stroke-width="0.45"/>
+  <text x="117" y="42" font-size="3.2" font-weight="bold" text-anchor="middle" fill="#92400e">ADS1115 (0x48)</text>
+  <text x="87" y="51" font-size="2.35" font-family="monospace">VDD = 3.3V · PGA ±4.096V</text>
+  <text x="87" y="59" font-size="2.35" font-family="monospace">A0 &lt;- M4 SIG + 1M + 100nF</text>
+  <text x="87" y="67" font-size="2.35" font-family="monospace">A1 &lt;- 3.3V Rail Reference</text>
+  <text x="87" y="75" font-size="2.35" font-family="monospace">Ratio = V(A0) / V(A1)</text>
+
+  <line x1="68" y1="59" x2="84" y2="59" stroke="#16a34a" stroke-width="0.65"/>
+  <line x1="68" y1="67" x2="84" y2="67" stroke="#0284c7" stroke-width="0.65"/>
+
+  <!-- Vector 3-Wire Ratiometric Ladder Schematic -->
+  <rect x="14" y="96" width="136" height="98" fill="#f8fafc" stroke="#64748b" stroke-width="0.35"/>
+  <text x="20" y="104.5" font-size="3.0" font-weight="bold" fill="#0f172a">3-WIRE RATIOMETRIC LADDER (${tk.nodes} NODES, ${tk.resistors}×1 kΩ)</text>
+  <!-- +3.3V top rail & resistor chain -->
+  <line x1="22" y1="114" x2="40" y2="114" stroke="#dc2626" stroke-width="0.6"/>
+  <text x="20" y="112" font-size="2.2" font-family="monospace" fill="#dc2626">+3.3V</text>
+  <rect x="40" y="111.5" width="16" height="5" fill="#dbeafe" stroke="#1d4ed8" stroke-width="0.35"/>
+  <text x="48" y="115" font-size="2.0" text-anchor="middle" font-family="monospace">1kΩ Top</text>
+  <line x1="56" y1="114" x2="56" y2="152" stroke="#0f172a" stroke-width="0.5"/>
+  <!-- Mid ladder block -->
+  <rect x="48" y="124" width="16" height="16" fill="#dbeafe" stroke="#1d4ed8" stroke-width="0.35"/>
+  <text x="56" y="133" font-size="2.1" text-anchor="middle" font-family="monospace">${tk.nodes - 1}×1kΩ</text>
+  <!-- Bottom guard resistor to GND -->
+  <rect x="40" y="150" width="16" height="5" fill="#dbeafe" stroke="#1d4ed8" stroke-width="0.35"/>
+  <text x="48" y="153.5" font-size="2.0" text-anchor="middle" font-family="monospace">1kΩ Bot</text>
+  <line x1="22" y1="152.5" x2="40" y2="152.5" stroke="#1e293b" stroke-width="0.6"/>
+  <text x="20" y="150.5" font-size="2.2" font-family="monospace" fill="#1e293b">GND</text>
+  <!-- Reed taps into M4 Brass Rod (SIG) -->
+  <line x1="56" y1="118" x2="94" y2="118" stroke="#0284c7" stroke-width="0.5"/>
+  <line x1="56" y1="146" x2="94" y2="146" stroke="#0284c7" stroke-width="0.5"/>
+  <text x="75" y="116.5" font-size="2.0" text-anchor="middle" font-family="monospace" fill="#0284c7">Reed N${tk.nodes}</text>
+  <text x="75" y="144.5" font-size="2.0" text-anchor="middle" font-family="monospace" fill="#0284c7">Reed N01</text>
+  <line x1="94" y1="114" x2="94" y2="150" stroke="#ca8a04" stroke-width="1.4"/>
+  <text x="98" y="128" font-size="2.2" font-weight="bold" font-family="monospace" fill="#854d0e">M4 BRASS</text>
+  <text x="98" y="132" font-size="2.2" font-weight="bold" font-family="monospace" fill="#854d0e">ROD (SIG)</text>
+  <!-- Output to ADS1115 A0 with 1M & 100nF -->
+  <line x1="94" y1="138" x2="142" y2="138" stroke="#ca8a04" stroke-width="0.6"/>
+  <text x="142" y="136" font-size="2.2" text-anchor="end" font-family="monospace" fill="#92400e">ADS1115 A0</text>
+  <line x1="116" y1="138" x2="116" y2="154" stroke="#334155" stroke-width="0.45"/>
+  <rect x="112" y="142" width="8" height="7" fill="#fef3c7" stroke="#b45309" stroke-width="0.3"/>
+  <text x="116" y="146.5" font-size="1.9" text-anchor="middle" font-family="monospace">1MΩ</text>
+  <line x1="130" y1="138" x2="130" y2="154" stroke="#334155" stroke-width="0.45"/>
+  <rect x="125" y="143" width="10" height="5" fill="#dcfce7" stroke="#16a34a" stroke-width="0.3"/>
+  <text x="130" y="146.5" font-size="1.8" text-anchor="middle" font-family="monospace">100nF</text>
+  <line x1="110" y1="154" x2="136" y2="154" stroke="#1e293b" stroke-width="0.5"/>
+  <text x="123" y="158.5" font-size="2.0" text-anchor="middle" font-family="monospace">GND</text>
+  <!-- Summary Specs -->
+  <text x="20" y="170" font-size="2.35" fill="#0284c7">Dead-Zone Gate: ratio &lt; ${(0.5 / tk.resistors).toFixed(4)} -&gt; ESPHome holds last_valid_step</text>
+  <text x="20" y="177.5" font-size="2.35" fill="#16a34a">Nominal Step: ${(3300 / tk.resistors).toFixed(1)} mV (~${Math.round(3300 / tk.resistors / 0.125)} ADS1115 cts @ 0.125 mV/LSB)</text>
+  <text x="20" y="185" font-size="2.3" fill="#475569">Config: ${tk.esphomeFile} + esphome/water_tank_common.yaml</text>
+
+  <!-- Expected Ratio Table (Aligned Explicit Columns) -->
+  <text x="160" y="34" font-size="3.2" font-weight="bold" fill="#0f172a">EXPECTED 1 MΩ-LOADED RATIOS (3.3 V)</text>
+  <rect x="160" y="38" width="126" height="6.8" fill="#0f172a"/>
+  <text x="162" y="42.6" font-size="2.2" font-family="monospace" fill="#ffffff">NODE</text>
+  <text x="173" y="42.6" font-size="2.2" font-family="monospace" fill="#ffffff">RATIO</text>
+  <text x="189" y="42.6" font-size="2.2" font-family="monospace" fill="#ffffff">VOLTS</text>
+  <text x="206" y="42.6" font-size="2.2" font-family="monospace" fill="#ffffff">CTS</text>
+  <text x="225" y="42.6" font-size="2.2" font-family="monospace" fill="#ffffff">NODE</text>
+  <text x="236" y="42.6" font-size="2.2" font-family="monospace" fill="#ffffff">RATIO</text>
+  <text x="252" y="42.6" font-size="2.2" font-family="monospace" fill="#ffffff">VOLTS</text>
+  <text x="269" y="42.6" font-size="2.2" font-family="monospace" fill="#ffffff">CTS</text>
+  ${tableRows.join('')}
+</svg>`;
+}
+
+/** Generate clean AutoCAD R12 ASCII DXF matching the selected sheet (mm units). */
+function generateDxfForSheet(sheetNum = 1, { tankKey = '2.0m', washerOd = M.washerOd, washerBore = M.washerBore } = {}) {
+  const tk = TANKS[tankKey] || TANKS['2.0m'];
+  const entities = [];
+  const addLine = (layer, x1, y1, x2, y2) => {
+    entities.push(`0\nLINE\n8\n${layer}\n10\n${x1.toFixed(3)}\n20\n${y1.toFixed(3)}\n30\n0.0\n11\n${x2.toFixed(3)}\n21\n${y2.toFixed(3)}\n31\n0.0`);
+  };
+  const addCircle = (layer, cx, cy, r) => {
+    entities.push(`0\nCIRCLE\n8\n${layer}\n10\n${cx.toFixed(3)}\n20\n${cy.toFixed(3)}\n30\n0.0\n40\n${r.toFixed(3)}`);
+  };
+  const addRect = (layer, x, y, w, h) => {
+    addLine(layer, x, y, x + w, y);
+    addLine(layer, x + w, y, x + w, y + h);
+    addLine(layer, x + w, y + h, x, y + h);
+    addLine(layer, x, y + h, x, y);
+  };
+  const addText = (layer, x, y, h, text) => {
+    entities.push(`0\nTEXT\n8\n${layer}\n10\n${x.toFixed(3)}\n20\n${y.toFixed(3)}\n30\n0.0\n40\n${h.toFixed(2)}\n1\n${text}`);
+  };
+
+  const s = Number(sheetNum) || 1;
+  if (s === 3) {
+    // True 1:1 Fabrication DXF (Washer + Top-Cap Drill Pattern + 140x28 Jig)
+    addCircle('PIPE_REF', 20, 20, M.pipeInnerR);
+    addCircle('WASHER_OUTER', 20, 20, washerOd / 2);
+    addCircle('WASHER_BORE', 20, 20, washerBore / 2);
+    addRect('WASHER_SLOTS', 20 - 2.7, 20 + 3.4, 5.4, washerOd / 2 - 3.4);
+    addRect('WASHER_SLOTS', 20 - 1.1, 20 - washerOd / 2, 2.2, washerOd / 2 - 4.0);
+    // IP65 & Top-Cap drill template (1:1)
+    addRect('IP65_BOX', 60, 0, M.ip65W, M.ip65D);
+    addCircle('DRILL_M4', 60 + 42.5, 29.0, 2.1);
+    addCircle('DRILL_WIRE', 60 + 42.5, 29.0 + 5.5, 1.65);
+    addCircle('DRILL_MOUNT', 60 + 30.0, 29.0, 1.6);
+    addCircle('DRILL_MOUNT', 60 + 55.0, 29.0, 1.6);
+    // 140 x 28 mm Soldering Pitch Jig (1:1)
+    addRect('SOLDER_JIG', 0, -48, 140.0, 28.0);
+    [7.5, 70.0, 107.5, 132.5].forEach((d) => addRect('HEX_POCKETS', d - 3.3, -34 - 3.575, 6.6, 7.15));
+    addText('ANNOT', 0, -56, 3.0, 'WATER LEVEL SENSOR v2 - 1:1 FABRICATION DXF (mm)');
+  } else if (s === 2) {
+    // True 1:1 Cross-Section @ y = 500 mm Coupler
+    addCircle('PVC_OD', 0, 0, M.pipeOuterR);
+    addCircle('PVC_ID', 0, 0, M.pipeInnerR);
+    addCircle('ROD_M4', 0, 0, M.rodR);
+    const rc = M.hexAc / 2;
+    for (let k = 0; k < 6; k++) {
+      const a0 = (k * 60 * Math.PI) / 180, a1 = ((k + 1) * 60 * Math.PI) / 180;
+      addLine('HEX_COUPLER', rc * Math.cos(a0), rc * Math.sin(a0), rc * Math.cos(a1), rc * Math.sin(a1));
+    }
+    addCircle('REED_SWITCH', M.reedX, 4.9, M.reedR);
+    addCircle('RESISTOR_1K', M.resX, 5.05, M.resR);
+    addCircle('GND_WIRE', 0, -4.65, M.gndWireOd / 2);
+    addText('ANNOT', -14, -16, 2.0, `CROSS SECTION y=500mm (${tk.label})`);
+  } else {
+    // General Assembly / Rod Cut Schedule DXF
+    addRect('PIPE_OUTLINE', -M.pipeOuterR, 0, M.pipeOd, tk.rodLen);
+    addRect('BRASS_ROD', -M.rodR, 0, M.rodOd, tk.rodLen);
+    for (let k = 1; k <= tk.nodes; k++) {
+      const y = tk.firstNodeY + (k - 1) * tk.pitch;
+      addLine('REED_NODES', -12, y, 12, y);
+    }
+    for (let sg = 1; sg < tk.segments; sg++) {
+      addLine('COUPLER_JOINTS', -18, sg * 500, 18, sg * 500);
+    }
+    addText('ANNOT', 20, tk.rodLen / 2, 12.0, `${tk.label} ROD ${tk.rodLen}mm PITCH ${tk.pitch}mm`);
+  }
+
+  return `0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1009\n9\n$INSUNITS\n70\n4\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n${entities.join('\n')}\n0\nENDSEC\n0\nEOF\n`;
+}
+
+/** Generate Cut-List & Expected ADS1115 Node Table CSV for the active tank. */
+function generateCutListCsv(tankKey = '2.0m') {
+  const tk = TANKS[tankKey] || TANKS['2.0m'];
+  const lines = [
+    'Section,Index,Height_mm,Segment,Expected_Ratio,Voltage_3V3,ADS1115_Counts,Level_Pct,Notes',
+    `Rod_Assembly,0,${tk.rodLen.toFixed(1)},${tk.segments}x500mm,1.0000,${M.vddNom.toFixed(3)},${Math.round(M.vddNom / M.adsLsbV)},100.0,"Top tail ${(tk.rodLen - (tk.firstNodeY + (tk.nodes - 1) * tk.pitch)).toFixed(2)} mm (>32.5 mm req)"`
+  ];
+  for (let k = 1; k <= tk.nodes; k++) {
+    const y = tk.firstNodeY + (k - 1) * tk.pitch;
+    const seg = Math.floor(y / 500) + 1;
+    const ratio = expectedNodeRatio(k, tk.nodes);
+    const v = ratio * M.vddNom;
+    const cts = Math.round(v / M.adsLsbV);
+    const pct = ((k - 1) / (tk.nodes - 1)) * 100;
+    lines.push(`Reed_Node,${k},${y.toFixed(2)},Seg_${seg},${ratio.toFixed(5)},${v.toFixed(4)},${cts},${pct.toFixed(1)},"Option 1 M4 tag + 2x DIN 439 jam nuts"`);
+  }
+  return lines.join('\n') + '\n';
+}
+
+// --- Module: src/bom/bomTracker.js ---
+const BOM_STORAGE_KEY = 'water_sensor_cad_pro_bom_v2';
+
+/**
+ * Pure BOM generator supporting both Consolidated 3-Tank Build and Single Active Tank.
+ * Every line carries a 3D focus coordinate for click-to-fly camera beacon navigation.
+ */
+function getBomItems(tankKey = '2.0m', scope = 'all') {
+  const tk = TANKS[tankKey] || TANKS['2.0m'];
+  const isAll = scope === 'all';
+  const topY = tk.rodLen;
+
+  return [
+    { id: 'brass-rods', cat: 'Spine', name: 'M4 × 500 mm Brass Threaded Rod (CuZn39Pb3)', spec: isAll ? '3 + 4 + 6 = 13 rods (order 15 pcs; trim Tank 1 top to 1,260 mm)' : `${tk.segments} × 500 mm segments (${tk.rodLen} mm total)`, qty: isAll ? TOTALS_3_TANK.rods500mm : tk.segments, unit: 'pcs', source: 'AliExpress', focus: [0, topY * 0.45, 0] },
+    { id: 'hex-couplers', cat: 'Spine', name: 'M4 Brass Hex Coupling Nut (DIN 6334, 7 mm AF × 10–15 mm)', spec: 'Flat-aligned with 0.4 mm heat-shrink barrier; zero reed glass overlap', qty: isAll ? TOTALS_3_TANK.couplers : tk.couplers, unit: 'pcs', source: 'AliExpress / Bunnings', focus: [0, 500, 0] },
+    { id: 'jam-nuts', cat: 'Hardware', name: 'M4 Thin Brass Hex Jam Nuts (DIN 439, 2.2 mm)', spec: isAll ? '47 + 49 + 61 = 157 nuts (order 200-pack): Option 1 tags + couplers + top' : `${2 * tk.nodes} node + ${2 * tk.couplers} coupler + 3 top-cap`, qty: isAll ? TOTALS_3_TANK.jamNuts : tk.jamNuts, unit: 'pcs', source: 'AliExpress', focus: [0, tk.firstNodeY + tk.pitch * 2, 0] },
+    { id: 'solder-tags', cat: 'Spine', name: 'M4 Brass Solder Ring Tags (Option 1 SIG Tap)', spec: 'Clamped between twin DIN 439 jam nuts; bench-soldered away from glass', qty: isAll ? TOTALS_3_TANK.solderTags : tk.nodes, unit: 'pcs', source: 'AliExpress / Jaycar', focus: [0, tk.firstNodeY + tk.pitch * 2, 3] },
+    { id: 'reeds', cat: 'Sensing', name: 'Glass Reed Switches (MKA-14103 / GPS-14A, 2×14 mm NO)', spec: isAll ? '20 + 20 + 24 = 64 reeds (order 100-pack); parallel to rod facing +Z' : `${tk.nodes} reeds @ ${tk.pitch} mm uniform pitch`, qty: isAll ? TOTALS_3_TANK.reeds : tk.nodes, unit: 'pcs', source: 'AliExpress', focus: [M.reedX, tk.firstNodeY + tk.pitch * 4, 5] },
+    { id: 'resistors-1k', cat: 'Sensing', name: '1.00 kΩ 1% Metal-Film Axial Resistors (1/4 W)', spec: isAll ? '21 + 21 + 25 = 67 pcs (N+1 guard bands; order 100-pack)' : `${tk.resistors} pcs (1 below N1 + 1 above N${tk.nodes})`, qty: isAll ? TOTALS_3_TANK.resistors1k : tk.resistors, unit: 'pcs', source: 'AliExpress / Jaycar', focus: [M.resX, tk.firstNodeY + tk.pitch * 4, 5] },
+    { id: 'pulldown-1m', cat: 'Electronics', name: '1 MΩ 1/4 W Pull-Down + 100 nF Ceramic Filter Cap', spec: 'Mounted inside IP65 box across ADS1115 A0–GND for dead-zone hold & EMI', qty: isAll ? 3 : 1, unit: 'sets', source: 'Jaycar', focus: [-22, topY + 4, 10] },
+    { id: 'gnd-wire', cat: 'Spine', name: '24 AWG Insulated Return Wire (PVC Ø1.5 / PTFE Ø1.15)', spec: 'Rear spine GND bus + internal IP65 harness (order 10 m roll)', qty: isAll ? TOTALS_3_TANK.wireTotalM : tk.wireLenM, unit: 'm', source: 'Jaycar / AliExpress', focus: [0, 500, -5] },
+    { id: 'heat-shrink', cat: 'Spine', name: '5–6 mm + 10 mm Polyolefin Heat-Shrink Tubing', spec: 'Insulates bare M4 rod between node pairs & wraps DIN 6334 couplers', qty: isAll ? 6.5 : Number((tk.rodLen / 1000).toFixed(1)), unit: 'm', source: 'Jaycar / Bunnings', focus: [0, 500, 0] },
+    { id: 'pvc-pipe', cat: 'Housing', name: 'AS/NZS 1477 15 mm Class 18 Pressure PVC Pipe (21.3 OD)', spec: 'Watertight inner housing (~16.5 mm min ID); no outer shroud required', qty: isAll ? TOTALS_3_TANK.pipeTotalM : Number((tk.pipeLenMm / 1000).toFixed(2)), unit: 'm', source: 'Bunnings', focus: [0, topY * 0.5, 10] },
+    { id: 'pvc-fittings', cat: 'Housing', name: 'DN15 Solvent-Weld Bottom Cap + Top Reducer Cap + EPDM Gasket', spec: 'Primer + Blue Type-P PVC solvent cement at bottom end cap', qty: isAll ? 3 : 1, unit: 'sets', source: 'Bunnings', focus: [0, -14, 0] },
+    { id: 'ring-float', cat: 'Sensing', name: 'Toroidal PP/PE Magnetic Ring Float (26 ID / 50 OD)', spec: 'Glides freely along outside of 21.3 mm OD DN15 pipe; cable-tie stop at N1', qty: isAll ? 3 : 1, unit: 'pcs', source: 'AliExpress', focus: [0, tk.firstNodeY + tk.pitch * 4, 15] },
+    { id: 'esp32', cat: 'Electronics', name: 'ESP32 DevKit Controller (Wired DC Power, ESPHome)', spec: 'Dedicated Wi-Fi + Home Assistant controller per tank; antenna at far +X', qty: isAll ? 3 : 1, unit: 'pcs', source: 'AliExpress / Core Elec', focus: [22, topY + 6, 0] },
+    { id: 'ads1115', cat: 'Electronics', name: 'ADS1115 16-Bit I2C ADC Breakout (0x48 @ 3.3 V)', spec: 'Software-ratiometric (A0=SIG, A1=3.3V); >1,050 counts/step, no PC817', qty: isAll ? 3 : 1, unit: 'pcs', source: 'AliExpress / Core Elec', focus: [-25, topY + 5, -12] },
+    { id: 'ip65-box', cat: 'Enclosure', name: 'IP65 Junction Box (85×58×35 mm) + PG7 Gland + 3-Pin JST-XH', spec: 'Bolted to top PVC reducer cap over EPDM gasket; wired DC supply entry', qty: isAll ? 3 : 1, unit: 'sets', source: 'Jaycar / AliExpress', focus: [0, topY + 12, 0] },
+    { id: 'marine-epoxy', cat: 'Sealing', name: 'Two-Part Marine Epoxy Potting Compound (~50 mL)', spec: '15 mm vapour-seal plug poured through top_cap_epoxy_potting_collar.stl', qty: 1, unit: 'kit', source: 'Bunnings', focus: [0, topY - 22, 0] },
+    { id: 'printed-washers', cat: '3D Print', name: 'Notched Centering Washers (centering_washer_15.8mm.stl)', spec: 'PETG/Nylon 100% infill, zero supports; Ø4.2 bore clamped on bare M4 rod', qty: isAll ? TOTALS_3_TANK.washers : tk.washers, unit: 'pcs', source: '3D Print (exports/)', focus: [0, 513, 0] },
+    { id: 'printed-jigs', cat: '3D Print', name: 'Workshop Jigs & Mounts Pack (4 Watertight STLs)', spec: '1× Pitch Jig + 3× IP65 Trays + 3× Ø90 Floor Feet + 3× Potting Collars', qty: isAll ? 10 : 4, unit: 'pcs', source: '3D Print (exports/)', focus: [M.jigsBenchX, M.floorY + 14, 0] }
+  ];
+}
+
+function generateBomCsv(tankKey = '2.0m', scope = 'all') {
+  const items = getBomItems(tankKey, scope);
+  const rows = ['ID,Category,Item,Qty,Unit,Source,Specification'];
+  items.forEach((it) => {
+    rows.push(`${it.id},"${it.cat}","${it.name.replace(/"/g, '""')}",${it.qty},${it.unit},"${it.source}","${it.spec.replace(/"/g, '""')}"`);
+  });
+  return rows.join('\n') + '\n';
+}
+
+// --- Module: src/ui/controls.js ---
+const FAULT_ORDER = ['none', 'vdd_sag', 'res_skew', 'power_cycle_dz', 'open_gnd'];
+const FAULT_LABELS = {
+  none: 'Fault: None',
+  vdd_sag: 'Fault: VDD 3.05V',
+  res_skew: 'Fault: ±Tol Skew',
+  power_cycle_dz: 'Fault: Power Cycle',
+  open_gnd: 'Fault: Open GND'
+};
+
+function downloadFile(content, filename, mime = 'application/octet-stream') {
+  const blob = content instanceof Blob ? content : new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+let bomChecked = {};
+try {
+  bomChecked = JSON.parse(localStorage.getItem(BOM_STORAGE_KEY) || '{}') || {};
+} catch (_) {
+  bomChecked = {};
+}
+
+function renderBomModal() {
+  const items = getBomItems(state.tankKey, state.bomScope);
+  const done = items.filter((it) => !!bomChecked[it.id]).length;
+  const pct = Math.round((done / items.length) * 100);
+
+  const pill = document.getElementById('bom-pill-count');
+  if (pill) pill.textContent = `${done}/${items.length}`;
+  const progTxt = document.getElementById('bom-progress-text');
+  if (progTxt) progTxt.textContent = `${done} / ${items.length} (${pct}%)`;
+  const progBar = document.getElementById('bom-progress-bar');
+  if (progBar) progBar.style.width = `${pct}%`;
+
+  const scopeTitle = document.getElementById('bom-scope-title');
+  if (scopeTitle) {
+    scopeTitle.textContent = state.bomScope === 'all' ? 'Consolidated 3-Tank Build' : `${getTank().label} Only`;
+  }
+  const scopeBtn = document.getElementById('btn-bom-scope');
+  if (scopeBtn) {
+    scopeBtn.textContent = state.bomScope === 'all' ? 'Switch to Single Tank' : 'Switch to 3-Tank Total';
+  }
+
+  const listEl = document.getElementById('bom-list');
+  if (!listEl) return;
+  const q = (document.getElementById('bom-search')?.value || '').trim().toLowerCase();
+  const filtered = items.filter(
+    (it) => !q || it.name.toLowerCase().includes(q) || it.spec.toLowerCase().includes(q) || it.cat.toLowerCase().includes(q) || it.source.toLowerCase().includes(q)
+  );
+  listEl.innerHTML = '';
+
+  filtered.forEach((it) => {
+    const isDone = !!bomChecked[it.id];
+    const row = document.createElement('div');
+    row.className = isDone ? 'bom-row is-done' : 'bom-row';
+
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.checked = isDone;
+    cb.className = 'bom-row-cb';
+    cb.addEventListener('click', (e) => e.stopPropagation());
+    cb.addEventListener('change', () => {
+      bomChecked[it.id] = cb.checked;
+      try { localStorage.setItem(BOM_STORAGE_KEY, JSON.stringify(bomChecked)); } catch (_) {}
+      renderBomModal();
+    });
+
+    const body = document.createElement('div');
+    body.className = 'bom-row-body';
+    body.innerHTML = `
+      <div class="bom-row-top">
+        <span class="bom-row-name">${it.name}</span>
+        <span class="bom-qty-badge">${it.qty} ${it.unit}</span>
+      </div>
+      <div class="bom-row-spec">${it.spec}</div>
+      <div class="bom-row-meta"><span>${it.cat}</span><span>Source: ${it.source}</span><span>Click to focus 3D beacon</span></div>
+    `;
+    row.addEventListener('click', () => {
+      document.getElementById('modal-bom')?.classList.add('hidden');
+      flyCamera(
+        new THREE.Vector3(it.focus[0] + 72, it.focus[1] + 28, it.focus[2] + 96),
+        new THREE.Vector3(it.focus[0], it.focus[1], it.focus[2])
+      );
+      triggerBeacon(it.focus);
+    });
+    row.append(cb, body);
+    listEl.appendChild(row);
+  });
+}
+
+function renderDrawingsSheet() {
+  const host = document.getElementById('drawing-svg-host');
+  if (!host) return;
+  host.innerHTML = buildDrawingSvg(state.activeSheet, {
+    tankKey: state.tankKey,
+    washerOd: state.washerOd,
+    washerBore: state.washerBore
+  });
+  document.querySelectorAll('[data-sheet]').forEach((b) => {
+    b.classList.toggle('is-active', Number(b.dataset.sheet) === state.activeSheet);
+  });
+}
+
+function renderStlCards() {
+  const grid = document.getElementById('stl-cards-grid');
+  if (!grid) return;
+  grid.innerHTML = '';
+  PRINTABLE_PARTS.forEach((part) => {
+    const card = document.createElement('div');
+    card.className = 'stl-card';
+    const dimsText = part.id === 'washer'
+      ? `Ø${state.washerOd.toFixed(1)} × 2.0 mm · Bore Ø${state.washerBore.toFixed(1)}`
+      : part.dims;
+    card.innerHTML = `
+      <h3>${part.name}</h3>
+      <div class="stl-meta">${dimsText} · ${part.qty3Tank}</div>
+      <div class="stl-desc">${part.desc}</div>
+      <button type="button" class="mini-btn primary">Download ${part.file}</button>
+    `;
+    card.querySelector('button').addEventListener('click', () => {
+      const data = part.build({ od: state.washerOd, bore: state.washerBore });
+      const check = verifyMeshManifold(data.verts, data.faces);
+      if (check.badEdges !== 0) {
+        console.error('Manifold assertion failed:', part.id, check);
+        return;
+      }
+      const buf = encodeBinaryStl(data.verts, data.faces, `${part.name} (${dimsText})`);
+      const fname = part.id === 'washer' ? `centering_washer_${state.washerOd.toFixed(1)}mm.stl` : part.file;
+      downloadFile(buf, fname, 'application/octet-stream');
+    });
+    grid.appendChild(card);
+  });
+}
+
+function selectTankPreset(key) {
+  state.tankKey = key;
+  const tk = getTank();
+  document.querySelectorAll('.preset-pill').forEach((b) => {
+    b.classList.toggle('is-active', b.dataset.tank === key);
+  });
+
+  // Update float slider range & set to ~42% node cleanly
+  const slider = document.getElementById('inp-float-level');
+  if (slider) {
+    slider.max = String(Math.round(tk.rodLen));
+    const midStep = Math.round(tk.nodes * 0.45);
+    sim.levelMm = tk.firstNodeY + (midStep - 1) * tk.pitch;
+    sim.lastValidStep = midStep;
+    sim.closedNodes = [midStep];
+    slider.value = String(Math.round(sim.levelMm));
+  }
+
+  rebuildAll();
+  renderBomModal();
+  if (!document.getElementById('modal-drawings')?.classList.contains('hidden')) renderDrawingsSheet();
+  applyCameraPreset(state.activeCam === 'overview' ? 'overview' : state.activeCam);
+}
+
+function closeAllModals() {
+  ['modal-drawings', 'modal-stls', 'modal-bom'].forEach((id) => {
+    document.getElementById(id)?.classList.add('hidden');
+  });
+}
+
+function bindUI() {
+  // Tank Preset Pills
+  document.querySelectorAll('.preset-pill').forEach((btn) => {
+    btn.addEventListener('click', () => selectTankPreset(btn.dataset.tank));
+  });
+
+  // Camera Presets
+  document.querySelectorAll('.cam-btn').forEach((btn) => {
+    btn.addEventListener('click', () => applyCameraPreset(btn.dataset.cam));
+  });
+
+  // Topbar Buttons
+  document.getElementById('btn-clash-pill')?.addEventListener('click', () => {
+    const firstIssue = ctx.drcResult?.checks.find((c) => c.status !== 'ok') || ctx.drcResult?.checks[0];
+    if (firstIssue) {
+      flyCamera(
+        new THREE.Vector3(firstIssue.focus[0] + 62, firstIssue.focus[1] + 24, firstIssue.focus[2] + 88),
+        new THREE.Vector3(...firstIssue.focus)
+      );
+      triggerBeacon(firstIssue.focus);
+    }
+  });
+
+  document.getElementById('btn-toggle-sim')?.addEventListener('click', (e) => {
+    state.showSimCard = !state.showSimCard;
+    e.currentTarget.classList.toggle('is-active', state.showSimCard);
+    document.getElementById('sim-hud-card')?.classList.toggle('hidden', !state.showSimCard);
+  });
+
+  document.getElementById('btn-open-drawings')?.addEventListener('click', () => {
+    closeAllModals();
+    renderDrawingsSheet();
+    document.getElementById('modal-drawings')?.classList.remove('hidden');
+  });
+
+  document.getElementById('btn-open-stls')?.addEventListener('click', () => {
+    closeAllModals();
+    renderStlCards();
+    document.getElementById('modal-stls')?.classList.remove('hidden');
+  });
+
+  document.getElementById('btn-open-bom')?.addEventListener('click', () => {
+    closeAllModals();
+    renderBomModal();
+    document.getElementById('modal-bom')?.classList.remove('hidden');
+  });
+
+  document.getElementById('btn-toggle-dims')?.addEventListener('click', (e) => {
+    state.showDims = !state.showDims;
+    e.currentTarget.classList.toggle('is-active', state.showDims);
+    rebuildAll();
+  });
+
+  document.getElementById('btn-toggle-ui')?.addEventListener('click', (e) => {
+    state.showUi = !state.showUi;
+    e.currentTarget.classList.toggle('is-active', state.showUi);
+    e.currentTarget.textContent = state.showUi ? 'Hide UI' : 'Show UI';
+    document.getElementById('details-hud')?.classList.toggle('hidden', !state.showUi);
+    document.getElementById('inspector-dock')?.classList.toggle('hidden', !state.showUi);
+  });
+
+  // Simulator Controls
+  document.getElementById('inp-float-level')?.addEventListener('input', (e) => {
+    sim.autoPlay = false;
+    const playBtn = document.getElementById('btn-sim-play');
+    if (playBtn) playBtn.textContent = 'Auto Cycle';
+    sim.levelMm = Number(e.target.value);
+    refreshSimulationAndHud();
+  });
+
+  document.getElementById('btn-sim-play')?.addEventListener('click', (e) => {
+    sim.autoPlay = !sim.autoPlay;
+    e.currentTarget.textContent = sim.autoPlay ? 'Pause' : 'Auto Cycle';
+  });
+
+  const stepNode = (delta) => {
+    const tk = getTank();
+    sim.autoPlay = false;
+    const curK = Math.max(1, Math.min(tk.nodes, (sim.lastValidStep || 1) + delta));
+    sim.levelMm = tk.firstNodeY + (curK - 1) * tk.pitch;
+    const slider = document.getElementById('inp-float-level');
+    if (slider) slider.value = String(Math.round(sim.levelMm));
+    refreshSimulationAndHud();
+  };
+  document.getElementById('btn-sim-step-up')?.addEventListener('click', () => stepNode(1));
+  document.getElementById('btn-sim-step-dn')?.addEventListener('click', () => stepNode(-1));
+
+  document.getElementById('btn-sim-fault')?.addEventListener('click', (e) => {
+    const idx = (FAULT_ORDER.indexOf(sim.faultMode) + 1) % FAULT_ORDER.length;
+    sim.faultMode = FAULT_ORDER[idx];
+    e.currentTarget.textContent = FAULT_LABELS[sim.faultMode];
+    e.currentTarget.classList.toggle('is-active', sim.faultMode !== 'none');
+    refreshSimulationAndHud();
+  });
+
+  // Inspector Sliders & Toggles
+  document.getElementById('inp-explode')?.addEventListener('input', (e) => {
+    state.explodePct = Number(e.target.value);
+    document.getElementById('val-explode').textContent = `${state.explodePct}%`;
+    rebuildAll();
+  });
+  document.getElementById('inp-cutaway')?.addEventListener('input', (e) => {
+    state.cutawayDeg = Number(e.target.value);
+    document.getElementById('val-cutaway').textContent = `${state.cutawayDeg}°`;
+    rebuildAll();
+  });
+  document.getElementById('inp-hexrot')?.addEventListener('input', (e) => {
+    state.hexRotDeg = Number(e.target.value);
+    document.getElementById('val-hexrot').textContent = `${state.hexRotDeg}°`;
+    rebuildAll();
+  });
+  document.getElementById('inp-lid')?.addEventListener('input', (e) => {
+    const pct = Number(e.target.value);
+    state.lidOpacity = pct / 100;
+    document.getElementById('val-lid').textContent = `${pct}%`;
+    if (ctx.mats?.ip65Lid) {
+      ctx.mats.ip65Lid.opacity = state.lidOpacity;
+      ctx.mats.ip65Lid.visible = state.lidOpacity > 0.02;
+      ctx.needsRender = true;
+    }
+  });
+
+  const bindChk = (id, key, after = rebuildAll) => {
+    document.getElementById(id)?.addEventListener('change', (e) => {
+      state[key] = e.target.checked;
+      after();
+    });
+  };
+  bindChk('chk-pvc', 'showPvc');
+  bindChk('chk-water', 'showWater');
+  bindChk('chk-flux', 'showFlux', refreshSimulationAndHud);
+  bindChk('chk-jigs', 'showJigs');
+  bindChk('chk-shroud', 'showShroud');
+  document.getElementById('chk-postfx')?.addEventListener('change', (e) => {
+    state.postFxOn = e.target.checked;
+    if (state.postFxOn) ensurePostProcessing();
+    ctx.needsRender = true;
+  });
+
+  // Clipping Planes
+  document.getElementById('inp-clipy')?.addEventListener('input', (e) => {
+    state.clipYPct = Number(e.target.value);
+    const tk = getTank();
+    document.getElementById('val-clipy').textContent = state.clipYPct >= 100 ? 'OFF' : `${Math.round((state.clipYPct / 100) * tk.rodLen)} mm`;
+    updateClippingPlanes();
+  });
+  document.getElementById('inp-clipx')?.addEventListener('input', (e) => {
+    state.clipXPct = Number(e.target.value);
+    document.getElementById('val-clipx').textContent = state.clipXPct >= 100 ? 'OFF' : `${Math.round((state.clipXPct / 100) * 65)} mm`;
+    updateClippingPlanes();
+  });
+  document.getElementById('btn-clip-coupler')?.addEventListener('click', () => {
+    const tk = getTank();
+    const pct = Math.min(99, Math.max(1, Math.round(((500 - (-29)) / (tk.rodLen + 260 + 29)) * 100)));
+    state.clipYPct = pct;
+    const el = document.getElementById('inp-clipy');
+    if (el) el.value = String(pct);
+    document.getElementById('val-clipy').textContent = '500 mm';
+    updateClippingPlanes();
+    applyCameraPreset('coupler');
+  });
+  document.getElementById('btn-clip-reset')?.addEventListener('click', () => {
+    state.clipYPct = 100;
+    state.clipXPct = 100;
+    ['inp-clipy', 'inp-clipx'].forEach((id) => { const el = document.getElementById(id); if (el) el.value = '100'; });
+    document.getElementById('val-clipy').textContent = 'OFF';
+    document.getElementById('val-clipx').textContent = 'OFF';
+    updateClippingPlanes();
+  });
+
+  // Electrical Sliders
+  document.getElementById('inp-vdd')?.addEventListener('input', (e) => {
+    state.vdd = Number(e.target.value);
+    document.getElementById('val-vdd').textContent = `${state.vdd.toFixed(2)} V`;
+    refreshSimulationAndHud();
+  });
+  document.getElementById('inp-tol')?.addEventListener('input', (e) => {
+    state.resTolPct = Number(e.target.value);
+    document.getElementById('val-tol').textContent = `±${state.resTolPct.toFixed(1)}%`;
+    refreshDrcAndVisuals();
+    refreshSimulationAndHud();
+  });
+
+  // Drawings Studio Modal Actions
+  document.querySelectorAll('[data-sheet]').forEach((b) => {
+    b.addEventListener('click', () => {
+      state.activeSheet = Number(b.dataset.sheet);
+      renderDrawingsSheet();
+    });
+  });
+  document.getElementById('btn-dl-svg')?.addEventListener('click', () => {
+    const svg = buildDrawingSvg(state.activeSheet, { tankKey: state.tankKey, washerOd: state.washerOd, washerBore: state.washerBore });
+    downloadFile(svg, `water_sensor_${state.tankKey}_sheet${state.activeSheet}.svg`, 'image/svg+xml');
+  });
+  document.getElementById('btn-dl-dxf')?.addEventListener('click', () => {
+    const dxf = generateDxfForSheet(state.activeSheet, { tankKey: state.tankKey, washerOd: state.washerOd, washerBore: state.washerBore });
+    downloadFile(dxf, `water_sensor_${state.tankKey}_sheet${state.activeSheet}.dxf`, 'application/dxf');
+  });
+  document.getElementById('btn-dl-csv')?.addEventListener('click', () => {
+    downloadFile(generateCutListCsv(state.tankKey), `water_sensor_${state.tankKey}_cutlist_and_nodes.csv`, 'text/csv');
+  });
+  document.getElementById('btn-print-pdf')?.addEventListener('click', () => {
+    const host = document.getElementById('print-sheet-container');
+    if (host) {
+      host.innerHTML = buildDrawingSvg(state.activeSheet, { tankKey: state.tankKey, washerOd: state.washerOd, washerBore: state.washerBore });
+      window.print();
+    }
+  });
+  document.getElementById('btn-close-drawings')?.addEventListener('click', closeAllModals);
+
+  // STL Modal Controls
+  document.getElementById('inp-stl-wod')?.addEventListener('input', (e) => {
+    state.washerOd = Number(e.target.value);
+    document.getElementById('val-stl-wod').textContent = `${state.washerOd.toFixed(1)} mm`;
+    renderStlCards();
+    rebuildAll();
+  });
+  document.getElementById('inp-stl-wbore')?.addEventListener('input', (e) => {
+    state.washerBore = Number(e.target.value);
+    document.getElementById('val-stl-wbore').textContent = `${state.washerBore.toFixed(1)} mm`;
+    renderStlCards();
+    rebuildAll();
+  });
+  document.getElementById('btn-close-stls')?.addEventListener('click', closeAllModals);
+
+  // BOM Modal Controls
+  document.getElementById('bom-search')?.addEventListener('input', renderBomModal);
+  document.getElementById('btn-bom-scope')?.addEventListener('click', () => {
+    state.bomScope = state.bomScope === 'all' ? 'single' : 'all';
+    renderBomModal();
+  });
+  document.getElementById('btn-bom-csv')?.addEventListener('click', () => {
+    downloadFile(generateBomCsv(state.tankKey, state.bomScope), `water_sensor_bom_${state.bomScope}.csv`, 'text/csv');
+  });
+  document.getElementById('btn-close-bom')?.addEventListener('click', closeAllModals);
+
+  // Click backdrop to close modals
+  ['modal-drawings', 'modal-stls', 'modal-bom'].forEach((id) => {
+    document.getElementById(id)?.addEventListener('click', (e) => {
+      if (e.target.id === id) closeAllModals();
+    });
+  });
+
+  // Keyboard shortcuts
+  window.addEventListener('keydown', (e) => {
+    if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+    const k = e.key.toLowerCase();
+    ctx.keysHeld.add(k);
+    if (k === 'escape') closeAllModals();
+    else if (k === '1') selectTankPreset('1.2m');
+    else if (k === '2') selectTankPreset('2.0m');
+    else if (k === '3') selectTankPreset('3.0m');
+    else if (k === 'f') document.getElementById('btn-toggle-sim')?.click();
+    else if (k === 'd') document.getElementById('btn-open-drawings')?.click();
+    else if (k === 'b') document.getElementById('btn-open-bom')?.click();
+    else if (k === 'p') { const cb = document.getElementById('chk-postfx'); if (cb) { cb.checked = !cb.checked; cb.dispatchEvent(new Event('change')); } }
+    else if (k === 'j') applyCameraPreset('jigs');
+  });
+  window.addEventListener('keyup', (e) => ctx.keysHeld.delete(e.key.toLowerCase()));
+}
+
+// --- Module: src/main.js ---
+function init() {
+  const container = document.getElementById('viewport');
+  ctx.scene = new THREE.Scene();
+  ctx.scene.background = new THREE.Color(0x080c14);
+
+  const defCam = getDefaultCameraPose();
+  ctx.camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 1.5, 14000);
+  ctx.camera.position.copy(defCam.pos);
+
+  ctx.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: true });
+  ctx.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  ctx.renderer.setSize(window.innerWidth, window.innerHeight);
+  ctx.renderer.shadowMap.enabled = true;
+  ctx.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  ctx.renderer.shadowMap.autoUpdate = false;
+  ctx.renderer.shadowMap.needsUpdate = true;
+  ctx.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  ctx.renderer.toneMappingExposure = 1.08;
+  ctx.renderer.outputColorSpace = THREE.SRGBColorSpace;
+  ctx.renderer.localClippingEnabled = true;
+  container.appendChild(ctx.renderer.domElement);
+
+  // X and Y section clipping planes
+  ctx.clipPlanes = [
+    new THREE.Plane(new THREE.Vector3(-1, 0, 0), 9999),
+    new THREE.Plane(new THREE.Vector3(0, -1, 0), 9999)
+  ];
+
+  // Rich Studio IBL via Three.js RoomEnvironment
+  const pmrem = new THREE.PMREMGenerator(ctx.renderer);
+  ctx.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  pmrem.dispose();
+
+  ctx.controls = new OrbitControls(ctx.camera, ctx.renderer.domElement);
+  ctx.controls.target.copy(defCam.target);
+  ctx.controls.enableDamping = true;
+  ctx.controls.dampingFactor = 0.075;
+  ctx.controls.minDistance = 24;
+  ctx.controls.maxDistance = 6800;
+  ctx.controls.addEventListener('start', () => { camLerp.active = false; ctx.needsRender = true; });
+  ctx.controls.addEventListener('change', () => { ctx.needsRender = true; });
+
+  // Calibrated 3-point studio lighting + 2K soft shadow frustum
+  ctx.scene.add(new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 0.72));
+  ctx.keyLight = new THREE.DirectionalLight(0xfffbeb, 1.65);
+  ctx.keyLight.position.set(520, 1850, 720);
+  ctx.keyLight.castShadow = true;
+  ctx.keyLight.shadow.mapSize.width = 2048;
+  ctx.keyLight.shadow.mapSize.height = 2048;
+  ctx.keyLight.shadow.camera.near = 100;
+  ctx.keyLight.shadow.camera.far = 4800;
+  ctx.keyLight.shadow.camera.left = -850;
+  ctx.keyLight.shadow.camera.right = 850;
+  ctx.keyLight.shadow.camera.top = 2400;
+  ctx.keyLight.shadow.camera.bottom = -400;
+  ctx.keyLight.shadow.bias = -0.0004;
+  ctx.keyLight.shadow.normalBias = 0.6;
+  ctx.scene.add(ctx.keyLight);
+
+  const fill = new THREE.DirectionalLight(0x93c5fd, 0.60);
+  fill.position.set(-480, 900, 420);
+  ctx.scene.add(fill);
+
+  const rim = new THREE.DirectionalLight(0xfef08a, 0.50);
+  rim.position.set(0, 1200, -640);
+  ctx.scene.add(rim);
+
+  // Calibrated metric floor grid + shadow-catcher plane at tank floor Y = -29 mm
+  const grid = new THREE.GridHelper(1600, 64, 0x334155, 0x131c2e);
+  grid.position.set(100, M.floorY, 0);
+  ctx.scene.add(grid);
+
+  ctx.groundPlane = new THREE.Mesh(
+    new THREE.PlaneGeometry(1800, 1800),
+    new THREE.ShadowMaterial({ opacity: 0.34 })
+  );
+  ctx.groundPlane.rotation.x = -Math.PI / 2;
+  ctx.groundPlane.position.set(100, M.floorY - 0.2, 0);
+  ctx.groundPlane.receiveShadow = true;
+  ctx.scene.add(ctx.groundPlane);
+
+  ctx.mats = createMaterials();
+
+  // Scene hierarchy groups
+  ['spine', 'housing', 'topBox', 'jigsBench', 'dims', 'clash', 'beacon'].forEach((k) => {
+    ctx.groups[k] = new THREE.Group();
+    ctx.scene.add(ctx.groups[k]);
+  });
+
+  // Pulsing 3D cyan focus beacon
+  const bRing = new THREE.Mesh(new THREE.TorusGeometry(18, 1.2, 12, 32), ctx.mats.beaconCyan);
+  bRing.rotation.x = Math.PI / 2;
+  ctx.groups.beacon.add(bRing);
+  ctx.groups.beacon.visible = false;
+
+  bindUI();
+  rebuildAll();
+  renderBomModal();
+
+  // Resize handler
+  window.addEventListener('resize', () => {
+    const w = window.innerWidth, h = window.innerHeight;
+    ctx.camera.aspect = w / h;
+    ctx.camera.updateProjectionMatrix();
+    ctx.renderer.setSize(w, h);
+    if (ctx.composer) ctx.composer.setSize(w, h);
+    ctx.needsRender = true;
+  });
+
+  // Diagnostic API for automated verification & developer inspection
+  window.__WATER_CAD__ = {
+    state,
+    sim,
+    TANKS,
+    M,
+    selectTankPreset,
+    applyCameraPreset,
+    rebuildAll,
+    getDrc: () => ctx.drcResult,
+    buildDrawingSvg,
+    generateDxfForSheet,
+    generateCutListCsv
+  };
+
+  // Main animation loop (demand-rendered when static, full 60fps while moving)
+  let prevTime = performance.now();
+  let warmupFrames = 6;
+  const forward = new THREE.Vector3();
+  const right = new THREE.Vector3();
+
+  function animate(now) {
+    requestAnimationFrame(animate);
+    const dt = Math.min(0.05, (now - prevTime) / 1000);
+    prevTime = now;
+
+    // 1. Smooth camera preset interpolation
+    if (camLerp.active) {
+      camLerp.t = Math.min(1, camLerp.t + dt * 2.8);
+      const ease = 1 - Math.pow(1 - camLerp.t, 3);
+      ctx.camera.position.lerpVectors(camLerp.startPos, camLerp.endPos, ease);
+      ctx.controls.target.lerpVectors(camLerp.startTarget, camLerp.endTarget, ease);
+      ctx.needsRender = true;
+      if (camLerp.t >= 1) camLerp.active = false;
+    }
+
+    // 2. Keyboard WASD pan & Q/E zoom
+    if (ctx.keysHeld.size > 0) {
+      const spd = (ctx.keysHeld.has('shift') ? 3.0 : 1.0) * Math.max(40, ctx.camera.position.distanceTo(ctx.controls.target) * 0.65) * dt;
+      ctx.camera.getWorldDirection(forward);
+      right.crossVectors(forward, ctx.camera.up).normalize();
+      if (ctx.keysHeld.has('w')) { ctx.camera.position.y += spd; ctx.controls.target.y += spd; ctx.needsRender = true; }
+      if (ctx.keysHeld.has('s')) { ctx.camera.position.y -= spd; ctx.controls.target.y -= spd; ctx.needsRender = true; }
+      if (ctx.keysHeld.has('a')) { ctx.camera.position.addScaledVector(right, -spd); ctx.controls.target.addScaledVector(right, -spd); ctx.needsRender = true; }
+      if (ctx.keysHeld.has('d')) { ctx.camera.position.addScaledVector(right, spd); ctx.controls.target.addScaledVector(right, spd); ctx.needsRender = true; }
+      if (ctx.keysHeld.has('q')) { ctx.camera.position.addScaledVector(forward, -spd * 1.4); ctx.needsRender = true; }
+      if (ctx.keysHeld.has('e')) { ctx.camera.position.addScaledVector(forward, spd * 1.4); ctx.needsRender = true; }
+    }
+
+    // 3. Auto-cycle 1D float & ADS1115 simulation
+    if (sim.autoPlay) {
+      const tk = getTank();
+      sim.levelMm += sim.autoDir * sim.speedMmPerSec * dt;
+      const hi = tk.rodLen - 35;
+      const lo = 15;
+      if (sim.levelMm >= hi) { sim.levelMm = hi; sim.autoDir = -1; }
+      if (sim.levelMm <= lo) { sim.levelMm = lo; sim.autoDir = 1; }
+      const slider = document.getElementById('inp-float-level');
+      if (slider) slider.value = String(Math.round(sim.levelMm));
+      refreshSimulationAndHud();
+    }
+
+    // 4. Pulsing 3D focus beacon
+    if (ctx.beaconTimer > 0) {
+      ctx.beaconTimer = Math.max(0, ctx.beaconTimer - dt);
+      const prog = 1 - ctx.beaconTimer / BEACON_DUR;
+      const pulse = 1 + 0.35 * Math.sin(prog * Math.PI * 8);
+      ctx.groups.beacon.scale.set(pulse, pulse, pulse);
+      ctx.needsRender = true;
+      if (ctx.beaconTimer <= 0) ctx.groups.beacon.visible = false;
+    }
+
+    const dampingChanged = ctx.controls.update();
+    if (dampingChanged) ctx.needsRender = true;
+    if (warmupFrames > 0) { warmupFrames--; ctx.needsRender = true; }
+
+    if (ctx.needsRender) {
+      ctx.needsRender = false;
+      if (state.postFxOn && ctx.postFxSupported && ensurePostProcessing() && ctx.composer) {
+        ctx.composer.render();
+      } else {
+        ctx.renderer.render(ctx.scene, ctx.camera);
+      }
+    }
+  }
+
+  requestAnimationFrame(animate);
+}
+
+init();
+  </script>
+</body>
+</html>

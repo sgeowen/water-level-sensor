@@ -16,6 +16,7 @@
 // ============================================================================
 
 use <centering_washer.scad>;
+use <workshop_jigs_and_mounts.scad>;
 
 $fn = 64;
 
@@ -221,6 +222,14 @@ module top_cap_esp32_assy(z_top = rod_total_len) {
             color(c_brass2) translate([0, 0, 1.8]) hex_prism_flat_y(hex_af, jam_nut_h);
             color(c_brass2) translate([0, 0, 4.0]) hex_prism_flat_y(hex_af, jam_nut_h);
         }
+        // Top-cap epoxy potting alignment collar seated on pipe rim
+        color(c_nylon)
+            translate([0, 0, 5.0])
+                top_cap_epoxy_potting_collar();
+        // IP65 internal ESP32 + ADS1115 carrier tray
+        color([0.30, 0.34, 0.40])
+            translate([0, 0, z_box + ip65_wall])
+                ip65_esp32_ads1115_tray();
         // ESP32 + ADS1115 schematic block offset away from brass rod antenna area
         color([0.15, 0.40, 0.78]) translate([15, -14, z_box + 8]) cube([22, 28, 12]);
         color([0.15, 0.20, 0.25]) translate([ip65_w/2, 0, z_box + 17]) rotate([0, 90, 0]) cylinder(h = 16, d = 12.5); // PG7 power gland
@@ -268,6 +277,7 @@ else if (view_mode == "exploded") {
     translate([0, 0, (seg_count - 1) * explode_gap + 90]) top_cap_esp32_assy(rod_total_len);
     translate([75, 0, -10]) {
         color(c_pvc) pipe_shell(inner_pipe_od, inner_pipe_id, rod_total_len - 10, 0, true);
+        color(c_nylon) translate([0, 0, -29]) pvc15_floor_stabilizer_foot();
         color(c_float) translate([0, 0, float_level_z])
             difference() { cylinder(h = float_h, d = float_od); translate([0, 0, -1]) cylinder(h = float_h + 2, d = float_id); }
     }
@@ -291,6 +301,7 @@ else {
     top_cap_esp32_assy(rod_total_len);
     color(c_pvc) pipe_shell(inner_pipe_od, inner_pipe_id, rod_total_len - 10, -10, show_pvc_cutaway);
     color([0.85, 0.86, 0.88]) translate([0, 0, -24]) cylinder(h = 16, d = inner_pipe_od + 6);
+    color(c_nylon) translate([0, 0, -29]) pvc15_floor_stabilizer_foot();
     color(c_float) translate([0, 0, float_level_z])
         difference() { cylinder(h = float_h, d = float_od); translate([0, 0, -1]) cylinder(h = float_h + 2, d = float_id); }
     if (show_shroud) color(c_shroud) pipe_shell(shroud_od, shroud_id, rod_total_len + 10, -28, true);

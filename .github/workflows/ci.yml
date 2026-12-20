@@ -1,0 +1,31 @@
+name: CAD Pro Build, STL Manifold & DRC Verification
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Regenerate STLs, bundle 3D CAD Pro, and run DRC/parity tests
+        run: npm test
+
+      - name: Check that committed water-sensor-cad.html and exports/ are up to date
+        run: |
+          git diff --exit-code -- water-sensor-cad.html exports/tolerance_audit.json exports/*.svg

@@ -1,4 +1,76 @@
 {
+  "printable_stls": {
+    "centering_washer_15.8mm.stl": {
+      "vertices": 1040,
+      "edges": 3120,
+      "faces": 2080,
+      "euler": 0,
+      "bad_edges": 0,
+      "volume_mm3": 296.0,
+      "bbox_mm": [
+        15.8,
+        15.247,
+        2.0
+      ],
+      "bytes": 104084
+    },
+    "soldering_pitch_jig_140mm.stl": {
+      "vertices": 1074,
+      "edges": 3216,
+      "faces": 2144,
+      "euler": 2,
+      "bad_edges": 0,
+      "volume_mm3": 37802.7,
+      "bbox_mm": [
+        140.0,
+        28.0,
+        12.0
+      ],
+      "bytes": 107284
+    },
+    "ip65_esp32_ads1115_tray.stl": {
+      "vertices": 570,
+      "edges": 1710,
+      "faces": 1140,
+      "euler": 0,
+      "bad_edges": 0,
+      "volume_mm3": 10678.0,
+      "bbox_mm": [
+        77.0,
+        50.0,
+        8.5
+      ],
+      "bytes": 57084
+    },
+    "pvc15_floor_stabilizer_foot.stl": {
+      "vertices": 712,
+      "edges": 2136,
+      "faces": 1424,
+      "euler": 0,
+      "bad_edges": 0,
+      "volume_mm3": 39987.44,
+      "bbox_mm": [
+        89.644,
+        89.644,
+        28.0
+      ],
+      "bytes": 71284
+    },
+    "top_cap_epoxy_potting_collar.stl": {
+      "vertices": 471,
+      "edges": 1419,
+      "faces": 946,
+      "euler": -2,
+      "bad_edges": 0,
+      "volume_mm3": 3049.4,
+      "bbox_mm": [
+        23.314,
+        23.989,
+        14.0
+      ],
+      "bytes": 47384
+    }
+  },
   "washer_mesh": {
     "vertices": 1040,
     "edges": 3120,
@@ -6,13 +78,12 @@
     "euler": 0,
     "bad_edges": 0,
     "volume_mm3": 296.0,
-    "est_unbeveled_volume_mm3": 300.55,
-    "top_cap_area_mm2": 134.508,
     "bbox_mm": [
       15.8,
       15.247,
       2.0
-    ]
+    ],
+    "bytes": 104084
   },
   "washer_params_mm": {
     "od": 15.8,
@@ -26,13 +97,12 @@
     "rear_web_mm": 1.9,
     "rim_chamfer": 0.3
   },
-  "stl_bytes": 104084,
   "v2_architecture": {
     "controller": "ESP32 + ADS1115 (16-bit I2C @ 3.3 V, A0=SIG, A1=VDD software ratiometric)",
     "software": "Home Assistant via ESPHome (1 shared package + 3 per-tank configs)",
     "coupler": "Hex 7.0 mm AF (8.08 mm AC) DIN 6334 M4 brass + thin DIN 439 jam nuts",
     "reed_attachment": "Option 1: M4 brass solder tags clamped between twin DIN 439 jam nuts",
-    "outer_shroud": "Omitted (sheltered/indoor/potable tanks; flat floor locator cap advised on 3.0 m)",
+    "outer_shroud": "Omitted (sheltered/indoor/potable tanks; \u00d890 mm floor stabilizer foot on 3.0 m)",
     "resistor_value_ohms": 1000,
     "pulldown_ohms": 1000000,
     "filter_cap_nf": 100,
