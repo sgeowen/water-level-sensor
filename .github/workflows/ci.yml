@@ -23,9 +23,9 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Regenerate STLs, bundle 3D CAD Pro, and run DRC/parity tests
+      - name: Regenerate all 7 STLs, bundle M4 + M2 CAD apps, and run DRC/parity tests
         run: npm test
 
-      - name: Check that committed water-sensor-cad.html and exports/ are up to date
+      - name: Check that committed bundles and exports/ are up to date
         run: |
-          git diff --exit-code -- water-sensor-cad.html exports/tolerance_audit.json exports/*.svg
+          git diff --exit-code -- water-sensor-cad.html m2-truss-cad.html exports/tolerance_audit.json exports/*.svg

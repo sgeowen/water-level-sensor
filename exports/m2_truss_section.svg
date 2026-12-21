@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="204mm" height="88mm" viewBox="0 0 204 88">
+  <rect width="204" height="88" fill="#ffffff"/>
+  <rect x="2" y="2" width="200" height="84" fill="none" stroke="#94a3b8" stroke-width="0.3"/>
+  <text x="102" y="8" font-size="3.1" text-anchor="middle" font-weight="bold" fill="#0f172a">3 × M2 INTERLACED TRIANGULAR TRUSS — CROSS-SECTION (Ø21.3 OD / Ø17.0 ID PVC)</text>
+  <circle cx="102" cy="44" r="36.21" fill="#e2e8f0" stroke="#64748b" stroke-width="0.4"/>
+  <circle cx="102" cy="44" r="28.90" fill="#f8fafc" stroke="#0f172a" stroke-width="0.5"/>
+  <circle cx="102" cy="44" r="28.05" fill="none" stroke="#dc2626" stroke-width="0.25" stroke-dasharray="1.4,0.9"/>
+  <circle cx="102" cy="44" r="26.35" fill="none" stroke="#0284c7" stroke-width="0.3" stroke-dasharray="1.8,1"/>
+  <circle cx="102" cy="44" r="16.15" fill="none" stroke="#64748b" stroke-width="0.22" stroke-dasharray="1,1"/>
+  <polygon points="102.00,27.85 88.01,52.08 115.99,52.08" fill="none" stroke="#94a3b8" stroke-width="0.25"/>
+  <circle cx="102.00" cy="27.85" r="8.50" fill="#fde68a" fill-opacity="0.6" stroke="#b45309" stroke-width="0.35"/><circle cx="102.00" cy="27.85" r="6.80" fill="none" stroke="#92400e" stroke-width="0.25" stroke-dasharray="1,0.7"/><circle cx="102.00" cy="27.85" r="3.40" fill="#d4a741" stroke="#334155" stroke-width="0.45"/><circle cx="88.01" cy="52.08" r="8.50" fill="#fde68a" fill-opacity="0.6" stroke="#b45309" stroke-width="0.35"/><circle cx="88.01" cy="52.08" r="6.80" fill="none" stroke="#92400e" stroke-width="0.25" stroke-dasharray="1,0.7"/><circle cx="88.01" cy="52.08" r="3.40" fill="#d4a741" stroke="#2563eb" stroke-width="0.45"/><circle cx="115.99" cy="52.08" r="8.50" fill="#fde68a" fill-opacity="0.6" stroke="#b45309" stroke-width="0.35"/><circle cx="115.99" cy="52.08" r="6.80" fill="none" stroke="#92400e" stroke-width="0.25" stroke-dasharray="1,0.7"/><circle cx="115.99" cy="52.08" r="3.40" fill="#d4a741" stroke="#059669" stroke-width="0.45"/>
+  <line x1="102.00" y1="27.85" x2="88.01" y2="52.08" stroke="#2563eb" stroke-width="0.6" stroke-dasharray="1.2,0.8"/>
+  <line x1="102.00" y1="27.85" x2="115.99" y2="52.08" stroke="#059669" stroke-width="0.6" stroke-dasharray="1.2,0.8"/>
+  <circle cx="95.01" cy="39.96" r="1.4" fill="#38bdf8" stroke="#0f172a" stroke-width="0.3"/>
+  <circle cx="108.99" cy="39.96" r="1.4" fill="#34d399" stroke="#0f172a" stroke-width="0.3"/>
+  <text x="12" y="24" font-size="2.3" font-weight="bold" fill="#0f172a">KEY CLEARANCES</text>
+  <text x="12" y="30" font-size="2.0" fill="#334155">• 9.50 mm PCD (8.23 mm C-to-C)</text>
+  <text x="12" y="35" font-size="2.0" fill="#334155">• Max Washer Envelope: 14.50 mm</text>
+  <text x="12" y="40" font-size="2.0" fill="#16a34a">• Pipe Clr: 2.50 mm (17.0 ID) / 2.00 mm (16.5)</text>
+  <text x="12" y="45" font-size="2.0" fill="#0284c7">• Washer-to-Rod Gap: 4.73 mm</text>
+  <text x="12" y="50" font-size="2.0" fill="#0284c7">• Washer-to-Washer Gap: 3.23 mm</text>
+  <text x="12" y="55" font-size="2.0" fill="#d97706">• Zero heat-shrink required!</text>
+  <text x="148" y="24" font-size="2.3" font-weight="bold" fill="#0f172a">LEGEND</text>
+  <text x="148" y="30" font-size="2.0" fill="#334155">• Top: Rod 1 (Shared GND)</text>
+  <text x="148" y="35" font-size="2.0" fill="#2563eb">• Bot-Left: Rod 2 (ODD → A0)</text>
+  <text x="148" y="40" font-size="2.0" fill="#059669">• Bot-Right: Rod 3 (EVEN → A1)</text>
+  <text x="148" y="45" font-size="2.0" fill="#b45309">• Gold: Ø5.0 mm M2 Washers</text>
+  <text x="148" y="50" font-size="2.0" fill="#0284c7">• Blue Dashed: Ø15.5 Spacer</text>
+  <text x="148" y="55" font-size="2.0" fill="#dc2626">• Red Dashed: Ø16.5 Min ID</text>
+</svg>

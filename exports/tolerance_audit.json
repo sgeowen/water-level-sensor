@@ -69,6 +69,34 @@
         14.0
       ],
       "bytes": 47384
+    },
+    "m2_truss_spacer_disc_15.5mm.stl": {
+      "vertices": 864,
+      "edges": 2604,
+      "faces": 1736,
+      "euler": -4,
+      "bad_edges": 0,
+      "volume_mm3": 349.2,
+      "bbox_mm": [
+        15.5,
+        15.5,
+        2.0
+      ],
+      "bytes": 86884
+    },
+    "m2_truss_top_epoxy_collar.stl": {
+      "vertices": 535,
+      "edges": 1617,
+      "faces": 1078,
+      "euler": -4,
+      "bad_edges": 0,
+      "volume_mm3": 3432.16,
+      "bbox_mm": [
+        23.998,
+        23.797,
+        14.0
+      ],
+      "bytes": 53984
     }
   },
   "washer_mesh": {
@@ -85,6 +113,20 @@
     ],
     "bytes": 104084
   },
+  "m2_spacer_mesh": {
+    "vertices": 864,
+    "edges": 2604,
+    "faces": 1736,
+    "euler": -4,
+    "bad_edges": 0,
+    "volume_mm3": 349.2,
+    "bbox_mm": [
+      15.5,
+      15.5,
+      2.0
+    ],
+    "bytes": 86884
+  },
   "washer_params_mm": {
     "od": 15.8,
     "thickness": 2.0,
@@ -96,6 +138,48 @@
     "rear_notch_y_min": -4.0,
     "rear_web_mm": 1.9,
     "rim_chamfer": 0.3
+  },
+  "m2_truss_architecture": {
+    "rods": "3 x M2 brass threaded rod (0.4 mm pitch), equilateral on 9.5 mm PCD (8.23 mm C-to-C)",
+    "module_length_mm": 250.0,
+    "default_modules": 4,
+    "default_span_mm": 1000.0,
+    "couplers": "M2 F-F round brass standoffs (\u00d84.0 mm x 8-10 mm), 3 per 250 mm joint",
+    "outer_envelope_mm": 14.5,
+    "air_gaps_mm": {
+      "washer_to_rod": 4.73,
+      "washer_to_washer": 3.23,
+      "coupler_to_coupler": 4.23
+    },
+    "node_pitch_mm": 25.0,
+    "effective_resolution_mm": 12.5,
+    "pullup_ohms": 10000,
+    "filter_cap_nf": 100,
+    "e24_values_ohms": [
+      470,
+      1000,
+      1600,
+      2200,
+      3000,
+      3900,
+      5100,
+      6200,
+      7500,
+      9100,
+      11000,
+      13000,
+      16000,
+      20000,
+      27000,
+      36000,
+      51000,
+      75000,
+      120000,
+      240000
+    ],
+    "min_adc_step_gap_10bit": 38,
+    "max_source_impedance_kohm": 9.6,
+    "thermal_expansion_anchor": "Top-anchored only; bottom floats on silicone/foam pad + silica gel desiccant pack"
   },
   "v2_architecture": {
     "controller": "ESP32 + ADS1115 (16-bit I2C @ 3.3 V, A0=SIG, A1=VDD software ratiometric)",
@@ -154,9 +238,8 @@
     }
   },
   "engineering_notes": [
-    "DIN 6334 M4 hex nut is 7.0 mm AF / 8.08 mm AC; flat-aligned Option 1 stack is 11.60 mm (+1.62 mm min wall clr inside \u00d816.5 mm ID).",
-    "With 62.5 / 100 / 125 mm pitches, even a 15 mm hex coupler + 2x2.2 mm jam nuts (19.4 mm) has +14.6 to +45.8 mm/side clear gap to glass reeds.",
-    "Every tank has >= 41.25 mm rod tail above its top node (> 32.5 mm required stack) \u2014 no extra anchor stub required.",
-    "N + 1 x 1 kOhm resistors (1 kOhm below Node 1 and above Node N) avoid 0 V dead-zone collision; ESPHome compensates 1 MOhm loading mathematically."
+    "M2 3-Rod Truss: 14.50 mm outer washer envelope clears 17.0 mm ID by 2.50 mm (16.5 mm min ID by 2.00 mm); 3.23 mm washer-to-washer air gap removes all heat-shrink.",
+    "M2 E24 LUT: 38-count min gap on 10-bit Nano ADC (Steps 19-20), 9.60 kOhm max source Z stabilized by 100 nF caps on A0/A1; interlacing prevents same-channel parallel collisions.",
+    "M4 3-Tank Option Retained: water-sensor-cad.html and esphome/ configs remain intact alongside m2-truss-cad.html."
   ]
 }

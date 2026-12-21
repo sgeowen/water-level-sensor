@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="128mm" height="72mm" viewBox="0 0 128 72">
+  <rect width="128" height="72" fill="#ffffff"/>
+  <rect x="2" y="2" width="124" height="68" fill="none" stroke="#94a3b8" stroke-width="0.3"/>
+  <text x="5" y="7" font-size="3.1" font-weight="bold" fill="#0f172a">3 × M2 TRUSS SPACER DISC — Ø15.5 × 2.0 mm (9.5 mm PCD · 3 × Ø2.2 Bores)</text>
+  <text x="5" y="10.5" font-size="2.0" fill="#475569">Print at 100% scale (verify 20.0 mm bar). Fits AS/NZS 1477 15 mm Class 18 PVC (17.0 mm nom / 16.5 mm min ID).</text>
+
+  <!-- 1:1 Template -->
+  <text x="22" y="15" font-size="2.0" text-anchor="middle" font-weight="bold" fill="#0f172a">1:1 PRINT TEMPLATE</text>
+  <circle cx="22" cy="26" r="8.5" fill="none" stroke="#dc2626" stroke-width="0.25" stroke-dasharray="1.4,0.9"/>
+  <circle cx="22" cy="26" r="7.75" fill="#e2e8f0" stroke="#0f172a" stroke-width="0.35"/>
+  <circle cx="22" cy="26" r="4.75" fill="none" stroke="#0284c7" stroke-width="0.2" stroke-dasharray="1,0.8"/>
+  <circle cx="22.000" cy="21.250" r="1.10" fill="#ffffff" stroke="#0f172a" stroke-width="0.3"/><circle cx="17.886" cy="28.375" r="1.10" fill="#ffffff" stroke="#0f172a" stroke-width="0.3"/><circle cx="26.114" cy="28.375" r="1.10" fill="#ffffff" stroke="#0f172a" stroke-width="0.3"/>
+  <text x="22" y="38.5" font-size="1.8" text-anchor="middle" fill="#dc2626">Red dashed: Ø17.0 Pipe ID</text>
+
+  <g transform="translate(12, 48)">
+    <line x1="0" y1="0" x2="20" y2="0" stroke="#0f172a" stroke-width="0.4"/>
+    <line x1="0" y1="-2" x2="0" y2="2" stroke="#0f172a" stroke-width="0.4"/>
+    <line x1="20" y1="-2" x2="20" y2="2" stroke="#0f172a" stroke-width="0.4"/>
+    <text x="10" y="4.2" font-size="2.0" text-anchor="middle" font-weight="bold" fill="#0f172a">20.0 mm SCALE CHECK</text>
+  </g>
+
+  <!-- 3:1 Dimensioned Detail -->
+  <line x1="44" y1="12" x2="44" y2="67" stroke="#cbd5e1" stroke-width="0.25"/>
+  <text x="80" y="15" font-size="2.1" text-anchor="middle" font-weight="bold" fill="#0f172a">3:1 DETAIL (GOLD = Ø5.0 mm M2 WASHERS)</text>
+  <circle cx="80" cy="35" r="25.5" fill="none" stroke="#dc2626" stroke-width="0.28" stroke-dasharray="1.6,1"/>
+  <circle cx="80" cy="35" r="23.25" fill="#e2e8f0" stroke="#0f172a" stroke-width="0.38"/>
+  <circle cx="80" cy="35" r="14.25" fill="none" stroke="#0284c7" stroke-width="0.25" stroke-dasharray="1.4,0.8"/>
+  <circle cx="80.000" cy="20.750" r="3.30" fill="#ffffff" stroke="#0f172a" stroke-width="0.35"/><circle cx="80.000" cy="20.750" r="7.50" fill="none" stroke="#d97706" stroke-width="0.25" stroke-dasharray="1.2,0.8"/><circle cx="67.659" cy="42.125" r="3.30" fill="#ffffff" stroke="#0f172a" stroke-width="0.35"/><circle cx="67.659" cy="42.125" r="7.50" fill="none" stroke="#d97706" stroke-width="0.25" stroke-dasharray="1.2,0.8"/><circle cx="92.341" cy="42.125" r="3.30" fill="#ffffff" stroke="#0f172a" stroke-width="0.35"/><circle cx="92.341" cy="42.125" r="7.50" fill="none" stroke="#d97706" stroke-width="0.25" stroke-dasharray="1.2,0.8"/>
+  <text x="80" y="18.2" font-size="1.8" text-anchor="middle" fill="#0f172a" font-weight="bold">Rod 1 (GND)</text>
+  <text x="56" y="47" font-size="1.8" text-anchor="middle" fill="#2563eb" font-weight="bold">Rod 2 (ODD)</text>
+  <text x="104" y="47" font-size="1.8" text-anchor="middle" fill="#059669" font-weight="bold">Rod 3 (EVEN)</text>
+  <text x="80" y="65.5" font-size="2.0" text-anchor="middle" fill="#0284c7" font-weight="bold">Ø15.5 OD · 9.5 PCD · 8.23 mm C-to-C · 3.23 mm Washer-to-Washer Gap · 1.90 mm Rim</text>
+</svg>

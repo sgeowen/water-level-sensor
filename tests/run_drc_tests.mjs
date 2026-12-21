@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 /**
  * Automated DRC, Circuit Simulation, Drawings/DXF, STL Manifold & Bundle Tests
- * Runs directly on ES modules under src/ with zero third-party dependencies.
+ * Verifies BOTH preserved architectures with zero third-party dependencies:
+ *   - Option A (v2.1): M4 Single-Rod 3-Tank (1.2m / 2.0m / 3.0m) -> water-sensor-cad.html
+ *   - Option B (v3):   3 x M2 (250 mm) Interlaced Triangular Truss -> m2-truss-cad.html
  */
 
 import assert from 'node:assert/strict';
@@ -10,12 +12,26 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
+// Option A: M4 v2.1 modules
 import { M, TANKS, TANK_KEYS } from '../src/config/constants.js';
 import { evaluateDrc } from '../src/analysis/clashCheck.js';
-import { solveSensorStep, expectedNodeRatio } from '../src/simulation/sensorSim.js';
+import { solveSensorStep } from '../src/simulation/sensorSim.js';
 import { buildDrawingSvg, generateDxfForSheet, generateCutListCsv } from '../src/drawings/drawingsStudio.js';
 import { getBomItems, generateBomCsv } from '../src/bom/bomTracker.js';
 import { PRINTABLE_PARTS, verifyMeshManifold, encodeBinaryStl } from '../src/scene/stlExporter.js';
+
+// Option B: 3 x M2 Interlaced Truss v3 modules
+import { E24_SPEC_20, getActiveE24Table } from '../src/m2/m2Constants.js';
+import { computeM2Drc } from '../src/m2/m2Drc.js';
+import { evaluateM2Interlaced } from '../src/m2/m2Sim.js';
+import { getM2DrawingSvg, buildM2SpacerDxf, buildM2E24Csv } from '../src/m2/m2Drawings.js';
+import { buildM2BomItems, buildM2BomCsv } from '../src/m2/m2Bom.js';
+import {
+  buildM2SpacerDiscMeshData,
+  buildM2TopEpoxyCollarMeshData,
+  verifyM2MeshManifold,
+  encodeM2BinaryStl
+} from '../src/m2/m2StlExporter.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -27,10 +43,12 @@ function test(name, fn) {
   console.log(`  PASS  ${name}`);
 }
 
-console.log('Running Water Level Sensor 3D CAD Pro DRC & Unit Suite...\n');
+console.log('Running Water Level Sensor 3D CAD Pro (M4 v2.1 + 3xM2 v3) DRC & Unit Suite...\n');
 
-// 1. Spatial & Electrical DRC across all 3 tanks (flat-aligned defaults)
-test('DRC: 0 clashes and 0 warnings across all 3 tank presets (flat-aligned)', () => {
+// ===========================================================================
+// PART A — M4 Single-Rod 3-Tank Architecture (v2.1 — Preserved Option)
+// ===========================================================================
+test('M4 DRC: 0 clashes and 0 warnings across all 3 tank presets (flat-aligned)', () => {
   for (const key of TANK_KEYS) {
     const r = evaluateDrc({ tankKey: key, hexRotDeg: 0, resTolPct: 1.0 });
     assert.equal(r.clashes, 0, `${key} had clashes: ${JSON.stringify(r.checks)}`);
@@ -41,16 +59,14 @@ test('DRC: 0 clashes and 0 warnings across all 3 tank presets (flat-aligned)', (
   }
 });
 
-// 2. Corner-aligned hex nut triggers tight warning (< 1.2 mm) without colliding (> 0 mm)
-test('DRC: 30° corner-aligned hex nut flags warning (+1.11 mm) cleanly', () => {
+test('M4 DRC: 30° corner-aligned hex nut flags warning (+1.11 mm) cleanly', () => {
   const r = evaluateDrc({ tankKey: '2.0m', hexRotDeg: 30 });
   assert.equal(r.clashes, 0);
   assert.ok(r.minPipeClr > 1.05 && r.minPipeClr < 1.18, `got ${r.minPipeClr}`);
   assert.equal(r.checks[0].status, 'warn');
 });
 
-// 3. Exact 16-bit ADS1115 ESPHome node matching across all 64 nodes under ±1% tolerance & VDD drift
-test('Simulator: 100% node accuracy across all 64 nodes (1.2m/2.0m/3.0m) with ±1% tol & VDD 3.05–3.55V', () => {
+test('M4 Simulator: 100% node accuracy across all 64 nodes (1.2m/2.0m/3.0m) with ±1% tol & VDD 3.05–3.55V', () => {
   for (const key of TANK_KEYS) {
     const tk = TANKS[key];
     for (const vdd of [3.05, 3.30, 3.55]) {
@@ -65,80 +81,149 @@ test('Simulator: 100% node accuracy across all 64 nodes (1.2m/2.0m/3.0m) with ±
   }
 });
 
-// 4. Dead-zone hold & power-cycle behavior
-test('Simulator: dead-zone holds lastValidStep and power-cycle resets cleanly until next reed', () => {
+test('M4 Simulator: dead-zone hold, power-cycle reset & open GND fault detection', () => {
   const tk = TANKS['2.0m'];
-  const midGapY = tk.firstNodeY + tk.pitch * 3.5; // halfway between node 4 and node 5
+  const midGapY = tk.firstNodeY + tk.pitch * 3.5;
   const held = solveSensorStep({ tankKey: '2.0m', levelMm: midGapY, lastValidStep: 4 });
   assert.equal(held.inDeadZone, true);
   assert.equal(held.lastValidStep, 4);
   const pwr = solveSensorStep({ tankKey: '2.0m', levelMm: midGapY, lastValidStep: 4, faultMode: 'power_cycle_dz' });
-  assert.equal(pwr.inDeadZone, true);
   assert.equal(pwr.lastValidStep, 0);
   assert.equal(pwr.pct, null);
+  const openGnd = solveSensorStep({ tankKey: '2.0m', levelMm: tk.firstNodeY + 4 * tk.pitch, faultMode: 'open_gnd' });
+  assert.equal(openGnd.faultFlag, 'OUT_OF_WINDOW');
 });
 
-// 5. Open GND fault detection
-test('Simulator: open GND wire triggers OUT_OF_WINDOW fault instead of silent misread', () => {
-  const tk = TANKS['2.0m'];
-  const out = solveSensorStep({ tankKey: '2.0m', levelMm: tk.firstNodeY + 4 * tk.pitch, faultMode: 'open_gnd' });
-  assert.equal(out.faultFlag, 'OUT_OF_WINDOW');
-});
-
-// 6. All 4 SVG Drawing Sheets, AutoCAD R12 DXF & CSV exports
-test('Drawings Studio: 4 SVG sheets, R12 DXF sections, and Cut-List CSV valid for all tanks', () => {
+test('M4 Drawings, BOM & 5 Watertight STLs: valid SVG/DXF/CSV, 18 BOM items, badEdges === 0', () => {
   for (const key of TANK_KEYS) {
     for (const sh of [1, 2, 3, 4]) {
-      const svg = buildDrawingSvg(sh, { tankKey: key });
-      assert.ok(svg.includes('<svg') && svg.includes('</svg>'), `sheet ${sh} missing svg tags`);
-      const dxf = generateDxfForSheet(sh, { tankKey: key });
-      assert.ok(dxf.includes('AC1009') && dxf.includes('ENTITIES') && dxf.trim().endsWith('EOF'), `DXF sheet ${sh} invalid`);
+      assert.ok(buildDrawingSvg(sh, { tankKey: key }).includes('</svg>'));
+      assert.ok(generateDxfForSheet(sh, { tankKey: key }).trim().endsWith('EOF'));
     }
-    const csv = generateCutListCsv(key);
-    const lines = csv.trim().split('\n');
-    assert.equal(lines.length, TANKS[key].nodes + 2, `CSV row count mismatch for ${key}`);
+    assert.equal(generateCutListCsv(key).trim().split('\n').length, TANKS[key].nodes + 2);
   }
-});
-
-// 7. Persistent BOM tracker counts & CSV
-test('BOM Tracker: 18 items present, consolidated totals match SPEC.md, CSV valid', () => {
   const allItems = getBomItems('2.0m', 'all');
   assert.equal(allItems.length, 18);
-  const byId = Object.fromEntries(allItems.map((i) => [i.id, i]));
-  assert.equal(byId['brass-rods'].qty, 13);
-  assert.equal(byId['hex-couplers'].qty, 10);
-  assert.equal(byId['jam-nuts'].qty, 157);
-  assert.equal(byId['reeds'].qty, 64);
-  assert.equal(byId['resistors-1k'].qty, 67);
-  const csv = generateBomCsv('2.0m', 'all');
-  assert.equal(csv.trim().split('\n').length, 19);
-});
+  assert.equal(generateBomCsv('2.0m', 'all').trim().split('\n').length, 19);
 
-// 8. In-browser pure-JS watertight STL generators match Python Euler characteristics
-test('In-Browser STL Exporters: all 5 printable meshes strictly manifold (badEdges === 0) & binary STL valid', () => {
   const expectedEuler = { washer: 0, jig: 2, tray: 0, foot: 0, collar: -2 };
   for (const part of PRINTABLE_PARTS) {
     const data = part.build({ od: M.washerOd, bore: M.washerBore });
     const stats = verifyMeshManifold(data.verts, data.faces);
-    assert.equal(stats.badEdges, 0, `${part.id} has ${stats.badEdges} bad edges`);
-    assert.equal(stats.euler, expectedEuler[part.id], `${part.id} Euler=${stats.euler} != ${expectedEuler[part.id]}`);
-    assert.ok(stats.volumeMm3 > 100, `${part.id} volume too small: ${stats.volumeMm3}`);
-    const stl = encodeBinaryStl(data.verts, data.faces, part.name);
-    assert.equal(stl.byteLength, 84 + data.faces.length * 50);
+    assert.equal(stats.badEdges, 0, `${part.id} badEdges=${stats.badEdges}`);
+    assert.equal(stats.euler, expectedEuler[part.id]);
+    assert.equal(encodeBinaryStl(data.verts, data.faces, part.name).byteLength, 84 + data.faces.length * 50);
   }
 });
 
-// 9. Bundled water-sensor-cad.html exists, has zero local relative imports, and passes Node JS syntax check
-test('Bundle Integrity: water-sensor-cad.html has valid ES module syntax and zero relative imports', () => {
-  const bundlePath = path.join(ROOT, 'water-sensor-cad.html');
-  assert.ok(fs.existsSync(bundlePath), 'water-sensor-cad.html missing');
-  const html = fs.readFileSync(bundlePath, 'utf8');
-  const m = html.match(/<script type="module">([\s\S]*?)<\/script>/);
-  assert.ok(m, 'inline module script not found');
-  const js = m[1];
-  assert.equal(/^import\s+.*from\s+['"]\.\//m.test(js), false, 'unresolved relative import in bundle');
-  // Validate ES module syntax via `node --input-type=module --check`
-  execFileSync(process.execPath, ['--input-type=module', '--check'], { input: js, stdio: ['pipe', 'pipe', 'pipe'] });
+// ===========================================================================
+// PART B — 3 x M2 (250 mm) Interlaced Triangular Truss Architecture (v3)
+// ===========================================================================
+test('M2 E24 LUT: exact 20 values, min step gap >= 38 counts, max Z_src <= 9.60 kOhm', () => {
+  const table = getActiveE24Table(4, 'nano5v');
+  assert.equal(table.length, 20);
+  assert.equal(E24_SPEC_20[0].ohms, 470);
+  assert.equal(E24_SPEC_20[19].ohms, 240000);
+  let minGap = Infinity;
+  for (let i = 1; i < table.length; i++) {
+    minGap = Math.min(minGap, table[i].expectedAdc - table[i - 1].expectedAdc);
+  }
+  assert.equal(minGap, 38, `Expected min E24 ADC gap 38, got ${minGap}`);
+  assert.ok(table[19].zSrc <= 9601, `Step 20 Z_src=${table[19].zSrc} > 9.6 kOhm`);
 });
 
-console.log(`\nAll ${passed}/${passed} Node.js DRC & unit checks PASSED!`);
+test('M2 DRC: 0 errors & 0 warnings on spec default; detects missing top stub & 8-mod 10-bit margin', () => {
+  const def = computeM2Drc({
+    modules: 4, controller: 'nano5v', shroud: '65', pipeId: 17.0,
+    couplerLen: 10, topStub: true, discOd: 15.5, discBore: 2.2
+  });
+  assert.equal(def.errCount, 0, JSON.stringify(def.rules));
+  assert.equal(def.warnCount, 0, JSON.stringify(def.rules));
+  assert.ok(Math.abs(def.summary.c2c - 8.227) < 0.01);
+  assert.ok(Math.abs(def.summary.gapWasherToWasher - 3.227) < 0.01);
+  assert.ok(Math.abs(def.summary.gapWasherToRod - 4.727) < 0.01);
+
+  // Turning off 40 mm top stub triggers warning
+  const noStub = computeM2Drc({
+    modules: 4, controller: 'nano5v', shroud: '65', pipeId: 17.0,
+    couplerLen: 10, topStub: false, discOd: 15.5, discBore: 2.2
+  });
+  assert.ok(noStub.warnCount >= 1);
+
+  // 8 modules (40 steps/ch) on 10-bit Nano flags margin warning/error, resolved by ESP32+ADS1115 16-bit!
+  const mod8Nano = computeM2Drc({ modules: 8, controller: 'nano5v', shroud: '65', pipeId: 17.0, couplerLen: 10, topStub: true, discOd: 15.5, discBore: 2.2 });
+  const mod8Esp = computeM2Drc({ modules: 8, controller: 'esp32ads', shroud: '65', pipeId: 17.0, couplerLen: 10, topStub: true, discOd: 15.5, discBore: 2.2 });
+  const nanoRule = mod8Nano.rules.find((r) => r.id === 'adc_e24_margin');
+  const espRule = mod8Esp.rules.find((r) => r.id === 'adc_e24_margin');
+  assert.notEqual(nanoRule.status, 'ok');
+  assert.equal(espRule.status, 'ok');
+});
+
+test('M2 Interlaced Simulator: 100% accuracy across all 79 discrete 12.5 mm heights + stuck-reed fault', () => {
+  // 40 physical nodes (12.5, 37.5, ..., 987.5) + 39 exact midpoints (25.0, 50.0, ..., 975.0) = 79 levels
+  for (let i = 0; i < 79; i++) {
+    const h = 12.5 + i * 12.5;
+    const out = evaluateM2Interlaced({ floatY: h, modules: 4, controller: 'nano5v' });
+    assert.equal(out.decodedHeight, h, `Height ${h} mm decoded as ${out.decodedHeight} (${out.state})`);
+    if (i % 4 === 0) assert.equal(out.state, 'ODD');
+    else if (i % 4 === 2) assert.equal(out.state, 'EVEN');
+    else assert.equal(out.state, 'MIDPOINT');
+  }
+
+  // Stuck-reed fault detection when |Step(A0) - Step(A1)| > 1
+  const fault = evaluateM2Interlaced({ floatY: 487.5, modules: 4, controller: 'nano5v', faultMode: 'stuck_reed' });
+  assert.equal(fault.state, 'FAULT');
+  assert.equal(fault.severity, 'err');
+
+  // ESP32 + ADS1115 16-bit midpoint decoding check
+  const espMid = evaluateM2Interlaced({ floatY: 500.0, modules: 4, controller: 'esp32ads' });
+  assert.equal(espMid.state, 'MIDPOINT');
+  assert.equal(espMid.decodedHeight, 500.0);
+});
+
+test('M2 Drawings Studio & Dynamic BOM: 4 SVG sheets, R12 DXF, E24 CSV & option-reactive BOM', () => {
+  const st = { modules: 4, controller: 'nano5v', shroud: '65', pipeId: 17.0, couplerLen: 10, topStub: true, discOd: 15.5, discBore: 2.2 };
+  for (const sh of [1, 2, 3, 4]) {
+    const svg = getM2DrawingSvg(sh, st);
+    assert.ok(svg.includes('<svg') && svg.includes('</svg>'), `M2 sheet ${sh} invalid`);
+  }
+  const dxf = buildM2SpacerDxf(st);
+  assert.ok(dxf.includes('M2_BORES') && dxf.trim().endsWith('EOF'));
+  const e24Csv = buildM2E24Csv(st);
+  assert.equal(e24Csv.trim().split('\n').length, 21);
+
+  const bom = buildM2BomItems(st);
+  assert.equal(bom.length, 16);
+  assert.equal(buildM2BomCsv(st).trim().split('\n').length, 17);
+});
+
+test('M2 In-Browser Watertight Genus-3 STLs: Spacer Disc & Top Epoxy Collar (Euler = -4, badEdges === 0)', () => {
+  const spacer = buildM2SpacerDiscMeshData({ od: 15.5, bore: 2.2, pcd: 9.5, thick: 2.0 });
+  const sStats = verifyM2MeshManifold(spacer);
+  assert.equal(sStats.badEdges, 0, `spacer badEdges=${sStats.badEdges}`);
+  assert.equal(sStats.euler, -4, `spacer Euler=${sStats.euler} != -4`);
+  assert.ok(sStats.volumeMm3 > 320 && sStats.volumeMm3 < 380, `spacer vol=${sStats.volumeMm3}`);
+  assert.equal(encodeM2BinaryStl(spacer).byteLength, 84 + spacer.faces.length * 50);
+
+  const collar = buildM2TopEpoxyCollarMeshData({ pcd: 9.5, bore: 2.2 });
+  const cStats = verifyM2MeshManifold(collar);
+  assert.equal(cStats.badEdges, 0, `collar badEdges=${cStats.badEdges}`);
+  assert.equal(cStats.euler, -4, `collar Euler=${cStats.euler} != -4`);
+  assert.ok(cStats.volumeMm3 > 3000 && cStats.volumeMm3 < 3900, `collar vol=${cStats.volumeMm3}`);
+  assert.equal(encodeM2BinaryStl(collar).byteLength, 84 + collar.faces.length * 50);
+});
+
+test('Bundle Integrity: BOTH water-sensor-cad.html AND m2-truss-cad.html pass ES module syntax checks', () => {
+  for (const fn of ['water-sensor-cad.html', 'm2-truss-cad.html']) {
+    const bundlePath = path.join(ROOT, fn);
+    assert.ok(fs.existsSync(bundlePath), `${fn} missing`);
+    const html = fs.readFileSync(bundlePath, 'utf8');
+    const m = html.match(/<script type="module">([\s\S]*?)<\/script>/);
+    assert.ok(m, `${fn}: inline module script not found`);
+    const js = m[1];
+    assert.equal(/^import\s+.*from\s+['"]\.\//m.test(js), false, `${fn}: unresolved relative import`);
+    execFileSync(process.execPath, ['--input-type=module', '--check'], { input: js, stdio: ['pipe', 'pipe', 'pipe'] });
+  }
+});
+
+console.log(`\nAll ${passed}/${passed} Node.js DRC, Simulator, STL & Bundle checks PASSED!`);

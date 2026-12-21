@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
 Python Asset, Binary STL Manifold, SVG XML, and ESPHome <-> CAD Parity Verifier.
-Ensures all 5 exported binary STLs, 3 SVG blueprints, tolerance_audit.json, and
-all 3 ESPHome per-tank YAML files stay 100% mathematically consistent.
+Verifies ALL 7 watertight binary STLs (5 M4 + 2 M2 Genus-3), ALL 5 blueprint SVGs,
+tolerance_audit.json, and all 3 ESPHome per-tank YAML files.
 """
 
 import json
@@ -26,7 +26,6 @@ def verify_stl_file(filename, expected_euler, expected_bbox, tol=0.5):
         tri_count = struct.unpack("<I", f.read(4))[0]
         assert tri_count > 100, f"{filename}: too few triangles ({tri_count})"
 
-        # Deduplicate vertices by exact float bits / quantized micron key
         v_map = {}
         verts = []
         faces = []
@@ -46,7 +45,6 @@ def verify_stl_file(filename, expected_euler, expected_bbox, tol=0.5):
 
     assert os.path.getsize(path) == 84 + tri_count * 50, f"{filename}: byte size mismatch"
 
-    # Manifold & signed volume
     vol = 0.0
     ec = Counter()
     for a, b, c in faces:
@@ -77,7 +75,14 @@ def verify_stl_file(filename, expected_euler, expected_bbox, tol=0.5):
 
 
 def verify_svgs():
-    for fn in ["centering_washer_15.8mm.svg", "coupler_clearance_section.svg", "workshop_jigs_overview.svg"]:
+    svg_files = [
+        "centering_washer_15.8mm.svg",
+        "coupler_clearance_section.svg",
+        "workshop_jigs_overview.svg",
+        "m2_truss_spacer_disc_15.5mm.svg",
+        "m2_truss_section.svg",
+    ]
+    for fn in svg_files:
         path = os.path.join(EXPORTS, fn)
         assert os.path.exists(path), f"Missing SVG: {fn}"
         tree = ET.parse(path)
@@ -102,7 +107,6 @@ def verify_esphome_parity():
             assert m, f"esphome/{fn}: missing or mismatched {key}: {val}"
         print(f"  PASS  ESPHome parity esphome/{fn} (nodes={nodes}, pitch={pitch}, first={first_mm})")
 
-    # Verify common package has no invalid ADS1115 resolution key and enforces 0.5 / n_res dead-zone
     common = open(os.path.join(ESPHOME, "water_tank_common.yaml"), "r", encoding="utf-8").read()
     assert "resolution:" not in common, "Invalid resolution key present in ADS1115 sensor!"
     assert "0.5f / (float)n_res" in common, "Missing dead-zone threshold in common ESPHome lambda"
@@ -112,12 +116,16 @@ def verify_esphome_parity():
 
 
 def main():
-    print("Running Python STL, SVG & ESPHome Parity Verification...\n")
+    print("Running Python STL (M4 + M2), SVG & ESPHome Parity Verification...\n")
+    # Option A: M4 v2.1 (5 STLs)
     verify_stl_file("centering_washer_15.8mm.stl", 0, [15.8, 15.25, 2.0])
     verify_stl_file("soldering_pitch_jig_140mm.stl", 2, [140.0, 28.0, 12.0])
     verify_stl_file("ip65_esp32_ads1115_tray.stl", 0, [77.0, 50.0, 8.5])
     verify_stl_file("pvc15_floor_stabilizer_foot.stl", 0, [89.64, 89.64, 28.0])
     verify_stl_file("top_cap_epoxy_potting_collar.stl", -2, [23.31, 23.99, 14.0])
+    # Option B: 3 x M2 Interlaced Truss v3 (2 Genus-3 STLs)
+    verify_stl_file("m2_truss_spacer_disc_15.5mm.stl", -4, [15.5, 15.5, 2.0])
+    verify_stl_file("m2_truss_top_epoxy_collar.stl", -4, [24.0, 23.8, 14.0])
     verify_svgs()
     verify_esphome_parity()
     print("\nAll Python asset & parity checks PASSED!")

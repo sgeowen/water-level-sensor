@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 /**
  * Zero-dependency Node.js bundler for Water Level Sensor 3D CAD Pro.
- * Topologically bundles ES modules under src/ and inlines styles/cad.css into
- * src/template.html -> water-sensor-cad.html (runs on GitHub Pages & file://).
+ * Bundles BOTH architecture options as self-contained single HTML files:
+ *   1. m2-truss-cad.html      (3 x M2 250 mm Interlaced Truss — Mobile-First v3)
+ *   2. water-sensor-cad.html  (M4 Single-Rod 3-Tank 500 mm — v2.1)
  */
 
 import fs from 'node:fs';
@@ -12,14 +13,9 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 
-const TEMPLATE_PATH = path.join(ROOT, 'src', 'template.html');
-const CSS_PATH = path.join(ROOT, 'styles', 'cad.css');
-const ENTRY_PATH = path.join(ROOT, 'src', 'main.js');
-const OUTPUT_PATH = path.join(ROOT, 'water-sensor-cad.html');
-
 const IMPORT_RE = /^import\s+([\s\S]*?)\s+from\s+['"]([^'"]+)['"];?\s*$/gm;
 
-function bundleApp() {
+function bundleApp({ templatePath, cssPath, cssTag, entryPath, scriptTag, outputPath }) {
   const visited = new Set();
   const visiting = new Set();
   const orderedModules = [];
@@ -66,7 +62,7 @@ function bundleApp() {
     });
   }
 
-  walkModule(ENTRY_PATH);
+  walkModule(entryPath);
 
   const extLines = [];
   for (const set of externalImports.values()) {
@@ -81,25 +77,41 @@ function bundleApp() {
     .join('\n\n')
     .replace(/<\/script>/gi, '<\\/script>');
 
-  const css = fs.readFileSync(CSS_PATH, 'utf8').trim();
-  const template = fs.readFileSync(TEMPLATE_PATH, 'utf8');
-  const cssTag = '<link rel="stylesheet" href="./styles/cad.css" />';
-  const scriptTag = '<script type="module" src="./src/main.js"></script>';
+  const css = fs.readFileSync(cssPath, 'utf8').trim();
+  const template = fs.readFileSync(templatePath, 'utf8');
 
   if (!template.includes(cssTag)) {
-    throw new Error(`Expected stylesheet tag not found in src/template.html: ${cssTag}`);
+    throw new Error(`Expected stylesheet tag not found in ${path.relative(ROOT, templatePath)}: ${cssTag}`);
   }
   if (!template.includes(scriptTag)) {
-    throw new Error(`Expected script tag not found in src/template.html: ${scriptTag}`);
+    throw new Error(`Expected script tag not found in ${path.relative(ROOT, templatePath)}: ${scriptTag}`);
   }
 
   const html = template
     .replace(cssTag, `<style>\n${css}\n  </style>`)
     .replace(scriptTag, `<script type="module">\n${bundleBody}\n  </script>`);
 
-  fs.writeFileSync(OUTPUT_PATH, html, 'utf8');
+  fs.writeFileSync(outputPath, html, 'utf8');
   const kb = (Buffer.byteLength(html, 'utf8') / 1024).toFixed(1);
-  console.log(`Built water-sensor-cad.html (${kb} KB) from ${orderedModules.length} modules + styles/cad.css`);
+  console.log(`Built ${path.basename(outputPath)} (${kb} KB) from ${orderedModules.length} modules + ${path.basename(cssPath)}`);
 }
 
-bundleApp();
+// 1. M4 Single-Rod 3-Tank Architecture (v2.1 — preserved!)
+bundleApp({
+  templatePath: path.join(ROOT, 'src', 'template.html'),
+  cssPath: path.join(ROOT, 'styles', 'cad.css'),
+  cssTag: '<link rel="stylesheet" href="./styles/cad.css" />',
+  entryPath: path.join(ROOT, 'src', 'main.js'),
+  scriptTag: '<script type="module" src="./src/main.js"></script>',
+  outputPath: path.join(ROOT, 'water-sensor-cad.html')
+});
+
+// 2. 3 x M2 Interlaced Triangular Truss Architecture (v3 — Mobile-First!)
+bundleApp({
+  templatePath: path.join(ROOT, 'src', 'm2', 'm2Template.html'),
+  cssPath: path.join(ROOT, 'styles', 'm2-mobile.css'),
+  cssTag: '<link rel="stylesheet" href="./styles/m2-mobile.css" />',
+  entryPath: path.join(ROOT, 'src', 'm2', 'm2Main.js'),
+  scriptTag: '<script type="module" src="./src/m2/m2Main.js"></script>',
+  outputPath: path.join(ROOT, 'm2-truss-cad.html')
+});

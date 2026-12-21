@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#070b13" />
+  <title>3×M2 Interlaced Brass Rod Water Level Sensor — Mobile-First 3D CAD Pro</title>
+  <meta name="description" content="Mobile-first Three.js 3D CAD viewer, interlaced ODD/EVEN 20-value E24 simulator, spatial DRC analyzer, 4-sheet SVG/DXF drawings studio, and watertight 15.5 mm spacer disc STL generator for the 3xM2 (250 mm) triangular truss water level sensor." />
+  <link rel="icon" href="data:," />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <link rel="stylesheet" href="./styles/m2-mobile.css" />
+</head>
+<body>
+  <!-- Full-Bleed Touch-First Three.js Viewport -->
+  <main id="viewport" aria-label="3D M2 Triangular Truss CAD Viewport"></main>
+  <div id="print-sheet-container" class="hidden"></div>
+
+  <!-- Compact Mobile-First Top Bar -->
+  <header id="m-topbar" class="m-topbar">
+    <div class="m-brand">
+      <span class="m-swatch" aria-hidden="true"></span>
+      <div class="m-title-wrap">
+        <h1 class="m-title">3×M2 Brass Truss &mdash; CAD Pro</h1>
+        <p class="m-sub">250 mm Interlaced ODD/EVEN · 9.5 mm PCD · 12.5 mm Res · E24 20-Step</p>
+      </div>
+    </div>
+    <div class="m-top-actions">
+      <button id="btn-drc-pill" type="button" class="pill-btn is-ok" title="Open DRC & Pre-Build Audit">
+        <span class="dot"></span>
+        <span id="drc-pill-txt">0 CLASH</span>
+      </button>
+      <a href="./water-sensor-cad.html" class="pill-btn" title="Switch to M4 Single-Rod 3-Tank Architecture">M4 v2 ↗</a>
+      <button id="btn-hide-chrome" type="button" class="pill-btn is-active" title="Toggle HUD & Panels">UI</button>
+    </div>
+  </header>
+
+  <!-- Always-Visible Compact Telemetry Strip (Mobile + Desktop) -->
+  <section id="m-telemetry" class="m-telemetry" aria-label="Live Interlaced Telemetry">
+    <div class="tele-chip" data-open-tab="sim">
+      <div class="tele-lbl">Decoded Level (12.5 mm)</div>
+      <div id="tele-height" class="tele-val brass">487.5 mm · E10</div>
+      <div id="tele-state" class="tele-sub">48.8% · EVEN Step 10</div>
+    </div>
+    <div class="tele-chip" data-open-tab="sim">
+      <div class="tele-lbl">Rod 2 · ODD (A0)</div>
+      <div id="tele-odd" class="tele-val odd">OPEN · 1023</div>
+      <div id="tele-odd-v" class="tele-sub">5.00 V · Idle</div>
+    </div>
+    <div class="tele-chip" data-open-tab="sim">
+      <div class="tele-lbl">Rod 3 · EVEN (A1)</div>
+      <div id="tele-even" class="tele-val even">k=10 · 487</div>
+      <div id="tele-even-v" class="tele-sub">2.38 V · 9.1 kΩ</div>
+    </div>
+  </section>
+
+  <!-- Collapsible Mobile Bottom Sheet (Promotes to Right Dock on Desktop >=960px) -->
+  <aside id="m-sheet" class="m-sheet is-closed" aria-label="Tool Inspector">
+    <div class="sheet-handle-bar">
+      <span class="sheet-pill-grip" aria-hidden="true"></span>
+      <h2 id="sheet-title" class="sheet-title">Interlaced Simulator</h2>
+      <button id="btn-close-sheet" type="button" class="sheet-close" aria-label="Close panel">&times;</button>
+    </div>
+
+    <div class="sheet-body cad-scroll">
+      <!-- PANEL 1: INTERLACED ODD/EVEN SIMULATOR -->
+      <div id="tab-sim" class="tab-pane">
+        <div class="sec-card">
+          <div class="sec-head">
+            <span>Magnetic Ring Float &amp; Interlaced Decoder</span>
+            <span id="sim-mode-tag" class="tag ok">EVEN k=10</span>
+          </div>
+          <canvas id="sim-canvas" class="sim-canvas"></canvas>
+          <div class="ctrl-field">
+            <div class="ctrl-head">
+              <span>Float Height (12.5 mm effective steps)</span>
+              <strong id="val-float-mm">487.5 mm</strong>
+            </div>
+            <input id="inp-float-mm" type="range" min="0" max="1000" step="0.5" value="487.5" />
+          </div>
+          <div class="seg-btns">
+            <button id="btn-sim-auto" type="button" class="seg-btn primary">Auto Sweep</button>
+            <button id="btn-step-half-up" type="button" class="seg-btn">+12.5 mm</button>
+            <button id="btn-step-half-dn" type="button" class="seg-btn">-12.5 mm</button>
+            <button id="btn-fault-cycle" type="button" class="seg-btn warn-btn">Fault: None</button>
+          </div>
+          <div class="adc-dual">
+            <div class="adc-box">
+              <div class="ctrl-head"><span>A0 (ODD)</span><strong id="sim-a0-txt">1023</strong></div>
+              <div class="adc-bar-bg"><div id="bar-a0" class="adc-bar-fill odd" style="width:100%"></div></div>
+            </div>
+            <div class="adc-box">
+              <div class="ctrl-head"><span>A1 (EVEN)</span><strong id="sim-a1-txt">487</strong></div>
+              <div class="adc-bar-bg"><div id="bar-a1" class="adc-bar-fill even" style="width:48%"></div></div>
+            </div>
+          </div>
+          <div id="sim-diag-line" class="mono" style="font-size:11px;color:var(--text-muted);">
+            Z_src = 4.76 kΩ (&lt;10 kΩ limit) · 100 nF RC = 0.48 ms
+          </div>
+        </div>
+
+        <div class="sec-card">
+          <div class="sec-head">
+            <span>20-Value E24 Lookup Table (R_pu = 10 kΩ)</span>
+            <span id="e24-ctrl-badge" class="mono">5V 10-bit</span>
+          </div>
+          <div style="max-height:175px;overflow:auto;" class="cad-scroll">
+            <table class="e24-table">
+              <thead><tr><th>k</th><th>ODD</th><th>EVEN</th><th>E24 R_k</th><th>V</th><th>ADC</th></tr></thead>
+              <tbody id="e24-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANEL 2: KEEP OPTIONS (MODULES, CONTROLLER, SHROUD, CUTAWAY, CLIPS) -->
+      <div id="tab-options" class="tab-pane hidden">
+        <div class="sec-card">
+          <div class="sec-head"><span>Modular Build Options</span><span id="opt-span-lbl" class="mono">1,000 mm</span></div>
+          <div class="ctrl-field">
+            <div class="ctrl-head"><span>250 mm Truss Modules</span><strong id="val-mods">4 × 250 mm (1,000 mm)</strong></div>
+            <div class="seg-btns" id="grp-modules">
+              <button class="seg-btn" data-mods="2">2 (0.5m)</button>
+              <button class="seg-btn is-active" data-mods="4">4 (1.0m)</button>
+              <button class="seg-btn" data-mods="5">5 (1.25m)</button>
+              <button class="seg-btn" data-mods="8">8 (2.0m)</button>
+            </div>
+          </div>
+          <div class="ctrl-field">
+            <div class="ctrl-head"><span>Controller &amp; ADC Option</span></div>
+            <select id="sel-controller" class="ctrl-select">
+              <option value="nano5v" selected>Arduino Nano (5.0 V · 10-bit A0/A1 · Spec Default)</option>
+              <option value="esp32ads">ESP32 + ADS1115 (3.3 V · 16-bit I2C · Home Assistant)</option>
+            </select>
+          </div>
+          <div class="ctrl-field">
+            <div class="ctrl-head"><span>Outer PVC Shroud Option</span></div>
+            <select id="sel-shroud" class="ctrl-select">
+              <option value="65" selected>65 mm Perforated PVC Shroud (68 mm ID · Spec)</option>
+              <option value="80">80 mm Perforated PVC Shroud (82 mm ID)</option>
+              <option value="none">No Outer Shroud (Sheltered / Indoor Tank)</option>
+            </select>
+          </div>
+          <div class="ctrl-field">
+            <div class="ctrl-head"><span>Inner 15 mm PVC ID Tolerance</span></div>
+            <div class="seg-btns" id="grp-pipeid">
+              <button class="seg-btn is-active" data-pipeid="17.0">17.0 mm (Nom.)</button>
+              <button class="seg-btn" data-pipeid="16.5">16.5 mm (Min C18)</button>
+            </div>
+          </div>
+          <div class="ctrl-field">
+            <div class="ctrl-head"><span>M2 Brass Standoff Length</span></div>
+            <div class="seg-btns" id="grp-coupler">
+              <button class="seg-btn" data-clen="8">8 mm</button>
+              <button class="seg-btn is-active" data-clen="10">10 mm</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="sec-card">
+          <div class="sec-head"><span>3D View, Cutaway &amp; Explode</span></div>
+          <div class="ctrl-field">
+            <div class="ctrl-head"><span>Explode Modules</span><strong id="val-explode">0%</strong></div>
+            <input id="inp-explode" type="range" min="0" max="100" value="0" />
+          </div>
+          <div class="ctrl-field">
+            <div class="ctrl-head"><span>15 mm PVC Cutaway</span><strong id="val-cutaway">185°</strong></div>
+            <input id="inp-cutaway" type="range" min="0" max="360" step="5" value="185" />
+          </div>
+          <div class="ctrl-field">
+            <div class="ctrl-head"><span>Clip Y (Cross-Section)</span><strong id="val-clipy">OFF</strong></div>
+            <input id="inp-clipy" type="range" min="0" max="100" value="100" />
+          </div>
+          <div class="chk-grid">
+            <label class="chk-item"><input id="chk-pvc" type="checkbox" checked />15 mm PVC</label>
+            <label class="chk-item"><input id="chk-water" type="checkbox" checked />Water Level</label>
+            <label class="chk-item"><input id="chk-flux" type="checkbox" checked />Mag Flux</label>
+            <label class="chk-item"><input id="chk-dims" type="checkbox" checked />3D Labels</label>
+            <label class="chk-item"><input id="chk-stub" type="checkbox" checked />40mm Top Stub</label>
+            <label class="chk-item"><input id="chk-postfx" type="checkbox" />GTAO+Bloom</label>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANEL 3: SPATIAL DRC & 5 PRE-BUILD CHECKLIST -->
+      <div id="tab-drc" class="tab-pane hidden">
+        <div class="sec-card">
+          <div class="sec-head">
+            <span>Spatial &amp; Electrical DRC</span>
+            <span id="drc-count-lbl" class="mono">6/6 PASS</span>
+          </div>
+          <div id="drc-rows" style="display:flex;flex-direction:column;gap:6px;"></div>
+        </div>
+
+        <div class="sec-card">
+          <div class="sec-head"><span>5 Final Pre-Build Checks (Tap to Focus)</span></div>
+          <div id="prebuild-rows" style="display:flex;flex-direction:column;gap:6px;"></div>
+        </div>
+      </div>
+
+      <!-- PANEL 4: 2D DRAWINGS & DXF STUDIO -->
+      <div id="tab-drawings" class="tab-pane hidden">
+        <div class="sec-card">
+          <div class="sec-head"><span>Parametric Engineering Sheets</span></div>
+          <div class="seg-btns" id="grp-sheets">
+            <button class="seg-btn is-active" data-sheet="1">1: Truss GA</button>
+            <button class="seg-btn" data-sheet="2">2: Node &amp; 250</button>
+            <button class="seg-btn" data-sheet="3">3: 1:1 Spacer</button>
+            <button class="seg-btn" data-sheet="4">4: E24 Wiring</button>
+          </div>
+          <div id="drawing-svg-host" class="svg-box"></div>
+          <div class="seg-btns">
+            <button id="btn-dl-svg" type="button" class="seg-btn primary">SVG</button>
+            <button id="btn-dl-dxf" type="button" class="seg-btn">R12 DXF</button>
+            <button id="btn-dl-csv" type="button" class="seg-btn">E24 CSV</button>
+            <button id="btn-print-pdf" type="button" class="seg-btn">1:1 PDF</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANEL 5: WATERTIGHT STL GENERATOR & PERSISTENT BOM -->
+      <div id="tab-stlbom" class="tab-pane hidden">
+        <div class="sec-card">
+          <div class="sec-head"><span>3D-Printable M2 STLs (Watertight Genus-3)</span></div>
+          <div class="ctrl-field">
+            <div class="ctrl-head"><span>Spacer Disc OD</span><strong id="val-disc-od">15.5 mm</strong></div>
+            <input id="inp-disc-od" type="range" min="15.0" max="16.2" step="0.1" value="15.5" />
+          </div>
+          <div class="ctrl-field">
+            <div class="ctrl-head"><span>M2 Bore Diameter</span><strong id="val-disc-bore">2.2 mm</strong></div>
+            <input id="inp-disc-bore" type="range" min="2.0" max="2.6" step="0.1" value="2.2" />
+          </div>
+          <div class="seg-btns">
+            <button id="btn-dl-spacer-stl" type="button" class="seg-btn primary">Spacer Disc STL</button>
+            <button id="btn-dl-collar-stl" type="button" class="seg-btn">Top Epoxy Collar STL</button>
+          </div>
+          <div style="font-size:11px;color:var(--text-muted);">
+            Both STLs print flat with <strong>0 supports</strong> · PETG/Nylon 100% infill · verified <span class="mono">Euler = -4, bad_edges = 0</span>.
+          </div>
+        </div>
+
+        <div class="sec-card">
+          <div class="sec-head">
+            <span>Bill of Materials (<span id="bom-cnt">0/16</span>)</span>
+            <button id="btn-bom-csv" type="button" class="pill-btn" style="min-height:26px;font-size:10.5px;">CSV</button>
+          </div>
+          <div id="bom-list" style="display:flex;flex-direction:column;gap:6px;"></div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Thumb-Zone Bottom Camera Rail + 5-Tab Bottom Nav -->
+  <nav id="m-bottom-chrome" class="m-bottom-chrome" aria-label="Camera and Tool Navigation">
+    <div class="cam-rail" role="group" aria-label="Camera Presets">
+      <button class="cam-chip is-active" data-cam="overview">Full Truss</button>
+      <button class="cam-chip" data-cam="node">Node &amp; Clamp</button>
+      <button class="cam-chip" data-cam="coupler">250mm Standoff</button>
+      <button class="cam-chip" data-cam="section">Spacer Section</button>
+      <button class="cam-chip" data-cam="topcap">Top-Cap Epoxy</button>
+      <button class="cam-chip" data-cam="bottom">Bottom &amp; Silica</button>
+    </div>
+
+    <div class="m-botnav" role="tablist">
+      <button class="nav-tab" data-tab="sim" role="tab">
+        <svg viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>
+        <span>Sim</span>
+      </button>
+      <button class="nav-tab" data-tab="options" role="tab">
+        <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="11" cy="18" r="2"/></svg>
+        <span>Options</span>
+      </button>
+      <button class="nav-tab" data-tab="drc" role="tab">
+        <svg viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8.5-8 9-4.5-.5-8-4-8-9V7l8-4z"/><path d="M9 12l2 2 4-4"/></svg>
+        <span>DRC</span>
+      </button>
+      <button class="nav-tab" data-tab="drawings" role="tab">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/></svg>
+        <span>Drawings</span>
+      </button>
+      <button class="nav-tab" data-tab="stlbom" role="tab">
+        <svg viewBox="0 0 24 24"><path d="M12 2l9 5v10l-9 5-9-5V7l9-5z"/><path d="M12 22V12M21 7l-9 5-9-5"/></svg>
+        <span>STL/BOM</span>
+      </button>
+    </div>
+  </nav>
+
+  <script type="module" src="./src/m2/m2Main.js"></script>
+</body>
+</html>

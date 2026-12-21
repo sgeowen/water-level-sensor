@@ -914,6 +914,255 @@ def write_workshop_jigs_svg(path):
 
 
 # ===========================================================================
+# Part 6: 3 x M2 Triangular Truss Spacer Disc (Ø15.5 x 2.0 mm, 9.5 mm PCD, Genus 3)
+# ===========================================================================
+def build_m2_spacer_disc_mesh(disc_od=15.5, thick=2.0, pcd=9.5, hole_d=2.2, rim_cham=0.30, bore_cham=0.20):
+    r_out = disc_od / 2.0
+    r_pcd = pcd / 2.0
+    r_hole = hole_d / 2.0
+    rod_angles_deg = [90.0, 210.0, 330.0]
+
+    outer_full = circle_pts(0.0, 0.0, r_out, 96)
+    outer_cham = circle_pts(0.0, 0.0, r_out - rim_cham, 96)
+
+    verts = []
+
+    def add_ring(pts2d, z):
+        s = len(verts)
+        for x, y in pts2d:
+            verts.append((x, y, z))
+        return list(range(s, s + len(pts2d)))
+
+    o0, o1 = add_ring(outer_cham, 0.0), add_ring(outer_full, rim_cham)
+    o2, o3 = add_ring(outer_full, thick - rim_cham), add_ring(outer_cham, thick)
+
+    faces = []
+
+    def strip(ra, rb, flip=False):
+        m = len(ra)
+        for k in range(m):
+            kn = (k + 1) % m
+            if not flip:
+                faces.append((ra[k], ra[kn], rb[kn]))
+                faces.append((ra[k], rb[kn], rb[k]))
+            else:
+                faces.append((ra[k], rb[kn], ra[kn]))
+                faces.append((ra[k], rb[k], rb[kn]))
+
+    strip(o0, o1, False)
+    strip(o1, o2, False)
+    strip(o2, o3, False)
+
+    top_holes = []
+    bot_holes = []
+    for deg in rod_angles_deg:
+        rad = math.radians(deg)
+        hx, hy = r_pcd * math.cos(rad), r_pcd * math.sin(rad)
+        h_full = circle_pts(hx, hy, r_hole, 40)
+        h_cham = circle_pts(hx, hy, r_hole + bore_cham, 40)
+        i0, i1 = add_ring(h_cham, 0.0), add_ring(h_full, bore_cham)
+        i2, i3 = add_ring(h_full, thick - bore_cham), add_ring(h_cham, thick)
+        strip(i0, i1, True)
+        strip(i1, i2, True)
+        strip(i2, i3, True)
+        bot_holes.append((h_cham, i0))
+        top_holes.append((h_cham, i3))
+
+    faces.extend(ear_clip_polygon_with_holes(outer_cham, o3, top_holes))
+    bot_t = ear_clip_polygon_with_holes(outer_cham, o0, bot_holes)
+    faces.extend([(a, c, b) for a, b, c in bot_t])
+    return verify_and_stats("m2_truss_spacer_disc", verts, faces, expected_euler=-4)
+
+
+# ===========================================================================
+# Part 7: 3 x M2 Top-Cap Drill Guide & Marine-Epoxy Potting Collar (Ø24 x 14, Genus 3)
+# ===========================================================================
+def build_m2_top_epoxy_collar_mesh(pcd=9.5, hole_d=2.2):
+    r_pcd = pcd / 2.0
+    r_hole = hole_d / 2.0
+    flange_r = 12.0
+    spigot_r = 8.15
+    flange_h = 4.0
+    total_h = 14.0
+    cham = 0.35
+
+    # Pour notch cut cleanly on -X away from Rod 1 (90°), Rod 2 (210°: x=-4.11, y=-2.375), Rod 3 (330°)
+    # Place pour notch at +150°? Better: on -X with half_y=2.0 -> clears Rod 2 (-4.11, -2.375) since notch is at x=-5.8/-5.2, y in [-1.8, +1.8]!
+    # Distance from Rod 2 (-4.114, -2.375, r=1.1) to (-5.2, -1.8): dx=-1.086, dy=+0.575 -> dist=1.23 -> 0.13mm? Too thin!
+    # Put pour notch cleanly at 150 deg (exactly halfway between Rod 1 at 90 deg and Rod 2 at 210 deg!) or rotate rods [90, 210, 330] -> open gap is at 150, 270, 30 deg!
+    # At 270 deg (-Y axis: x=0, y<0), Rod 2 is at (-4.11, -2.375) and Rod 3 is at (+4.11, -2.375) -> WIDE 6.03 mm open corridor right along -Y (x in [-2.0, +2.0], y down to -3.6)!
+    # Or simpler: place pour notch along -X AFTER rotating rods to [0, 120, 240] (no, keep [90, 210, 330] and put a clean circular/notched contour along -Y)!
+    def notched_bottom(r, notch_y, half_x, n_arc=56):
+        # Cut rectangle into -Y edge up to y = notch_y (<0), x in [-half_x, +half_x]
+        y_rim = -math.sqrt(r**2 - half_x**2)
+        t_left = math.atan2(y_rim, -half_x)
+        if t_left < 0:
+            t_left += 2 * math.pi
+        t_right = math.atan2(y_rim, +half_x)
+        # CCW arc from t_right -> t_left (through +X, +Y, -X)
+        pts = arc_pts(0, 0, r, t_right, t_left, n_arc)
+        pts.append((-half_x, notch_y))
+        pts.append((+half_x, notch_y))
+        return pts
+
+    flange_pts = notched_bottom(flange_r, notch_y=-5.4, half_x=2.2, n_arc=56)
+    spigot_pts = notched_bottom(spigot_r, notch_y=-4.4, half_x=2.5, n_arc=56)
+    spigot_top = notched_bottom(spigot_r - cham, notch_y=-4.4, half_x=2.5, n_arc=56)
+
+    verts = []
+
+    def add_ring(pts2d, z):
+        s = len(verts)
+        for x, y in pts2d:
+            verts.append((x, y, z))
+        return list(range(s, s + len(pts2d)))
+
+    fl0, fl4 = add_ring(flange_pts, 0.0), add_ring(flange_pts, flange_h)
+    s4, s13, s14 = add_ring(spigot_pts, flange_h), add_ring(spigot_pts, total_h - cham), add_ring(spigot_top, total_h)
+
+    faces = []
+
+    def strip(ra, rb, flip=False):
+        m = len(ra)
+        for k in range(m):
+            kn = (k + 1) % m
+            if not flip:
+                faces.append((ra[k], ra[kn], rb[kn]))
+                faces.append((ra[k], rb[kn], rb[k]))
+            else:
+                faces.append((ra[k], rb[kn], ra[kn]))
+                faces.append((ra[k], rb[k], rb[kn]))
+
+    strip(fl0, fl4, False)
+    strip(s4, s13, False)
+    strip(s13, s14, False)
+
+    bot_holes = []
+    top_holes = []
+    for deg in [90.0, 210.0, 330.0]:
+        rad = math.radians(deg)
+        h_pts = circle_pts(r_pcd * math.cos(rad), r_pcd * math.sin(rad), r_hole, 40)
+        h0, h14 = add_ring(h_pts, 0.0), add_ring(h_pts, total_h)
+        strip(h0, h14, True)
+        bot_holes.append((h_pts, h0))
+        top_holes.append((h_pts, h14))
+
+    bot_t = ear_clip_polygon_with_holes(flange_pts, fl0, bot_holes)
+    faces.extend([(a, c, b) for a, b, c in bot_t])
+    faces.extend(ear_clip_polygon_with_holes(flange_pts, fl4, [(spigot_pts, s4)]))
+    faces.extend(ear_clip_polygon_with_holes(spigot_top, s14, top_holes))
+    return verify_and_stats("m2_truss_top_epoxy_collar", verts, faces, expected_euler=-4)
+
+
+def write_m2_spacer_svg(path):
+    r_pcd = 4.75
+    angles = [90.0, 210.0, 330.0]
+    holes_11 = "".join(
+        f'<circle cx="{22 + r_pcd*math.cos(math.radians(a)):.3f}" cy="{26 - r_pcd*math.sin(math.radians(a)):.3f}" r="1.10" fill="#ffffff" stroke="#0f172a" stroke-width="0.3"/>'
+        for a in angles
+    )
+    holes_31 = "".join(
+        f'<circle cx="{80 + r_pcd*3*math.cos(math.radians(a)):.3f}" cy="{35 - r_pcd*3*math.sin(math.radians(a)):.3f}" r="3.30" fill="#ffffff" stroke="#0f172a" stroke-width="0.35"/>'
+        f'<circle cx="{80 + r_pcd*3*math.cos(math.radians(a)):.3f}" cy="{35 - r_pcd*3*math.sin(math.radians(a)):.3f}" r="7.50" fill="none" stroke="#d97706" stroke-width="0.25" stroke-dasharray="1.2,0.8"/>'
+        for a in angles
+    )
+    svg = f"""<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="128mm" height="72mm" viewBox="0 0 128 72">
+  <rect width="128" height="72" fill="#ffffff"/>
+  <rect x="2" y="2" width="124" height="68" fill="none" stroke="#94a3b8" stroke-width="0.3"/>
+  <text x="5" y="7" font-size="3.1" font-weight="bold" fill="#0f172a">3 × M2 TRUSS SPACER DISC — Ø15.5 × 2.0 mm (9.5 mm PCD · 3 × Ø2.2 Bores)</text>
+  <text x="5" y="10.5" font-size="2.0" fill="#475569">Print at 100% scale (verify 20.0 mm bar). Fits AS/NZS 1477 15 mm Class 18 PVC (17.0 mm nom / 16.5 mm min ID).</text>
+
+  <!-- 1:1 Template -->
+  <text x="22" y="15" font-size="2.0" text-anchor="middle" font-weight="bold" fill="#0f172a">1:1 PRINT TEMPLATE</text>
+  <circle cx="22" cy="26" r="8.5" fill="none" stroke="#dc2626" stroke-width="0.25" stroke-dasharray="1.4,0.9"/>
+  <circle cx="22" cy="26" r="7.75" fill="#e2e8f0" stroke="#0f172a" stroke-width="0.35"/>
+  <circle cx="22" cy="26" r="4.75" fill="none" stroke="#0284c7" stroke-width="0.2" stroke-dasharray="1,0.8"/>
+  {holes_11}
+  <text x="22" y="38.5" font-size="1.8" text-anchor="middle" fill="#dc2626">Red dashed: Ø17.0 Pipe ID</text>
+
+  <g transform="translate(12, 48)">
+    <line x1="0" y1="0" x2="20" y2="0" stroke="#0f172a" stroke-width="0.4"/>
+    <line x1="0" y1="-2" x2="0" y2="2" stroke="#0f172a" stroke-width="0.4"/>
+    <line x1="20" y1="-2" x2="20" y2="2" stroke="#0f172a" stroke-width="0.4"/>
+    <text x="10" y="4.2" font-size="2.0" text-anchor="middle" font-weight="bold" fill="#0f172a">20.0 mm SCALE CHECK</text>
+  </g>
+
+  <!-- 3:1 Dimensioned Detail -->
+  <line x1="44" y1="12" x2="44" y2="67" stroke="#cbd5e1" stroke-width="0.25"/>
+  <text x="80" y="15" font-size="2.1" text-anchor="middle" font-weight="bold" fill="#0f172a">3:1 DETAIL (GOLD = Ø5.0 mm M2 WASHERS)</text>
+  <circle cx="80" cy="35" r="25.5" fill="none" stroke="#dc2626" stroke-width="0.28" stroke-dasharray="1.6,1"/>
+  <circle cx="80" cy="35" r="23.25" fill="#e2e8f0" stroke="#0f172a" stroke-width="0.38"/>
+  <circle cx="80" cy="35" r="14.25" fill="none" stroke="#0284c7" stroke-width="0.25" stroke-dasharray="1.4,0.8"/>
+  {holes_31}
+  <text x="80" y="18.2" font-size="1.8" text-anchor="middle" fill="#0f172a" font-weight="bold">Rod 1 (GND)</text>
+  <text x="56" y="47" font-size="1.8" text-anchor="middle" fill="#2563eb" font-weight="bold">Rod 2 (ODD)</text>
+  <text x="104" y="47" font-size="1.8" text-anchor="middle" fill="#059669" font-weight="bold">Rod 3 (EVEN)</text>
+  <text x="80" y="65.5" font-size="2.0" text-anchor="middle" fill="#0284c7" font-weight="bold">Ø15.5 OD · 9.5 PCD · 8.23 mm C-to-C · 3.23 mm Washer-to-Washer Gap · 1.90 mm Rim</text>
+</svg>
+"""
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(svg)
+
+
+def write_m2_section_svg(path):
+    sc = 3.4
+    cx, cy = 102, 44
+    r_pcd = 4.75
+    rods = [
+        (90.0, "Rod 1 (GND)", "#334155"),
+        (210.0, "Rod 2 (ODD · A0)", "#2563eb"),
+        (330.0, "Rod 3 (EVEN · A1)", "#059669"),
+    ]
+    pts = [(cx + r_pcd * sc * math.cos(math.radians(a)), cy - r_pcd * sc * math.sin(math.radians(a))) for a, _, _ in rods]
+    tri_poly = " ".join(f"{x:.2f},{y:.2f}" for x, y in pts)
+    rod_elems = []
+    for (x, y), (_, lbl, col) in zip(pts, rods):
+        rod_elems.append(f'<circle cx="{x:.2f}" cy="{y:.2f}" r="{2.5*sc:.2f}" fill="#fde68a" fill-opacity="0.6" stroke="#b45309" stroke-width="0.35"/>')
+        rod_elems.append(f'<circle cx="{x:.2f}" cy="{y:.2f}" r="{2.0*sc:.2f}" fill="none" stroke="#92400e" stroke-width="0.25" stroke-dasharray="1,0.7"/>')
+        rod_elems.append(f'<circle cx="{x:.2f}" cy="{y:.2f}" r="{1.0*sc:.2f}" fill="#d4a741" stroke="{col}" stroke-width="0.45"/>')
+
+    # Open-air solder midpoints between Rod 1 & Rod 2 (ODD) and Rod 1 & Rod 3 (EVEN)
+    m_odd = ((pts[0][0] + pts[1][0]) / 2, (pts[0][1] + pts[1][1]) / 2)
+    m_evn = ((pts[0][0] + pts[2][0]) / 2, (pts[0][1] + pts[2][1]) / 2)
+
+    svg = f"""<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="204mm" height="88mm" viewBox="0 0 204 88">
+  <rect width="204" height="88" fill="#ffffff"/>
+  <rect x="2" y="2" width="200" height="84" fill="none" stroke="#94a3b8" stroke-width="0.3"/>
+  <text x="102" y="8" font-size="3.1" text-anchor="middle" font-weight="bold" fill="#0f172a">3 × M2 INTERLACED TRIANGULAR TRUSS — CROSS-SECTION (Ø21.3 OD / Ø17.0 ID PVC)</text>
+  <circle cx="{cx}" cy="{cy}" r="{10.65*sc:.2f}" fill="#e2e8f0" stroke="#64748b" stroke-width="0.4"/>
+  <circle cx="{cx}" cy="{cy}" r="{8.50*sc:.2f}" fill="#f8fafc" stroke="#0f172a" stroke-width="0.5"/>
+  <circle cx="{cx}" cy="{cy}" r="{8.25*sc:.2f}" fill="none" stroke="#dc2626" stroke-width="0.25" stroke-dasharray="1.4,0.9"/>
+  <circle cx="{cx}" cy="{cy}" r="{7.75*sc:.2f}" fill="none" stroke="#0284c7" stroke-width="0.3" stroke-dasharray="1.8,1"/>
+  <circle cx="{cx}" cy="{cy}" r="{r_pcd*sc:.2f}" fill="none" stroke="#64748b" stroke-width="0.22" stroke-dasharray="1,1"/>
+  <polygon points="{tri_poly}" fill="none" stroke="#94a3b8" stroke-width="0.25"/>
+  {"".join(rod_elems)}
+  <line x1="{pts[0][0]:.2f}" y1="{pts[0][1]:.2f}" x2="{pts[1][0]:.2f}" y2="{pts[1][1]:.2f}" stroke="#2563eb" stroke-width="0.6" stroke-dasharray="1.2,0.8"/>
+  <line x1="{pts[0][0]:.2f}" y1="{pts[0][1]:.2f}" x2="{pts[2][0]:.2f}" y2="{pts[2][1]:.2f}" stroke="#059669" stroke-width="0.6" stroke-dasharray="1.2,0.8"/>
+  <circle cx="{m_odd[0]:.2f}" cy="{m_odd[1]:.2f}" r="1.4" fill="#38bdf8" stroke="#0f172a" stroke-width="0.3"/>
+  <circle cx="{m_evn[0]:.2f}" cy="{m_evn[1]:.2f}" r="1.4" fill="#34d399" stroke="#0f172a" stroke-width="0.3"/>
+  <text x="12" y="24" font-size="2.3" font-weight="bold" fill="#0f172a">KEY CLEARANCES</text>
+  <text x="12" y="30" font-size="2.0" fill="#334155">• 9.50 mm PCD (8.23 mm C-to-C)</text>
+  <text x="12" y="35" font-size="2.0" fill="#334155">• Max Washer Envelope: 14.50 mm</text>
+  <text x="12" y="40" font-size="2.0" fill="#16a34a">• Pipe Clr: 2.50 mm (17.0 ID) / 2.00 mm (16.5)</text>
+  <text x="12" y="45" font-size="2.0" fill="#0284c7">• Washer-to-Rod Gap: 4.73 mm</text>
+  <text x="12" y="50" font-size="2.0" fill="#0284c7">• Washer-to-Washer Gap: 3.23 mm</text>
+  <text x="12" y="55" font-size="2.0" fill="#d97706">• Zero heat-shrink required!</text>
+  <text x="148" y="24" font-size="2.3" font-weight="bold" fill="#0f172a">LEGEND</text>
+  <text x="148" y="30" font-size="2.0" fill="#334155">• Top: Rod 1 (Shared GND)</text>
+  <text x="148" y="35" font-size="2.0" fill="#2563eb">• Bot-Left: Rod 2 (ODD → A0)</text>
+  <text x="148" y="40" font-size="2.0" fill="#059669">• Bot-Right: Rod 3 (EVEN → A1)</text>
+  <text x="148" y="45" font-size="2.0" fill="#b45309">• Gold: Ø5.0 mm M2 Washers</text>
+  <text x="148" y="50" font-size="2.0" fill="#0284c7">• Blue Dashed: Ø15.5 Spacer</text>
+  <text x="148" y="55" font-size="2.0" fill="#dc2626">• Red Dashed: Ø16.5 Min ID</text>
+</svg>
+"""
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(svg)
+
+
+# ===========================================================================
 # Main Generator Entrypoint
 # ===========================================================================
 def main():
@@ -923,6 +1172,8 @@ def main():
         ("ip65_esp32_ads1115_tray.stl", "IP65 85x58mm ESP32+ADS1115 Carrier Tray 77x50x8.5mm", build_ip65_tray_mesh),
         ("pvc15_floor_stabilizer_foot.stl", "DN15 PVC Floor Stabilizer Foot 90x28mm", build_floor_foot_mesh),
         ("top_cap_epoxy_potting_collar.stl", "Top-Cap Drill Guide & Epoxy Potting Collar 24x14mm", build_potting_collar_mesh),
+        ("m2_truss_spacer_disc_15.5mm.stl", "3xM2 Truss Spacer Disc 15.5x2.0mm 9.5mm PCD", build_m2_spacer_disc_mesh),
+        ("m2_truss_top_epoxy_collar.stl", "3xM2 Top-Cap Drill & Epoxy Potting Collar 24x14mm", build_m2_top_epoxy_collar_mesh),
     ]
 
     mesh_audit = {}
@@ -941,16 +1192,16 @@ def main():
             f"BBox={stats['bbox_mm']} Vol={stats['volume_mm3']} mm3 ({stats['bytes']} B)"
         )
 
-    svg_washer = os.path.join(OUT_DIR, "centering_washer_15.8mm.svg")
-    svg_clear = os.path.join(OUT_DIR, "coupler_clearance_section.svg")
-    svg_jigs = os.path.join(OUT_DIR, "workshop_jigs_overview.svg")
-    write_washer_svg(svg_washer, washer_outer)
-    write_clearance_svg(svg_clear)
-    write_workshop_jigs_svg(svg_jigs)
+    write_washer_svg(os.path.join(OUT_DIR, "centering_washer_15.8mm.svg"), washer_outer)
+    write_clearance_svg(os.path.join(OUT_DIR, "coupler_clearance_section.svg"))
+    write_workshop_jigs_svg(os.path.join(OUT_DIR, "workshop_jigs_overview.svg"))
+    write_m2_spacer_svg(os.path.join(OUT_DIR, "m2_truss_spacer_disc_15.5mm.svg"))
+    write_m2_section_svg(os.path.join(OUT_DIR, "m2_truss_section.svg"))
 
     audit = {
         "printable_stls": mesh_audit,
         "washer_mesh": mesh_audit["centering_washer_15.8mm.stl"],
+        "m2_spacer_mesh": mesh_audit["m2_truss_spacer_disc_15.5mm.stl"],
         "washer_params_mm": {
             "od": WASHER_OD,
             "thickness": WASHER_T,
@@ -962,6 +1213,23 @@ def main():
             "rear_notch_y_min": -REAR_Y_MIN,
             "rear_web_mm": round(REAR_Y_MIN - BORE_R, 2),
             "rim_chamfer": RIM_CHAMFER,
+        },
+        "m2_truss_architecture": {
+            "rods": "3 x M2 brass threaded rod (0.4 mm pitch), equilateral on 9.5 mm PCD (8.23 mm C-to-C)",
+            "module_length_mm": 250.0,
+            "default_modules": 4,
+            "default_span_mm": 1000.0,
+            "couplers": "M2 F-F round brass standoffs (Ø4.0 mm x 8-10 mm), 3 per 250 mm joint",
+            "outer_envelope_mm": 14.50,
+            "air_gaps_mm": {"washer_to_rod": 4.73, "washer_to_washer": 3.23, "coupler_to_coupler": 4.23},
+            "node_pitch_mm": 25.0,
+            "effective_resolution_mm": 12.5,
+            "pullup_ohms": 10000,
+            "filter_cap_nf": 100,
+            "e24_values_ohms": [470, 1000, 1600, 2200, 3000, 3900, 5100, 6200, 7500, 9100, 11000, 13000, 16000, 20000, 27000, 36000, 51000, 75000, 120000, 240000],
+            "min_adc_step_gap_10bit": 38,
+            "max_source_impedance_kohm": 9.60,
+            "thermal_expansion_anchor": "Top-anchored only; bottom floats on silicone/foam pad + silica gel desiccant pack",
         },
         "v2_architecture": {
             "controller": "ESP32 + ADS1115 (16-bit I2C @ 3.3 V, A0=SIG, A1=VDD software ratiometric)",
@@ -980,10 +1248,9 @@ def main():
             "totals": {"rods_500mm": 13, "couplers": 10, "reeds": 64, "resistors_1k": 67, "solder_tags": 64, "jam_nuts": 157},
         },
         "engineering_notes": [
-            "DIN 6334 M4 hex nut is 7.0 mm AF / 8.08 mm AC; flat-aligned Option 1 stack is 11.60 mm (+1.62 mm min wall clr inside Ø16.5 mm ID).",
-            "With 62.5 / 100 / 125 mm pitches, even a 15 mm hex coupler + 2x2.2 mm jam nuts (19.4 mm) has +14.6 to +45.8 mm/side clear gap to glass reeds.",
-            "Every tank has >= 41.25 mm rod tail above its top node (> 32.5 mm required stack) — no extra anchor stub required.",
-            "N + 1 x 1 kOhm resistors (1 kOhm below Node 1 and above Node N) avoid 0 V dead-zone collision; ESPHome compensates 1 MOhm loading mathematically."
+            "M2 3-Rod Truss: 14.50 mm outer washer envelope clears 17.0 mm ID by 2.50 mm (16.5 mm min ID by 2.00 mm); 3.23 mm washer-to-washer air gap removes all heat-shrink.",
+            "M2 E24 LUT: 38-count min gap on 10-bit Nano ADC (Steps 19-20), 9.60 kOhm max source Z stabilized by 100 nF caps on A0/A1; interlacing prevents same-channel parallel collisions.",
+            "M4 3-Tank Option Retained: water-sensor-cad.html and esphome/ configs remain intact alongside m2-truss-cad.html."
         ]
     }
     audit_path = os.path.join(OUT_DIR, "tolerance_audit.json")
@@ -994,3 +1261,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
