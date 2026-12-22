@@ -18,6 +18,14 @@ export function getM2CameraPreset(name) {
   const pScale = portrait ? 1.38 : 1.0;
 
   switch (name) {
+    case 'hero': {
+      // Studio 3/4 macro framing for isolated Extreme-Fidelity Single-Reed Switch System
+      // Shows full 100%-exploded span (-19..+21 mm) with generous top/bottom margins on mobile & desktop
+      return {
+        pos: [20 * pScale, 5.0, 56 * pScale],
+        target: [0, 1.0, 0]
+      };
+    }
     case 'node': {
       // Macro view centered cleanly on Node 9 (212.5 mm ODD):
       // showcases vertical centered glass reed, center solder tack, vertical centered E24 resistor,

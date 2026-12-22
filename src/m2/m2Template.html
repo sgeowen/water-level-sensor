@@ -262,9 +262,30 @@
     </div>
   </aside>
 
+  <!-- Floating Single-Reed Extreme-Fidelity Hero Control Dock (Thumb-Zone Mobile First!) -->
+  <section id="hero-dock" class="hero-dock hidden" aria-label="Single-Reed Hero Explosion & Magnet Controls">
+    <div class="hero-row-top">
+      <span class="hero-tag">★ SINGLE-REED MACRO</span>
+      <span id="hero-band-info" class="mono hero-band-info">k=10 · 9.1 kΩ · Wht-Brn-Blk-Brn-Brn</span>
+    </div>
+    <div class="hero-explode-row">
+      <label class="hero-exp-lbl" for="inp-hero-explode">Explode <strong id="val-hero-explode">0%</strong></label>
+      <input id="inp-hero-explode" type="range" min="0" max="100" step="1" value="0" />
+      <button id="btn-hero-auto" type="button" class="hero-pill">Auto</button>
+    </div>
+    <div class="hero-toggles">
+      <button id="btn-hero-magnet" type="button" class="hero-pill">Magnet: OPEN</button>
+      <button id="btn-hero-glass" type="button" class="hero-pill">Cut Glass</button>
+      <button id="btn-hero-pvc" type="button" class="hero-pill is-on">PVC+Mag</button>
+      <button id="btn-hero-labels" type="button" class="hero-pill">Labels</button>
+      <select id="sel-hero-step" class="hero-select" aria-label="Select E24 Resistor Step"></select>
+    </div>
+  </section>
+
   <!-- Thumb-Zone Bottom Camera Rail + 5-Tab Bottom Nav -->
   <nav id="m-bottom-chrome" class="m-bottom-chrome" aria-label="Camera and Tool Navigation">
     <div class="cam-rail" role="group" aria-label="Camera Presets">
+      <button class="cam-chip is-hero" data-cam="hero">★ Single-Reed Hero</button>
       <button class="cam-chip is-active" data-cam="overview">Full Truss</button>
       <button class="cam-chip" data-cam="node">Node &amp; Clamp</button>
       <button class="cam-chip" data-cam="coupler">250mm Standoff</button>

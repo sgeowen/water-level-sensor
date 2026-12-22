@@ -10,7 +10,7 @@ import { m2State, m2Sim, m2Ctx, m2RodLen } from './m2State.js';
 import { createM2Materials } from './m2Materials.js';
 import { rebuildM2Scene, updateM2FloatVisual } from './m2Scene.js';
 import { setM2CameraPreset, tickM2CameraLerp } from './m2Camera.js';
-import { bindM2Controls, runM2SimStep, syncM2ClipPlane, openM2Tab } from './m2Controls.js';
+import { bindM2Controls, runM2SimStep, syncM2ClipPlane, openM2Tab, enterM2HeroMode, rebuildM2HeroView } from './m2Controls.js';
 
 function initM2App() {
   const container = document.getElementById('viewport');
@@ -21,7 +21,7 @@ function initM2App() {
 
   const w = container.clientWidth || window.innerWidth;
   const h = container.clientHeight || window.innerHeight;
-  const camera = new THREE.PerspectiveCamera(40, w / h, 1, 8000);
+  const camera = new THREE.PerspectiveCamera(40, w / h, 0.5, 8000);
 
   const renderer = new THREE.WebGLRenderer({
     antialias: true,
@@ -63,7 +63,7 @@ function initM2App() {
   rimLight.position.set(-240, 420, -260);
   scene.add(rimLight);
 
-  // Subtle dark workshop floor reference grid at y = -48 mm (below 28 mm sediment floor clearance)
+  // Subtle dark workshop floor reference grid at y = -52 mm (below 28 mm sediment floor clearance)
   const grid = new THREE.GridHelper(320, 16, 0x1e3a5f, 0x111c30);
   grid.position.y = -52;
   scene.add(grid);
@@ -83,6 +83,7 @@ function initM2App() {
   m2Ctx.camera = camera;
   m2Ctx.renderer = renderer;
   m2Ctx.controls = controls;
+  m2Ctx.gridHelper = grid;
   m2Ctx.mats = createM2Materials();
 
   rebuildM2Scene();
@@ -118,6 +119,16 @@ function initM2App() {
 
   bindM2Controls(togglePostFx);
 
+  // Support deep-link ?mode=hero directly into the Extreme-Fidelity Single-Reed Macro!
+  try {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('mode') === 'hero') {
+      enterM2HeroMode(true, true);
+    }
+  } catch {
+    /* ignore query parsing errors on file:// */
+  }
+
   window.addEventListener('resize', () => {
     const nw = container.clientWidth || window.innerWidth;
     const nh = container.clientHeight || window.innerHeight;
@@ -134,6 +145,25 @@ function initM2App() {
     sim: m2Sim,
     setCamera: (name, instant = true) => setM2CameraPreset(name, instant),
     openTab: (name) => openM2Tab(name),
+    enterHero: (enabled = true, instant = true) => enterM2HeroMode(enabled, instant),
+    setHeroExplode: (v) => {
+      m2State.heroExplode = Math.max(0, Math.min(1, v));
+      if (m2Ctx.heroCtrl) m2Ctx.heroCtrl.updateExplode(m2State.heroExplode);
+      const sl = document.getElementById('inp-hero-explode');
+      const lb = document.getElementById('val-hero-explode');
+      if (sl) sl.value = String(Math.round(m2State.heroExplode * 100));
+      if (lb) lb.textContent = `${Math.round(m2State.heroExplode * 100)}%`;
+      m2Ctx.needsRender = true;
+    },
+    setHeroMagnet: (closed) => {
+      m2State.heroMagnetClosed = Boolean(closed);
+      if (m2Ctx.heroCtrl) m2Ctx.heroCtrl.updateMagnet(m2State.heroMagnetClosed);
+      m2Ctx.needsRender = true;
+    },
+    setHeroGlassCutaway: (cut) => {
+      m2State.heroGlassCutaway = Boolean(cut);
+      rebuildM2HeroView();
+    },
     setFloatY: (y) => {
       m2State.floatY = y;
       updateM2FloatVisual(y);
@@ -147,7 +177,24 @@ function initM2App() {
     const dt = Math.min(0.05, (now - lastTs) / 1000);
     lastTs = now;
 
-    if (m2State.simAuto) {
+    if (m2State.heroMode && m2State.heroAutoExplode && m2Ctx.heroCtrl) {
+      m2State.heroExplode += m2State.heroExplodeDir * dt * 0.42;
+      if (m2State.heroExplode >= 1.0) {
+        m2State.heroExplode = 1.0;
+        m2State.heroExplodeDir = -1;
+      } else if (m2State.heroExplode <= 0.0) {
+        m2State.heroExplode = 0.0;
+        m2State.heroExplodeDir = 1;
+      }
+      m2Ctx.heroCtrl.updateExplode(m2State.heroExplode);
+      const sl = document.getElementById('inp-hero-explode');
+      const lb = document.getElementById('val-hero-explode');
+      if (sl) sl.value = String(Math.round(m2State.heroExplode * 100));
+      if (lb) lb.textContent = `${Math.round(m2State.heroExplode * 100)}%`;
+      m2Ctx.needsRender = true;
+    }
+
+    if (!m2State.heroMode && m2State.simAuto) {
       const maxY = m2RodLen() - 12.5;
       m2State.floatY += m2State.simDir * dt * 85;
       if (m2State.floatY >= maxY) {

@@ -152,6 +152,48 @@ export function formatOhms(ohms) {
   return `${Math.round(ohms)} Ω`;
 }
 
+export const IEC_5BAND_COLORS = [
+  { name: 'Blk', hex: '#0f172a' },
+  { name: 'Brn', hex: '#78350f' },
+  { name: 'Red', hex: '#dc2626' },
+  { name: 'Org', hex: '#ea580c' },
+  { name: 'Yel', hex: '#facc15' },
+  { name: 'Grn', hex: '#16a34a' },
+  { name: 'Blu', hex: '#2563eb' },
+  { name: 'Vio', hex: '#7c3aed' },
+  { name: 'Gry', hex: '#64748b' },
+  { name: 'Wht', hex: '#f8fafc' }
+];
+const IEC_MULT_GOLD = { name: 'Gld', hex: '#d4af37' };
+const IEC_MULT_SILVER = { name: 'Slv', hex: '#cbd5e1' };
+
+/** Exact IEC 60062 5-band 1% metal-film resistor color code for any Ohm value. */
+export function getE24FiveBands(ohms) {
+  let sig = ohms;
+  let multExp = 0;
+  while (sig >= 1000) {
+    sig /= 10;
+    multExp += 1;
+  }
+  while (sig < 100) {
+    sig *= 10;
+    multExp -= 1;
+  }
+  const digits = Math.round(sig);
+  const d1 = Math.floor(digits / 100) % 10;
+  const d2 = Math.floor(digits / 10) % 10;
+  const d3 = digits % 10;
+  const multBand =
+    multExp === -1
+      ? IEC_MULT_GOLD
+      : multExp === -2
+        ? IEC_MULT_SILVER
+        : IEC_5BAND_COLORS[Math.max(0, Math.min(9, multExp))];
+  const tolBand = IEC_5BAND_COLORS[1]; // Brown = ±1% metal film
+  const bands = [IEC_5BAND_COLORS[d1], IEC_5BAND_COLORS[d2], IEC_5BAND_COLORS[d3], multBand, tolBand];
+  return { bands, codeText: bands.map((b) => b.name).join('-') };
+}
+
 export const M2_CONTROLLERS = {
   nano5v: {
     id: 'nano5v',

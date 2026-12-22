@@ -142,6 +142,71 @@ html, body {
 .cam-chip.is-active {
   color: #070b13; background: var(--cyan); border-color: var(--cyan);
 }
+.cam-chip.is-hero {
+  color: #fde047; border-color: rgba(234, 179, 8, 0.55); background: rgba(234, 179, 8, 0.14);
+}
+.cam-chip.is-hero.is-active {
+  color: #070b13; background: var(--brass); border-color: var(--brass);
+}
+
+/* ==================== SINGLE-REED HERO FLOATING EXPLODE DOCK ==================== */
+.hero-dock {
+  position: fixed;
+  left: 8px; right: 8px;
+  bottom: calc(var(--botnav-h) + var(--camrail-h) + env(safe-area-inset-bottom, 0px) + 6px);
+  z-index: 39;
+  padding: 8px 10px;
+  border-radius: var(--radius-md);
+  background: var(--surface); backdrop-filter: blur(16px);
+  border: 1px solid rgba(234, 179, 8, 0.42);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.50);
+  display: flex; flex-direction: column; gap: 6px;
+}
+body.sheet-open .hero-dock { display: none; }
+.hero-row-top {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+}
+.hero-tag {
+  font-size: 10px; font-weight: 800; letter-spacing: 0.07em; color: var(--brass);
+  white-space: nowrap;
+}
+.hero-band-info {
+  font-size: 10.5px; color: var(--text-muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.hero-explode-row {
+  display: flex; align-items: center; gap: 8px;
+}
+.hero-exp-lbl {
+  font-size: 11px; color: var(--text-muted); white-space: nowrap; min-width: 78px;
+}
+.hero-exp-lbl strong { color: var(--brass); font-family: var(--font-mono); }
+.hero-explode-row input[type="range"] {
+  flex: 1; height: 28px; accent-color: var(--brass); cursor: pointer; margin: 0;
+}
+.hero-toggles {
+  display: flex; align-items: center; gap: 5px; overflow-x: auto; scrollbar-width: none;
+}
+.hero-toggles::-webkit-scrollbar { display: none; }
+.hero-pill {
+  flex: 0 0 auto; min-height: 30px; padding: 0 9px; border-radius: 7px;
+  border: 1px solid var(--border); background: var(--surface-solid); color: var(--text-muted);
+  font-size: 11px; font-weight: 600; cursor: pointer; white-space: nowrap;
+}
+.hero-pill.is-on {
+  color: #070b13; background: var(--cyan); border-color: var(--cyan);
+}
+.hero-pill.is-mag {
+  color: #070b13; background: var(--emerald); border-color: var(--emerald);
+}
+.hero-pill.is-auto {
+  color: #070b13; background: var(--brass); border-color: var(--brass);
+}
+.hero-select {
+  flex: 0 0 auto; min-height: 30px; padding: 0 6px; border-radius: 7px;
+  border: 1px solid var(--border); background: var(--surface-solid); color: var(--text);
+  font-family: var(--font-mono); font-size: 10.5px; cursor: pointer;
+}
 
 .m-botnav {
   display: grid; grid-template-columns: repeat(5, 1fr);
@@ -310,6 +375,11 @@ body.sheet-open .cam-rail { display: none; }
     top: calc(var(--topbar-h) + 12px);
     grid-template-columns: 1.45fr 1fr 1fr;
   }
+  .hero-dock {
+    left: 14px; right: auto; width: 444px;
+    bottom: 68px;
+  }
+  body.sheet-open .hero-dock { display: flex; }
 
   /* Promote bottom sheet to sleek docked right inspector panel on desktop */
   .m-sheet {

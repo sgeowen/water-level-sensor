@@ -166,6 +166,71 @@ html, body {
 .cam-chip.is-active {
   color: #070b13; background: var(--cyan); border-color: var(--cyan);
 }
+.cam-chip.is-hero {
+  color: #fde047; border-color: rgba(234, 179, 8, 0.55); background: rgba(234, 179, 8, 0.14);
+}
+.cam-chip.is-hero.is-active {
+  color: #070b13; background: var(--brass); border-color: var(--brass);
+}
+
+/* ==================== SINGLE-REED HERO FLOATING EXPLODE DOCK ==================== */
+.hero-dock {
+  position: fixed;
+  left: 8px; right: 8px;
+  bottom: calc(var(--botnav-h) + var(--camrail-h) + env(safe-area-inset-bottom, 0px) + 6px);
+  z-index: 39;
+  padding: 8px 10px;
+  border-radius: var(--radius-md);
+  background: var(--surface); backdrop-filter: blur(16px);
+  border: 1px solid rgba(234, 179, 8, 0.42);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.50);
+  display: flex; flex-direction: column; gap: 6px;
+}
+body.sheet-open .hero-dock { display: none; }
+.hero-row-top {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+}
+.hero-tag {
+  font-size: 10px; font-weight: 800; letter-spacing: 0.07em; color: var(--brass);
+  white-space: nowrap;
+}
+.hero-band-info {
+  font-size: 10.5px; color: var(--text-muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.hero-explode-row {
+  display: flex; align-items: center; gap: 8px;
+}
+.hero-exp-lbl {
+  font-size: 11px; color: var(--text-muted); white-space: nowrap; min-width: 78px;
+}
+.hero-exp-lbl strong { color: var(--brass); font-family: var(--font-mono); }
+.hero-explode-row input[type="range"] {
+  flex: 1; height: 28px; accent-color: var(--brass); cursor: pointer; margin: 0;
+}
+.hero-toggles {
+  display: flex; align-items: center; gap: 5px; overflow-x: auto; scrollbar-width: none;
+}
+.hero-toggles::-webkit-scrollbar { display: none; }
+.hero-pill {
+  flex: 0 0 auto; min-height: 30px; padding: 0 9px; border-radius: 7px;
+  border: 1px solid var(--border); background: var(--surface-solid); color: var(--text-muted);
+  font-size: 11px; font-weight: 600; cursor: pointer; white-space: nowrap;
+}
+.hero-pill.is-on {
+  color: #070b13; background: var(--cyan); border-color: var(--cyan);
+}
+.hero-pill.is-mag {
+  color: #070b13; background: var(--emerald); border-color: var(--emerald);
+}
+.hero-pill.is-auto {
+  color: #070b13; background: var(--brass); border-color: var(--brass);
+}
+.hero-select {
+  flex: 0 0 auto; min-height: 30px; padding: 0 6px; border-radius: 7px;
+  border: 1px solid var(--border); background: var(--surface-solid); color: var(--text);
+  font-family: var(--font-mono); font-size: 10.5px; cursor: pointer;
+}
 
 .m-botnav {
   display: grid; grid-template-columns: repeat(5, 1fr);
@@ -334,6 +399,11 @@ body.sheet-open .cam-rail { display: none; }
     top: calc(var(--topbar-h) + 12px);
     grid-template-columns: 1.45fr 1fr 1fr;
   }
+  .hero-dock {
+    left: 14px; right: auto; width: 444px;
+    bottom: 68px;
+  }
+  body.sheet-open .hero-dock { display: flex; }
 
   /* Promote bottom sheet to sleek docked right inspector panel on desktop */
   .m-sheet {
@@ -619,9 +689,30 @@ body.sheet-open .cam-rail { display: none; }
     </div>
   </aside>
 
+  <!-- Floating Single-Reed Extreme-Fidelity Hero Control Dock (Thumb-Zone Mobile First!) -->
+  <section id="hero-dock" class="hero-dock hidden" aria-label="Single-Reed Hero Explosion & Magnet Controls">
+    <div class="hero-row-top">
+      <span class="hero-tag">★ SINGLE-REED MACRO</span>
+      <span id="hero-band-info" class="mono hero-band-info">k=10 · 9.1 kΩ · Wht-Brn-Blk-Brn-Brn</span>
+    </div>
+    <div class="hero-explode-row">
+      <label class="hero-exp-lbl" for="inp-hero-explode">Explode <strong id="val-hero-explode">0%</strong></label>
+      <input id="inp-hero-explode" type="range" min="0" max="100" step="1" value="0" />
+      <button id="btn-hero-auto" type="button" class="hero-pill">Auto</button>
+    </div>
+    <div class="hero-toggles">
+      <button id="btn-hero-magnet" type="button" class="hero-pill">Magnet: OPEN</button>
+      <button id="btn-hero-glass" type="button" class="hero-pill">Cut Glass</button>
+      <button id="btn-hero-pvc" type="button" class="hero-pill is-on">PVC+Mag</button>
+      <button id="btn-hero-labels" type="button" class="hero-pill">Labels</button>
+      <select id="sel-hero-step" class="hero-select" aria-label="Select E24 Resistor Step"></select>
+    </div>
+  </section>
+
   <!-- Thumb-Zone Bottom Camera Rail + 5-Tab Bottom Nav -->
   <nav id="m-bottom-chrome" class="m-bottom-chrome" aria-label="Camera and Tool Navigation">
     <div class="cam-rail" role="group" aria-label="Camera Presets">
+      <button class="cam-chip is-hero" data-cam="hero">★ Single-Reed Hero</button>
       <button class="cam-chip is-active" data-cam="overview">Full Truss</button>
       <button class="cam-chip" data-cam="node">Node &amp; Clamp</button>
       <button class="cam-chip" data-cam="coupler">250mm Standoff</button>
@@ -696,7 +787,19 @@ const m2State = {
 
   simAuto: false,
   simDir: 1,
-  faultMode: 'none'        // 'none' | 'stuck_reed' | 'condensation' | 'open_a0' | 'vdd_sag'
+  faultMode: 'none',       // 'none' | 'stuck_reed' | 'condensation' | 'open_a0' | 'vdd_sag'
+
+  // Extreme-Fidelity Single-Reed Hero Showcase & Multi-Axis Explosion State
+  heroMode: false,
+  heroExplode: 0.0,        // 0..1 micro-explosion of nuts, washers, U-hooks, reed, solder & resistor
+  heroAutoExplode: false,
+  heroExplodeDir: 1,
+  heroMagnetClosed: false, // Snaps twin internal rhodium blades shut inside glass envelope
+  heroGlassCutaway: false, // Opens 150 deg inspection window on borosilicate glass envelope
+  heroShowPvcMag: true,    // Cutaway 15 mm PVC arc + toroidal magnet + 3D dipole flux loops
+  heroShowLabels: false,   // Floating macro part callout badges (clean by default; 1-tap toggle!)
+  heroStepK: 10,           // E24 step 1..20 (live 5-band IEC color coding on dog-bone resistor!)
+  heroChannel: 'ODD'       // 'ODD' (Rod 2) | 'EVEN' (Rod 3)
 };
 
 const m2Sim = {
@@ -730,6 +833,8 @@ const m2Ctx = {
   dimGroup: null,
   floatGroup: null,
   waterGroup: null,
+  gridHelper: null,
+  heroCtrl: null,
   beacon: null,
   beaconPhase: 0,
   reedNodes: [],           // { channel:'ODD'|'EVEN', k, y, bladeMesh, haloMesh }
@@ -1471,6 +1576,48 @@ function formatOhms(ohms) {
   if (ohms >= 10000) return `${Math.round(ohms / 1000)} kΩ`;
   if (ohms >= 1000) return `${(ohms / 1000).toFixed(1)} kΩ`;
   return `${Math.round(ohms)} Ω`;
+}
+
+const IEC_5BAND_COLORS = [
+  { name: 'Blk', hex: '#0f172a' },
+  { name: 'Brn', hex: '#78350f' },
+  { name: 'Red', hex: '#dc2626' },
+  { name: 'Org', hex: '#ea580c' },
+  { name: 'Yel', hex: '#facc15' },
+  { name: 'Grn', hex: '#16a34a' },
+  { name: 'Blu', hex: '#2563eb' },
+  { name: 'Vio', hex: '#7c3aed' },
+  { name: 'Gry', hex: '#64748b' },
+  { name: 'Wht', hex: '#f8fafc' }
+];
+const IEC_MULT_GOLD = { name: 'Gld', hex: '#d4af37' };
+const IEC_MULT_SILVER = { name: 'Slv', hex: '#cbd5e1' };
+
+/** Exact IEC 60062 5-band 1% metal-film resistor color code for any Ohm value. */
+function getE24FiveBands(ohms) {
+  let sig = ohms;
+  let multExp = 0;
+  while (sig >= 1000) {
+    sig /= 10;
+    multExp += 1;
+  }
+  while (sig < 100) {
+    sig *= 10;
+    multExp -= 1;
+  }
+  const digits = Math.round(sig);
+  const d1 = Math.floor(digits / 100) % 10;
+  const d2 = Math.floor(digits / 10) % 10;
+  const d3 = digits % 10;
+  const multBand =
+    multExp === -1
+      ? IEC_MULT_GOLD
+      : multExp === -2
+        ? IEC_MULT_SILVER
+        : IEC_5BAND_COLORS[Math.max(0, Math.min(9, multExp))];
+  const tolBand = IEC_5BAND_COLORS[1]; // Brown = ±1% metal film
+  const bands = [IEC_5BAND_COLORS[d1], IEC_5BAND_COLORS[d2], IEC_5BAND_COLORS[d3], multBand, tolBand];
+  return { bands, codeText: bands.map((b) => b.name).join('-') };
 }
 
 const M2_CONTROLLERS = {
@@ -2747,6 +2894,14 @@ function getM2CameraPreset(name) {
   const pScale = portrait ? 1.38 : 1.0;
 
   switch (name) {
+    case 'hero': {
+      // Studio 3/4 macro framing for isolated Extreme-Fidelity Single-Reed Switch System
+      // Shows full 100%-exploded span (-19..+21 mm) with generous top/bottom margins on mobile & desktop
+      return {
+        pos: [20 * pScale, 5.0, 56 * pScale],
+        target: [0, 1.0, 0]
+      };
+    }
     case 'node': {
       // Macro view centered cleanly on Node 9 (212.5 mm ODD):
       // showcases vertical centered glass reed, center solder tack, vertical centered E24 resistor,
@@ -2867,6 +3022,768 @@ function tickM2CameraLerp(dt) {
     m2Ctx.beacon.material.opacity = Math.sin(m2Ctx.beaconPhase * Math.PI) * 0.85;
     m2Ctx.needsRender = true;
   }
+}
+
+// --- Module: src/m2/m2HeroNode.js ---
+/**
+ * Extreme-Fidelity Single-Reed Switch System Hero Showcase & Multi-Axis Explosion Module
+ * for the 3 x M2 Brass Rod Interlaced Architecture.
+ *
+ * Isolates ONE complete 3-rod node assembly with extreme macro CAD geometry:
+ *   - True 3D sculpted 0.4 mm pitch ISO M2 helical-profile threaded brass rods
+ *   - Beveled DIN 934 M2 brass hex nuts with chamfered washer crowns & bores
+ *   - Stamped chamfered Ø5.0 x 0.32 mm brass flat washers
+ *   - Sculpted 210 deg flat tinned U-hook leads wrapping snugly around the M2 rods
+ *   - Blown borosilicate glass MKA-14103 reed switch with Kovar green hermetic seals
+ *     and twin cantilevered rhodium-tipped magnetic blades that physically flex shut!
+ *   - Concave molten-tin open-air solder meniscus + rosin flux halo
+ *   - Contoured dog-bone 1/4W 1% metal-film E24 axial resistor with LIVE 5-band
+ *     IEC 60062 color codes matching any selected step k = 1..20 (470 Ohm .. 240 kOhm)
+ *   - Precision multi-axis CAD explosion choreography (0..100%) with dashed axis guides
+ */
+
+
+
+function createFiveBandResistorCanvasTexture(ohms) {
+  const { bands } = getE24FiveBands(ohms);
+  const c = document.createElement('canvas');
+  c.width = 512;
+  c.height = 512;
+  const ctx = c.getContext('2d');
+
+  // Classic 1% precision metal-film sky-blue ceramic lacquer gradient
+  const grad = ctx.createLinearGradient(0, 0, 0, 512);
+  grad.addColorStop(0.0, '#1e6091');
+  grad.addColorStop(0.2, '#3b82f6');
+  grad.addColorStop(0.5, '#60a5fa');
+  grad.addColorStop(0.8, '#3b82f6');
+  grad.addColorStop(1.0, '#1e40af');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 512, 512);
+
+  // Subtle ceramic micro-speckle
+  ctx.fillStyle = 'rgba(255,255,255,0.05)';
+  for (let i = 0; i < 180; i++) {
+    ctx.fillRect((i * 53) % 512, (i * 97) % 512, 3, 2);
+  }
+
+  // Paint the 5 crisp IEC bands along V (y = 0 is bottom of lathe, y = 512 is top)
+  // Top-down reading order: Band 1 (top), Band 2, Band 3, Multiplier, Tolerance (bottom)
+  const yPositions = [78, 152, 222, 294, 412];
+  const widths = [38, 34, 34, 34, 40];
+  bands.forEach((band, idx) => {
+    ctx.fillStyle = band.hex;
+    ctx.fillRect(0, yPositions[idx], 512, widths[idx]);
+    // Crisp lacquer edge highlight
+    ctx.fillStyle = 'rgba(0,0,0,0.22)';
+    ctx.fillRect(0, yPositions[idx] + widths[idx], 512, 3);
+  });
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+/** True sculpted 3D ISO M2 threaded rod (0.40 mm pitch, 60 deg metric V-thread profile + 45 deg chamfered cut ends). */
+function createSculptedM2ThreadedRodGeo(lengthMm = 54.0, pitch = 0.40) {
+  const halfL = lengthMm / 2;
+  const rMaj = 1.00;
+  const rMin = 0.785;
+  const pts = [];
+
+  // Bottom chamfered cut face
+  pts.push(new THREE.Vector2(0.001, -halfL));
+  pts.push(new THREE.Vector2(rMin * 0.92, -halfL));
+  pts.push(new THREE.Vector2(rMaj * 0.95, -halfL + 0.35));
+
+  const startY = -halfL + 0.50;
+  const endY = halfL - 0.50;
+  const teeth = Math.floor((endY - startY) / pitch);
+  for (let i = 0; i < teeth; i++) {
+    const y0 = startY + i * pitch;
+    pts.push(new THREE.Vector2(rMin, y0));
+    pts.push(new THREE.Vector2(rMaj, y0 + pitch * 0.42));
+    pts.push(new THREE.Vector2(rMaj, y0 + pitch * 0.58));
+  }
+  pts.push(new THREE.Vector2(rMin, startY + teeth * pitch));
+
+  // Top chamfered cut face
+  pts.push(new THREE.Vector2(rMaj * 0.95, halfL - 0.35));
+  pts.push(new THREE.Vector2(rMin * 0.92, halfL));
+  pts.push(new THREE.Vector2(0.001, halfL));
+
+  const geo = new THREE.LatheGeometry(pts, 28);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+/** Beveled DIN 934 M2 Brass Hex Nut (4.0 mm AF / 4.62 mm AC, height 1.60 mm) with chamfered edges & Ø2.0 mm bore. */
+function createBeveledM2HexNutGeo() {
+  const rOuter = M2.nutAC / 2; // 2.31 mm
+  const shape = new THREE.Shape();
+  for (let i = 0; i < 6; i++) {
+    const a = (i * Math.PI) / 3 + Math.PI / 6;
+    const x = rOuter * Math.cos(a);
+    const y = rOuter * Math.sin(a);
+    if (i === 0) shape.moveTo(x, y);
+    else shape.lineTo(x, y);
+  }
+  shape.closePath();
+
+  const hole = new THREE.Path();
+  hole.absarc(0, 0, 0.96, 0, Math.PI * 2, true);
+  shape.holes.push(hole);
+
+  const extrude = new THREE.ExtrudeGeometry(shape, {
+    depth: 1.24,
+    bevelEnabled: true,
+    bevelThickness: 0.18,
+    bevelSize: 0.16,
+    bevelSegments: 3,
+    curveSegments: 24
+  });
+  // Center along Z then rotate into Y-up orientation
+  extrude.translate(0, 0, -0.62);
+  extrude.rotateX(-Math.PI / 2);
+  extrude.computeVertexNormals();
+  return extrude;
+}
+
+/** Stamped & chamfered Ø5.0 x 0.34 mm M2 Brass Flat Washer with Ø2.20 mm bore. */
+function createChamferedM2WasherGeo() {
+  const rIn = 1.10;
+  const rOut = 2.50;
+  const h = 0.17;
+  const pts = [
+    new THREE.Vector2(rIn, -h),
+    new THREE.Vector2(rOut - 0.06, -h),
+    new THREE.Vector2(rOut, -h + 0.06),
+    new THREE.Vector2(rOut, h - 0.10),
+    new THREE.Vector2(rOut - 0.12, h),
+    new THREE.Vector2(rIn + 0.08, h),
+    new THREE.Vector2(rIn, h - 0.08),
+    new THREE.Vector2(rIn, -h)
+  ];
+  const geo = new THREE.LatheGeometry(pts, 40);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+/** Flame-sealed borosilicate glass reed switch envelope (Ø2.00 x 11.4 mm barrel + tapered pinched necks). */
+function createBlownGlassReedGeo(cutaway = false) {
+  const pts = [
+    new THREE.Vector2(0.32, -5.85),
+    new THREE.Vector2(0.56, -5.75),
+    new THREE.Vector2(0.84, -5.35),
+    new THREE.Vector2(0.99, -4.80),
+    new THREE.Vector2(1.00, -4.30),
+    new THREE.Vector2(1.00, 4.30),
+    new THREE.Vector2(0.99, 4.80),
+    new THREE.Vector2(0.84, 5.35),
+    new THREE.Vector2(0.56, 5.75),
+    new THREE.Vector2(0.32, 5.85)
+  ];
+  const phiStart = cutaway ? (75 * Math.PI) / 180 : 0;
+  const phiLen = cutaway ? (210 * Math.PI) / 180 : Math.PI * 2;
+  const geo = new THREE.LatheGeometry(pts, 40, phiStart, phiLen);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+/** Contoured dog-bone 1/4W 1% metal-film axial resistor body (Ø2.32 mm flared ends, Ø2.04 mm waist, 5.10 mm long). */
+function createDogBoneResistorGeo() {
+  const pts = [
+    new THREE.Vector2(0.28, -2.55),
+    new THREE.Vector2(0.96, -2.52),
+    new THREE.Vector2(1.16, -2.30),
+    new THREE.Vector2(1.17, -1.75),
+    new THREE.Vector2(1.06, -1.15),
+    new THREE.Vector2(1.03, -0.50),
+    new THREE.Vector2(1.03, 0.50),
+    new THREE.Vector2(1.06, 1.15),
+    new THREE.Vector2(1.17, 1.75),
+    new THREE.Vector2(1.16, 2.30),
+    new THREE.Vector2(0.96, 2.52),
+    new THREE.Vector2(0.28, 2.55)
+  ];
+  const geo = new THREE.LatheGeometry(pts, 40);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+/** Concave molten-tin solder meniscus fillet wrapping overlapping reed & resistor center leads. */
+function createSolderMeniscusGeo() {
+  const pts = [
+    new THREE.Vector2(0.26, -1.25),
+    new THREE.Vector2(0.36, -0.95),
+    new THREE.Vector2(0.68, -0.58),
+    new THREE.Vector2(0.84, -0.18),
+    new THREE.Vector2(0.86, 0.00),
+    new THREE.Vector2(0.84, 0.18),
+    new THREE.Vector2(0.68, 0.58),
+    new THREE.Vector2(0.36, 0.95),
+    new THREE.Vector2(0.26, 1.25)
+  ];
+  const geo = new THREE.LatheGeometry(pts, 32);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+/** Sculpted smooth 210 deg flat U-hook + radial arm + 90 deg axial entry into center (0, 0). */
+function createSculptedLeadGeo(rodXZ, yHook, yCenterEntry, bendUp, rWire = 0.25) {
+  const rLoop = 1.44;
+  // Angle from rod center pointing directly toward (0, 0)
+  const dirX = -rodXZ.x;
+  const dirZ = -rodXZ.z;
+  const dist = Math.hypot(dirX, dirZ) || 1;
+  const ux = dirX / dist;
+  const uz = dirZ / dist;
+  // Perpendicular vector in XZ plane
+  const px = -uz;
+  const pz = ux;
+
+  const pts = [];
+  // Wrap 215 deg flat around the back of the M2 rod so the U-hook clamps cleanly under Ø5.0 mm washers
+  const segs = 16;
+  const startA = -Math.PI * 0.15;
+  const endA = Math.PI * 1.05;
+  for (let i = 0; i <= segs; i++) {
+    const a = startA + ((endA - startA) * i) / segs;
+    const lx = rodXZ.x + (-ux * Math.sin(a) + px * Math.cos(a)) * rLoop;
+    const lz = rodXZ.z + (-uz * Math.sin(a) + pz * Math.cos(a)) * rLoop;
+    pts.push(new THREE.Vector3(lx, yHook, lz));
+  }
+
+  // Tangent clearance exit past M2 rod threads, then straight radially toward (0, 0)
+  pts.push(new THREE.Vector3(rodXZ.x + ux * 1.45 - px * 0.92, yHook, rodXZ.z + uz * 1.45 - pz * 0.92));
+  pts.push(new THREE.Vector3(rodXZ.x * 0.56, yHook, rodXZ.z * 0.56));
+  pts.push(new THREE.Vector3(rodXZ.x * 0.22, yHook, rodXZ.z * 0.22));
+
+  // Crisp needle-nose 90 deg transition onto centerline (0, 0)
+  if (bendUp) {
+    pts.push(new THREE.Vector3(rodXZ.x * 0.04, yHook + 0.12, rodXZ.z * 0.04));
+    pts.push(new THREE.Vector3(0, yHook + 0.55, 0));
+    pts.push(new THREE.Vector3(0, yCenterEntry, 0));
+  } else {
+    pts.push(new THREE.Vector3(rodXZ.x * 0.04, yCenterEntry + 0.45, rodXZ.z * 0.04));
+    pts.push(new THREE.Vector3(0, yCenterEntry + 0.35, 0));
+    pts.push(new THREE.Vector3(0, yCenterEntry, 0));
+  }
+
+  const curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal', 0.35);
+  return new THREE.TubeGeometry(curve, 56, rWire, 14, false);
+}
+
+function makeHeroBadge(line1, line2, accent, pos, scaleX = 11.5) {
+  const tex = createBadgeTexture(line1, line2, accent);
+  const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
+  const sp = new THREE.Sprite(mat);
+  sp.position.set(pos[0], pos[1], pos[2]);
+  const aspect = line2 ? 128 / 512 : 88 / 512;
+  sp.scale.set(scaleX, scaleX * aspect, 1);
+  sp.renderOrder = 12;
+  return sp;
+}
+
+function makeDashedLine(pA, pB, colorHex) {
+  const geo = new THREE.BufferGeometry().setFromPoints([
+    new THREE.Vector3(pA[0], pA[1], pA[2]),
+    new THREE.Vector3(pB[0], pB[1], pB[2])
+  ]);
+  const mat = new THREE.LineDashedMaterial({
+    color: colorHex,
+    dashSize: 0.75,
+    gapSize: 0.55,
+    transparent: true,
+    opacity: 0.72
+  });
+  const line = new THREE.Line(geo, mat);
+  line.computeLineDistances();
+  return line;
+}
+
+function disposeHeroGroup(group) {
+  if (!group) return;
+  group.traverse((obj) => {
+    if (obj.geometry) obj.geometry.dispose();
+    if (obj.material) {
+      const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+      for (const m of mats) {
+        if (m.map && m.userData?.ownedTex) m.map.dispose();
+        if (m.userData?.ownedMat) m.dispose();
+      }
+    }
+  });
+}
+
+/**
+ * Builds the complete isolated Extreme-Fidelity Single-Reed Switch System Group
+ * and returns a controller API `{ group, updateExplode, updateMagnet, dispose }`.
+ */
+function buildM2HeroNodeShowcase({
+  stepK = 10,
+  channel = 'ODD',
+  glassCutaway = false,
+  showPvcMagnet = true,
+  showLabels = true,
+  explode = 0.0,
+  magnetClosed = false,
+  baseMats
+}) {
+  const group = new THREE.Group();
+  const row = E24_SPEC_20[Math.max(0, Math.min(19, stepK - 1))];
+  const isOdd = channel === 'ODD';
+  const rodsXZ = [0, 1, 2].map((i) => getM2RodXZ(i));
+  const pGnd = rodsXZ[0];
+  const pCh = isOdd ? rodsXZ[1] : rodsXZ[2];
+  const chColorHex = isOdd ? 0x38bdf8 : 0x34d399;
+  const chCss = isOdd ? '#38bdf8' : '#34d399';
+  const fiveBands = getE24FiveBands(row.ohms);
+
+  // Dedicated high-gloss macro materials (owned by Hero group for clean disposal)
+  const ownMat = (mat) => {
+    mat.userData.ownedMat = true;
+    return mat;
+  };
+  const heroBrassRodMat = ownMat(
+    new THREE.MeshStandardMaterial({ color: 0xe3b84c, metalness: 0.94, roughness: 0.20 })
+  );
+  const heroBrassNutMat = ownMat(
+    new THREE.MeshStandardMaterial({ color: 0xedd064, metalness: 0.95, roughness: 0.16 })
+  );
+  const heroWasherMat = ownMat(
+    new THREE.MeshStandardMaterial({ color: 0xf7da72, metalness: 0.96, roughness: 0.12 })
+  );
+  const heroGlassMat = ownMat(
+    new THREE.MeshPhysicalMaterial({
+      color: 0xeaf8ff,
+      metalness: 0.0,
+      roughness: 0.04,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.04,
+      transmission: 0.86,
+      ior: 1.48,
+      thickness: 0.8,
+      transparent: true,
+      opacity: glassCutaway ? 0.55 : 0.44,
+      side: THREE.DoubleSide
+    })
+  );
+  const kovarSealMat = ownMat(
+    new THREE.MeshPhysicalMaterial({
+      color: 0x15803d,
+      metalness: 0.15,
+      roughness: 0.12,
+      clearcoat: 0.9,
+      transparent: true,
+      opacity: 0.88
+    })
+  );
+  const permalloyBladeMat = ownMat(
+    new THREE.MeshStandardMaterial({ color: 0xdbeafe, metalness: 0.95, roughness: 0.14 })
+  );
+  const rhodiumTipMat = ownMat(
+    new THREE.MeshStandardMaterial({
+      color: 0xfde047,
+      metalness: 0.98,
+      roughness: 0.08,
+      emissive: 0x000000,
+      emissiveIntensity: 0.0
+    })
+  );
+  const solderGlossMat = ownMat(
+    new THREE.MeshStandardMaterial({ color: 0xf1f5f9, metalness: 0.98, roughness: 0.08 })
+  );
+  const rosinFluxMat = ownMat(
+    new THREE.MeshPhysicalMaterial({
+      color: 0xd97706,
+      roughness: 0.14,
+      metalness: 0.0,
+      transparent: true,
+      opacity: 0.42
+    })
+  );
+  const resTex = createFiveBandResistorCanvasTexture(row.ohms);
+  const resBodyMat = ownMat(
+    new THREE.MeshPhysicalMaterial({
+      map: resTex,
+      roughness: 0.24,
+      metalness: 0.05,
+      clearcoat: 0.65,
+      clearcoatRoughness: 0.20
+    })
+  );
+  resBodyMat.userData.ownedTex = true;
+
+  const endCapMetalMat = ownMat(
+    new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.94, roughness: 0.18 })
+  );
+  const leadTinMat = ownMat(
+    new THREE.MeshStandardMaterial({ color: 0xdce4ee, metalness: 0.94, roughness: 0.16 })
+  );
+
+  // =========================================================================
+  // 1. THREE SCULPTED 3D M2 THREADED BRASS RODS (54 mm cut showcase section)
+  // =========================================================================
+  const rodGeo = createSculptedM2ThreadedRodGeo(54.0, 0.40);
+  const rodMeshes = [];
+  for (let i = 0; i < 3; i++) {
+    const rm = new THREE.Mesh(rodGeo, heroBrassRodMat);
+    rm.position.set(rodsXZ[i].x, 0.5, rodsXZ[i].z);
+    rm.castShadow = true;
+    rm.receiveShadow = true;
+    group.add(rm);
+    rodMeshes.push(rm);
+  }
+
+  // Subtle color-coded anodized base identification rings at bottom of the 3 rod stubs
+  const ringColors = [0x64748b, 0x38bdf8, 0x34d399];
+  for (let i = 0; i < 3; i++) {
+    const idRing = new THREE.Mesh(
+      new THREE.TorusGeometry(1.18, 0.16, 10, 24),
+      ownMat(new THREE.MeshStandardMaterial({ color: ringColors[i], roughness: 0.35, metalness: 0.2 }))
+    );
+    idRing.rotation.x = Math.PI / 2;
+    idRing.position.set(rodsXZ[i].x, -24.5, rodsXZ[i].z);
+    group.add(idRing);
+  }
+
+  // =========================================================================
+  // 2. FASTENER HARDWARE: 4x BEVELED DIN 934 HEX NUTS + 4x CHAMFERED WASHERS
+  // =========================================================================
+  const nutGeo = createBeveledM2HexNutGeo();
+  const washerGeo = createChamferedM2WasherGeo();
+
+  const yReedNutBase = -8.2;  // Lower Y clamp on Rod 1 (GND)
+  const yResNutBase = 9.0;    // Higher Y clamp (+17.2 mm) on Rod 2 (ODD) or Rod 3 (EVEN)
+
+  const makeFastenerStack = (rodXZ) => {
+    const topNut = new THREE.Mesh(nutGeo, heroBrassNutMat);
+    const topWasher = new THREE.Mesh(washerGeo, heroWasherMat);
+    const botWasher = new THREE.Mesh(washerGeo, heroWasherMat);
+    const botNut = new THREE.Mesh(nutGeo, heroBrassNutMat);
+    [topNut, topWasher, botWasher, botNut].forEach((m) => {
+      m.position.set(rodXZ.x, 0, rodXZ.z);
+      m.castShadow = true;
+      m.receiveShadow = true;
+      group.add(m);
+    });
+    return { topNut, topWasher, botWasher, botNut };
+  };
+
+  const gndClamp = makeFastenerStack(pGnd);
+  const chClamp = makeFastenerStack(pCh);
+
+  // =========================================================================
+  // 3. CENTERED VERTICAL GLASS REED SWITCH ASSEMBLY (MKA-14103) + LOWER U-HOOK
+  // =========================================================================
+  const reedGroup = new THREE.Group();
+  group.add(reedGroup);
+
+  const yReedCenter = -1.8; // Spans -7.4 .. +3.8 mm strictly vertical on (0, 0)
+  const glassEnvelope = new THREE.Mesh(createBlownGlassReedGeo(glassCutaway), heroGlassMat);
+  glassEnvelope.position.set(0, yReedCenter, 0);
+  reedGroup.add(glassEnvelope);
+
+  // Authentic emerald-green Kovar-to-glass hermetic seal beads at top & bottom necks
+  const sealGeo = new THREE.CylinderGeometry(0.42, 0.52, 0.85, 20);
+  const sealBot = new THREE.Mesh(sealGeo, kovarSealMat);
+  sealBot.position.set(0, yReedCenter - 5.45, 0);
+  const sealTop = new THREE.Mesh(sealGeo, kovarSealMat);
+  sealTop.rotation.x = Math.PI;
+  sealTop.position.set(0, yReedCenter + 5.45, 0);
+  reedGroup.add(sealBot, sealTop);
+
+  // Twin internal cantilevered Permalloy blades + Rhodium contact tips (animated!)
+  const bladeBotPivot = new THREE.Group();
+  bladeBotPivot.position.set(0, yReedCenter - 5.2, -0.14);
+  const botStem = new THREE.Mesh(new THREE.BoxGeometry(0.66, 5.7, 0.11), permalloyBladeMat);
+  botStem.position.set(0, 2.85, 0);
+  const botTip = new THREE.Mesh(new THREE.BoxGeometry(0.68, 1.15, 0.13), rhodiumTipMat);
+  botTip.position.set(0, 5.35, 0.02);
+  bladeBotPivot.add(botStem, botTip);
+
+  const bladeTopPivot = new THREE.Group();
+  bladeTopPivot.position.set(0, yReedCenter + 5.2, 0.14);
+  const topStem = new THREE.Mesh(new THREE.BoxGeometry(0.66, 5.7, 0.11), permalloyBladeMat);
+  topStem.position.set(0, -2.85, 0);
+  const topTip = new THREE.Mesh(new THREE.BoxGeometry(0.68, 1.15, 0.13), rhodiumTipMat);
+  topTip.position.set(0, -5.35, -0.02);
+  bladeTopPivot.add(topStem, topTip);
+
+  reedGroup.add(bladeBotPivot, bladeTopPivot);
+
+  // Contact arc glow sphere inside glass capsule (visible when magnetic field closes blades)
+  const contactGlowMat = ownMat(
+    new THREE.MeshBasicMaterial({ color: chColorHex, transparent: true, opacity: 0.0 })
+  );
+  const contactGlow = new THREE.Mesh(new THREE.SphereGeometry(0.75, 16, 12), contactGlowMat);
+  contactGlow.position.set(0, yReedCenter, 0);
+  reedGroup.add(contactGlow);
+
+  // Lower sculpted 210 deg U-hook lead from Rod 1 GND -> bottom of vertical reed switch
+  const lowerLeadMesh = new THREE.Mesh(
+    createSculptedLeadGeo(pGnd, yReedNutBase, yReedCenter - 5.45, true, 0.25),
+    leadTinMat
+  );
+  lowerLeadMesh.castShadow = true;
+  reedGroup.add(lowerLeadMesh);
+
+  // Upper bare tinned wire tail exiting top of glass reed toward open-air solder joint
+  const reedTopTail = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 1.55, 14), leadTinMat);
+  reedTopTail.position.set(0, yReedCenter + 6.25, 0);
+  reedGroup.add(reedTopTail);
+
+  // =========================================================================
+  // 4. OPEN-AIR CENTER SOLDER MENISCUS JOINT (y = +4.3 mm on (0, 0))
+  // =========================================================================
+  const solderGroup = new THREE.Group();
+  solderGroup.position.set(0, 4.3, 0);
+  group.add(solderGroup);
+
+  const solderBead = new THREE.Mesh(createSolderMeniscusGeo(), solderGlossMat);
+  solderBead.castShadow = true;
+  const fluxHaloTop = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.10, 10, 24), rosinFluxMat);
+  fluxHaloTop.rotation.x = Math.PI / 2;
+  fluxHaloTop.position.y = 0.78;
+  const fluxHaloBot = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.10, 10, 24), rosinFluxMat);
+  fluxHaloBot.rotation.x = Math.PI / 2;
+  fluxHaloBot.position.y = -0.78;
+  solderGroup.add(solderBead, fluxHaloTop, fluxHaloBot);
+
+  // =========================================================================
+  // 5. CENTERED VERTICAL 5-BAND DOG-BONE E24 RESISTOR + HIGHER-Y U-HOOK
+  // =========================================================================
+  const resGroup = new THREE.Group();
+  group.add(resGroup);
+
+  const yResCenter = 7.35; // Spans +4.8 .. +9.9 mm strictly vertical on (0, 0)
+  const resBody = new THREE.Mesh(createDogBoneResistorGeo(), resBodyMat);
+  resBody.position.set(0, yResCenter, 0);
+  resBody.castShadow = true;
+  resGroup.add(resBody);
+
+  // Metallic end-cap ferrules where tinned copper leads bond to the resistor body
+  const capGeo = new THREE.CylinderGeometry(0.46, 0.62, 0.35, 20);
+  const resCapBot = new THREE.Mesh(capGeo, endCapMetalMat);
+  resCapBot.position.set(0, yResCenter - 2.62, 0);
+  const resCapTop = new THREE.Mesh(capGeo, endCapMetalMat);
+  resCapTop.rotation.x = Math.PI;
+  resCapTop.position.set(0, yResCenter + 2.62, 0);
+  resGroup.add(resCapBot, resCapTop);
+
+  // Lower bare tinned resistor tail descending into open-air solder joint
+  const resBotTail = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 1.35, 14), leadTinMat);
+  resBotTail.position.set(0, yResCenter - 3.20, 0);
+  resGroup.add(resBotTail);
+
+  // Upper sculpted 210 deg U-hook lead curving from top of vertical resistor to HIGHER Y clamp on Rod 2/3
+  const upperLeadMesh = new THREE.Mesh(
+    createSculptedLeadGeo(pCh, yResNutBase, yResCenter + 2.65, false, 0.25),
+    leadTinMat
+  );
+  upperLeadMesh.castShadow = true;
+  resGroup.add(upperLeadMesh);
+
+  // =========================================================================
+  // 6. OPTIONAL CUTAWAY 15 mm PVC WALL + TOROIDAL MAGNET & 3D FLUX LOOPS
+  // =========================================================================
+  const envGroup = new THREE.Group();
+  envGroup.visible = showPvcMagnet;
+  group.add(envGroup);
+
+  // Cutaway rear arc of 15 mm Class 18 PVC pipe (Ø21.3 OD / Ø17.0 ID)
+  const pvcSliceH = 44.0;
+  const pvcCutStart = (105 * Math.PI) / 180;
+  const pvcCutLen = (150 * Math.PI) / 180;
+  const pvcShellOut = new THREE.Mesh(
+    new THREE.CylinderGeometry(10.65, 10.65, pvcSliceH, 44, 1, true, pvcCutStart, pvcCutLen),
+    baseMats.pvcInner
+  );
+  const pvcShellIn = new THREE.Mesh(
+    new THREE.CylinderGeometry(8.50, 8.50, pvcSliceH, 44, 1, true, pvcCutStart, pvcCutLen),
+    baseMats.pvcInner
+  );
+  const pvcRimTop = new THREE.Mesh(
+    new THREE.RingGeometry(8.50, 10.65, 44, 1, pvcCutStart - Math.PI / 2, pvcCutLen),
+    baseMats.pvcCap
+  );
+  pvcRimTop.rotation.x = -Math.PI / 2;
+  pvcRimTop.position.y = pvcSliceH / 2;
+  const pvcGroup = new THREE.Group();
+  pvcGroup.add(pvcShellOut, pvcShellIn, pvcRimTop);
+  envGroup.add(pvcGroup);
+
+  // Cutaway Toroidal Ring Float & Ferrite Ring Magnet + 3D Magnetic Flux Loops
+  const magGroup = new THREE.Group();
+  magGroup.position.y = yReedCenter;
+  const floatArc = new THREE.Mesh(
+    new THREE.CylinderGeometry(23.0, 23.0, 16.0, 36, 1, true, (130 * Math.PI) / 180, (100 * Math.PI) / 180),
+    baseMats.floatBody
+  );
+  const ferriteArc = new THREE.Mesh(
+    new THREE.CylinderGeometry(16.5, 16.5, 5.5, 36, 1, true, (125 * Math.PI) / 180, (110 * Math.PI) / 180),
+    baseMats.magnetFerrite
+  );
+  magGroup.add(floatArc, ferriteArc);
+
+  // Sculpted 3D Dipole Magnetic Field Loops passing right vertically through the centered reed!
+  const fluxLoopMat = ownMat(
+    new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.42 })
+  );
+  const fluxLoopsGroup = new THREE.Group();
+  for (let i = 0; i < 6; i++) {
+    const ang = (i * Math.PI) / 3;
+    const loopPts = [];
+    for (let t = 0; t <= 24; t++) {
+      const a = (t / 24) * Math.PI * 2;
+      const r = 6.2 + 5.6 * Math.cos(a);
+      const y = 7.4 * Math.sin(a);
+      loopPts.push(new THREE.Vector3(r * Math.cos(ang), y, r * Math.sin(ang)));
+    }
+    const loopGeo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(loopPts, true), 36, 0.08, 6, true);
+    fluxLoopsGroup.add(new THREE.Mesh(loopGeo, fluxLoopMat));
+  }
+  magGroup.add(fluxLoopsGroup);
+  envGroup.add(magGroup);
+
+  // =========================================================================
+  // 7. EXPLOSION AXIS GUIDES & PRECISION CALLOUT SPRITES
+  // =========================================================================
+  const guideGroup = new THREE.Group();
+  guideGroup.add(
+    makeDashedLine([0, -18, 0], [0, 22, 0], chColorHex),
+    makeDashedLine([pGnd.x, -18, pGnd.z], [pGnd.x, 4, pGnd.z], 0xeab308),
+    makeDashedLine([pCh.x, -2, pCh.z], [pCh.x, 22, pCh.z], chColorHex)
+  );
+  group.add(guideGroup);
+
+  const labelGroup = new THREE.Group();
+  labelGroup.visible = showLabels;
+  const lblScale = window.innerWidth < 768 ? 8.2 : 11.2;
+  const xOff = window.innerWidth < 768 ? 6.4 : 9.8;
+  const lblRes = makeHeroBadge(
+    `E24 ${row.label} (k=${row.k})`,
+    `5-Band: ${fiveBands.codeText} · ±1%`,
+    chCss,
+    [xOff, 7.8, 2.5],
+    lblScale
+  );
+  const lblSolder = makeHeroBadge(
+    'OPEN-AIR SOLDER',
+    '1-Sec Sn63 Meniscus @ (0,0)',
+    '#f8fafc',
+    [-xOff, 4.3, 2.5],
+    lblScale
+  );
+  const lblReed = makeHeroBadge(
+    'MKA-14103 REED',
+    'Vertical @ (0,0) · +1.25mm Gap',
+    '#38bdf8',
+    [xOff, -2.0, 2.5],
+    lblScale
+  );
+  const lblResNuts = makeHeroBadge(
+    `${isOdd ? 'ROD 2 ODD' : 'ROD 3 EVEN'} NUTS`,
+    'Higher Y (+17.2 mm) · Ø5 Washers',
+    '#eab308',
+    [isOdd ? -xOff : xOff, 12.2, 3.0],
+    lblScale + 0.5
+  );
+  const lblGndNuts = makeHeroBadge(
+    'ROD 1 GND NUTS',
+    'Lower Y · Nut→Wash→U-Hook',
+    '#94a3b8',
+    [-xOff, -10.5, -2.5],
+    lblScale
+  );
+  labelGroup.add(lblRes, lblSolder, lblReed, lblResNuts, lblGndNuts);
+  group.add(labelGroup);
+
+  // Subtle dark brushed metallic turntable disc beneath the 3 rods
+  const stageDisc = new THREE.Mesh(
+    new THREE.CylinderGeometry(20.0, 20.6, 0.8, 48),
+    ownMat(new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.55, metalness: 0.35 }))
+  );
+  stageDisc.position.y = -26.8;
+  stageDisc.receiveShadow = true;
+  group.add(stageDisc);
+
+  // =========================================================================
+  // 8. LIVE MULTI-AXIS EXPLOSION & MAGNETIC BLADE ACTUATION CONTROLLERS
+  // =========================================================================
+  function updateExplode(e) {
+    const v = Math.max(0, Math.min(1, e));
+
+    // Coaxial vertical separation around centered solder meniscus (y = +4.3):
+    //   - Lower Reed Switch + Lower U-Hook shifts -3.4*v DOWN
+    //   - Solder Meniscus stays centered at y = +4.3 (floats cleanly between bare wire tails!)
+    //   - Upper 5-Band Resistor + Upper U-Hook shifts +4.2*v UP
+    const reedShift = -3.4 * v;
+    const resShift = 4.2 * v;
+
+    reedGroup.position.y = reedShift;
+    solderGroup.position.y = 4.3;
+    solderGroup.position.z = 1.6 * v; // Gently peeks forward so both bare overlapping wire tips show!
+    resGroup.position.y = resShift;
+
+    // Explode Rod 1 (GND) Lower Washer-Sandwich Clamp symmetrically around its U-hook
+    const gndY = yReedNutBase + reedShift;
+    gndClamp.topNut.position.y = gndY + 1.38 + 4.4 * v;
+    gndClamp.topWasher.position.y = gndY + 0.43 + 2.1 * v;
+    gndClamp.botWasher.position.y = gndY - 0.43 - 2.1 * v;
+    gndClamp.botNut.position.y = gndY - 1.38 - 4.4 * v;
+
+    // Explode Rod 2/3 Higher Washer-Sandwich Clamp symmetrically around its U-hook
+    const chY = yResNutBase + resShift;
+    chClamp.topNut.position.y = chY + 1.38 + 4.4 * v;
+    chClamp.topWasher.position.y = chY + 0.43 + 2.1 * v;
+    chClamp.botWasher.position.y = chY - 0.43 - 2.1 * v;
+    chClamp.botNut.position.y = chY - 1.38 - 4.4 * v;
+
+    // Gently peel back optional PVC shell & ring magnet so bare truss takes center stage
+    pvcGroup.position.z = -6.5 * v;
+    magGroup.position.z = -9.5 * v;
+
+    // Fade in CAD dashed explosion axes smoothly
+    guideGroup.visible = v > 0.04;
+
+    // Track callout badges smoothly with exploded parts
+    lblRes.position.y = 7.8 + resShift;
+    lblReed.position.y = -2.0 + reedShift;
+    lblResNuts.position.y = 12.2 + resShift + 3.2 * v;
+    lblGndNuts.position.y = -10.5 + reedShift - 3.0 * v;
+  }
+
+  function updateMagnet(closed) {
+    // Physically flex the twin rhodium-tipped cantilevered blades shut inside the glass tube!
+    const tilt = closed ? 0.028 : 0.0;
+    bladeBotPivot.rotation.x = tilt;
+    bladeTopPivot.rotation.x = tilt;
+    rhodiumTipMat.emissive.setHex(closed ? chColorHex : 0x000000);
+    rhodiumTipMat.emissiveIntensity = closed ? 1.8 : 0.0;
+    contactGlowMat.opacity = closed ? 0.55 : 0.0;
+    fluxLoopMat.opacity = closed ? 0.72 : 0.24;
+    fluxLoopsGroup.visible = showPvcMagnet && (closed || true);
+  }
+
+  updateExplode(explode);
+  updateMagnet(magnetClosed);
+
+  return {
+    group,
+    row,
+    fiveBands,
+    updateExplode,
+    updateMagnet,
+    setLabelsVisible: (vis) => {
+      labelGroup.visible = vis;
+    },
+    setPvcMagnetVisible: (vis) => {
+      envGroup.visible = vis;
+    },
+    dispose: () => disposeHeroGroup(group)
+  };
 }
 
 // --- Module: src/m2/m2Sim.js ---
@@ -3876,6 +4793,7 @@ function buildM2BomCsv(st) {
 
 
 
+
 const M2_BOM_STORAGE_KEY = 'water_sensor_m2_bom_v3';
 
 const SHEET_TITLES = {
@@ -4281,7 +5199,143 @@ function fullM2RebuildAndSync() {
   if (m2State.activeTab === 'stlbom') renderM2Bom();
 }
 
+function syncHeroHud() {
+  const dock = document.getElementById('hero-dock');
+  if (dock) dock.classList.toggle('hidden', !m2State.heroMode);
+  const expSlider = document.getElementById('inp-hero-explode');
+  const expVal = document.getElementById('val-hero-explode');
+  const pct = Math.round(m2State.heroExplode * 100);
+  if (expSlider) expSlider.value = String(pct);
+  if (expVal) expVal.textContent = `${pct}%`;
+
+  const btnAuto = document.getElementById('btn-hero-auto');
+  if (btnAuto) {
+    btnAuto.classList.toggle('is-auto', m2State.heroAutoExplode);
+    btnAuto.textContent = m2State.heroAutoExplode ? 'Pause' : 'Auto';
+  }
+  const btnMag = document.getElementById('btn-hero-magnet');
+  if (btnMag) {
+    btnMag.classList.toggle('is-mag', m2State.heroMagnetClosed);
+    btnMag.textContent = m2State.heroMagnetClosed ? 'Magnet: CLOSED' : 'Magnet: OPEN';
+  }
+  const btnGlass = document.getElementById('btn-hero-glass');
+  if (btnGlass) btnGlass.classList.toggle('is-on', m2State.heroGlassCutaway);
+  const btnPvc = document.getElementById('btn-hero-pvc');
+  if (btnPvc) btnPvc.classList.toggle('is-on', m2State.heroShowPvcMag);
+  const btnLbl = document.getElementById('btn-hero-labels');
+  if (btnLbl) btnLbl.classList.toggle('is-on', m2State.heroShowLabels);
+
+  const info = document.getElementById('hero-band-info');
+  if (info && m2Ctx.heroCtrl) {
+    const { row, fiveBands } = m2Ctx.heroCtrl;
+    const rodLbl = m2State.heroChannel === 'ODD' ? 'Rod 2 ODD' : 'Rod 3 EVEN';
+    info.textContent = `k=${row.k} · ${row.label} · ${fiveBands.codeText} · ${rodLbl}`;
+  }
+}
+
+function rebuildM2HeroView() {
+  if (!m2Ctx.scene || !m2Ctx.mats) return;
+  if (m2Ctx.heroCtrl) {
+    m2Ctx.scene.remove(m2Ctx.heroCtrl.group);
+    m2Ctx.heroCtrl.dispose();
+    m2Ctx.heroCtrl = null;
+  }
+  if (!m2State.heroMode) return;
+
+  m2Ctx.heroCtrl = buildM2HeroNodeShowcase({
+    stepK: m2State.heroStepK,
+    channel: m2State.heroChannel,
+    glassCutaway: m2State.heroGlassCutaway,
+    showPvcMagnet: m2State.heroShowPvcMag,
+    showLabels: m2State.heroShowLabels,
+    explode: m2State.heroExplode,
+    magnetClosed: m2State.heroMagnetClosed,
+    baseMats: m2Ctx.mats
+  });
+  m2Ctx.scene.add(m2Ctx.heroCtrl.group);
+  if (m2Ctx.renderer) m2Ctx.renderer.shadowMap.needsUpdate = true;
+  m2Ctx.needsRender = true;
+  syncHeroHud();
+}
+
+function enterM2HeroMode(enabled, instant = false) {
+  m2State.heroMode = Boolean(enabled);
+  if (m2Ctx.rootGroup) m2Ctx.rootGroup.visible = !m2State.heroMode;
+  if (m2Ctx.dimGroup) m2Ctx.dimGroup.visible = !m2State.heroMode && m2State.showDims && m2State.activeCam === 'overview';
+  if (m2Ctx.gridHelper) m2Ctx.gridHelper.visible = !m2State.heroMode;
+
+  if (m2State.heroMode) {
+    if (m2State.activeTab !== null) openM2Tab(null);
+    if (m2Ctx.controls) m2Ctx.controls.minDistance = 8;
+    rebuildM2HeroView();
+    setM2CameraPreset('hero', instant);
+  } else {
+    m2State.heroAutoExplode = false;
+    if (m2Ctx.heroCtrl) {
+      m2Ctx.scene.remove(m2Ctx.heroCtrl.group);
+      m2Ctx.heroCtrl.dispose();
+      m2Ctx.heroCtrl = null;
+    }
+    if (m2Ctx.controls) m2Ctx.controls.minDistance = 16;
+    syncHeroHud();
+    if (m2Ctx.renderer) m2Ctx.renderer.shadowMap.needsUpdate = true;
+    m2Ctx.needsRender = true;
+  }
+}
+
 function bindM2Controls(onTogglePostFx) {
+  // Populate Single-Reed Hero 20-step E24 selector (1..20, alternating ODD / EVEN)
+  const heroSel = document.getElementById('sel-hero-step');
+  if (heroSel) {
+    heroSel.innerHTML = E24_SPEC_20.map(
+      (r) =>
+        `<option value="${r.k}:ODD"${r.k === 10 ? ' selected' : ''}>k=${r.k} ODD · ${r.label}</option>` +
+        `<option value="${r.k}:EVEN">k=${r.k} EVEN · ${r.label}</option>`
+    ).join('');
+    heroSel.addEventListener('change', (e) => {
+      const [kStr, ch] = e.target.value.split(':');
+      m2State.heroStepK = Number(kStr);
+      m2State.heroChannel = ch;
+      rebuildM2HeroView();
+    });
+  }
+
+  // Hero Explode Slider & Auto-Explode Toggle
+  document.getElementById('inp-hero-explode')?.addEventListener('input', (e) => {
+    m2State.heroAutoExplode = false;
+    m2State.heroExplode = parseInt(e.target.value, 10) / 100;
+    if (m2Ctx.heroCtrl) m2Ctx.heroCtrl.updateExplode(m2State.heroExplode);
+    syncHeroHud();
+    m2Ctx.needsRender = true;
+  });
+  document.getElementById('btn-hero-auto')?.addEventListener('click', () => {
+    m2State.heroAutoExplode = !m2State.heroAutoExplode;
+    syncHeroHud();
+    m2Ctx.needsRender = true;
+  });
+  document.getElementById('btn-hero-magnet')?.addEventListener('click', () => {
+    m2State.heroMagnetClosed = !m2State.heroMagnetClosed;
+    if (m2Ctx.heroCtrl) m2Ctx.heroCtrl.updateMagnet(m2State.heroMagnetClosed);
+    syncHeroHud();
+    m2Ctx.needsRender = true;
+  });
+  document.getElementById('btn-hero-glass')?.addEventListener('click', () => {
+    m2State.heroGlassCutaway = !m2State.heroGlassCutaway;
+    rebuildM2HeroView();
+  });
+  document.getElementById('btn-hero-pvc')?.addEventListener('click', () => {
+    m2State.heroShowPvcMag = !m2State.heroShowPvcMag;
+    if (m2Ctx.heroCtrl) m2Ctx.heroCtrl.setPvcMagnetVisible(m2State.heroShowPvcMag);
+    syncHeroHud();
+    m2Ctx.needsRender = true;
+  });
+  document.getElementById('btn-hero-labels')?.addEventListener('click', () => {
+    m2State.heroShowLabels = !m2State.heroShowLabels;
+    if (m2Ctx.heroCtrl) m2Ctx.heroCtrl.setLabelsVisible(m2State.heroShowLabels);
+    syncHeroHud();
+    m2Ctx.needsRender = true;
+  });
+
   // Bottom Nav Tabs
   document.querySelectorAll('.nav-tab').forEach((btn) => {
     btn.addEventListener('click', () => openM2Tab(btn.dataset.tab));
@@ -4307,13 +5361,20 @@ function bindM2Controls(onTogglePostFx) {
     e.currentTarget.classList.toggle('is-active', !m2State.chromeHidden);
     document.getElementById('m-telemetry')?.classList.toggle('hidden', m2State.chromeHidden);
     document.getElementById('m-bottom-chrome')?.classList.toggle('hidden', m2State.chromeHidden);
+    document.getElementById('hero-dock')?.classList.toggle('hidden', m2State.chromeHidden || !m2State.heroMode);
     if (m2State.chromeHidden) openM2Tab(null);
   });
 
-  // Thumb-zone Camera Presets
+  // Thumb-zone Camera Presets (seamlessly enters/exits Single-Reed Hero mode!)
   document.querySelectorAll('.cam-chip').forEach((btn) => {
     btn.addEventListener('click', () => {
-      setM2CameraPreset(btn.dataset.cam, false);
+      const cam = btn.dataset.cam;
+      if (cam === 'hero') {
+        enterM2HeroMode(true, false);
+        return;
+      }
+      if (m2State.heroMode) enterM2HeroMode(false, false);
+      setM2CameraPreset(cam, false);
       // On mobile portrait, tapping a camera preset collapses the sheet so user sees full 3D!
       if (window.innerWidth < 960 && m2State.activeTab !== null) {
         openM2Tab(null);
@@ -4541,7 +5602,7 @@ function initM2App() {
 
   const w = container.clientWidth || window.innerWidth;
   const h = container.clientHeight || window.innerHeight;
-  const camera = new THREE.PerspectiveCamera(40, w / h, 1, 8000);
+  const camera = new THREE.PerspectiveCamera(40, w / h, 0.5, 8000);
 
   const renderer = new THREE.WebGLRenderer({
     antialias: true,
@@ -4583,7 +5644,7 @@ function initM2App() {
   rimLight.position.set(-240, 420, -260);
   scene.add(rimLight);
 
-  // Subtle dark workshop floor reference grid at y = -48 mm (below 28 mm sediment floor clearance)
+  // Subtle dark workshop floor reference grid at y = -52 mm (below 28 mm sediment floor clearance)
   const grid = new THREE.GridHelper(320, 16, 0x1e3a5f, 0x111c30);
   grid.position.y = -52;
   scene.add(grid);
@@ -4603,6 +5664,7 @@ function initM2App() {
   m2Ctx.camera = camera;
   m2Ctx.renderer = renderer;
   m2Ctx.controls = controls;
+  m2Ctx.gridHelper = grid;
   m2Ctx.mats = createM2Materials();
 
   rebuildM2Scene();
@@ -4638,6 +5700,16 @@ function initM2App() {
 
   bindM2Controls(togglePostFx);
 
+  // Support deep-link ?mode=hero directly into the Extreme-Fidelity Single-Reed Macro!
+  try {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('mode') === 'hero') {
+      enterM2HeroMode(true, true);
+    }
+  } catch {
+    /* ignore query parsing errors on file:// */
+  }
+
   window.addEventListener('resize', () => {
     const nw = container.clientWidth || window.innerWidth;
     const nh = container.clientHeight || window.innerHeight;
@@ -4654,6 +5726,25 @@ function initM2App() {
     sim: m2Sim,
     setCamera: (name, instant = true) => setM2CameraPreset(name, instant),
     openTab: (name) => openM2Tab(name),
+    enterHero: (enabled = true, instant = true) => enterM2HeroMode(enabled, instant),
+    setHeroExplode: (v) => {
+      m2State.heroExplode = Math.max(0, Math.min(1, v));
+      if (m2Ctx.heroCtrl) m2Ctx.heroCtrl.updateExplode(m2State.heroExplode);
+      const sl = document.getElementById('inp-hero-explode');
+      const lb = document.getElementById('val-hero-explode');
+      if (sl) sl.value = String(Math.round(m2State.heroExplode * 100));
+      if (lb) lb.textContent = `${Math.round(m2State.heroExplode * 100)}%`;
+      m2Ctx.needsRender = true;
+    },
+    setHeroMagnet: (closed) => {
+      m2State.heroMagnetClosed = Boolean(closed);
+      if (m2Ctx.heroCtrl) m2Ctx.heroCtrl.updateMagnet(m2State.heroMagnetClosed);
+      m2Ctx.needsRender = true;
+    },
+    setHeroGlassCutaway: (cut) => {
+      m2State.heroGlassCutaway = Boolean(cut);
+      rebuildM2HeroView();
+    },
     setFloatY: (y) => {
       m2State.floatY = y;
       updateM2FloatVisual(y);
@@ -4667,7 +5758,24 @@ function initM2App() {
     const dt = Math.min(0.05, (now - lastTs) / 1000);
     lastTs = now;
 
-    if (m2State.simAuto) {
+    if (m2State.heroMode && m2State.heroAutoExplode && m2Ctx.heroCtrl) {
+      m2State.heroExplode += m2State.heroExplodeDir * dt * 0.42;
+      if (m2State.heroExplode >= 1.0) {
+        m2State.heroExplode = 1.0;
+        m2State.heroExplodeDir = -1;
+      } else if (m2State.heroExplode <= 0.0) {
+        m2State.heroExplode = 0.0;
+        m2State.heroExplodeDir = 1;
+      }
+      m2Ctx.heroCtrl.updateExplode(m2State.heroExplode);
+      const sl = document.getElementById('inp-hero-explode');
+      const lb = document.getElementById('val-hero-explode');
+      if (sl) sl.value = String(Math.round(m2State.heroExplode * 100));
+      if (lb) lb.textContent = `${Math.round(m2State.heroExplode * 100)}%`;
+      m2Ctx.needsRender = true;
+    }
+
+    if (!m2State.heroMode && m2State.simAuto) {
       const maxY = m2RodLen() - 12.5;
       m2State.floatY += m2State.simDir * dt * 85;
       if (m2State.floatY >= maxY) {

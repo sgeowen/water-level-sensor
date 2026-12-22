@@ -2,10 +2,11 @@
  * Mobile-First UI Controller, Bottom-Sheet Tab Manager, Live Interlaced Telemetry,
  * E24 Table, DRC, Pre-Build Checks, Drawings Studio, STL Downloads & Persistent BOM.
  */
-import { M2, M2_PREBUILD_CHECKS, formatOhms } from './m2Constants.js';
+import { M2, E24_SPEC_20, M2_PREBUILD_CHECKS, formatOhms } from './m2Constants.js';
 import { m2State, m2Sim, m2Ctx, m2RodLen } from './m2State.js';
 import { rebuildM2Scene, updateM2FloatVisual, highlightM2ActiveReeds } from './m2Scene.js';
 import { setM2CameraPreset, focusM2Point } from './m2Camera.js';
+import { buildM2HeroNodeShowcase } from './m2HeroNode.js';
 import { evaluateM2Interlaced, M2_FAULT_MODES } from './m2Sim.js';
 import { computeM2Drc } from './m2Drc.js';
 import { getM2DrawingSvg, buildM2SpacerDxf, buildM2E24Csv } from './m2Drawings.js';
@@ -421,7 +422,143 @@ function fullM2RebuildAndSync() {
   if (m2State.activeTab === 'stlbom') renderM2Bom();
 }
 
+function syncHeroHud() {
+  const dock = document.getElementById('hero-dock');
+  if (dock) dock.classList.toggle('hidden', !m2State.heroMode);
+  const expSlider = document.getElementById('inp-hero-explode');
+  const expVal = document.getElementById('val-hero-explode');
+  const pct = Math.round(m2State.heroExplode * 100);
+  if (expSlider) expSlider.value = String(pct);
+  if (expVal) expVal.textContent = `${pct}%`;
+
+  const btnAuto = document.getElementById('btn-hero-auto');
+  if (btnAuto) {
+    btnAuto.classList.toggle('is-auto', m2State.heroAutoExplode);
+    btnAuto.textContent = m2State.heroAutoExplode ? 'Pause' : 'Auto';
+  }
+  const btnMag = document.getElementById('btn-hero-magnet');
+  if (btnMag) {
+    btnMag.classList.toggle('is-mag', m2State.heroMagnetClosed);
+    btnMag.textContent = m2State.heroMagnetClosed ? 'Magnet: CLOSED' : 'Magnet: OPEN';
+  }
+  const btnGlass = document.getElementById('btn-hero-glass');
+  if (btnGlass) btnGlass.classList.toggle('is-on', m2State.heroGlassCutaway);
+  const btnPvc = document.getElementById('btn-hero-pvc');
+  if (btnPvc) btnPvc.classList.toggle('is-on', m2State.heroShowPvcMag);
+  const btnLbl = document.getElementById('btn-hero-labels');
+  if (btnLbl) btnLbl.classList.toggle('is-on', m2State.heroShowLabels);
+
+  const info = document.getElementById('hero-band-info');
+  if (info && m2Ctx.heroCtrl) {
+    const { row, fiveBands } = m2Ctx.heroCtrl;
+    const rodLbl = m2State.heroChannel === 'ODD' ? 'Rod 2 ODD' : 'Rod 3 EVEN';
+    info.textContent = `k=${row.k} · ${row.label} · ${fiveBands.codeText} · ${rodLbl}`;
+  }
+}
+
+export function rebuildM2HeroView() {
+  if (!m2Ctx.scene || !m2Ctx.mats) return;
+  if (m2Ctx.heroCtrl) {
+    m2Ctx.scene.remove(m2Ctx.heroCtrl.group);
+    m2Ctx.heroCtrl.dispose();
+    m2Ctx.heroCtrl = null;
+  }
+  if (!m2State.heroMode) return;
+
+  m2Ctx.heroCtrl = buildM2HeroNodeShowcase({
+    stepK: m2State.heroStepK,
+    channel: m2State.heroChannel,
+    glassCutaway: m2State.heroGlassCutaway,
+    showPvcMagnet: m2State.heroShowPvcMag,
+    showLabels: m2State.heroShowLabels,
+    explode: m2State.heroExplode,
+    magnetClosed: m2State.heroMagnetClosed,
+    baseMats: m2Ctx.mats
+  });
+  m2Ctx.scene.add(m2Ctx.heroCtrl.group);
+  if (m2Ctx.renderer) m2Ctx.renderer.shadowMap.needsUpdate = true;
+  m2Ctx.needsRender = true;
+  syncHeroHud();
+}
+
+export function enterM2HeroMode(enabled, instant = false) {
+  m2State.heroMode = Boolean(enabled);
+  if (m2Ctx.rootGroup) m2Ctx.rootGroup.visible = !m2State.heroMode;
+  if (m2Ctx.dimGroup) m2Ctx.dimGroup.visible = !m2State.heroMode && m2State.showDims && m2State.activeCam === 'overview';
+  if (m2Ctx.gridHelper) m2Ctx.gridHelper.visible = !m2State.heroMode;
+
+  if (m2State.heroMode) {
+    if (m2State.activeTab !== null) openM2Tab(null);
+    if (m2Ctx.controls) m2Ctx.controls.minDistance = 8;
+    rebuildM2HeroView();
+    setM2CameraPreset('hero', instant);
+  } else {
+    m2State.heroAutoExplode = false;
+    if (m2Ctx.heroCtrl) {
+      m2Ctx.scene.remove(m2Ctx.heroCtrl.group);
+      m2Ctx.heroCtrl.dispose();
+      m2Ctx.heroCtrl = null;
+    }
+    if (m2Ctx.controls) m2Ctx.controls.minDistance = 16;
+    syncHeroHud();
+    if (m2Ctx.renderer) m2Ctx.renderer.shadowMap.needsUpdate = true;
+    m2Ctx.needsRender = true;
+  }
+}
+
 export function bindM2Controls(onTogglePostFx) {
+  // Populate Single-Reed Hero 20-step E24 selector (1..20, alternating ODD / EVEN)
+  const heroSel = document.getElementById('sel-hero-step');
+  if (heroSel) {
+    heroSel.innerHTML = E24_SPEC_20.map(
+      (r) =>
+        `<option value="${r.k}:ODD"${r.k === 10 ? ' selected' : ''}>k=${r.k} ODD · ${r.label}</option>` +
+        `<option value="${r.k}:EVEN">k=${r.k} EVEN · ${r.label}</option>`
+    ).join('');
+    heroSel.addEventListener('change', (e) => {
+      const [kStr, ch] = e.target.value.split(':');
+      m2State.heroStepK = Number(kStr);
+      m2State.heroChannel = ch;
+      rebuildM2HeroView();
+    });
+  }
+
+  // Hero Explode Slider & Auto-Explode Toggle
+  document.getElementById('inp-hero-explode')?.addEventListener('input', (e) => {
+    m2State.heroAutoExplode = false;
+    m2State.heroExplode = parseInt(e.target.value, 10) / 100;
+    if (m2Ctx.heroCtrl) m2Ctx.heroCtrl.updateExplode(m2State.heroExplode);
+    syncHeroHud();
+    m2Ctx.needsRender = true;
+  });
+  document.getElementById('btn-hero-auto')?.addEventListener('click', () => {
+    m2State.heroAutoExplode = !m2State.heroAutoExplode;
+    syncHeroHud();
+    m2Ctx.needsRender = true;
+  });
+  document.getElementById('btn-hero-magnet')?.addEventListener('click', () => {
+    m2State.heroMagnetClosed = !m2State.heroMagnetClosed;
+    if (m2Ctx.heroCtrl) m2Ctx.heroCtrl.updateMagnet(m2State.heroMagnetClosed);
+    syncHeroHud();
+    m2Ctx.needsRender = true;
+  });
+  document.getElementById('btn-hero-glass')?.addEventListener('click', () => {
+    m2State.heroGlassCutaway = !m2State.heroGlassCutaway;
+    rebuildM2HeroView();
+  });
+  document.getElementById('btn-hero-pvc')?.addEventListener('click', () => {
+    m2State.heroShowPvcMag = !m2State.heroShowPvcMag;
+    if (m2Ctx.heroCtrl) m2Ctx.heroCtrl.setPvcMagnetVisible(m2State.heroShowPvcMag);
+    syncHeroHud();
+    m2Ctx.needsRender = true;
+  });
+  document.getElementById('btn-hero-labels')?.addEventListener('click', () => {
+    m2State.heroShowLabels = !m2State.heroShowLabels;
+    if (m2Ctx.heroCtrl) m2Ctx.heroCtrl.setLabelsVisible(m2State.heroShowLabels);
+    syncHeroHud();
+    m2Ctx.needsRender = true;
+  });
+
   // Bottom Nav Tabs
   document.querySelectorAll('.nav-tab').forEach((btn) => {
     btn.addEventListener('click', () => openM2Tab(btn.dataset.tab));
@@ -447,13 +584,20 @@ export function bindM2Controls(onTogglePostFx) {
     e.currentTarget.classList.toggle('is-active', !m2State.chromeHidden);
     document.getElementById('m-telemetry')?.classList.toggle('hidden', m2State.chromeHidden);
     document.getElementById('m-bottom-chrome')?.classList.toggle('hidden', m2State.chromeHidden);
+    document.getElementById('hero-dock')?.classList.toggle('hidden', m2State.chromeHidden || !m2State.heroMode);
     if (m2State.chromeHidden) openM2Tab(null);
   });
 
-  // Thumb-zone Camera Presets
+  // Thumb-zone Camera Presets (seamlessly enters/exits Single-Reed Hero mode!)
   document.querySelectorAll('.cam-chip').forEach((btn) => {
     btn.addEventListener('click', () => {
-      setM2CameraPreset(btn.dataset.cam, false);
+      const cam = btn.dataset.cam;
+      if (cam === 'hero') {
+        enterM2HeroMode(true, false);
+        return;
+      }
+      if (m2State.heroMode) enterM2HeroMode(false, false);
+      setM2CameraPreset(cam, false);
       // On mobile portrait, tapping a camera preset collapses the sheet so user sees full 3D!
       if (window.innerWidth < 960 && m2State.activeTab !== null) {
         openM2Tab(null);

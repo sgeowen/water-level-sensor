@@ -30,7 +30,19 @@ export const m2State = {
 
   simAuto: false,
   simDir: 1,
-  faultMode: 'none'        // 'none' | 'stuck_reed' | 'condensation' | 'open_a0' | 'vdd_sag'
+  faultMode: 'none',       // 'none' | 'stuck_reed' | 'condensation' | 'open_a0' | 'vdd_sag'
+
+  // Extreme-Fidelity Single-Reed Hero Showcase & Multi-Axis Explosion State
+  heroMode: false,
+  heroExplode: 0.0,        // 0..1 micro-explosion of nuts, washers, U-hooks, reed, solder & resistor
+  heroAutoExplode: false,
+  heroExplodeDir: 1,
+  heroMagnetClosed: false, // Snaps twin internal rhodium blades shut inside glass envelope
+  heroGlassCutaway: false, // Opens 150 deg inspection window on borosilicate glass envelope
+  heroShowPvcMag: true,    // Cutaway 15 mm PVC arc + toroidal magnet + 3D dipole flux loops
+  heroShowLabels: false,   // Floating macro part callout badges (clean by default; 1-tap toggle!)
+  heroStepK: 10,           // E24 step 1..20 (live 5-band IEC color coding on dog-bone resistor!)
+  heroChannel: 'ODD'       // 'ODD' (Rod 2) | 'EVEN' (Rod 3)
 };
 
 export const m2Sim = {
@@ -64,6 +76,8 @@ export const m2Ctx = {
   dimGroup: null,
   floatGroup: null,
   waterGroup: null,
+  gridHelper: null,
+  heroCtrl: null,
   beacon: null,
   beaconPhase: 0,
   reedNodes: [],           // { channel:'ODD'|'EVEN', k, y, bladeMesh, haloMesh }

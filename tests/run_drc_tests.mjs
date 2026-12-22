@@ -21,7 +21,7 @@ import { getBomItems, generateBomCsv } from '../src/bom/bomTracker.js';
 import { PRINTABLE_PARTS, verifyMeshManifold, encodeBinaryStl } from '../src/scene/stlExporter.js';
 
 // Option B: 3 x M2 Interlaced Truss v3 modules
-import { E24_SPEC_20, getActiveE24Table } from '../src/m2/m2Constants.js';
+import { E24_SPEC_20, getActiveE24Table, getE24FiveBands } from '../src/m2/m2Constants.js';
 import { computeM2Drc } from '../src/m2/m2Drc.js';
 import { evaluateM2Interlaced } from '../src/m2/m2Sim.js';
 import { getM2DrawingSvg, buildM2SpacerDxf, buildM2E24Csv } from '../src/m2/m2Drawings.js';
@@ -119,11 +119,15 @@ test('M4 Drawings, BOM & 5 Watertight STLs: valid SVG/DXF/CSV, 18 BOM items, bad
 // ===========================================================================
 // PART B — 3 x M2 (250 mm) Interlaced Triangular Truss Architecture (v3)
 // ===========================================================================
-test('M2 E24 LUT: exact 20 values, min step gap >= 38 counts, max Z_src <= 9.60 kOhm', () => {
+test('M2 E24 LUT & 5-Band IEC Colors: exact 20 values, min step gap >= 38 counts, max Z_src <= 9.60 kOhm', () => {
   const table = getActiveE24Table(4, 'nano5v');
   assert.equal(table.length, 20);
   assert.equal(E24_SPEC_20[0].ohms, 470);
   assert.equal(E24_SPEC_20[19].ohms, 240000);
+  assert.equal(getE24FiveBands(470).codeText, 'Yel-Vio-Blk-Blk-Brn');
+  assert.equal(getE24FiveBands(1000).codeText, 'Brn-Blk-Blk-Brn-Brn');
+  assert.equal(getE24FiveBands(9100).codeText, 'Wht-Brn-Blk-Brn-Brn');
+  assert.equal(getE24FiveBands(240000).codeText, 'Red-Yel-Blk-Org-Brn');
   let minGap = Infinity;
   for (let i = 1; i < table.length; i++) {
     minGap = Math.min(minGap, table[i].expectedAdc - table[i - 1].expectedAdc);
