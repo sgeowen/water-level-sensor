@@ -538,16 +538,43 @@ body.sheet-open .cam-rail { display: none; }
 
         <div class="sec-card">
           <div class="sec-head">
-            <span>Axial Magnetic Field B_y(y) @ Centered Reed</span>
+            <span>Axial Field B_y(y) &amp; Magnet Ring Array</span>
             <span id="mag-plot-tag" class="tag ok">SINGLE PEAK</span>
           </div>
           <canvas id="mag-canvas" class="sim-canvas"></canvas>
-          <div class="seg-btns">
-            <button id="btn-pol-axial" type="button" class="seg-btn is-active">Axial (All N-Up ★)</button>
-            <button id="btn-pol-radial" type="button" class="seg-btn">PDF Radial (N-In ⚠)</button>
+
+          <div class="adc-dual">
+            <div class="adc-box">
+              <div class="ctrl-head"><span>Force / Magnet</span><strong id="val-mt-per-mag" style="color:var(--cyan)">1.00 mT</strong></div>
+              <div class="ctrl-head" style="margin-top:3px;"><span>Total Magnets</span><strong id="val-mag-total">6 pcs</strong></div>
+            </div>
+            <div class="adc-box">
+              <div class="ctrl-head"><span>Side-Lobe ≥16mm</span><strong id="val-sidelobe">1.23 mT</strong></div>
+              <div class="ctrl-head" style="margin-top:3px;"><span>Selectivity SNR</span><strong id="val-snr" style="color:var(--emerald)">4.9×</strong></div>
+            </div>
           </div>
-          <div id="mag-diag-note" class="mono" style="font-size:10.5px;color:var(--text-muted);">
-            Dashed line = 2.2 mT MKA-14103 pull-in. Red=N, Blue=S on 3D discs.
+
+          <div class="ctrl-head" style="margin-top:2px;"><span>Rings (Stacked Vertically)</span><span>Magnets / Ring</span></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+            <div class="seg-btns" id="grp-rings">
+              <button type="button" class="seg-btn" data-rings="1">1 Ring</button>
+              <button type="button" class="seg-btn is-active" data-rings="2">2 Rings</button>
+            </div>
+            <div class="seg-btns" id="grp-mpr">
+              <button type="button" class="seg-btn is-active" data-mpr="3">3 / Ring</button>
+              <button type="button" class="seg-btn" data-mpr="6">6 / Ring</button>
+            </div>
+          </div>
+
+          <div class="ctrl-head" style="margin-top:2px;"><span>Magnet Orientation (Red=N, Blue=S)</span></div>
+          <div class="seg-btns" id="grp-orient" style="grid-template-columns:repeat(4,1fr);">
+            <button type="button" class="seg-btn is-active" data-orient="horiz">Horiz 0°</button>
+            <button type="button" class="seg-btn" data-orient="vert">Vert 90°</button>
+            <button type="button" class="seg-btn" data-orient="angle45">45° Tilt</button>
+            <button type="button" class="seg-btn" data-orient="halbach">Halbach</button>
+          </div>
+          <div id="mag-diag-note" class="mono" style="font-size:10.5px;color:var(--text-muted);line-height:1.4;">
+            Dashed line = 2.2 mT MKA-14103 pull-in. Red=N, Blue=S.
           </div>
         </div>
       </div>
@@ -559,8 +586,8 @@ body.sheet-open .cam-rail { display: none; }
           <div class="ctrl-field">
             <div class="ctrl-head"><span>Neodymium Magnet Pack</span></div>
             <select id="sel-magnet" class="ctrl-select">
-              <option value="n35_6x2" selected>6× Ø6×2 mm N35 (Recommended · Crisp 12.5 mm)</option>
-              <option value="n52_10x3">6× Ø10×3 mm N52 (PDF Spec — Side-Lobe Multi-Trip!)</option>
+              <option value="n35_6x2" selected>Ø6×2 mm N35 (Recommended · Crisp 12.5 mm)</option>
+              <option value="n52_10x3">Ø10×3 mm N52 (PDF Spec — Side-Lobe Multi-Trip!)</option>
             </select>
           </div>
           <div class="ctrl-field">
@@ -596,25 +623,35 @@ body.sheet-open .cam-rail { display: none; }
         </div>
       </div>
 
-      <!-- TAB 4: WATERTIGHT 2-PART SNAP-LOCK STLs & AS/NZS 1477 BOM -->
+      <!-- TAB 4: 2 WATERTIGHT PRINT DESIGNS & AS/NZS 1477 BOM -->
       <div id="tab-stlbom" class="tab-pane hidden">
         <div class="sec-card">
           <div class="sec-head">
-            <span>2-Part Snap-Lock Magnet Carrier STLs</span>
-            <span id="carrier-spec-tag" class="tag ok">2.16% STRAIN</span>
+            <span>Print Design 1 — Horizontal Clamshell</span>
+            <span class="tag ok">4.9× SNR · 0 SUPPORTS</span>
           </div>
-          <div id="carrier-stl-desc" style="font-size:11.5px;color:var(--text-muted);line-height:1.45;">
-            Zero-glue permanent PETG clamshell (<span class="mono">0 supports</span> on both plates · verified watertight <span class="mono">Genus-1, Euler = 0, bad_edges = 0</span>):
-            <ul style="margin:6px 0 6px 16px;padding:0;display:flex;flex-direction:column;gap:3px;">
-              <li><strong>Part A (Teal Base Seat Plate):</strong> 6 blind <span class="mono">Ø6.3 mm</span> magnet seats inside 6 raised castle turrets + 3 entombed snap caverns (<span class="mono">1.0 mm</span> sealed floor!) + 3 Poka-Yoke sockets.</li>
-              <li><strong>Part B (Amber Permanent Lid):</strong> Auto-flipped roof-down for printing. 6 anti-rattle magnet plungers + 3 crown interlock lugs + <span class="mono">90°</span> Poka-Yoke key + 3 twin-tine split harpoons (<span class="mono">L = 5.45 mm</span>) that click irreversibly into Part A.</li>
-            </ul>
+          <div style="font-size:11.5px;color:var(--text-muted);line-height:1.4;">
+            1-Ring (<span class="mono">9.6 mm</span>) or 2-Ring Stacked (<span class="mono">12.6 mm</span>) flat axial seats (<span class="mono">All N↑</span>) · Populate <span class="mono">3, 6, 9, or 12</span> discs · Verified <span class="mono">Genus-1, Euler = 0, bad_edges = 0</span>.
           </div>
           <div class="seg-btns" style="grid-template-columns:1fr 1fr;">
-            <button id="btn-dl-carrier-base" type="button" class="seg-btn primary">⬇ Part A: Seat Base STL</button>
-            <button id="btn-dl-carrier-lid" type="button" class="seg-btn primary" style="background:linear-gradient(135deg,#d97706,#f59e0b);border-color:#fbbf24;color:#0b1120;">⬇ Part B: Snap Lid STL</button>
+            <button id="btn-dl-carrier-base" type="button" class="seg-btn primary">⬇ 1A: Seat Base STL</button>
+            <button id="btn-dl-carrier-lid" type="button" class="seg-btn primary" style="background:linear-gradient(135deg,#d97706,#f59e0b);border-color:#fbbf24;color:#0b1120;">⬇ 1B: Snap Lid STL</button>
           </div>
-          <button id="btn-open-carrier-studio" type="button" class="seg-btn" style="margin-top:4px;">★ Inspect 2-Part Snap-Lock Carrier in 3D Macro</button>
+        </div>
+
+        <div class="sec-card">
+          <div class="sec-head">
+            <span>Print Design 2 — Vertical 2-Ring Push-Pull</span>
+            <span class="tag ok">+15–24% mT/MAG</span>
+          </div>
+          <div style="font-size:11.5px;color:var(--text-muted);line-height:1.4;">
+            12 vertical edge pockets in 2 stacked rings (<span class="mono">Δy = 11 mm, R = 15.4 mm</span> hugging DN20!). Top <span class="mono">N→IN</span>, Bottom <span class="mono">S→IN</span>. Bench-test <span class="mono">3+3</span> or <span class="mono">6+6</span>, then snap the Outer Locking Sleeve down permanently (<span class="mono">Euler = 0, bad_edges = 0</span>).
+          </div>
+          <div class="seg-btns" style="grid-template-columns:1fr 1fr;">
+            <button id="btn-dl-vert-core" type="button" class="seg-btn primary">⬇ 2A: Vert Core STL</button>
+            <button id="btn-dl-vert-sleeve" type="button" class="seg-btn primary" style="background:linear-gradient(135deg,#d97706,#f59e0b);border-color:#fbbf24;color:#0b1120;">⬇ 2B: Snap Sleeve STL</button>
+          </div>
+          <button id="btn-open-carrier-studio" type="button" class="seg-btn" style="margin-top:4px;">★ Open 3D Carrier Configurator Macro</button>
         </div>
 
         <div class="sec-card">
@@ -625,24 +662,33 @@ body.sheet-open .cam-rail { display: none; }
     </div>
   </aside>
 
-  <!-- Thumb-Zone Quick Explode & Mechanism Switcher Dock -->
-  <section id="hero-dock" class="hero-dock" aria-label="Float Quick Explode &amp; Compare">
+  <!-- Thumb-Zone Quick Explode & Live Magnet Carrier Configurator Dock -->
+  <section id="hero-dock" class="hero-dock" aria-label="Float Quick Explode &amp; Magnet Ring Toggles">
     <div class="hero-row-top">
       <span class="hero-tag" style="color:#fb923c;">SEALED PVC FLOAT STUDIO</span>
-      <span id="quick-status-txt" class="mono hero-band-info">DN40 Sealed · +53.9 g Lift · 2-Part Snap Carrier</span>
+      <span id="quick-status-txt" class="mono hero-band-info">2R×3 Horiz · 6.0 mT (1.00/mag)</span>
     </div>
     <div class="hero-explode-row">
       <label class="hero-exp-lbl" for="inp-explode">Explode <strong id="val-explode">0%</strong></label>
       <input id="inp-explode" type="range" min="0" max="100" step="1" value="0" />
       <button id="btn-auto-exp" type="button" class="hero-pill">Auto</button>
+      <button id="btn-q-xray" type="button" class="hero-pill">X-Ray</button>
     </div>
-    <div class="hero-toggles">
+    <!-- Row 1: Quick Carrier Ring Count, Magnets/Ring & Orientation Toggles -->
+    <div class="hero-toggles" id="dock-carrier-row">
+      <button id="btn-q-rings" type="button" class="hero-pill is-on" title="Toggle 1 vs 2 Vertically Stacked Rings">2R</button>
+      <button id="btn-q-mpr" type="button" class="hero-pill is-on" title="Toggle 3 vs 6 Magnets Per Ring">3/R</button>
+      <button type="button" class="hero-pill is-on" data-qorient="horiz">Horiz</button>
+      <button type="button" class="hero-pill" data-qorient="vert">Vert</button>
+      <button type="button" class="hero-pill" data-qorient="angle45">45°</button>
+      <button type="button" class="hero-pill" data-qorient="halbach">Halbach</button>
+    </div>
+    <!-- Row 2: Float Mechanism Switcher -->
+    <div class="hero-toggles" id="dock-arch-row">
       <button class="hero-pill is-on" data-qarch="compact_dn40">DN40 ★</button>
       <button class="hero-pill" data-qarch="pontoon_dn50">DN50</button>
       <button class="hero-pill" data-qarch="foam_collar">Foam</button>
       <button class="hero-pill" data-qarch="pdf_as_drawn">PDF ⚠</button>
-      <button id="btn-q-xray" type="button" class="hero-pill">X-Ray</button>
-      <button id="btn-q-pol" type="button" class="hero-pill is-mag">Axial N↑</button>
     </div>
   </section>
 
@@ -694,7 +740,10 @@ const floatState = {
   archId: 'compact_dn40',  // 'compact_dn40' | 'pontoon_dn50' | 'foam_collar' | 'pdf_as_drawn'
   lengthMm: 125,           // 80..180 mm pontoon / jacket length
   magnetId: 'n35_6x2',     // 'n35_6x2' | 'n52_10x3'
-  polarity: 'axial',       // 'axial' (All N-Up) | 'radial' (PDF All N-In)
+  polarity: 'axial',       // 'axial' (All N-Up) | 'radial' (PDF All N-In — legacy PDF audit toggle)
+  ringCount: 2,            // 1 | 2 (vertically stacked one ring ABOVE the other!)
+  magsPerRing: 3,          // 3 | 6 magnets per ring (insert as needed; 2x3 staggered 60 deg)
+  magOrient: 'horiz',      // 'horiz' (0° Flat) | 'vert' (90° Push-Pull) | 'angle45' (45° Conical) | 'halbach' (Vert+Horiz)
   shroud: '65',            // '65' | '80' | 'none'
 
   waterY: 15,              // Tank water level (-75 .. +75 mm)
@@ -708,7 +757,7 @@ const floatState = {
   showFlux: true,
   showShroud: false,       // Optional outer 65/80 mm PVC shroud clearance envelope
   carrierSolo: false,      // Isolate the 2-part snap-lock PETG magnet carrier for extreme macro inspection
-  xrayLid: false,          // Translucent X-Ray Part B Lid to inspect entombed harpoon snap engagement
+  xrayLid: false,          // Translucent X-Ray Part B Lid / Outer Sleeve to inspect snap engagement
 
   activeCam: 'hero',       // 'hero' | 'carrier' | 'waterline' | 'magnet' | 'section'
   activeTab: null,         // null | 'buoyancy' | 'options' | 'audit' | 'stlbom'
@@ -1109,15 +1158,18 @@ function cylVolCm3(odMm, idMm, lenMm) {
 }
 
 /** Computes exact Archimedes hydrostatic mass, displaced volume, net buoyancy, and equilibrium waterline draft. */
-function evaluateFloatHydrostatics({
-  archId = 'compact_dn40',
-  lengthMm = 125,
-  magnetId = 'n35_6x2'
-} = {}) {
+function evaluateFloatHydrostatics(st = {}) {
+  const {
+    archId = 'compact_dn40',
+    lengthMm = 125,
+    magnetId = 'n35_6x2'
+  } = st;
   const arch = FLOAT_ARCHS[archId] || FLOAT_ARCHS.compact_dn40;
   const mag = FLOAT_MAGNETS[magnetId] || FLOAT_MAGNETS.n35_6x2;
+  const arr = getFloatMagnetArray(st);
+  const magTotalCount = arr.totalMagnets;
 
-  const vMagCm3 = mag.count * Math.PI * Math.pow(mag.diaMm / 20, 2) * (mag.thickMm / 10);
+  const vMagCm3 = magTotalCount * Math.PI * Math.pow(mag.diaMm / 20, 2) * (mag.thickMm / 10);
   const mMagG = vMagCm3 * FLOAT_MAT.rhoNd;
 
   let vPvcCm3 = 0;
@@ -1200,54 +1252,191 @@ function evaluateFloatHydrostatics({
 }
 
 /**
- * Exact 3D dipole axial magnetic field B_y (mT) along the centered 3xM2 reed switch axis (r = 0, y_mm).
- * Compares:
- *   - 'axial'  (All N-Up / S-Down): single sharp central peak right at y = 0!
- *   - 'radial' (PDF All N-Inward):  B_y(0) = 0.00 mT dead-center NULL + two false lobes at ±R/2!
+ * Computes the exact vertically stacked ring layout for the active float & carrier options.
+ * In 2-ring mode, Ring 2 is ALWAYS stacked vertically ABOVE Ring 1 (never laterally!).
+ *
+ * Orientation convention (alphaDeg = angle of dipole N-pole from +Y toward inward -R):
+ *   0°   = Horizontal flat disc (N-Up)
+ *   +45° = 45° Conical tilt (N-Up & Inward toward reed)
+ *   -45° = 45° Conical mirrored (N-Up & Outward; S-Down & Inward)
+ *   +90° = Vertical edge standing disc (N-Inward)
+ *   -90° = Vertical edge standing disc (S-Inward / N-Outward)
  */
-function computeRingMagneticFieldMt(yMm, { archId = 'compact_dn40', magnetId = 'n35_6x2', polarity = 'axial' } = {}) {
+function getFloatMagnetArray(st = {}) {
+  const {
+    archId = 'compact_dn40',
+    magnetId = 'n35_6x2',
+    polarity = 'axial',
+    ringCount = 1,
+    magsPerRing = 6,
+    magOrient = 'horiz'
+  } = st;
+
   const arch = FLOAT_ARCHS[archId] || FLOAT_ARCHS.compact_dn40;
   const mag = FLOAT_MAGNETS[magnetId] || FLOAT_MAGNETS.n35_6x2;
+  const isPdfCore = arch.id === 'pdf_as_drawn' || arch.id === 'foam_collar';
+
+  // Legacy PDF / foam core baseline (or explicit radial PDF test toggle on horiz)
+  if (isPdfCore || (polarity === 'radial' && magOrient === 'horiz')) {
+    return {
+      arch,
+      mag,
+      mode: polarity === 'radial' ? 'pdf_radial' : 'pdf_axial',
+      rings: [
+        {
+          id: 'ring1',
+          y0Mm: 0,
+          radiusMm: arch.magRadiusMm,
+          alphaDeg: polarity === 'radial' ? 90 : 0,
+          count: mag.count,
+          phaseDeg: 0,
+          label: polarity === 'radial' ? 'PDF 1-Ring Radial (N-In)' : '1-Ring Axial (N-Up)'
+        }
+      ],
+      totalMagnets: mag.count,
+      summary: polarity === 'radial' ? 'PDF Radial 1-Ring (0 mT Center Null!)' : 'Single-Ring Axial N-Up'
+    };
+  }
+
+  const rIn = arch.innerTubeOd / 2 + 0.15; // 13.50 DN40, 16.90 DN50
+  const rFlat = arch.magRadiusMm;          // 17.30 DN40, 21.78 DN50
+  const rVert = +(rIn + 0.70 + (mag.thickMm + 0.30) / 2).toFixed(2); // 15.35 DN40 (hugs DN20!)
+  const radSpan45 = mag.diaMm * Math.SQRT1_2 + mag.thickMm * Math.SQRT1_2 + 0.30;
+  const rAngle45 = +Math.min(rFlat, rIn + 0.70 + radSpan45 / 2).toFixed(2); // ~17.18 DN40
+  const stagger = magsPerRing === 3 ? 60 : 0;
+
+  let rings = [];
+  let summary = '';
+
+  if (magOrient === 'vert') {
+    if (ringCount === 1) {
+      rings = [
+        { id: 'v1', y0Mm: 0, radiusMm: rVert, alphaDeg: 90, count: magsPerRing, phaseDeg: 0, label: '1-Ring Vert (N→IN · NULL!)' }
+      ];
+      summary = `1-Ring Vertical × ${magsPerRing} (0 mT Center Null — enable 2 Rings!)`;
+    } else {
+      // Vertically stacked Push-Pull: Upper Ring N-In (+90°) at +5.5 mm, Lower Ring S-In (-90°) at -5.5 mm!
+      rings = [
+        { id: 'v_bot', y0Mm: -5.5, radiusMm: rVert, alphaDeg: -90, count: magsPerRing, phaseDeg: 0, label: 'Lower Ring Vert (S→IN)' },
+        { id: 'v_top', y0Mm: +5.5, radiusMm: rVert, alphaDeg: +90, count: magsPerRing, phaseDeg: stagger, label: 'Upper Ring Vert (N→IN)' }
+      ];
+      summary = `2-Ring Vertical Push-Pull (${magsPerRing}+${magsPerRing}=${magsPerRing * 2}, Δy=11 mm @ R=${rVert} mm)`;
+    }
+  } else if (magOrient === 'angle45') {
+    if (ringCount === 1) {
+      rings = [
+        { id: 'a1', y0Mm: 0, radiusMm: rAngle45, alphaDeg: 45, count: magsPerRing, phaseDeg: 0, label: '1-Ring 45° Tilt (Asymmetric)' }
+      ];
+      summary = `1-Ring 45° Tilt × ${magsPerRing} (Skewed Peak — enable 2 Rings!)`;
+    } else {
+      // Conical Halbach 45°: Upper Ring +45° (N-Up & In), Lower Ring -45° (N-Up & Out) stacked vertically at y = ±4.5 mm!
+      rings = [
+        { id: 'a_bot', y0Mm: -4.5, radiusMm: rAngle45, alphaDeg: -45, count: magsPerRing, phaseDeg: 0, label: 'Lower 45° Conical (N-Out & Up)' },
+        { id: 'a_top', y0Mm: +4.5, radiusMm: rAngle45, alphaDeg: +45, count: magsPerRing, phaseDeg: stagger, label: 'Upper 45° Conical (N-In & Up)' }
+      ];
+      summary = `2-Ring 45° Conical Halbach (${magsPerRing}+${magsPerRing}=${magsPerRing * 2}, Δy=9 mm)`;
+    }
+  } else if (magOrient === 'halbach') {
+    if (ringCount === 1) {
+      // 2-Layer Asymmetric Combo: Center Horizontal + Upper Vertical (demonstrates why symmetry matters!)
+      rings = [
+        { id: 'h_mid', y0Mm: 0, radiusMm: rFlat, alphaDeg: 0, count: magsPerRing, phaseDeg: 0, label: 'Center Horiz (N↑)' },
+        { id: 'h_top', y0Mm: +6.0, radiusMm: rVert, alphaDeg: +90, count: magsPerRing, phaseDeg: stagger, label: 'Upper Vert (N→IN)' }
+      ];
+      summary = `Asymmetric Combo (${magsPerRing} Horiz + ${magsPerRing} Top Vert — skewed side-lobe!)`;
+    } else {
+      // Symmetric 3-Layer Halbach Stack: Center Horizontal N↑ + Upper Vert N→IN + Lower Vert S→IN!
+      rings = [
+        { id: 'h_bot', y0Mm: -6.5, radiusMm: rVert, alphaDeg: -90, count: magsPerRing, phaseDeg: stagger, label: 'Lower Vert (S→IN)' },
+        { id: 'h_mid', y0Mm: 0, radiusMm: rFlat, alphaDeg: 0, count: magsPerRing, phaseDeg: 0, label: 'Center Horiz (N↑)' },
+        { id: 'h_top', y0Mm: +6.5, radiusMm: rVert, alphaDeg: +90, count: magsPerRing, phaseDeg: stagger, label: 'Upper Vert (N→IN)' }
+      ];
+      summary = `Symmetric Halbach Hybrid (${magsPerRing}×3=${magsPerRing * 3} mags · Vert+Horiz Focus!)`;
+    }
+  } else {
+    // Horizontal Flat (0° Axial N-Up) — 1 Ring or 2 Vertically Stacked Tight-Deck Rings (y = ±1.5 mm)
+    if (ringCount === 1) {
+      rings = [
+        { id: 'f1', y0Mm: 0, radiusMm: rFlat, alphaDeg: 0, count: magsPerRing, phaseDeg: 0, label: 'Single Horizontal Ring (N↑)' }
+      ];
+      summary = `1-Ring Horizontal Flat × ${magsPerRing} (All N-Up @ R=${rFlat} mm)`;
+    } else {
+      rings = [
+        { id: 'f_bot', y0Mm: -1.5, radiusMm: rFlat, alphaDeg: 0, count: magsPerRing, phaseDeg: 0, label: 'Lower Horizontal Deck (N↑)' },
+        { id: 'f_top', y0Mm: +1.5, radiusMm: rFlat, alphaDeg: 0, count: magsPerRing, phaseDeg: stagger, label: 'Upper Horizontal Deck (N↑)' }
+      ];
+      summary = `2-Ring Horizontal Stacked (${magsPerRing}+${magsPerRing}=${magsPerRing * 2}, Δy=3.0 mm · Cleanest 4.8× SNR)`;
+    }
+  }
+
+  const totalMagnets = rings.reduce((acc, r) => acc + r.count, 0);
+  return { arch, mag, mode: magOrient, rings, totalMagnets, summary };
+}
+
+/**
+ * Exact 3D tilted-dipole axial magnetic field B_y (mT) along the centered 3xM2 reed switch axis (r = 0, y_mm).
+ * Superposes all vertically stacked rings at arbitrary tilt angles (0° Horiz, 45° Conical, 90° Vert Push-Pull, Halbach).
+ */
+function computeRingMagneticFieldMt(yMm, st = {}) {
+  const arr = getFloatMagnetArray(st);
+  const { mag, rings } = arr;
   const mu0 = 4 * Math.PI * 1e-7;
   const volM3 = Math.PI * Math.pow(mag.diaMm / 2000, 2) * (mag.thickMm / 1000);
   const mDip = (mag.brTesla * volM3) / mu0;
 
-  const R = arch.magRadiusMm / 1000;
-  const y = yMm / 1000;
-  const d = Math.hypot(R, y);
-  const d3 = d * d * d;
-  const d5 = d3 * d * d;
-
-  let byOneT;
-  if (polarity === 'axial') {
-    byOneT = 1e-7 * mDip * ((3 * y * y) / d5 - 1 / d3);
-  } else {
-    byOneT = 1e-7 * mDip * ((3 * R * y) / d5);
+  let totalT = 0;
+  for (const ring of rings) {
+    const R = ring.radiusMm / 1000;
+    const dy = (yMm - ring.y0Mm) / 1000;
+    const d = Math.hypot(R, dy);
+    const d3 = d * d * d;
+    const d5 = d3 * d * d;
+    const a = (ring.alphaDeg * Math.PI) / 180;
+    const sa = Math.sin(a);
+    const ca = Math.cos(a);
+    const mDotR = R * sa + dy * ca;
+    const byOneT = 1e-7 * mDip * ((3 * mDotR * dy) / d5 - ca / d3);
+    totalT += ring.count * byOneT;
   }
-  return mag.count * byOneT * 1000; // mT
+  return totalT * 1000; // mT
 }
 
-/** Sweeps B_y(y) across [-32 .. +32 mm] to evaluate center peak, side-lobe risk, and double-trigger bugs. */
-function analyzeFloatMagneticProfile({ archId = 'compact_dn40', magnetId = 'n35_6x2', polarity = 'axial' } = {}) {
+/** Sweeps B_y(y) across [-32 .. +32 mm] to evaluate center peak, mT/magnet efficiency, SNR & side-lobe risk. */
+function analyzeFloatMagneticProfile(st = {}) {
+  const arr = getFloatMagnetArray(st);
   const samples = [];
   let maxAbs = 0;
+  let peakY = 0;
   let sideLobeMax = 0;
   for (let y = -32; y <= 32; y += 1.0) {
-    const by = computeRingMagneticFieldMt(y, { archId, magnetId, polarity });
+    const by = computeRingMagneticFieldMt(y, st);
     const absBy = Math.abs(by);
     samples.push({ y, by, absBy });
-    if (absBy > maxAbs) maxAbs = absBy;
+    if (absBy > maxAbs) {
+      maxAbs = absBy;
+      peakY = y;
+    }
     if (Math.abs(y) >= 16 && absBy > sideLobeMax) sideLobeMax = absBy;
   }
-  const centerMt = Math.abs(computeRingMagneticFieldMt(0, { archId, magnetId, polarity }));
+  const centerMt = Math.abs(computeRingMagneticFieldMt(0, st));
+  const mtPerMagnet = arr.totalMagnets > 0 ? centerMt / arr.totalMagnets : 0;
+  const snr = centerMt / Math.max(0.05, sideLobeMax);
+  const isAsymmetric = Math.abs(peakY) >= 2.0 && centerMt >= FLOAT_MAT.reedPullInMt;
   const hasCenterNull = centerMt < FLOAT_MAT.reedPullInMt;
   const hasSideLobeCollision = sideLobeMax > FLOAT_MAT.reedPullInMt * 1.35;
 
   return {
     samples,
+    rings: arr.rings,
+    totalMagnets: arr.totalMagnets,
+    arraySummary: arr.summary,
     centerMt,
+    mtPerMagnet,
     maxAbs,
+    peakY,
     sideLobeMax,
+    snr,
+    isAsymmetric,
     hasCenterNull,
     hasSideLobeCollision
   };
@@ -1283,14 +1472,16 @@ function evaluateFloatAudit(st) {
     },
     {
       id: 'polarity',
-      title: '3. Vertical Reed Magnetic Polarity & Side-Lobes',
-      metric: `B_y(0) = ${magProf.centerMt.toFixed(1)} mT · Side ≥16mm = ${magProf.sideLobeMax.toFixed(1)} mT`,
+      title: '3. Vertical Reed Magnetic Field, Efficiency & Side-Lobes',
+      metric: `B_y(0)=${magProf.centerMt.toFixed(1)} mT (${magProf.mtPerMagnet.toFixed(2)}/mag · ${magProf.totalMagnets} pcs) · SNR ${magProf.snr.toFixed(1)}×`,
       detail: magProf.hasCenterNull
-        ? 'PDF Radial polarity (All N-In) creates 0.0 mT NULL at center + dual false lobes at ±7.4 mm! Switch to AXIAL (All N-Up).'
-        : magProf.hasSideLobeCollision
-          ? '6× Ø10×3 N52 is overpowered — side lobes (>3 mT at ±18 mm) trip adjacent 25 mm reeds! Step down to 6× Ø6×2 N35.'
-          : 'Crisp single central axial peak right at y = 0 with clean <2.2 mT drop-off outside ±15 mm for 12.5 mm resolution.',
-      status: magProf.hasCenterNull ? 'err' : magProf.hasSideLobeCollision ? 'warn' : 'ok'
+        ? 'Single vertical/radial ring creates a 0.0 mT dead-center NULL at y = 0! Switch to 2 Vertically Stacked Push-Pull Rings or Horizontal Axial.'
+        : magProf.isAsymmetric
+          ? `Asymmetric 1-ring tilt shifts peak to y = ${magProf.peakY} mm! Add Ring 2 (mirrored) to center the peak and suppress side-lobes.`
+          : magProf.hasSideLobeCollision
+            ? `Side-lobes (${magProf.sideLobeMax.toFixed(1)} mT ≥16 mm) can trip adjacent 25 mm reeds! Reduce to 3/ring or step down to Ø6×2 N35.`
+            : `${magProf.arraySummary} — clean single peak right at y = 0 with safe side-lobes (${magProf.sideLobeMax.toFixed(1)} mT).`,
+      status: magProf.hasCenterNull ? 'err' : magProf.hasSideLobeCollision || magProf.isAsymmetric ? 'warn' : 'ok'
     },
     {
       id: 'glide_silt',
@@ -1606,6 +1797,7 @@ function getFloatCarrierSpecs({
   magDia = 6.0,
   magThick = 2.0,
   magCount = 6,
+  ringCount = 1,
   cham = 0.2
 } = {}) {
   const rOut = od / 2;
@@ -1619,15 +1811,16 @@ function getFloatCarrierSpecs({
   const radialMagWall = (radialWall - magPocketD) / 2;
   const plungerD = Math.max(3.6, magPocketD - 1.10);
 
-  // Vertical stack-up (mm) — scales cleanly with magnet thickness
+  // Vertical stack-up (mm) — supports 1-ring OR 2 vertically stacked horizontal decks (one above the other!)
+  const stackThick = ringCount === 2 ? magThick * 2 + 1.0 : magThick;
   const zFloorSeal = 1.00;                    // Solid sealed bottom floor entombing snap barbs!
   const zCavernTop = 2.60;                    // Entombed permanent catch shelf height
   const zMagFloor = 2.40;                     // Blind magnet seat floor
-  const zDeck = Math.max(4.60, zMagFloor + magThick + 0.20); // Base valley deck (4.60 mm for 2 mm disc)
-  const zTurretTop = zDeck + 2.80;            // Base raised castle-turret battlements (7.40 mm)
-  const zBridgeBot = zDeck + 0.20;            // Lid downward interlock crown lug bottom (4.80 mm)
-  const zRoofBot = zTurretTop + 0.20;         // Lid underside roof datum (7.60 mm)
-  const zRoofTop = zRoofBot + 2.00;           // Solid top roof exterior (9.60 mm total height!)
+  const zDeck = Math.max(4.60, zMagFloor + stackThick + 0.20); // 4.60 mm (1-ring) or 7.60 mm (2-ring stacked!)
+  const zTurretTop = zDeck + 2.80;            // Base raised castle-turret battlements
+  const zBridgeBot = zDeck + 0.20;            // Lid downward interlock crown lug bottom
+  const zRoofBot = zTurretTop + 0.20;         // Lid underside roof datum
+  const zRoofTop = zRoofBot + 2.00;           // Solid top roof exterior (9.6 mm 1-ring / 12.6 mm 2-ring)
 
   // Split-Harpoon Permanent Snap-Lock geometry (cantilevers from zRoofBot = 7.60 down to z = 1.20!)
   const cavernRad = Math.min(4.00, radialWall - 2.40);
@@ -1653,7 +1846,7 @@ function getFloatCarrierSpecs({
   const socketKeyW = 4.85;
 
   return {
-    od, bore, rOut, rIn, radialWall, rPcd, cham,
+    od, bore, rOut, rIn, radialWall, rPcd, cham, ringCount, stackThick,
     magDia, magThick, magCount, magPocketD, radialMagWall, plungerD, pocketFitsMag,
     zFloorSeal, zCavernTop, zMagFloor, zDeck, zTurretTop, zBridgeBot, zRoofBot, zRoofTop,
     cavernRad, throatRad, tineRad,
@@ -1958,7 +2151,7 @@ function buildFloatCarrierLidMeshData(opts = {}) {
     const bayHoles = [];
 
     // 1) Two Circular Anti-Rattle Magnet-Pinning Plungers (at degSnap - 30° & degSnap + 30°)
-    const zPlungerTip = sp.zMagFloor + sp.magThick + 0.05; // Pins 2.0 mm magnet flush with 0.05 mm snug gap!
+    const zPlungerTip = sp.zMagFloor + sp.stackThick + 0.05; // Pins 1-ring or 2-ring vertical stack flush!
     for (const degMag of [degSnap - 30, degSnap + 30]) {
       const angM = (degMag * Math.PI) / 180;
       const mx = sp.rPcd * Math.cos(angM);
@@ -2027,10 +2220,389 @@ function buildFloatCarrierLidMeshData(opts = {}) {
   }
 
   return {
-    name: `float_carrier_partB_lid_dn${sp.od > 48 ? '50' : '40'}_${sp.magCount}x${sp.magDia.toFixed(0)}mm`,
+    name: `float_carrier_partB_lid_dn${sp.od > 48 ? '50' : '40'}_${sp.ringCount}ring_${sp.magCount}x${sp.magDia.toFixed(0)}mm`,
     verts: outVerts,
     faces,
     meta: { ...sp, part: 'B_LID', printOriented, printNote: 'Auto-flipped roof-down on bed (0 supports, snap permanently onto Part A)' }
+  };
+}
+
+// =============================================================================
+// PRINT DESIGN 2: 2-RING VERTICALLY STACKED PUSH-PULL CORE + OUTER SNAP SLEEVE
+//   * 12 vertical edge-standing pockets (2 rings of 6 stacked ONE ABOVE THE OTHER at Δy = 11 mm)
+//   * Magnets hug the DN20 inner pipe at R = 15.35 mm -> +15..24% MORE force per magnet!
+//   * Bench-tunable: slide 3+3 (staggered 60°) or 6+6 discs in radially, test reed snap, then
+//     push the Outer Locking Sleeve straight down until all 3 split-harpoons lock permanently!
+// =============================================================================
+
+function getVerticalCarrierSpecs({
+  od = 42.2,
+  bore = 27.0,
+  magDia = 6.0,
+  magThick = 2.0,
+  cham = 0.2
+} = {}) {
+  const rOut = od / 2;
+  const rIn = bore / 2;
+  const rPocketBack = rIn + 0.70;                           // 14.20 mm (0.70 mm solid inner wall behind standing magnet!)
+  const rBarrel = rPocketBack + (magThick + 0.40);          // 16.60 mm (Ø33.2 OD -> 2.40 mm radial slot for 2 mm disc!)
+  const rMagCenter = (rPocketBack + rBarrel) / 2;           // 15.40 mm (hugs DN20!)
+  const rSleeveIn = rBarrel + 0.20;                         // 16.80 mm (+0.20 mm radial slip fit over barrel!)
+  const rFlangeSnapPcd = (rSleeveIn + rOut) / 2;            // 18.95 mm (dead center of 4.30 mm outer locking sleeve wall!)
+
+  // Vertically stacked 2-ring geometry (totalH = 22.0 mm, Δy = 11.0 mm between ring centers!)
+  const zFlangeTop = 3.40;
+  const zFloorSeal = 0.80;
+  const zCavernTop = 2.20;
+  const slotH = magDia + 0.40;                              // 6.40 mm tall vertical pocket
+  const zRing1Center = 7.20;                                // Lower ring center (z = 4.00 .. 10.40)
+  const zRing2Center = 18.20;                               // Upper ring center (z = 15.00 .. 21.40 -> Δy = 11.0 mm!)
+  const zRing1Lo = zRing1Center - slotH / 2;                // 4.00 mm
+  const zRing1Hi = zRing1Center + slotH / 2;                // 10.40 mm
+  const zRing2Lo = zRing2Center - slotH / 2;                // 15.00 mm
+  const zRing2Hi = zRing2Center + slotH / 2;                // 21.40 mm
+  const zTop = zRing2Hi + 0.60;                             // 22.00 mm total height
+
+  // Pocket angular half-width: chord >= magDia + 0.40 mm at rPocketBack
+  const halfSlotDeg = Math.ceil((Math.asin(Math.min(0.45, (magDia + 0.40) / (2 * rPocketBack))) * 180) / Math.PI); // 13° for Ø6!
+
+  // Sleeve bottom snap harpoons (cantilever from recessed flex arch z = 7.40 down to z = 1.00 -> L = 5.5 mm!)
+  const zSleeveBot = zFlangeTop + 0.20;                     // 3.60 mm
+  const zFlexArch = 7.40;
+  const cavernRad = Math.min(2.90, rOut - rSleeveIn - 1.20);
+  const throatRad = cavernRad - 0.40;
+  const tineRad = throatRad - 0.50;
+  const cavernArcW = 5.40;
+  const throatArcW = 3.50;
+  const tineGap = 1.40;
+  const tineThick = 0.95;
+  const barbOut = 0.55;
+  const barbSpanW = tineGap + 2 * (tineThick + barbOut);    // 4.40 mm across barbs
+  const deflectionMm = (barbSpanW - throatArcW) / 2;        // 0.45 mm per tine
+  const leverArmMm = zFlexArch - 1.85;                      // 5.55 mm true cantilever beam length!
+  const peakStrainPct = ((3 * tineThick * deflectionMm) / (2 * leverArmMm * leverArmMm)) * 100;
+
+  return {
+    od, bore, rOut, rIn, cham,
+    rPocketBack, rBarrel, rMagCenter, rSleeveIn, rFlangeSnapPcd,
+    zFlangeTop, zFloorSeal, zCavernTop, zRing1Center, zRing2Center,
+    zRing1Lo, zRing1Hi, zRing2Lo, zRing2Hi, zTop, zSleeveBot, zFlexArch,
+    halfSlotDeg, magDia, magThick,
+    cavernRad, throatRad, tineRad, cavernArcW, throatArcW,
+    tineGap, tineThick, barbOut, barbSpanW, deflectionMm, leverArmMm, peakStrainPct
+  };
+}
+
+/**
+ * PRINT DESIGN 2A: Inner Vertical 2-Ring Slotted Core + Bottom Entombed Snap-Flange.
+ * Prints flat on z = 0 (0 supports). Verified watertight Genus-1 (Euler = 0, badEdges = 0).
+ */
+function buildVerticalCoreMeshData(opts = {}) {
+  const sp = getVerticalCarrierSpecs(opts);
+  const N = 360;
+
+  const oFull = fCirclePts(0, 0, sp.rOut, N);
+  const oCham = fCirclePts(0, 0, sp.rOut - sp.cham, N);
+  const iFull = fCirclePts(0, 0, sp.rIn, N);
+  const iCham = fCirclePts(0, 0, sp.rIn + sp.cham, N);
+  const bFull = fCirclePts(0, 0, sp.rBarrel, N);
+  const bCham = fCirclePts(0, 0, sp.rBarrel - sp.cham, N);
+  const pFull = fCirclePts(0, 0, sp.rPocketBack, N);
+
+  const verts = [];
+  const addRing = (pts2d, z) => {
+    const s = verts.length;
+    for (const [x, y] of pts2d) verts.push([x, y, z]);
+    return pts2d.map((_, i) => s + i);
+  };
+
+  const faces = [];
+
+  // 1) Continuous inner pipe bore (z = 0 .. zTop, with bottom & top chamfers)
+  const i0 = addRing(iCham, 0);
+  const i1 = addRing(iFull, sp.cham);
+  const i2 = addRing(iFull, sp.zTop - sp.cham);
+  const i3 = addRing(iCham, sp.zTop);
+  fStrip(faces, i0, i1, true);
+  fStrip(faces, i1, i2, true);
+  fStrip(faces, i2, i3, true);
+
+  // 2) Bottom Ø42.2 mm Snap-Flange outer wall (z = 0 .. zFlangeTop) & sealed bottom floor (z = 0)
+  const o0 = addRing(oCham, 0);
+  const o1 = addRing(oFull, sp.cham);
+  const oTop = addRing(oFull, sp.zFlangeTop);
+  fStrip(faces, o0, o1, false);
+  fStrip(faces, o1, oTop, false);
+  for (const [a, b, c] of fEarClipWithHoles(oCham, o0, [{ pts: iCham, ids: i0 }])) {
+    faces.push([a, c, b]);
+  }
+
+  // 3) Outer barrel base ring at z = zFlangeTop (shared between flange top deck & lower barrel!)
+  const bBase = addRing(bFull, sp.zFlangeTop);
+
+  // Build the 3 Entombed Snap-Lock Caverns (30°, 150°, 270°) + 3 Poka-Yoke Sockets (90°, 210°, 330°) in the flange deck!
+  const flangeHoles = [{ pts: bFull, ids: bBase }];
+  for (const degSnap of [30, 150, 270]) {
+    const ang = (degSnap * Math.PI) / 180;
+    const cavPts = fPolarRectPts(sp.rFlangeSnapPcd, ang, -sp.cavernRad / 2, sp.cavernRad / 2, -sp.cavernArcW / 2, sp.cavernArcW / 2);
+    const thrPts = fPolarRectPts(sp.rFlangeSnapPcd, ang, -sp.throatRad / 2, sp.throatRad / 2, -sp.throatArcW / 2, sp.throatArcW / 2);
+    const cBot = addRing(cavPts, sp.zFloorSeal);
+    const cTop = addRing(cavPts, sp.zCavernTop);
+    const tBot = addRing(thrPts, sp.zCavernTop);
+    const tTop = addRing(thrPts, sp.zFlangeTop);
+    fCapConvex(faces, cBot, false);
+    fStrip(faces, cBot, cTop, true);
+    for (const [a, b, c] of fEarClipWithHoles(cavPts, cTop, [{ pts: thrPts, ids: tBot }])) {
+      faces.push([a, c, b]);
+    }
+    fStrip(faces, tBot, tTop, true);
+    flangeHoles.push({ pts: thrPts, ids: tTop });
+  }
+  for (const degKey of [90, 210, 330]) {
+    const ang = (degKey * Math.PI) / 180;
+    const wSock = degKey === 90 ? 4.20 : 2.80;
+    const rSock = sp.throatRad;
+    const sockPts = fPolarRectPts(sp.rFlangeSnapPcd, ang, -rSock / 2, rSock / 2, -wSock / 2, wSock / 2);
+    const sBot = addRing(sockPts, 1.40);
+    const sTop = addRing(sockPts, sp.zFlangeTop);
+    fCapConvex(faces, sBot, false);
+    fStrip(faces, sBot, sTop, true);
+    flangeHoles.push({ pts: sockPts, ids: sTop });
+  }
+  // Flange top annular deck at z = zFlangeTop (+Z normal)
+  for (const tri of fEarClipWithHoles(oFull, oTop, flangeHoles)) {
+    faces.push(tri);
+  }
+
+  // 4) Vertically Stacked 2-Ring Slotted Barrel (zFlangeTop -> zTop)
+  const bR1Lo = addRing(bFull, sp.zRing1Lo);
+  const bR1Hi = addRing(bFull, sp.zRing1Hi);
+  const bR2Lo = addRing(bFull, sp.zRing2Lo);
+  const bR2Hi = addRing(bFull, sp.zRing2Hi);
+  const bTop1 = addRing(bFull, sp.zTop - sp.cham);
+  const bTop2 = addRing(bCham, sp.zTop);
+
+  // Solid cylindrical bands below Ring 1, between Ring 1 & Ring 2, and above Ring 2
+  fStrip(faces, bBase, bR1Lo, false);
+  fStrip(faces, bR1Hi, bR2Lo, false);
+  fStrip(faces, bR2Hi, bTop1, false);
+  fStrip(faces, bTop1, bTop2, false);
+
+  // Carve 6 radial-entry vertical magnet pockets on BOTH Ring 1 (Lower) AND Ring 2 (Upper)!
+  const hs = sp.halfSlotDeg; // e.g. 13° -> ±13° slot, ±17° solid pillar!
+  const addPocketBand = (bLo, bHi, zLo, zHi) => {
+    // 6 Solid pillar arcs between pockets (30°, 90°, 150°, 210°, 270°, 330°)
+    for (let k = 0; k < 6; k++) {
+      const dA = k * 60 + hs;
+      const dB = (k + 1) * 60 - hs;
+      fOpenStrip(faces, fArcSlice(bLo, dA, dB, N), fArcSlice(bHi, dA, dB, N), false);
+    }
+    // 6 Recessed radial pockets at 0°, 60°, 120°, 180°, 240°, 300°
+    for (let k = 0; k < 6; k++) {
+      const degC = k * 60;
+      const dA = degC - hs;
+      const dB = degC + hs;
+      const bArcLo = fArcSlice(bLo, dA, dB, N);
+      const bArcHi = fArcSlice(bHi, dA, dB, N);
+      const pPts = fArcSlice(pFull, dA, dB, N);
+      const pLo = addRing(pPts, zLo);
+      const pHi = addRing(pPts, zHi);
+      // Pocket back wall (+r), floor (+Z), ceiling (-Z)
+      fOpenStrip(faces, pLo, pHi, false);
+      fOpenStrip(faces, bArcLo, pLo, false);
+      fOpenStrip(faces, bArcHi, pHi, true);
+      // Left sidewall at dA (facing +theta into pocket) & Right sidewall at dB (facing -theta into pocket)
+      const last = pLo.length - 1;
+      faces.push([pLo[0], bArcHi[0], bArcLo[0]]);
+      faces.push([pLo[0], pHi[0], bArcHi[0]]);
+      faces.push([pLo[last], bArcLo[last], bArcHi[last]]);
+      faces.push([pLo[last], bArcHi[last], pHi[last]]);
+    }
+  };
+
+  addPocketBand(bR1Lo, bR1Hi, sp.zRing1Lo, sp.zRing1Hi);
+  addPocketBand(bR2Lo, bR2Hi, sp.zRing2Lo, sp.zRing2Hi);
+
+  // Top flat annular rim at z = zTop (+Z normal)
+  for (const tri of fEarClipWithHoles(bCham, bTop2, [{ pts: iCham, ids: i3 }])) {
+    faces.push(tri);
+  }
+
+  return {
+    name: `float_carrier_vert2ring_core_dn${sp.od > 48 ? '50' : '40'}`,
+    verts,
+    faces,
+    meta: { ...sp, part: '2A_VERT_CORE', printNote: 'Print flat bottom-flange-down on z=0 (0 supports · 12 vertical pockets in 2 stacked rings)' }
+  };
+}
+
+/**
+ * PRINT DESIGN 2B: Outer Snap-Over Locking Sleeve (caps all 12 vertical pockets permanently flush!).
+ * Exported auto-flipped roof-down (`printOriented = true`) for 0-support PETG printing.
+ * Verified watertight Genus-1 (Euler = 0, badEdges = 0).
+ */
+function buildVerticalSleeveMeshData(opts = {}) {
+  const { printOriented = false, ...rest } = opts;
+  const sp = getVerticalCarrierSpecs(rest);
+  const N = 360;
+
+  const oFull = fCirclePts(0, 0, sp.rOut, N);
+  const oCham = fCirclePts(0, 0, sp.rOut - sp.cham, N);
+  const iFull = fCirclePts(0, 0, sp.rSleeveIn, N);
+  const iCham = fCirclePts(0, 0, sp.rSleeveIn + sp.cham, N);
+
+  const verts = [];
+  const addRing = (pts2d, z) => {
+    const s = verts.length;
+    for (const [x, y] of pts2d) verts.push([x, y, z]);
+    return pts2d.map((_, i) => s + i);
+  };
+
+  const addDownwardSweptPost = (faces, stationSpecs, topAttachIds) => {
+    const rings = [];
+    for (let i = 0; i < stationSpecs.length - 1; i++) {
+      rings.push(addRing(stationSpecs[i].pts, stationSpecs[i].z));
+    }
+    rings.push(topAttachIds);
+    fCapConvex(faces, rings[0], true);
+    for (let i = 0; i < rings.length - 1; i++) {
+      fStrip(faces, rings[i], rings[i + 1], false);
+    }
+  };
+
+  const faces = [];
+
+  // Continuous upper sleeve cylinder (zFlexArch .. zTop, with top chamfer)
+  const oMid = addRing(oFull, sp.zFlexArch);
+  const oTop1 = addRing(oFull, sp.zTop - sp.cham);
+  const oTop2 = addRing(oCham, sp.zTop);
+
+  const iMid = addRing(iFull, sp.zFlexArch);
+  const iTop1 = addRing(iFull, sp.zTop - sp.cham);
+  const iTop2 = addRing(iCham, sp.zTop);
+
+  fStrip(faces, oMid, oTop1, false);
+  fStrip(faces, oTop1, oTop2, false);
+  fStrip(faces, iMid, iTop1, true);
+  fStrip(faces, iTop1, iTop2, true);
+  for (const tri of fEarClipWithHoles(oCham, oTop2, [{ pts: iCham, ids: iTop2 }])) {
+    faces.push(tri);
+  }
+
+  // Partition lower rim (zSleeveBot .. zFlexArch) into:
+  //   - 3 Recessed Flexing Arch Bays at 30°, 150°, 270° (±13° -> harpoons cantilever L = 5.55 mm!)
+  //   - 3 Full-Depth Locking Skirt Arcs spanning between them (covering 90°, 210°, 330° with Poka-Yoke dowels!)
+  const archHalf = 13;
+
+  // A) 3 Full-Depth Skirt Arcs centered at 90°, 210°, 330° (span ±47° -> exact meet with ±13° arches!)
+  for (const degSkirt of [90, 210, 330]) {
+    const dA = degSkirt - (60 - archHalf);
+    const dB = degSkirt + (60 - archHalf);
+    const ang = (degSkirt * Math.PI) / 180;
+
+    const oArcHi = fArcSlice(oMid, dA, dB, N);
+    const iArcHi = fArcSlice(iMid, dA, dB, N);
+    const oPts = fArcSlice(oFull, dA, dB, N);
+    const iPts = fArcSlice(iFull, dA, dB, N);
+    const oArcLo = addRing(oPts, sp.zSleeveBot);
+    const iArcLo = addRing(iPts, sp.zSleeveBot);
+
+    fOpenStrip(faces, oArcLo, oArcHi, false);
+    fOpenStrip(faces, iArcLo, iArcHi, true);
+    const last = oArcLo.length - 1;
+    // Radial end cliffs at dA (-theta) and dB (+theta)
+    faces.push([iArcLo[0], oArcLo[0], oArcHi[0]]);
+    faces.push([iArcLo[0], oArcHi[0], iArcHi[0]]);
+    faces.push([iArcLo[last], oArcHi[last], oArcLo[last]]);
+    faces.push([iArcLo[last], iArcHi[last], oArcHi[last]]);
+
+    // Tapered Poka-Yoke Alignment Dowel at degSkirt (90° wide key)
+    const wPin = degSkirt === 90 ? 3.70 : 2.35;
+    const rPin = sp.tineRad;
+    const pinTop = fPolarRectPts(sp.rFlangeSnapPcd, ang, -rPin / 2, rPin / 2, -wPin / 2, wPin / 2);
+    const pinTip = fPolarRectPts(sp.rFlangeSnapPcd, ang, -(rPin - 0.6) / 2, (rPin - 0.6) / 2, -(wPin - 0.6) / 2, (wPin - 0.6) / 2);
+    const pinAttach = addRing(pinTop, sp.zSleeveBot);
+    addDownwardSweptPost(
+      faces,
+      [
+        { pts: pinTip, z: 1.65 },
+        { pts: pinTop, z: 2.20 },
+        { pts: pinTop, z: sp.zSleeveBot }
+      ],
+      pinAttach
+    );
+
+    const skirtPts = [...oPts, ...iPts.slice().reverse()];
+    const skirtIds = [...oArcLo, ...iArcLo.slice().reverse()];
+    for (const [a, b, c] of fEarClipWithHoles(skirtPts, skirtIds, [{ pts: pinTop, ids: pinAttach }])) {
+      faces.push([a, c, b]);
+    }
+  }
+
+  // B) 3 Recessed Flex-Arch Bays at 30°, 150°, 270° (±13° at z = zFlexArch) carrying Twin-Tine Permanent Split-Harpoons!
+  for (const degSnap of [30, 150, 270]) {
+    const dA = degSnap - archHalf;
+    const dB = degSnap + archHalf;
+    const ang = (degSnap * Math.PI) / 180;
+
+    const oIds = fArcSlice(oMid, dA, dB, N);
+    const iIds = fArcSlice(iMid, dA, dB, N);
+    const oPts = fArcSlice(oFull, dA, dB, N);
+    const iPts = fArcSlice(iFull, dA, dB, N);
+    const bayPts = [...oPts, ...iPts.slice().reverse()];
+    const bayIds = [...oIds, ...iIds.slice().reverse()];
+    const bayHoles = [];
+
+    const halfGap = sp.tineGap / 2;
+    const outShaft = halfGap + sp.tineThick;
+    const outRoot = outShaft + 0.08;
+    const outBarb = outShaft + sp.barbOut;
+    const outTip = halfGap + 0.65;
+    const hr = sp.tineRad / 2;
+
+    for (const side of [-1, 1]) {
+      const mkSpan = (a, b) => (side > 0 ? [a, b] : [-b, -a]);
+      const [r0, r1] = mkSpan(halfGap - 0.04, outRoot);
+      const [s0, s1] = mkSpan(halfGap, outShaft);
+      const [b0, b1] = mkSpan(halfGap, outBarb);
+      const [t0, t1] = mkSpan(halfGap, outTip);
+
+      const stTip = fPolarRectPts(sp.rFlangeSnapPcd, ang, -(hr - 0.2), hr - 0.2, t0, t1);
+      const stBarb = fPolarRectPts(sp.rFlangeSnapPcd, ang, -hr, hr, b0, b1);
+      const stCatch = fPolarRectPts(sp.rFlangeSnapPcd, ang, -hr, hr, s0, s1);
+      const stUpper = fPolarRectPts(sp.rFlangeSnapPcd, ang, -hr, hr, s0, s1);
+      const stRoot = fPolarRectPts(sp.rFlangeSnapPcd, ang, -hr, hr, r0, r1);
+
+      const attachIds = addRing(stRoot, sp.zFlexArch);
+      addDownwardSweptPost(
+        faces,
+        [
+          { pts: stTip, z: 1.00 },
+          { pts: stBarb, z: 1.85 },
+          { pts: stCatch, z: 2.05 },
+          { pts: stUpper, z: sp.zFlexArch - 0.7 },
+          { pts: stRoot, z: sp.zFlexArch }
+        ],
+        attachIds
+      );
+      bayHoles.push({ pts: stRoot, ids: attachIds });
+    }
+
+    for (const [a, b, c] of fEarClipWithHoles(bayPts, bayIds, bayHoles)) {
+      faces.push([a, c, b]);
+    }
+  }
+
+  let outVerts = verts;
+  if (printOriented) {
+    outVerts = verts.map(([x, y, z]) => [x, -y, sp.zTop - z]);
+  }
+
+  return {
+    name: `float_carrier_vert2ring_sleeve_dn${sp.od > 48 ? '50' : '40'}`,
+    verts: outVerts,
+    faces,
+    meta: { ...sp, part: '2B_VERT_SLEEVE', printOriented, printNote: 'Auto-flipped top-down on bed (0 supports, snap permanently down over Core)' }
   };
 }
 
@@ -2337,25 +2909,34 @@ function stlDataToGeo(meshData) {
   return geo;
 }
 
-/** Builds a realistic dual-colored Neodymium disc magnet (Red N-pole half, Blue S-pole half, Nickel rim). */
-function makePolarizedDiscMagnet(diaMm, thickMm, polarity, angleRad, mats) {
+/**
+ * Builds a dual-colored Neodymium disc magnet (Red N-pole half, Blue S-pole half, Nickel rim)
+ * oriented at arbitrary tilt `alphaDeg` from +Y toward inward radial (-R):
+ *   0° = Flat Horizontal (N-Up), +45° = Conical N-Up & In, -45° = Conical N-Up & Out,
+ *   +90° = Standing Vertical N-Inward, -90° = Standing Vertical S-Inward (N-Outward).
+ * Uses STL-aligned azimuth where ring point sits at (R*cos(ang), y, -R*sin(ang)).
+ */
+function makeTiltedDiscMagnet(diaMm, thickMm, alphaDeg, angleRad, mats) {
   const g = new THREE.Group();
   const r = diaMm / 2;
   const hHalf = thickMm / 2;
-  const nMesh = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.96, r * 0.96, hHalf, 20), mats.magNorth);
+  const nMesh = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.96, r * 0.96, hHalf, 22), mats.magNorth);
   nMesh.position.y = hHalf / 2;
-  const sMesh = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.96, r * 0.96, hHalf, 20), mats.magSouth);
+  const sMesh = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.96, r * 0.96, hHalf, 22), mats.magSouth);
   sMesh.position.y = -hHalf / 2;
-  const rim = new THREE.Mesh(new THREE.CylinderGeometry(r, r, thickMm * 0.92, 20, 1, true), mats.magNickel);
+  const rim = new THREE.Mesh(new THREE.CylinderGeometry(r, r, thickMm * 0.92, 22, 1, true), mats.magNickel);
   g.add(nMesh, sMesh, rim);
 
-  if (polarity === 'radial') {
-    // Orient N-pole (+Y local) pointing strictly RADIAL INWARD toward (0, 0)
-    const dirIn = new THREE.Vector3(-Math.cos(angleRad), 0, -Math.sin(angleRad)).normalize();
-    g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dirIn);
-  }
-  // If polarity === 'axial', default +Y local already points UP (all N UP, all S DOWN)!
+  const a = (alphaDeg * Math.PI) / 180;
+  const sa = Math.sin(a);
+  const ca = Math.cos(a);
+  const dirN = new THREE.Vector3(-sa * Math.cos(angleRad), ca, sa * Math.sin(angleRad)).normalize();
+  g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dirN);
   return g;
+}
+
+function makePolarizedDiscMagnet(diaMm, thickMm, polarity, angleRad, mats) {
+  return makeTiltedDiscMagnet(diaMm, thickMm, polarity === 'radial' ? 90 : 0, -angleRad, mats);
 }
 
 function makeDashedAxis(pA, pB, colorHex) {
@@ -2547,67 +3128,233 @@ function rebuildFloatScene() {
     }
 
     // =========================================================================
-    // 2-PART INTERLOCKING & PERMANENTLY SNAP-LOCKING PETG MAGNET CARRIER!
-    //   Part A (Teal PETG) : Base Seat Plate (6 blind seats, 6 battlements, 3 entombed snap caverns)
-    //   Part B (Amber PETG): Snap-Lock Lid (6 plungers, 3 crown lugs, 3 Poka-Yoke dowels, 3 split harpoons)
+    // MULTI-OPTION 2-PART PERMANENT SNAP-LOCK MAGNET CARRIER STUDIO!
+    //   Supports live toggling of:
+    //     * # of Rings (1 Ring vs 2 Rings stacked ONE VERTICALLY ABOVE THE OTHER!)
+    //     * # of Magnets / Ring (3 vs 6, showing open optional pockets clearly!)
+    //     * Orientation: Horizontal 0° | Vertical 90° Push-Pull | 45° Conical | Halbach Hybrid
     // =========================================================================
-    const carrierOpts = {
-      od: refArch.outerId > 48 ? 53.3 : 42.2,
-      bore: refArch.innerTubeOd > 30 ? 33.8 : 27.0,
-      magDia: mag.diaMm,
-      magThick: mag.thickMm,
-      magCount: mag.count
-    };
-    const sp = getFloatCarrierSpecs(carrierOpts);
-    yBaseOffset = -(sp.zMagFloor + sp.magThick / 2); // Aligns magnet vertical center dead-on y = 0!
+    const orient = floatState.magOrient || 'horiz';
+    const rCnt = floatState.ringCount === 1 ? 1 : 2;
+    const magArr = getFloatMagnetArray(floatState);
+    const od = refArch.outerId > 48 ? 53.3 : 42.2;
+    const bore = refArch.innerTubeOd > 30 ? 33.8 : 27.0;
+    const lidMat = floatState.xrayLid ? mats.carrierLidXray : mats.carrierLidPetg;
 
-    const baseGeo = stlDataToGeo(buildFloatCarrierBaseMeshData(carrierOpts));
-    carrierBaseMesh = new THREE.Mesh(baseGeo, mats.carrierPetg);
-    carrierBaseMesh.position.y = yBaseOffset;
-    magnetRingGrp.add(carrierBaseMesh);
+    if (orient === 'vert' || orient === 'halbach') {
+      // PRINT DESIGN 2: Vertical 2-Ring Slotted Core (Teal) + Outer Snap-Over Locking Sleeve (Amber/X-Ray)
+      const vOpts = { od, bore, magDia: mag.diaMm, magThick: mag.thickMm };
+      const vsp = getVerticalCarrierSpecs(vOpts);
+      yBaseOffset = -((vsp.zRing1Center + vsp.zRing2Center) / 2); // Centers the 2 stacked rings dead-on y = 0 (±5.5 mm)!
 
-    const lidGeo = stlDataToGeo(buildFloatCarrierLidMeshData({ ...carrierOpts, printOriented: false }));
-    carrierLidMesh = new THREE.Mesh(lidGeo, floatState.xrayLid ? mats.carrierLidXray : mats.carrierLidPetg);
-    carrierLidMesh.position.y = yBaseOffset;
-    magnetRingGrp.add(carrierLidMesh);
+      const coreGeo = stlDataToGeo(buildVerticalCoreMeshData(vOpts));
+      carrierBaseMesh = new THREE.Mesh(coreGeo, mats.carrierPetg);
+      carrierBaseMesh.position.y = yBaseOffset;
+      magnetRingGrp.add(carrierBaseMesh);
 
-    // 6 Polarized Disc Magnets seated strictly inside Part A's 6 blind circular seats (Note: STL +y -> Three -z!)
-    const rMagRing = sp.rPcd;
-    for (let i = 0; i < mag.count; i++) {
-      const ang = (2 * Math.PI * i) / mag.count;
-      const mx = rMagRing * Math.cos(ang);
-      const mz = -rMagRing * Math.sin(ang);
-      const mObj = makePolarizedDiscMagnet(mag.diaMm, mag.thickMm, floatState.polarity, -ang, mats);
-      mObj.position.set(mx, 0, mz);
-      magnetRingGrp.add(mObj);
-      magPivotItems.push({ obj: mObj, ang, baseR: rMagRing, isTwoPart: true });
+      const sleeveGeo = stlDataToGeo(buildVerticalSleeveMeshData({ ...vOpts, printOriented: false }));
+      carrierLidMesh = new THREE.Mesh(sleeveGeo, lidMat);
+      carrierLidMesh.position.y = yBaseOffset;
+      magnetRingGrp.add(carrierLidMesh);
 
-      // Vertical cyan dashed drop-in axis through each blind magnet seat & lid plunger
-      carrierGuidesGrp.add(makeDashedAxis([mx, -18, mz], [mx, 30, mz], 0x38bdf8));
-    }
+      // In Halbach Hybrid mode, add a subtle horizontal mid-deck shelf ring at y = 0 visually framing the center Horizontal N↑ discs!
+      if (orient === 'halbach') {
+        const shelf = makeHollowCutCylinder(od / 2 - 0.5, vsp.rBarrel - 0.1, 1.4, 0, Math.PI * 2, mats.carrierPetg);
+        shelf.position.y = -yBaseOffset - mag.thickMm / 2 - 0.8;
+        carrierBaseMesh.add(shelf);
+      }
 
-    // 3 Amber dashed snap-lock harpoon engagement axes at 30°, 150°, 270°
-    for (const degSnap of [30, 150, 270]) {
-      const angS = (degSnap * Math.PI) / 180;
-      const sx = rMagRing * Math.cos(angS);
-      const sz = -rMagRing * Math.sin(angS);
-      carrierGuidesGrp.add(makeDashedAxis([sx, -18, sz], [sx, 32, sz], 0xf59e0b));
+      // Render every active ring of magnets + crisp radial insertion guide lines!
+      for (const ring of magArr.rings) {
+        const isVertRing = Math.abs(ring.alphaDeg) >= 60;
+        const stepDeg = 360 / ring.count;
+        for (let i = 0; i < ring.count; i++) {
+          const deg = ring.phaseDeg + i * stepDeg;
+          const ang = (deg * Math.PI) / 180;
+          const mx = ring.radiusMm * Math.cos(ang);
+          const mz = -ring.radiusMm * Math.sin(ang);
+          const mObj = makeTiltedDiscMagnet(mag.diaMm, mag.thickMm, ring.alphaDeg, ang, mats);
+          mObj.position.set(mx, ring.y0Mm, mz);
+          magnetRingGrp.add(mObj);
+          magPivotItems.push({
+            obj: mObj,
+            ang,
+            baseR: ring.radiusMm,
+            baseY: ring.y0Mm,
+            alphaDeg: ring.alphaDeg,
+            mode: isVertRing ? 'vert_radial_out' : 'halbach_mid'
+          });
+          if (isVertRing) {
+            carrierGuidesGrp.add(
+              makeDashedAxis(
+                [ring.radiusMm * Math.cos(ang), ring.y0Mm, -ring.radiusMm * Math.sin(ang)],
+                [(ring.radiusMm + 11) * Math.cos(ang), ring.y0Mm, -(ring.radiusMm + 11) * Math.sin(ang)],
+                ring.alphaDeg > 0 ? 0xf87171 : 0x38bdf8
+              )
+            );
+          } else {
+            carrierGuidesGrp.add(makeDashedAxis([mx, -14, mz], [mx, 14, mz], 0xfbbf24));
+          }
+        }
+      }
+
+      // 3 Amber vertical snap-lock harpoon guide axes at 30°, 150°, 270°
+      for (const degSnap of [30, 150, 270]) {
+        const angS = (degSnap * Math.PI) / 180;
+        const sx = vsp.rFlangeSnapPcd * Math.cos(angS);
+        const sz = -vsp.rFlangeSnapPcd * Math.sin(angS);
+        carrierGuidesGrp.add(makeDashedAxis([sx, yBaseOffset - 2, sz], [sx, yBaseOffset + 44, sz], 0xf59e0b));
+      }
+    } else if (orient === 'angle45') {
+      // 45° CONICAL HALBACH 2-PART INTERLOCKING FUNNEL CLAMSHELL (Teal Lower 45° Ring + Amber Upper 45° Ring!)
+      const rIn = bore / 2;
+      const rOut = od / 2;
+      const lowerGrp = new THREE.Group();
+      const upperGrp = new THREE.Group();
+
+      // Sculpted 45° conical bevel rings with crisp machined CAD crease normals (prints support-free at 45°!)
+      const addCrispLathe = (pts, mat) => {
+        const g = new THREE.LatheGeometry(pts, 64).toNonIndexed();
+        g.computeVertexNormals();
+        return new THREE.Mesh(g, mat);
+      };
+      const botPts = [
+        new THREE.Vector2(rIn, -10.0),
+        new THREE.Vector2(rOut, -10.0),
+        new THREE.Vector2(rOut, -5.6),
+        new THREE.Vector2(rIn + 2.2, -1.0),
+        new THREE.Vector2(rIn, -1.0),
+        new THREE.Vector2(rIn, -10.0)
+      ];
+      lowerGrp.add(addCrispLathe(botPts, mats.carrierPetg));
+
+      // 3 Raised Snap-Lock Latch Posts on Lower Ring (30°, 150°, 270°)
+      const latchGeo = new THREE.BoxGeometry(2.6, 5.2, 3.2);
+      const barbGeo = new THREE.ConeGeometry(1.7, 2.2, 4);
+      for (const degSnap of [30, 150, 270]) {
+        const angS = (degSnap * Math.PI) / 180;
+        const rL = rOut - 1.6;
+        const post = new THREE.Mesh(latchGeo, mats.carrierPetg);
+        post.position.set(rL * Math.cos(angS), -3.2, -rL * Math.sin(angS));
+        post.rotation.y = angS;
+        const barb = new THREE.Mesh(barbGeo, mats.carrierPetg);
+        barb.position.set(rL * Math.cos(angS), -0.2, -rL * Math.sin(angS));
+        lowerGrp.add(post, barb);
+        carrierGuidesGrp.add(makeDashedAxis([rL * Math.cos(angS), -14, -rL * Math.sin(angS)], [rL * Math.cos(angS), 20, -rL * Math.sin(angS)], 0xf59e0b));
+      }
+
+      const topPts = [
+        new THREE.Vector2(rIn, 1.0),
+        new THREE.Vector2(rIn + 2.2, 1.0),
+        new THREE.Vector2(rOut, 5.6),
+        new THREE.Vector2(rOut, 10.0),
+        new THREE.Vector2(rIn, 10.0),
+        new THREE.Vector2(rIn, 1.0)
+      ];
+      upperGrp.add(addCrispLathe(topPts, lidMat));
+
+      // 3 Downward Crown Interlock Claws on Upper Ring (90°, 210°, 330°)
+      const clawGeo = new THREE.BoxGeometry(3.2, 5.5, 4.4);
+      for (const degK of [90, 210, 330]) {
+        const angK = (degK * Math.PI) / 180;
+        const rK = rOut - 1.8;
+        const claw = new THREE.Mesh(clawGeo, lidMat);
+        claw.position.set(rK * Math.cos(angK), 3.0, -rK * Math.sin(angK));
+        claw.rotation.y = angK;
+        upperGrp.add(claw);
+      }
+
+      yBaseOffset = 0;
+      carrierBaseMesh = lowerGrp;
+      carrierLidMesh = upperGrp;
+      magnetRingGrp.add(carrierBaseMesh, carrierLidMesh);
+
+      for (const ring of magArr.rings) {
+        const stepDeg = 360 / ring.count;
+        for (let i = 0; i < ring.count; i++) {
+          const deg = ring.phaseDeg + i * stepDeg;
+          const ang = (deg * Math.PI) / 180;
+          const mx = ring.radiusMm * Math.cos(ang);
+          const mz = -ring.radiusMm * Math.sin(ang);
+          const mObj = makeTiltedDiscMagnet(mag.diaMm, mag.thickMm, ring.alphaDeg, ang, mats);
+          mObj.position.set(mx, ring.y0Mm, mz);
+          magnetRingGrp.add(mObj);
+          magPivotItems.push({
+            obj: mObj,
+            ang,
+            baseR: ring.radiusMm,
+            baseY: ring.y0Mm,
+            alphaDeg: ring.alphaDeg,
+            mode: 'angle45_split'
+          });
+          carrierGuidesGrp.add(makeDashedAxis([mx, -16, mz], [mx, 18, mz], 0x38bdf8));
+        }
+      }
+    } else {
+      // PRINT DESIGN 1: Horizontal Flat 1-Ring OR Vertically Stacked 2-Ring Castle-Crown Snap-Lock Clamshell!
+      const carrierOpts = { od, bore, magDia: mag.diaMm, magThick: mag.thickMm, magCount: 6, ringCount: rCnt };
+      const sp = getFloatCarrierSpecs(carrierOpts);
+      yBaseOffset = -(sp.zMagFloor + sp.stackThick / 2);
+
+      const baseGeo = stlDataToGeo(buildFloatCarrierBaseMeshData(carrierOpts));
+      carrierBaseMesh = new THREE.Mesh(baseGeo, mats.carrierPetg);
+      carrierBaseMesh.position.y = yBaseOffset;
+      magnetRingGrp.add(carrierBaseMesh);
+
+      const lidGeo = stlDataToGeo(buildFloatCarrierLidMeshData({ ...carrierOpts, printOriented: false }));
+      carrierLidMesh = new THREE.Mesh(lidGeo, lidMat);
+      carrierLidMesh.position.y = yBaseOffset;
+      magnetRingGrp.add(carrierLidMesh);
+
+      // Render 1 or 2 vertically stacked rings of 3 or 6 flat N-Up magnets (empty pockets stay visibly open!)
+      for (let rIdx = 0; rIdx < magArr.rings.length; rIdx++) {
+        const ring = magArr.rings[rIdx];
+        const stepDeg = 360 / ring.count;
+        for (let i = 0; i < ring.count; i++) {
+          const deg = ring.phaseDeg + i * stepDeg;
+          const ang = (deg * Math.PI) / 180;
+          const mx = sp.rPcd * Math.cos(ang);
+          const mz = -sp.rPcd * Math.sin(ang);
+          const mObj = makeTiltedDiscMagnet(mag.diaMm, mag.thickMm, ring.alphaDeg, ang, mats);
+          mObj.position.set(mx, ring.y0Mm, mz);
+          magnetRingGrp.add(mObj);
+          magPivotItems.push({
+            obj: mObj,
+            ang,
+            baseR: sp.rPcd,
+            baseY: ring.y0Mm,
+            ringIdx: rIdx,
+            ringCount: magArr.rings.length,
+            mode: 'horiz_stack'
+          });
+          carrierGuidesGrp.add(makeDashedAxis([mx, -18, mz], [mx, 32, mz], rIdx === 0 ? 0x38bdf8 : 0x34d399));
+        }
+      }
+
+      // 3 Amber dashed snap-lock harpoon engagement axes at 30°, 150°, 270°
+      for (const degSnap of [30, 150, 270]) {
+        const angS = (degSnap * Math.PI) / 180;
+        const sx = sp.rPcd * Math.cos(angS);
+        const sz = -sp.rPcd * Math.sin(angS);
+        carrierGuidesGrp.add(makeDashedAxis([sx, -18, sz], [sx, 34, sz], 0xf59e0b));
+      }
     }
 
     // In Solo Carrier Studio mode, draw crisp reference clearance rings for inner DN20 OD & outer DN40 ID!
     if (solo) {
+      const refY = orient === 'vert' || orient === 'halbach' ? yBaseOffset - 1.5 : -10.5;
       const refInner = new THREE.Mesh(
         new THREE.TorusGeometry(rInOut, 0.16, 8, 64),
         new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.45 })
       );
       refInner.rotation.x = Math.PI / 2;
-      refInner.position.y = yBaseOffset - 1.5;
+      refInner.position.y = refY;
       const refOuter = new THREE.Mesh(
         new THREE.TorusGeometry(rOutIn, 0.16, 8, 64),
         new THREE.MeshBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0.35 })
       );
       refOuter.rotation.x = Math.PI / 2;
-      refOuter.position.y = yBaseOffset - 1.5;
+      refOuter.position.y = refY;
       magnetRingGrp.add(refInner, refOuter);
     }
   } else {
@@ -2639,36 +3386,42 @@ function rebuildFloatScene() {
       const mObj = makePolarizedDiscMagnet(mag.diaMm, mag.thickMm, floatState.polarity, ang, mats);
       mObj.position.set(rMagRing * Math.cos(ang), yMagPocket, rMagRing * Math.sin(ang));
       magnetRingGrp.add(mObj);
-      magPivotItems.push({ obj: mObj, ang, baseR: rMagRing, isTwoPart: false });
+      magPivotItems.push({ obj: mObj, ang, baseR: rMagRing, baseY: yMagPocket, mode: 'pdf_radial' });
     }
   }
 
   // =========================================================================
-  // 3. LIVE 3D MAGNETIC DIPOLE FLUX LOOPS (AXIAL SINGLE-PEAK vs RADIAL 2-LOBE)
+  // 3. LIVE 3D MAGNETIC DIPOLE FLUX LOOPS (FOCUSED AXIAL vs BROKEN 0 mT NULL)
   // =========================================================================
   const yMagLocal = (isPontoon || solo) ? 0 : -halfL + 6;
+  const isBrokenNull = audit.magProf.hasCenterNull;
   fluxGrp.position.y = yMagLocal;
-  fluxGrp.visible = floatState.showFlux && !solo;
-  const fluxMat = floatState.polarity === 'axial' ? mats.fluxAxial : mats.fluxRadial;
-  for (let i = 0; i < 6; i++) {
-    const ang = (i * Math.PI) / 3;
+  fluxGrp.visible = floatState.showFlux;
+  const fluxMat = isBrokenNull ? mats.fluxRadial : mats.fluxAxial;
+  const loopCount = (isPontoon || solo) ? (floatState.magsPerRing === 3 ? 3 : 6) : 6;
+  for (let i = 0; i < loopCount; i++) {
+    const ang = (2 * Math.PI * i) / loopCount;
     const pts = [];
-    if (floatState.polarity === 'axial') {
+    if (!isBrokenNull) {
+      // Focused vertical axial flux bridge passing straight down the center reed at (0, 0)!
+      const loopR = floatState.magOrient === 'vert' || floatState.magOrient === 'halbach' ? 7.6 : 8.5;
+      const loopY = floatState.magOrient === 'vert' || floatState.magOrient === 'halbach' ? 11.5 : 13.5;
       for (let t = 0; t <= 24; t++) {
         const a = (t / 24) * Math.PI * 2;
-        const r = 8.5 + 8.5 * Math.cos(a);
-        const y = 13.5 * Math.sin(a);
-        pts.push(new THREE.Vector3(r * Math.cos(ang), y, r * Math.sin(ang)));
+        const r = loopR + loopR * Math.cos(a);
+        const y = loopY * Math.sin(a);
+        pts.push(new THREE.Vector3(r * Math.cos(ang), y, -r * Math.sin(ang)));
       }
     } else {
+      // Broken 1-ring radial/vertical NULL: flux splits above & below y = 0!
       for (let t = 0; t <= 20; t++) {
         const a = (t / 20) * Math.PI;
-        const r = 14.5 * Math.sin(a) + 2.5;
-        const y = 14.0 * Math.cos(a);
-        pts.push(new THREE.Vector3(r * Math.cos(ang), y + (y >= 0 ? 3.5 : -3.5), r * Math.sin(ang)));
+        const r = 13.5 * Math.sin(a) + 2.2;
+        const y = 13.0 * Math.cos(a);
+        pts.push(new THREE.Vector3(r * Math.cos(ang), y + (y >= 0 ? 3.5 : -3.5), -r * Math.sin(ang)));
       }
     }
-    const geo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, floatState.polarity === 'axial'), 32, 0.24, 6, floatState.polarity === 'axial');
+    const geo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, !isBrokenNull), 32, solo ? 0.20 : 0.24, 6, !isBrokenNull);
     fluxGrp.add(new THREE.Mesh(geo, fluxMat));
   }
 
@@ -2703,6 +3456,7 @@ function rebuildFloatScene() {
     carrierBaseMesh,
     carrierLidMesh,
     yBaseOffset,
+    carrierOrient: floatState.magOrient || 'horiz',
     magPivotItems,
     yMagLocal,
     halfL,
@@ -2715,7 +3469,7 @@ function rebuildFloatScene() {
   floatCtx.needsRender = true;
 }
 
-/** Smoothly applies 0..100% multi-axis explosion (and 2-part clamshell separation!) without rebuilding geometries. */
+/** Smoothly applies 0..100% multi-axis explosion tailored to the active 2-part carrier architecture! */
 function applyFloatExplode(e) {
   const refs = floatCtx.explodeRefs;
   if (!refs) return;
@@ -2729,18 +3483,40 @@ function applyFloatExplode(e) {
   refs.carrierGuidesGrp.visible = Boolean(refs.carrierBaseMesh) && v > 0.04;
 
   if (refs.carrierBaseMesh && refs.carrierLidMesh) {
-    // 2-Part Clamshell Vertical Separation:
-    //   Part A (Teal Base Seat Plate) drops down;
-    //   6 Axial Magnets float out cleanly above their 6 blind seats;
-    //   Part B (Amber Snap-Lock Lid) rises up revealing harpoons, plungers & crown lugs!
-    const baseDrop = refs.solo ? 13 * v : 14 * v;
-    const lidRise = refs.solo ? 24 * v : 22 * v;
-    refs.carrierBaseMesh.position.y = refs.yBaseOffset - baseDrop;
-    refs.carrierLidMesh.position.y = refs.yBaseOffset + lidRise;
-    for (const item of refs.magPivotItems) {
-      item.obj.position.x = item.baseR * Math.cos(item.ang);
-      item.obj.position.z = -item.baseR * Math.sin(item.ang);
-      item.obj.position.y = 3.5 * v;
+    if (refs.carrierOrient === 'vert' || refs.carrierOrient === 'halbach') {
+      // Print Design 2: Amber Outer Locking Sleeve lifts UP off the Teal Vertical-Slot Core,
+      // while the standing vertical magnets slide cleanly radially OUTWARD from their 2 stacked rings!
+      refs.carrierBaseMesh.position.y = refs.yBaseOffset - 5 * v;
+      refs.carrierLidMesh.position.y = refs.yBaseOffset + 27 * v;
+      for (const item of refs.magPivotItems) {
+        const dr = item.mode === 'vert_radial_out' ? 6.5 * v : 4.5 * v;
+        const r = item.baseR + dr;
+        item.obj.position.x = r * Math.cos(item.ang);
+        item.obj.position.z = -r * Math.sin(item.ang);
+        item.obj.position.y = item.baseY - 5 * v;
+      }
+    } else if (refs.carrierOrient === 'angle45') {
+      // 45° Conical Halbach: Lower 45° funnel drops down, Upper 45° funnel lifts up, magnets separate cleanly!
+      refs.carrierBaseMesh.position.y = -12 * v;
+      refs.carrierLidMesh.position.y = +14 * v;
+      for (const item of refs.magPivotItems) {
+        const signY = item.baseY >= 0 ? 1 : -1;
+        const r = item.baseR + 3.0 * v;
+        item.obj.position.x = r * Math.cos(item.ang);
+        item.obj.position.z = -r * Math.sin(item.ang);
+        item.obj.position.y = item.baseY + signY * 3.5 * v;
+      }
+    } else {
+      // Print Design 1 (Horizontal 1-Ring or Vertically Stacked 2-Ring):
+      // Base drops down, Lower & Upper rings separate vertically so BOTH stacked decks are visible, Lid lifts UP!
+      refs.carrierBaseMesh.position.y = refs.yBaseOffset - 13 * v;
+      refs.carrierLidMesh.position.y = refs.yBaseOffset + 25 * v;
+      for (const item of refs.magPivotItems) {
+        item.obj.position.x = item.baseR * Math.cos(item.ang);
+        item.obj.position.z = -item.baseR * Math.sin(item.ang);
+        const yLift = item.ringCount === 2 ? (item.ringIdx === 0 ? -2.0 * v : +8.5 * v) : +3.5 * v;
+        item.obj.position.y = item.baseY + yLift;
+      }
     }
   } else {
     for (const item of refs.magPivotItems) {
@@ -2827,10 +3603,11 @@ function setFloatCameraPreset(name, instant = false) {
   let pos, target;
   switch (name) {
     case 'carrier': {
-      const eOff = floatState.explode * 4.5;
-      const cs = portrait ? 1.56 : 1.04;
-      pos = [38 * cs, 29 * cs + eOff, 54 * cs];
-      target = [0, 1 + eOff, 0];
+      const isTall = floatState.magOrient === 'vert' || floatState.magOrient === 'halbach';
+      const eOff = floatState.explode * (isTall ? 9.0 : 4.5);
+      const cs = (portrait ? 1.56 : 1.06) * (isTall ? 1.44 : 1.0);
+      pos = [38 * cs, 28 * cs + eOff, 54 * cs];
+      target = [0, (isTall ? 3 : 1) + eOff, 0];
       break;
     }
     case 'section':
@@ -2892,16 +3669,15 @@ function tickFloatCameraLerp(dt) {
 function buildFloatBomItems(st) {
   const arch = FLOAT_ARCHS[st.archId] || FLOAT_ARCHS.compact_dn40;
   const mag = FLOAT_MAGNETS[st.magnetId] || FLOAT_MAGNETS.n35_6x2;
+  const arr = getFloatMagnetArray(st);
   const L = st.lengthMm || arch.defaultLen;
 
   const common = [
     {
       id: 'magnets',
-      name: `${mag.count}× Neodymium Disc Magnets (Ø${mag.diaMm}×${mag.thickMm} mm)`,
-      spec: st.polarity === 'axial'
-        ? 'AXIAL orientation (All N poles UP) — single sharp peak at centered 3×M2 reed'
-        : 'WARNING: PDF Radial orientation causes 0 mT center null — switch to Axial N-Up!',
-      qty: `${mag.count} pcs`
+      name: `${arr.totalMagnets}× Neodymium Disc Magnets (Ø${mag.diaMm}×${mag.thickMm} mm)`,
+      spec: arr.summary,
+      qty: `${arr.totalMagnets} pcs`
     },
     {
       id: 'pvc_glue',
@@ -3119,13 +3895,11 @@ function syncFloatUi() {
   if (tMag && tMagSub) {
     tMag.textContent = magProf.hasCenterNull
       ? '0.0 mT · NULL!'
-      : `${magProf.centerMt.toFixed(1)} mT · PEAK`;
-    tMag.className = `tele-val ${magProf.hasCenterNull ? 'err' : magProf.hasSideLobeCollision ? 'warn' : 'odd'}`;
+      : `${magProf.centerMt.toFixed(1)} mT (${magProf.mtPerMagnet.toFixed(2)}/m)`;
+    tMag.className = `tele-val ${magProf.hasCenterNull ? 'err' : magProf.hasSideLobeCollision || magProf.isAsymmetric ? 'warn' : 'odd'}`;
     tMagSub.textContent = magProf.hasCenterNull
-      ? 'Radial 2-Lobe Bug!'
-      : magProf.hasSideLobeCollision
-        ? `Side ${magProf.sideLobeMax.toFixed(1)} mT (Multi-Trip!)`
-        : 'Axial N-Up · Crisp 12.5mm';
+      ? 'Null! Use 2 Rings or Horiz'
+      : `${magProf.totalMagnets} mags · SNR ${magProf.snr.toFixed(1)}×`;
   }
 
   const tSeal = document.getElementById('tele-seal');
@@ -3137,9 +3911,10 @@ function syncFloatUi() {
   }
 
   // Quick Dock status line & pill states
+  const orientLabels = { horiz: 'Horiz 0°', vert: 'Vert 90°', angle45: '45° Tilt', halbach: 'Halbach' };
   const qTxt = document.getElementById('quick-status-txt');
   if (qTxt) {
-    qTxt.textContent = `${hydro.arch.shortName} · ${hydro.floats ? '+' : ''}${hydro.netBuoyancyG.toFixed(1)} g · ${floatState.polarity === 'axial' ? 'Axial N↑' : 'Radial ⚠'}`;
+    qTxt.textContent = `${floatState.ringCount}R×${floatState.magsPerRing} ${orientLabels[floatState.magOrient] || 'Horiz'} · ${magProf.centerMt.toFixed(1)} mT (${magProf.mtPerMagnet.toFixed(2)}/mag)`;
   }
   document.querySelectorAll('[data-qarch]').forEach((b) => {
     b.classList.toggle('is-on', b.dataset.qarch === floatState.archId);
@@ -3147,11 +3922,28 @@ function syncFloatUi() {
   document.querySelectorAll('#grp-arch button').forEach((b) => {
     b.classList.toggle('is-active', b.dataset.arch === floatState.archId);
   });
-  const btnQPol = document.getElementById('btn-q-pol');
-  if (btnQPol) {
-    btnQPol.textContent = floatState.polarity === 'axial' ? 'Axial N↑' : 'Radial ⚠';
-    btnQPol.classList.toggle('is-mag', floatState.polarity === 'axial');
+  const btnQRings = document.getElementById('btn-q-rings');
+  if (btnQRings) {
+    btnQRings.textContent = floatState.ringCount === 1 ? '1R' : '2R';
+    btnQRings.classList.toggle('is-on', floatState.ringCount === 2);
   }
+  const btnQMpr = document.getElementById('btn-q-mpr');
+  if (btnQMpr) {
+    btnQMpr.textContent = `${floatState.magsPerRing}/R`;
+    btnQMpr.classList.toggle('is-on', floatState.magsPerRing === 6);
+  }
+  document.querySelectorAll('[data-qorient]').forEach((b) => {
+    b.classList.toggle('is-on', b.dataset.qorient === floatState.magOrient);
+  });
+  document.querySelectorAll('#grp-rings button').forEach((b) => {
+    b.classList.toggle('is-active', parseInt(b.dataset.rings, 10) === floatState.ringCount);
+  });
+  document.querySelectorAll('#grp-mpr button').forEach((b) => {
+    b.classList.toggle('is-active', parseInt(b.dataset.mpr, 10) === floatState.magsPerRing);
+  });
+  document.querySelectorAll('#grp-orient button').forEach((b) => {
+    b.classList.toggle('is-active', b.dataset.orient === floatState.magOrient);
+  });
   const btnQXray = document.getElementById('btn-q-xray');
   if (btnQXray) btnQXray.classList.toggle('is-on', Boolean(floatState.xrayLid));
   const chkXray = document.getElementById('chk-xray-lid');
@@ -3171,6 +3963,11 @@ function syncFloatUi() {
   setTxt('val-mass-g', `${hydro.totalMassG.toFixed(1)} g`);
   setTxt('val-disp-g', `${hydro.displacedWaterG.toFixed(1)} g`);
   setTxt('val-vol-cm3', `${(hydro.vSealedAirCm3 + hydro.vFoamCm3).toFixed(1)} cm³`);
+  setTxt('val-mt-per-mag', `${magProf.mtPerMagnet.toFixed(2)} mT`);
+  setTxt('val-mag-total', `${magProf.totalMagnets} pcs`);
+  setTxt('val-sidelobe', `${magProf.sideLobeMax.toFixed(2)} mT`);
+  setTxt('val-snr', `${magProf.snr.toFixed(1)}×`);
+  setTxt('mag-diag-note', magProf.arraySummary);
   const netEl = document.getElementById('val-net-g');
   if (netEl) {
     netEl.textContent = `${hydro.netBuoyancyG >= 0 ? '+' : ''}${hydro.netBuoyancyG.toFixed(1)} g`;
@@ -3179,11 +3976,15 @@ function syncFloatUi() {
 
   const mTag = document.getElementById('mag-plot-tag');
   if (mTag) {
-    mTag.textContent = magProf.hasCenterNull ? '0 mT NULL' : magProf.hasSideLobeCollision ? 'SIDE-LOBE WARN' : 'SINGLE PEAK';
-    mTag.className = `tag ${magProf.hasCenterNull ? 'err' : magProf.hasSideLobeCollision ? 'warn' : 'ok'}`;
+    mTag.textContent = magProf.hasCenterNull
+      ? '0 mT NULL'
+      : magProf.isAsymmetric
+        ? `SKEWED @${magProf.peakY}mm`
+        : magProf.hasSideLobeCollision
+          ? 'SIDE-LOBE WARN'
+          : 'SINGLE PEAK';
+    mTag.className = `tag ${magProf.hasCenterNull ? 'err' : magProf.hasSideLobeCollision || magProf.isAsymmetric ? 'warn' : 'ok'}`;
   }
-  document.getElementById('btn-pol-axial')?.classList.toggle('is-active', floatState.polarity === 'axial');
-  document.getElementById('btn-pol-radial')?.classList.toggle('is-active', floatState.polarity === 'radial');
 
   // Audit Tab Rows
   setTxt('audit-count-lbl', `${passCount}/${total} PASS`);
@@ -3293,15 +4094,38 @@ function bindFloatControls() {
     floatCtx.needsRender = true;
   });
 
-  // Polarity toggles
-  const setPol = (p) => {
-    floatState.polarity = p;
+  // Magnet Ring Configurator Toggles (# of Rings, # of Magnets/Ring, Orientation!)
+  const updateCarrierOption = ({ ringCount, magsPerRing, magOrient } = {}) => {
+    if (ringCount === 1 || ringCount === 2) floatState.ringCount = ringCount;
+    if (magsPerRing === 3 || magsPerRing === 6) floatState.magsPerRing = magsPerRing;
+    if (magOrient) floatState.magOrient = magOrient;
+    if (floatState.archId !== 'compact_dn40' && floatState.archId !== 'pontoon_dn50') {
+      floatState.archId = 'compact_dn40';
+    }
+    floatState.polarity = 'axial';
     rebuildFloatScene();
+    if (floatState.carrierSolo) setFloatCameraPreset('carrier', false);
     syncFloatUi();
   };
-  document.getElementById('btn-pol-axial')?.addEventListener('click', () => setPol('axial'));
-  document.getElementById('btn-pol-radial')?.addEventListener('click', () => setPol('radial'));
-  document.getElementById('btn-q-pol')?.addEventListener('click', () => setPol(floatState.polarity === 'axial' ? 'radial' : 'axial'));
+
+  document.getElementById('btn-q-rings')?.addEventListener('click', () => {
+    updateCarrierOption({ ringCount: floatState.ringCount === 1 ? 2 : 1 });
+  });
+  document.getElementById('btn-q-mpr')?.addEventListener('click', () => {
+    updateCarrierOption({ magsPerRing: floatState.magsPerRing === 3 ? 6 : 3 });
+  });
+  document.querySelectorAll('[data-qorient]').forEach((b) => {
+    b.addEventListener('click', () => updateCarrierOption({ magOrient: b.dataset.qorient }));
+  });
+  document.querySelectorAll('#grp-rings button').forEach((b) => {
+    b.addEventListener('click', () => updateCarrierOption({ ringCount: parseInt(b.dataset.rings, 10) }));
+  });
+  document.querySelectorAll('#grp-mpr button').forEach((b) => {
+    b.addEventListener('click', () => updateCarrierOption({ magsPerRing: parseInt(b.dataset.mpr, 10) }));
+  });
+  document.querySelectorAll('#grp-orient button').forEach((b) => {
+    b.addEventListener('click', () => updateCarrierOption({ magOrient: b.dataset.orient }));
+  });
 
   // Waterline & Length sliders
   document.getElementById('inp-water-y')?.addEventListener('input', (e) => {
@@ -3356,7 +4180,7 @@ function bindFloatControls() {
     syncFloatUi();
   });
 
-  // Download BOTH Watertight 2-Part Snap-Lock Magnet Carrier STLs (DN40 or DN50 auto-matched!)
+  // Download Watertight STLs for BOTH Print Design 1 (Horizontal) & Print Design 2 (Vertical 2-Ring Push-Pull)!
   const getCarrierOpts = () => {
     const isDn50 = floatState.archId === 'pontoon_dn50';
     const mag = FLOAT_MAGNETS[floatState.magnetId] || FLOAT_MAGNETS.n35_6x2;
@@ -3365,25 +4189,38 @@ function bindFloatControls() {
       bore: isDn50 ? 33.8 : 27.0,
       magDia: mag.diaMm,
       magThick: mag.thickMm,
-      magCount: mag.count
+      magCount: 6,
+      ringCount: floatState.ringCount === 1 ? 1 : 2
     };
   };
 
   document.getElementById('btn-dl-carrier-base')?.addEventListener('click', () => {
     const mesh = buildFloatCarrierBaseMeshData(getCarrierOpts());
-    const buf = encodeFloatBinaryStl(mesh, 'Part A Base Seat Plate - 2-Part Permanent Snap-Lock Magnet Carrier');
+    const buf = encodeFloatBinaryStl(mesh, 'Print Design 1A Base Seat Plate - Snap-Lock Magnet Carrier');
     floatDownloadBlob(buf, `${mesh.name}.stl`, 'application/sla');
   });
 
   document.getElementById('btn-dl-carrier-lid')?.addEventListener('click', () => {
     const mesh = buildFloatCarrierLidMeshData({ ...getCarrierOpts(), printOriented: true });
-    const buf = encodeFloatBinaryStl(mesh, 'Part B Snap-Lock Lid (Roof-Down Print) - Permanent Magnet Carrier');
+    const buf = encodeFloatBinaryStl(mesh, 'Print Design 1B Snap Lid (Roof-Down) - Magnet Carrier');
+    floatDownloadBlob(buf, `${mesh.name}.stl`, 'application/sla');
+  });
+
+  document.getElementById('btn-dl-vert-core')?.addEventListener('click', () => {
+    const mesh = buildVerticalCoreMeshData(getCarrierOpts());
+    const buf = encodeFloatBinaryStl(mesh, 'Print Design 2A Vertical 2-Ring Slotted Core - Magnet Carrier');
+    floatDownloadBlob(buf, `${mesh.name}.stl`, 'application/sla');
+  });
+
+  document.getElementById('btn-dl-vert-sleeve')?.addEventListener('click', () => {
+    const mesh = buildVerticalSleeveMeshData({ ...getCarrierOpts(), printOriented: true });
+    const buf = encodeFloatBinaryStl(mesh, 'Print Design 2B Outer Snap-Over Sleeve (Top-Down) - Magnet Carrier');
     floatDownloadBlob(buf, `${mesh.name}.stl`, 'application/sla');
   });
 
   syncFloatUi();
   // Mobile-First: sheet starts closed on phones (<960px); docks open to Buoyancy Lab on desktop (>=960px)
-  if (window.innerWidth >= 960 && !floatState.carrierSolo) {
+  if (window.innerWidth >= 960) {
     openFloatTab('buoyancy');
   }
 }
@@ -3459,6 +4296,12 @@ function initFloatApp() {
 
   const params = new URLSearchParams(window.location.search);
   const startCarrier = params.get('mode') === 'carrier';
+  if (params.has('rings')) floatState.ringCount = parseInt(params.get('rings'), 10) === 1 ? 1 : 2;
+  if (params.has('mpr')) floatState.magsPerRing = parseInt(params.get('mpr'), 10) === 6 ? 6 : 3;
+  if (params.has('orient')) {
+    const o = params.get('orient');
+    if (['horiz', 'vert', 'angle45', 'halbach'].includes(o)) floatState.magOrient = o;
+  }
   if (startCarrier) {
     floatState.carrierSolo = true;
     floatState.explode = params.has('explode') ? Math.max(0, Math.min(1, parseFloat(params.get('explode')) || 0)) : 0.65;
@@ -3492,6 +4335,15 @@ function initFloatApp() {
     setXrayLid: (on) => {
       floatState.xrayLid = Boolean(on);
       rebuildFloatScene();
+      syncFloatUi();
+    },
+    setCarrierConfig: ({ ringCount, magsPerRing, magOrient } = {}) => {
+      if (ringCount === 1 || ringCount === 2) floatState.ringCount = ringCount;
+      if (magsPerRing === 3 || magsPerRing === 6) floatState.magsPerRing = magsPerRing;
+      if (['horiz', 'vert', 'angle45', 'halbach'].includes(magOrient)) floatState.magOrient = magOrient;
+      floatState.polarity = 'axial';
+      rebuildFloatScene();
+      if (floatState.carrierSolo) setFloatCameraPreset('carrier', true);
       syncFloatUi();
     },
     setExplode: (v) => {

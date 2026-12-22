@@ -119,6 +119,8 @@ bundleApp({
 import {
   buildFloatCarrierBaseMeshData,
   buildFloatCarrierLidMeshData,
+  buildVerticalCoreMeshData,
+  buildVerticalSleeveMeshData,
   encodeFloatBinaryStl
 } from '../src/float/floatStl.js';
 
@@ -132,13 +134,24 @@ bundleApp({
   outputPath: path.join(ROOT, 'float-cad.html')
 });
 
-// 4. Export Ready-to-Slice 2-Part Permanent Snap-Lock Magnet Carrier STLs into exports/
+// 4. Export Ready-to-Slice STLs for BOTH Print Design 1 (Horizontal) & Print Design 2 (Vertical 2-Ring Push-Pull)
 const exportsDir = path.join(ROOT, 'exports');
 fs.mkdirSync(exportsDir, { recursive: true });
-const carrierBaseMesh = buildFloatCarrierBaseMeshData({ od: 42.2, bore: 27.0, magDia: 6.0, magThick: 2.0, magCount: 6 });
-const carrierLidMesh = buildFloatCarrierLidMeshData({ od: 42.2, bore: 27.0, magDia: 6.0, magThick: 2.0, magCount: 6, printOriented: true });
-const baseBuf = Buffer.from(encodeFloatBinaryStl(carrierBaseMesh, 'Part A Base Seat Plate - 2-Part Snap-Lock Magnet Carrier DN40'));
-const lidBuf = Buffer.from(encodeFloatBinaryStl(carrierLidMesh, 'Part B Snap-Lock Lid (Roof-Down) - 2-Part Magnet Carrier DN40'));
+const carrierBaseMesh = buildFloatCarrierBaseMeshData({ od: 42.2, bore: 27.0, magDia: 6.0, magThick: 2.0, magCount: 6, ringCount: 2 });
+const carrierLidMesh = buildFloatCarrierLidMeshData({ od: 42.2, bore: 27.0, magDia: 6.0, magThick: 2.0, magCount: 6, ringCount: 2, printOriented: true });
+const vertCoreMesh = buildVerticalCoreMeshData({ od: 42.2, bore: 27.0, magDia: 6.0, magThick: 2.0 });
+const vertSleeveMesh = buildVerticalSleeveMeshData({ od: 42.2, bore: 27.0, magDia: 6.0, magThick: 2.0, printOriented: true });
+
+const baseBuf = Buffer.from(encodeFloatBinaryStl(carrierBaseMesh, 'Print Design 1A Base Seat Plate - 2-Ring Horizontal Snap-Lock DN40'));
+const lidBuf = Buffer.from(encodeFloatBinaryStl(carrierLidMesh, 'Print Design 1B Snap Lid (Roof-Down) - 2-Ring Horizontal DN40'));
+const vCoreBuf = Buffer.from(encodeFloatBinaryStl(vertCoreMesh, 'Print Design 2A Vertical 2-Ring Push-Pull Core DN40'));
+const vSleeveBuf = Buffer.from(encodeFloatBinaryStl(vertSleeveMesh, 'Print Design 2B Outer Snap-Over Locking Sleeve (Top-Down) DN40'));
+
 fs.writeFileSync(path.join(exportsDir, 'float_carrier_partA_base_dn40.stl'), baseBuf);
 fs.writeFileSync(path.join(exportsDir, 'float_carrier_partB_lid_dn40.stl'), lidBuf);
-console.log(`Exported exports/float_carrier_partA_base_dn40.stl (${(baseBuf.length / 1024).toFixed(1)} KB) & float_carrier_partB_lid_dn40.stl (${(lidBuf.length / 1024).toFixed(1)} KB)`);
+fs.writeFileSync(path.join(exportsDir, 'float_carrier_vert2ring_core_dn40.stl'), vCoreBuf);
+fs.writeFileSync(path.join(exportsDir, 'float_carrier_vert2ring_sleeve_dn40.stl'), vSleeveBuf);
+console.log(
+  `Exported 4 Carrier STLs: partA_base (${(baseBuf.length / 1024).toFixed(1)} KB), partB_lid (${(lidBuf.length / 1024).toFixed(1)} KB), ` +
+  `vert2ring_core (${(vCoreBuf.length / 1024).toFixed(1)} KB), vert2ring_sleeve (${(vSleeveBuf.length / 1024).toFixed(1)} KB)`
+);

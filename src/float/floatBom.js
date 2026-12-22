@@ -2,21 +2,20 @@
  * Dynamic Bunnings / AS/NZS 1477 Bill of Materials for the Sealed PVC Magnetic Float Assembly.
  * Adapts automatically to the selected buoyancy architecture (DN40 Pontoon, DN50 Pontoon, Foam Collar, PDF Baseline).
  */
-import { FLOAT_ARCHS, FLOAT_MAGNETS } from './floatPhysics.js';
+import { FLOAT_ARCHS, FLOAT_MAGNETS, getFloatMagnetArray } from './floatPhysics.js';
 
 export function buildFloatBomItems(st) {
   const arch = FLOAT_ARCHS[st.archId] || FLOAT_ARCHS.compact_dn40;
   const mag = FLOAT_MAGNETS[st.magnetId] || FLOAT_MAGNETS.n35_6x2;
+  const arr = getFloatMagnetArray(st);
   const L = st.lengthMm || arch.defaultLen;
 
   const common = [
     {
       id: 'magnets',
-      name: `${mag.count}× Neodymium Disc Magnets (Ø${mag.diaMm}×${mag.thickMm} mm)`,
-      spec: st.polarity === 'axial'
-        ? 'AXIAL orientation (All N poles UP) — single sharp peak at centered 3×M2 reed'
-        : 'WARNING: PDF Radial orientation causes 0 mT center null — switch to Axial N-Up!',
-      qty: `${mag.count} pcs`
+      name: `${arr.totalMagnets}× Neodymium Disc Magnets (Ø${mag.diaMm}×${mag.thickMm} mm)`,
+      spec: arr.summary,
+      qty: `${arr.totalMagnets} pcs`
     },
     {
       id: 'pvc_glue',

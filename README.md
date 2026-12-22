@@ -34,14 +34,16 @@ All three single-file apps work directly on **GitHub Pages** and via local doubl
 
 ---
 
-## 9 Watertight, Support-Free 3D-Printable STLs (`exports/` + In-Browser Generators)
+## 11 Watertight, Support-Free 3D-Printable STLs (`exports/` + In-Browser Generators)
 
-### Sealed PVC Float — 2-Part Permanent Snap-Lock Magnet Carrier
+### Sealed PVC Float — 2 Modular Print Designs (Permanent Snap-Lock Magnet Carriers)
 
 | STL File | Dimensions | Role | Topology Check |
 | :--- | :--- | :--- | :--- |
-| [`float_carrier_partA_base_dn40.stl`](exports/float_carrier_partA_base_dn40.stl) | `Ø42.2 × Ø27.0 × 7.4 mm` | **Part A (Seat Base Plate):** 6 blind `Ø6.3 mm` magnet seats in 6 raised castle turrets, 3 entombed snap caverns (`1.0 mm` sealed floor), 3 Poka-Yoke sockets (`0 supports`) | Genus-1, `Euler = 0`, `bad_edges = 0` |
-| [`float_carrier_partB_lid_dn40.stl`](exports/float_carrier_partB_lid_dn40.stl) | `Ø42.2 × Ø27.0 × 8.4 mm` | **Part B (Permanent Snap Lid · roof-down print):** 6 anti-rattle magnet plungers, 3 crown interlock lugs, `90°` Poka-Yoke key & 3 twin-tine split harpoons (`2.16%` PETG strain, `0 supports`) | Genus-1, `Euler = 0`, `bad_edges = 0` |
+| [`float_carrier_partA_base_dn40.stl`](exports/float_carrier_partA_base_dn40.stl) | `Ø42.2 × Ø27.0 × 10.4 mm` | **Print Design 1A (Horizontal Seat Base):** 2 stacked horizontal decks (`3 / 6 / 9 / 12` flat `N↑` discs), 6 castle turrets, 3 entombed snap caverns (`0 supports`) | Genus-1, `Euler = 0`, `bad_edges = 0` |
+| [`float_carrier_partB_lid_dn40.stl`](exports/float_carrier_partB_lid_dn40.stl) | `Ø42.2 × Ø27.0 × 11.4 mm` | **Print Design 1B (Horizontal Snap Lid · roof-down):** 6 anti-rattle plungers, 3 crown lugs, `90°` Poka-Yoke key & 3 twin-tine split harpoons (`0 supports`) | Genus-1, `Euler = 0`, `bad_edges = 0` |
+| [`float_carrier_vert2ring_core_dn40.stl`](exports/float_carrier_vert2ring_core_dn40.stl) | `Ø42.2 × Ø27.0 × 22.0 mm` | **Print Design 2A (Vertical 2-Ring Push-Pull Core):** 12 vertical edge pockets in 2 vertically stacked rings (`Δy = 11 mm`, `R = 15.4 mm`, `+15–24% mT/mag`, `0 supports`) | Genus-1, `Euler = 0`, `bad_edges = 0` |
+| [`float_carrier_vert2ring_sleeve_dn40.stl`](exports/float_carrier_vert2ring_sleeve_dn40.stl) | `Ø42.2 × Ø33.6 × 21.0 mm` | **Print Design 2B (Outer Snap-Over Sleeve · top-down):** Seals all 12 vertical pocket mouths flush with 3 permanent bottom split harpoons (`0 supports`) | Genus-1, `Euler = 0`, `bad_edges = 0` |
 
 ### 3 × M2 Interlaced Truss (v3)
 

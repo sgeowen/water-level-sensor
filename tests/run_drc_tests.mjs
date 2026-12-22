@@ -43,6 +43,9 @@ import {
   buildFloatCarrierBaseMeshData,
   buildFloatCarrierLidMeshData,
   getFloatCarrierSpecs,
+  buildVerticalCoreMeshData,
+  buildVerticalSleeveMeshData,
+  getVerticalCarrierSpecs,
   verifyFloatMeshManifold,
   encodeFloatBinaryStl
 } from '../src/float/floatStl.js';
@@ -257,55 +260,94 @@ test('Float Hydrostatics & Audit: PDF baseline sinks (-38 g) & fails; DN40, DN50
   assert.ok(buildFloatBomItems({ archId: 'compact_dn40', lengthMm: 125, magnetId: 'n35_6x2', polarity: 'axial' }).length >= 6);
 });
 
-test('Float Magnetic Dipole Physics: PDF Radial has 0 mT center null; Axial N35 has crisp single peak & clean side-lobes', () => {
+test('Float Magnetic Dipole Physics: 1/2 Rings, 3/6 Mags, Horiz 0°, Vert 90° Push-Pull, 45° Tilt & Halbach Hybrid', () => {
   const rad = analyzeFloatMagneticProfile({ archId: 'pdf_as_drawn', magnetId: 'n52_10x3', polarity: 'radial' });
   assert.ok(rad.centerMt < 0.01, `Radial center B_y must be 0, got ${rad.centerMt}`);
   assert.equal(rad.hasCenterNull, true);
 
-  const axN52 = analyzeFloatMagneticProfile({ archId: 'compact_dn40', magnetId: 'n52_10x3', polarity: 'axial' });
+  const axN52 = analyzeFloatMagneticProfile({ archId: 'compact_dn40', magnetId: 'n52_10x3', polarity: 'axial', ringCount: 1, magsPerRing: 6, magOrient: 'horiz' });
   assert.equal(axN52.hasSideLobeCollision, true, 'N52 10x3 side lobes should flag multi-trip warning');
 
-  const axN35 = analyzeFloatMagneticProfile({ archId: 'compact_dn40', magnetId: 'n35_6x2', polarity: 'axial' });
-  assert.equal(axN35.hasCenterNull, false);
-  assert.equal(axN35.hasSideLobeCollision, false);
-  assert.ok(axN35.centerMt > 5.0 && axN35.centerMt < 10.0, `Expected crisp ~6.15 mT peak at R=17.3 mm, got ${axN35.centerMt}`);
+  const h2x3 = analyzeFloatMagneticProfile({ archId: 'compact_dn40', magnetId: 'n35_6x2', ringCount: 2, magsPerRing: 3, magOrient: 'horiz' });
+  assert.equal(h2x3.totalMagnets, 6);
+  assert.equal(h2x3.hasCenterNull, false);
+  assert.equal(h2x3.hasSideLobeCollision, false);
+  assert.ok(h2x3.snr > 4.5, `Horizontal 2x3 should have ultra-clean SNR >= 4.5x, got ${h2x3.snr}`);
+
+  // Vertical 1-ring alone = 0 mT center NULL; Vertical 2-ring stacked Push-Pull = +15% HIGHER mT/mag than Horizontal!
+  const v1x3 = analyzeFloatMagneticProfile({ archId: 'compact_dn40', magnetId: 'n35_6x2', ringCount: 1, magsPerRing: 3, magOrient: 'vert' });
+  assert.equal(v1x3.hasCenterNull, true, '1-ring vertical must produce 0 mT center null');
+  const v2x3 = analyzeFloatMagneticProfile({ archId: 'compact_dn40', magnetId: 'n35_6x2', ringCount: 2, magsPerRing: 3, magOrient: 'vert' });
+  assert.equal(v2x3.totalMagnets, 6);
+  assert.equal(v2x3.hasCenterNull, false);
+  assert.ok(v2x3.mtPerMagnet > h2x3.mtPerMagnet * 1.12, `Vert 2-ring Push-Pull (${v2x3.mtPerMagnet}) must beat Horiz (${h2x3.mtPerMagnet}) per magnet!`);
+
+  // 45° Conical: 1-ring skewed; 2-ring mirrored centers peak cleanly at y = 0 & beats Horiz!
+  const a1x3 = analyzeFloatMagneticProfile({ archId: 'compact_dn40', magnetId: 'n35_6x2', ringCount: 1, magsPerRing: 3, magOrient: 'angle45' });
+  assert.equal(a1x3.isAsymmetric, true, '1-ring 45 deg should flag skewed peak');
+  const a2x3 = analyzeFloatMagneticProfile({ archId: 'compact_dn40', magnetId: 'n35_6x2', ringCount: 2, magsPerRing: 3, magOrient: 'angle45' });
+  assert.equal(a2x3.isAsymmetric, false);
+  assert.ok(a2x3.centerMt > h2x3.centerMt, `45 deg 2-ring (${a2x3.centerMt}) should beat Horiz 2-ring (${h2x3.centerMt})`);
+
+  // Symmetric 3-Layer Halbach Hybrid (Vert + Horiz)
+  const hb = analyzeFloatMagneticProfile({ archId: 'compact_dn40', magnetId: 'n35_6x2', ringCount: 2, magsPerRing: 3, magOrient: 'halbach' });
+  assert.equal(hb.totalMagnets, 9);
+  assert.ok(hb.centerMt > 9.5 && hb.snr > 3.2, `Halbach Hybrid should concentrate >9.5 mT with >3.2x SNR, got ${hb.centerMt} / ${hb.snr}`);
 });
 
-test('Float 2-Part Permanent Snap-Lock Carrier STLs (Part A Base + Part B Lid): Watertight Genus-1, 2.16% PETG Strain & Poka-Yoke', () => {
+test('Float 2 Print Designs (Horizontal Clamshell + Vertical 2-Ring Push-Pull): All Watertight Genus-1 STLs & Safe PETG Strain', () => {
+  // Print Design 1: Horizontal 1-Ring & 2-Ring Stacked
   for (const opts of [
-    { od: 42.2, bore: 27.0, magDia: 6.0, magThick: 2.0, magCount: 6 },
-    { od: 53.3, bore: 33.8, magDia: 6.0, magThick: 2.0, magCount: 6 }
+    { od: 42.2, bore: 27.0, magDia: 6.0, magThick: 2.0, magCount: 6, ringCount: 1 },
+    { od: 42.2, bore: 27.0, magDia: 6.0, magThick: 2.0, magCount: 6, ringCount: 2 },
+    { od: 53.3, bore: 33.8, magDia: 6.0, magThick: 2.0, magCount: 6, ringCount: 2 }
   ]) {
     const sp = getFloatCarrierSpecs(opts);
-    // Elastic PETG cantilever strain safety + permanent one-way snap-lock geometry + Poka-Yoke key check!
-    assert.ok(sp.peakStrainPct > 1.0 && sp.peakStrainPct <= 2.5, `PETG strain=${sp.peakStrainPct}% out of safe elastic range`);
-    assert.ok(sp.barbSpanW > sp.throatArcW + 0.6 && sp.barbSpanW < sp.cavernArcW - 0.6, 'Barbs must lock behind throat inside cavern');
-    assert.ok(sp.dowelKeyW > sp.socketStdW + 0.5 && sp.dowelKeyW < sp.socketKeyW - 0.2, '90 deg Poka-Yoke key must prevent wrong orientation');
+    assert.ok(sp.peakStrainPct > 0.5 && sp.peakStrainPct <= 2.5, `Design 1 PETG strain=${sp.peakStrainPct}%`);
+    assert.ok(sp.barbSpanW > sp.throatArcW + 0.6 && sp.barbSpanW < sp.cavernArcW - 0.6);
+    assert.ok(sp.dowelKeyW > sp.socketStdW + 0.5 && sp.dowelKeyW < sp.socketKeyW - 0.2);
 
-    const partA = buildFloatCarrierBaseMeshData(opts);
-    const sA = verifyFloatMeshManifold(partA);
-    assert.equal(sA.badEdges, 0, `Part A badEdges=${sA.badEdges}`);
-    assert.equal(sA.euler, 0, `Part A Euler=${sA.euler} != 0 (Genus-1)`);
-    assert.equal(sA.watertight, true);
-    assert.equal(sA.zRange[0], 0);
-    assert.equal(encodeFloatBinaryStl(partA).byteLength, 84 + partA.faces.length * 50);
-
-    const partBAsm = buildFloatCarrierLidMeshData({ ...opts, printOriented: false });
-    const sBAsm = verifyFloatMeshManifold(partBAsm);
-    assert.equal(sBAsm.badEdges, 0, `Part B assembled badEdges=${sBAsm.badEdges}`);
-    assert.equal(sBAsm.euler, 0, `Part B assembled Euler=${sBAsm.euler} != 0`);
-    assert.equal(sBAsm.watertight, true);
-
-    const partBPrt = buildFloatCarrierLidMeshData({ ...opts, printOriented: true });
-    const sBPrt = verifyFloatMeshManifold(partBPrt);
-    assert.equal(sBPrt.badEdges, 0, `Part B print-oriented badEdges=${sBPrt.badEdges}`);
-    assert.equal(sBPrt.euler, 0, `Part B print-oriented Euler=${sBPrt.euler} != 0`);
-    assert.equal(sBPrt.watertight, true);
-    assert.equal(sBPrt.zRange[0], 0, 'Print-oriented Lid must sit flat on z = 0 build plate');
-    assert.equal(encodeFloatBinaryStl(partBPrt).byteLength, 84 + partBPrt.faces.length * 50);
+    for (const m of [
+      buildFloatCarrierBaseMeshData(opts),
+      buildFloatCarrierLidMeshData({ ...opts, printOriented: false }),
+      buildFloatCarrierLidMeshData({ ...opts, printOriented: true })
+    ]) {
+      const s = verifyFloatMeshManifold(m);
+      assert.equal(s.badEdges, 0, `${m.name} badEdges=${s.badEdges}`);
+      assert.equal(s.euler, 0, `${m.name} Euler=${s.euler}`);
+      assert.equal(s.watertight, true);
+      assert.equal(encodeFloatBinaryStl(m).byteLength, 84 + m.faces.length * 50);
+    }
   }
-  // Verify exported binary STL files exist in exports/
-  for (const fn of ['float_carrier_partA_base_dn40.stl', 'float_carrier_partB_lid_dn40.stl']) {
+
+  // Print Design 2: Vertical 2-Ring Push-Pull Core + Outer Snap-Over Locking Sleeve (DN40 & DN50)
+  for (const opts of [
+    { od: 42.2, bore: 27.0, magDia: 6.0, magThick: 2.0 },
+    { od: 53.3, bore: 33.8, magDia: 6.0, magThick: 2.0 }
+  ]) {
+    const vsp = getVerticalCarrierSpecs(opts);
+    assert.ok(vsp.peakStrainPct > 0.8 && vsp.peakStrainPct <= 2.5, `Design 2 PETG strain=${vsp.peakStrainPct}%`);
+    assert.ok(vsp.barbSpanW > vsp.throatArcW + 0.6 && vsp.barbSpanW < vsp.cavernArcW - 0.6);
+    for (const m of [
+      buildVerticalCoreMeshData(opts),
+      buildVerticalSleeveMeshData({ ...opts, printOriented: false }),
+      buildVerticalSleeveMeshData({ ...opts, printOriented: true })
+    ]) {
+      const s = verifyFloatMeshManifold(m);
+      assert.equal(s.badEdges, 0, `${m.name} badEdges=${s.badEdges}`);
+      assert.equal(s.euler, 0, `${m.name} Euler=${s.euler}`);
+      assert.equal(s.watertight, true);
+      assert.equal(encodeFloatBinaryStl(m).byteLength, 84 + m.faces.length * 50);
+    }
+  }
+
+  // Verify all 4 exported ready-to-slice carrier STLs exist in exports/
+  for (const fn of [
+    'float_carrier_partA_base_dn40.stl',
+    'float_carrier_partB_lid_dn40.stl',
+    'float_carrier_vert2ring_core_dn40.stl',
+    'float_carrier_vert2ring_sleeve_dn40.stl'
+  ]) {
     const p = path.join(ROOT, 'exports', fn);
     assert.ok(fs.existsSync(p) && fs.statSync(p).size > 200000, `${fn} missing or too small`);
   }

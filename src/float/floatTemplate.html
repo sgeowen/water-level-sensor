@@ -111,16 +111,43 @@
 
         <div class="sec-card">
           <div class="sec-head">
-            <span>Axial Magnetic Field B_y(y) @ Centered Reed</span>
+            <span>Axial Field B_y(y) &amp; Magnet Ring Array</span>
             <span id="mag-plot-tag" class="tag ok">SINGLE PEAK</span>
           </div>
           <canvas id="mag-canvas" class="sim-canvas"></canvas>
-          <div class="seg-btns">
-            <button id="btn-pol-axial" type="button" class="seg-btn is-active">Axial (All N-Up ★)</button>
-            <button id="btn-pol-radial" type="button" class="seg-btn">PDF Radial (N-In ⚠)</button>
+
+          <div class="adc-dual">
+            <div class="adc-box">
+              <div class="ctrl-head"><span>Force / Magnet</span><strong id="val-mt-per-mag" style="color:var(--cyan)">1.00 mT</strong></div>
+              <div class="ctrl-head" style="margin-top:3px;"><span>Total Magnets</span><strong id="val-mag-total">6 pcs</strong></div>
+            </div>
+            <div class="adc-box">
+              <div class="ctrl-head"><span>Side-Lobe ≥16mm</span><strong id="val-sidelobe">1.23 mT</strong></div>
+              <div class="ctrl-head" style="margin-top:3px;"><span>Selectivity SNR</span><strong id="val-snr" style="color:var(--emerald)">4.9×</strong></div>
+            </div>
           </div>
-          <div id="mag-diag-note" class="mono" style="font-size:10.5px;color:var(--text-muted);">
-            Dashed line = 2.2 mT MKA-14103 pull-in. Red=N, Blue=S on 3D discs.
+
+          <div class="ctrl-head" style="margin-top:2px;"><span>Rings (Stacked Vertically)</span><span>Magnets / Ring</span></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+            <div class="seg-btns" id="grp-rings">
+              <button type="button" class="seg-btn" data-rings="1">1 Ring</button>
+              <button type="button" class="seg-btn is-active" data-rings="2">2 Rings</button>
+            </div>
+            <div class="seg-btns" id="grp-mpr">
+              <button type="button" class="seg-btn is-active" data-mpr="3">3 / Ring</button>
+              <button type="button" class="seg-btn" data-mpr="6">6 / Ring</button>
+            </div>
+          </div>
+
+          <div class="ctrl-head" style="margin-top:2px;"><span>Magnet Orientation (Red=N, Blue=S)</span></div>
+          <div class="seg-btns" id="grp-orient" style="grid-template-columns:repeat(4,1fr);">
+            <button type="button" class="seg-btn is-active" data-orient="horiz">Horiz 0°</button>
+            <button type="button" class="seg-btn" data-orient="vert">Vert 90°</button>
+            <button type="button" class="seg-btn" data-orient="angle45">45° Tilt</button>
+            <button type="button" class="seg-btn" data-orient="halbach">Halbach</button>
+          </div>
+          <div id="mag-diag-note" class="mono" style="font-size:10.5px;color:var(--text-muted);line-height:1.4;">
+            Dashed line = 2.2 mT MKA-14103 pull-in. Red=N, Blue=S.
           </div>
         </div>
       </div>
@@ -132,8 +159,8 @@
           <div class="ctrl-field">
             <div class="ctrl-head"><span>Neodymium Magnet Pack</span></div>
             <select id="sel-magnet" class="ctrl-select">
-              <option value="n35_6x2" selected>6× Ø6×2 mm N35 (Recommended · Crisp 12.5 mm)</option>
-              <option value="n52_10x3">6× Ø10×3 mm N52 (PDF Spec — Side-Lobe Multi-Trip!)</option>
+              <option value="n35_6x2" selected>Ø6×2 mm N35 (Recommended · Crisp 12.5 mm)</option>
+              <option value="n52_10x3">Ø10×3 mm N52 (PDF Spec — Side-Lobe Multi-Trip!)</option>
             </select>
           </div>
           <div class="ctrl-field">
@@ -169,25 +196,35 @@
         </div>
       </div>
 
-      <!-- TAB 4: WATERTIGHT 2-PART SNAP-LOCK STLs & AS/NZS 1477 BOM -->
+      <!-- TAB 4: 2 WATERTIGHT PRINT DESIGNS & AS/NZS 1477 BOM -->
       <div id="tab-stlbom" class="tab-pane hidden">
         <div class="sec-card">
           <div class="sec-head">
-            <span>2-Part Snap-Lock Magnet Carrier STLs</span>
-            <span id="carrier-spec-tag" class="tag ok">2.16% STRAIN</span>
+            <span>Print Design 1 — Horizontal Clamshell</span>
+            <span class="tag ok">4.9× SNR · 0 SUPPORTS</span>
           </div>
-          <div id="carrier-stl-desc" style="font-size:11.5px;color:var(--text-muted);line-height:1.45;">
-            Zero-glue permanent PETG clamshell (<span class="mono">0 supports</span> on both plates · verified watertight <span class="mono">Genus-1, Euler = 0, bad_edges = 0</span>):
-            <ul style="margin:6px 0 6px 16px;padding:0;display:flex;flex-direction:column;gap:3px;">
-              <li><strong>Part A (Teal Base Seat Plate):</strong> 6 blind <span class="mono">Ø6.3 mm</span> magnet seats inside 6 raised castle turrets + 3 entombed snap caverns (<span class="mono">1.0 mm</span> sealed floor!) + 3 Poka-Yoke sockets.</li>
-              <li><strong>Part B (Amber Permanent Lid):</strong> Auto-flipped roof-down for printing. 6 anti-rattle magnet plungers + 3 crown interlock lugs + <span class="mono">90°</span> Poka-Yoke key + 3 twin-tine split harpoons (<span class="mono">L = 5.45 mm</span>) that click irreversibly into Part A.</li>
-            </ul>
+          <div style="font-size:11.5px;color:var(--text-muted);line-height:1.4;">
+            1-Ring (<span class="mono">9.6 mm</span>) or 2-Ring Stacked (<span class="mono">12.6 mm</span>) flat axial seats (<span class="mono">All N↑</span>) · Populate <span class="mono">3, 6, 9, or 12</span> discs · Verified <span class="mono">Genus-1, Euler = 0, bad_edges = 0</span>.
           </div>
           <div class="seg-btns" style="grid-template-columns:1fr 1fr;">
-            <button id="btn-dl-carrier-base" type="button" class="seg-btn primary">⬇ Part A: Seat Base STL</button>
-            <button id="btn-dl-carrier-lid" type="button" class="seg-btn primary" style="background:linear-gradient(135deg,#d97706,#f59e0b);border-color:#fbbf24;color:#0b1120;">⬇ Part B: Snap Lid STL</button>
+            <button id="btn-dl-carrier-base" type="button" class="seg-btn primary">⬇ 1A: Seat Base STL</button>
+            <button id="btn-dl-carrier-lid" type="button" class="seg-btn primary" style="background:linear-gradient(135deg,#d97706,#f59e0b);border-color:#fbbf24;color:#0b1120;">⬇ 1B: Snap Lid STL</button>
           </div>
-          <button id="btn-open-carrier-studio" type="button" class="seg-btn" style="margin-top:4px;">★ Inspect 2-Part Snap-Lock Carrier in 3D Macro</button>
+        </div>
+
+        <div class="sec-card">
+          <div class="sec-head">
+            <span>Print Design 2 — Vertical 2-Ring Push-Pull</span>
+            <span class="tag ok">+15–24% mT/MAG</span>
+          </div>
+          <div style="font-size:11.5px;color:var(--text-muted);line-height:1.4;">
+            12 vertical edge pockets in 2 stacked rings (<span class="mono">Δy = 11 mm, R = 15.4 mm</span> hugging DN20!). Top <span class="mono">N→IN</span>, Bottom <span class="mono">S→IN</span>. Bench-test <span class="mono">3+3</span> or <span class="mono">6+6</span>, then snap the Outer Locking Sleeve down permanently (<span class="mono">Euler = 0, bad_edges = 0</span>).
+          </div>
+          <div class="seg-btns" style="grid-template-columns:1fr 1fr;">
+            <button id="btn-dl-vert-core" type="button" class="seg-btn primary">⬇ 2A: Vert Core STL</button>
+            <button id="btn-dl-vert-sleeve" type="button" class="seg-btn primary" style="background:linear-gradient(135deg,#d97706,#f59e0b);border-color:#fbbf24;color:#0b1120;">⬇ 2B: Snap Sleeve STL</button>
+          </div>
+          <button id="btn-open-carrier-studio" type="button" class="seg-btn" style="margin-top:4px;">★ Open 3D Carrier Configurator Macro</button>
         </div>
 
         <div class="sec-card">
@@ -198,24 +235,33 @@
     </div>
   </aside>
 
-  <!-- Thumb-Zone Quick Explode & Mechanism Switcher Dock -->
-  <section id="hero-dock" class="hero-dock" aria-label="Float Quick Explode &amp; Compare">
+  <!-- Thumb-Zone Quick Explode & Live Magnet Carrier Configurator Dock -->
+  <section id="hero-dock" class="hero-dock" aria-label="Float Quick Explode &amp; Magnet Ring Toggles">
     <div class="hero-row-top">
       <span class="hero-tag" style="color:#fb923c;">SEALED PVC FLOAT STUDIO</span>
-      <span id="quick-status-txt" class="mono hero-band-info">DN40 Sealed · +53.9 g Lift · 2-Part Snap Carrier</span>
+      <span id="quick-status-txt" class="mono hero-band-info">2R×3 Horiz · 6.0 mT (1.00/mag)</span>
     </div>
     <div class="hero-explode-row">
       <label class="hero-exp-lbl" for="inp-explode">Explode <strong id="val-explode">0%</strong></label>
       <input id="inp-explode" type="range" min="0" max="100" step="1" value="0" />
       <button id="btn-auto-exp" type="button" class="hero-pill">Auto</button>
+      <button id="btn-q-xray" type="button" class="hero-pill">X-Ray</button>
     </div>
-    <div class="hero-toggles">
+    <!-- Row 1: Quick Carrier Ring Count, Magnets/Ring & Orientation Toggles -->
+    <div class="hero-toggles" id="dock-carrier-row">
+      <button id="btn-q-rings" type="button" class="hero-pill is-on" title="Toggle 1 vs 2 Vertically Stacked Rings">2R</button>
+      <button id="btn-q-mpr" type="button" class="hero-pill is-on" title="Toggle 3 vs 6 Magnets Per Ring">3/R</button>
+      <button type="button" class="hero-pill is-on" data-qorient="horiz">Horiz</button>
+      <button type="button" class="hero-pill" data-qorient="vert">Vert</button>
+      <button type="button" class="hero-pill" data-qorient="angle45">45°</button>
+      <button type="button" class="hero-pill" data-qorient="halbach">Halbach</button>
+    </div>
+    <!-- Row 2: Float Mechanism Switcher -->
+    <div class="hero-toggles" id="dock-arch-row">
       <button class="hero-pill is-on" data-qarch="compact_dn40">DN40 ★</button>
       <button class="hero-pill" data-qarch="pontoon_dn50">DN50</button>
       <button class="hero-pill" data-qarch="foam_collar">Foam</button>
       <button class="hero-pill" data-qarch="pdf_as_drawn">PDF ⚠</button>
-      <button id="btn-q-xray" type="button" class="hero-pill">X-Ray</button>
-      <button id="btn-q-pol" type="button" class="hero-pill is-mag">Axial N↑</button>
     </div>
   </section>
 

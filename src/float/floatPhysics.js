@@ -138,15 +138,18 @@ function cylVolCm3(odMm, idMm, lenMm) {
 }
 
 /** Computes exact Archimedes hydrostatic mass, displaced volume, net buoyancy, and equilibrium waterline draft. */
-export function evaluateFloatHydrostatics({
-  archId = 'compact_dn40',
-  lengthMm = 125,
-  magnetId = 'n35_6x2'
-} = {}) {
+export function evaluateFloatHydrostatics(st = {}) {
+  const {
+    archId = 'compact_dn40',
+    lengthMm = 125,
+    magnetId = 'n35_6x2'
+  } = st;
   const arch = FLOAT_ARCHS[archId] || FLOAT_ARCHS.compact_dn40;
   const mag = FLOAT_MAGNETS[magnetId] || FLOAT_MAGNETS.n35_6x2;
+  const arr = getFloatMagnetArray(st);
+  const magTotalCount = arr.totalMagnets;
 
-  const vMagCm3 = mag.count * Math.PI * Math.pow(mag.diaMm / 20, 2) * (mag.thickMm / 10);
+  const vMagCm3 = magTotalCount * Math.PI * Math.pow(mag.diaMm / 20, 2) * (mag.thickMm / 10);
   const mMagG = vMagCm3 * FLOAT_MAT.rhoNd;
 
   let vPvcCm3 = 0;
@@ -229,54 +232,191 @@ export function evaluateFloatHydrostatics({
 }
 
 /**
- * Exact 3D dipole axial magnetic field B_y (mT) along the centered 3xM2 reed switch axis (r = 0, y_mm).
- * Compares:
- *   - 'axial'  (All N-Up / S-Down): single sharp central peak right at y = 0!
- *   - 'radial' (PDF All N-Inward):  B_y(0) = 0.00 mT dead-center NULL + two false lobes at ±R/2!
+ * Computes the exact vertically stacked ring layout for the active float & carrier options.
+ * In 2-ring mode, Ring 2 is ALWAYS stacked vertically ABOVE Ring 1 (never laterally!).
+ *
+ * Orientation convention (alphaDeg = angle of dipole N-pole from +Y toward inward -R):
+ *   0°   = Horizontal flat disc (N-Up)
+ *   +45° = 45° Conical tilt (N-Up & Inward toward reed)
+ *   -45° = 45° Conical mirrored (N-Up & Outward; S-Down & Inward)
+ *   +90° = Vertical edge standing disc (N-Inward)
+ *   -90° = Vertical edge standing disc (S-Inward / N-Outward)
  */
-export function computeRingMagneticFieldMt(yMm, { archId = 'compact_dn40', magnetId = 'n35_6x2', polarity = 'axial' } = {}) {
+export function getFloatMagnetArray(st = {}) {
+  const {
+    archId = 'compact_dn40',
+    magnetId = 'n35_6x2',
+    polarity = 'axial',
+    ringCount = 1,
+    magsPerRing = 6,
+    magOrient = 'horiz'
+  } = st;
+
   const arch = FLOAT_ARCHS[archId] || FLOAT_ARCHS.compact_dn40;
   const mag = FLOAT_MAGNETS[magnetId] || FLOAT_MAGNETS.n35_6x2;
+  const isPdfCore = arch.id === 'pdf_as_drawn' || arch.id === 'foam_collar';
+
+  // Legacy PDF / foam core baseline (or explicit radial PDF test toggle on horiz)
+  if (isPdfCore || (polarity === 'radial' && magOrient === 'horiz')) {
+    return {
+      arch,
+      mag,
+      mode: polarity === 'radial' ? 'pdf_radial' : 'pdf_axial',
+      rings: [
+        {
+          id: 'ring1',
+          y0Mm: 0,
+          radiusMm: arch.magRadiusMm,
+          alphaDeg: polarity === 'radial' ? 90 : 0,
+          count: mag.count,
+          phaseDeg: 0,
+          label: polarity === 'radial' ? 'PDF 1-Ring Radial (N-In)' : '1-Ring Axial (N-Up)'
+        }
+      ],
+      totalMagnets: mag.count,
+      summary: polarity === 'radial' ? 'PDF Radial 1-Ring (0 mT Center Null!)' : 'Single-Ring Axial N-Up'
+    };
+  }
+
+  const rIn = arch.innerTubeOd / 2 + 0.15; // 13.50 DN40, 16.90 DN50
+  const rFlat = arch.magRadiusMm;          // 17.30 DN40, 21.78 DN50
+  const rVert = +(rIn + 0.70 + (mag.thickMm + 0.30) / 2).toFixed(2); // 15.35 DN40 (hugs DN20!)
+  const radSpan45 = mag.diaMm * Math.SQRT1_2 + mag.thickMm * Math.SQRT1_2 + 0.30;
+  const rAngle45 = +Math.min(rFlat, rIn + 0.70 + radSpan45 / 2).toFixed(2); // ~17.18 DN40
+  const stagger = magsPerRing === 3 ? 60 : 0;
+
+  let rings = [];
+  let summary = '';
+
+  if (magOrient === 'vert') {
+    if (ringCount === 1) {
+      rings = [
+        { id: 'v1', y0Mm: 0, radiusMm: rVert, alphaDeg: 90, count: magsPerRing, phaseDeg: 0, label: '1-Ring Vert (N→IN · NULL!)' }
+      ];
+      summary = `1-Ring Vertical × ${magsPerRing} (0 mT Center Null — enable 2 Rings!)`;
+    } else {
+      // Vertically stacked Push-Pull: Upper Ring N-In (+90°) at +5.5 mm, Lower Ring S-In (-90°) at -5.5 mm!
+      rings = [
+        { id: 'v_bot', y0Mm: -5.5, radiusMm: rVert, alphaDeg: -90, count: magsPerRing, phaseDeg: 0, label: 'Lower Ring Vert (S→IN)' },
+        { id: 'v_top', y0Mm: +5.5, radiusMm: rVert, alphaDeg: +90, count: magsPerRing, phaseDeg: stagger, label: 'Upper Ring Vert (N→IN)' }
+      ];
+      summary = `2-Ring Vertical Push-Pull (${magsPerRing}+${magsPerRing}=${magsPerRing * 2}, Δy=11 mm @ R=${rVert} mm)`;
+    }
+  } else if (magOrient === 'angle45') {
+    if (ringCount === 1) {
+      rings = [
+        { id: 'a1', y0Mm: 0, radiusMm: rAngle45, alphaDeg: 45, count: magsPerRing, phaseDeg: 0, label: '1-Ring 45° Tilt (Asymmetric)' }
+      ];
+      summary = `1-Ring 45° Tilt × ${magsPerRing} (Skewed Peak — enable 2 Rings!)`;
+    } else {
+      // Conical Halbach 45°: Upper Ring +45° (N-Up & In), Lower Ring -45° (N-Up & Out) stacked vertically at y = ±4.5 mm!
+      rings = [
+        { id: 'a_bot', y0Mm: -4.5, radiusMm: rAngle45, alphaDeg: -45, count: magsPerRing, phaseDeg: 0, label: 'Lower 45° Conical (N-Out & Up)' },
+        { id: 'a_top', y0Mm: +4.5, radiusMm: rAngle45, alphaDeg: +45, count: magsPerRing, phaseDeg: stagger, label: 'Upper 45° Conical (N-In & Up)' }
+      ];
+      summary = `2-Ring 45° Conical Halbach (${magsPerRing}+${magsPerRing}=${magsPerRing * 2}, Δy=9 mm)`;
+    }
+  } else if (magOrient === 'halbach') {
+    if (ringCount === 1) {
+      // 2-Layer Asymmetric Combo: Center Horizontal + Upper Vertical (demonstrates why symmetry matters!)
+      rings = [
+        { id: 'h_mid', y0Mm: 0, radiusMm: rFlat, alphaDeg: 0, count: magsPerRing, phaseDeg: 0, label: 'Center Horiz (N↑)' },
+        { id: 'h_top', y0Mm: +6.0, radiusMm: rVert, alphaDeg: +90, count: magsPerRing, phaseDeg: stagger, label: 'Upper Vert (N→IN)' }
+      ];
+      summary = `Asymmetric Combo (${magsPerRing} Horiz + ${magsPerRing} Top Vert — skewed side-lobe!)`;
+    } else {
+      // Symmetric 3-Layer Halbach Stack: Center Horizontal N↑ + Upper Vert N→IN + Lower Vert S→IN!
+      rings = [
+        { id: 'h_bot', y0Mm: -6.5, radiusMm: rVert, alphaDeg: -90, count: magsPerRing, phaseDeg: stagger, label: 'Lower Vert (S→IN)' },
+        { id: 'h_mid', y0Mm: 0, radiusMm: rFlat, alphaDeg: 0, count: magsPerRing, phaseDeg: 0, label: 'Center Horiz (N↑)' },
+        { id: 'h_top', y0Mm: +6.5, radiusMm: rVert, alphaDeg: +90, count: magsPerRing, phaseDeg: stagger, label: 'Upper Vert (N→IN)' }
+      ];
+      summary = `Symmetric Halbach Hybrid (${magsPerRing}×3=${magsPerRing * 3} mags · Vert+Horiz Focus!)`;
+    }
+  } else {
+    // Horizontal Flat (0° Axial N-Up) — 1 Ring or 2 Vertically Stacked Tight-Deck Rings (y = ±1.5 mm)
+    if (ringCount === 1) {
+      rings = [
+        { id: 'f1', y0Mm: 0, radiusMm: rFlat, alphaDeg: 0, count: magsPerRing, phaseDeg: 0, label: 'Single Horizontal Ring (N↑)' }
+      ];
+      summary = `1-Ring Horizontal Flat × ${magsPerRing} (All N-Up @ R=${rFlat} mm)`;
+    } else {
+      rings = [
+        { id: 'f_bot', y0Mm: -1.5, radiusMm: rFlat, alphaDeg: 0, count: magsPerRing, phaseDeg: 0, label: 'Lower Horizontal Deck (N↑)' },
+        { id: 'f_top', y0Mm: +1.5, radiusMm: rFlat, alphaDeg: 0, count: magsPerRing, phaseDeg: stagger, label: 'Upper Horizontal Deck (N↑)' }
+      ];
+      summary = `2-Ring Horizontal Stacked (${magsPerRing}+${magsPerRing}=${magsPerRing * 2}, Δy=3.0 mm · Cleanest 4.8× SNR)`;
+    }
+  }
+
+  const totalMagnets = rings.reduce((acc, r) => acc + r.count, 0);
+  return { arch, mag, mode: magOrient, rings, totalMagnets, summary };
+}
+
+/**
+ * Exact 3D tilted-dipole axial magnetic field B_y (mT) along the centered 3xM2 reed switch axis (r = 0, y_mm).
+ * Superposes all vertically stacked rings at arbitrary tilt angles (0° Horiz, 45° Conical, 90° Vert Push-Pull, Halbach).
+ */
+export function computeRingMagneticFieldMt(yMm, st = {}) {
+  const arr = getFloatMagnetArray(st);
+  const { mag, rings } = arr;
   const mu0 = 4 * Math.PI * 1e-7;
   const volM3 = Math.PI * Math.pow(mag.diaMm / 2000, 2) * (mag.thickMm / 1000);
   const mDip = (mag.brTesla * volM3) / mu0;
 
-  const R = arch.magRadiusMm / 1000;
-  const y = yMm / 1000;
-  const d = Math.hypot(R, y);
-  const d3 = d * d * d;
-  const d5 = d3 * d * d;
-
-  let byOneT;
-  if (polarity === 'axial') {
-    byOneT = 1e-7 * mDip * ((3 * y * y) / d5 - 1 / d3);
-  } else {
-    byOneT = 1e-7 * mDip * ((3 * R * y) / d5);
+  let totalT = 0;
+  for (const ring of rings) {
+    const R = ring.radiusMm / 1000;
+    const dy = (yMm - ring.y0Mm) / 1000;
+    const d = Math.hypot(R, dy);
+    const d3 = d * d * d;
+    const d5 = d3 * d * d;
+    const a = (ring.alphaDeg * Math.PI) / 180;
+    const sa = Math.sin(a);
+    const ca = Math.cos(a);
+    const mDotR = R * sa + dy * ca;
+    const byOneT = 1e-7 * mDip * ((3 * mDotR * dy) / d5 - ca / d3);
+    totalT += ring.count * byOneT;
   }
-  return mag.count * byOneT * 1000; // mT
+  return totalT * 1000; // mT
 }
 
-/** Sweeps B_y(y) across [-32 .. +32 mm] to evaluate center peak, side-lobe risk, and double-trigger bugs. */
-export function analyzeFloatMagneticProfile({ archId = 'compact_dn40', magnetId = 'n35_6x2', polarity = 'axial' } = {}) {
+/** Sweeps B_y(y) across [-32 .. +32 mm] to evaluate center peak, mT/magnet efficiency, SNR & side-lobe risk. */
+export function analyzeFloatMagneticProfile(st = {}) {
+  const arr = getFloatMagnetArray(st);
   const samples = [];
   let maxAbs = 0;
+  let peakY = 0;
   let sideLobeMax = 0;
   for (let y = -32; y <= 32; y += 1.0) {
-    const by = computeRingMagneticFieldMt(y, { archId, magnetId, polarity });
+    const by = computeRingMagneticFieldMt(y, st);
     const absBy = Math.abs(by);
     samples.push({ y, by, absBy });
-    if (absBy > maxAbs) maxAbs = absBy;
+    if (absBy > maxAbs) {
+      maxAbs = absBy;
+      peakY = y;
+    }
     if (Math.abs(y) >= 16 && absBy > sideLobeMax) sideLobeMax = absBy;
   }
-  const centerMt = Math.abs(computeRingMagneticFieldMt(0, { archId, magnetId, polarity }));
+  const centerMt = Math.abs(computeRingMagneticFieldMt(0, st));
+  const mtPerMagnet = arr.totalMagnets > 0 ? centerMt / arr.totalMagnets : 0;
+  const snr = centerMt / Math.max(0.05, sideLobeMax);
+  const isAsymmetric = Math.abs(peakY) >= 2.0 && centerMt >= FLOAT_MAT.reedPullInMt;
   const hasCenterNull = centerMt < FLOAT_MAT.reedPullInMt;
   const hasSideLobeCollision = sideLobeMax > FLOAT_MAT.reedPullInMt * 1.35;
 
   return {
     samples,
+    rings: arr.rings,
+    totalMagnets: arr.totalMagnets,
+    arraySummary: arr.summary,
     centerMt,
+    mtPerMagnet,
     maxAbs,
+    peakY,
     sideLobeMax,
+    snr,
+    isAsymmetric,
     hasCenterNull,
     hasSideLobeCollision
   };
@@ -312,14 +452,16 @@ export function evaluateFloatAudit(st) {
     },
     {
       id: 'polarity',
-      title: '3. Vertical Reed Magnetic Polarity & Side-Lobes',
-      metric: `B_y(0) = ${magProf.centerMt.toFixed(1)} mT · Side ≥16mm = ${magProf.sideLobeMax.toFixed(1)} mT`,
+      title: '3. Vertical Reed Magnetic Field, Efficiency & Side-Lobes',
+      metric: `B_y(0)=${magProf.centerMt.toFixed(1)} mT (${magProf.mtPerMagnet.toFixed(2)}/mag · ${magProf.totalMagnets} pcs) · SNR ${magProf.snr.toFixed(1)}×`,
       detail: magProf.hasCenterNull
-        ? 'PDF Radial polarity (All N-In) creates 0.0 mT NULL at center + dual false lobes at ±7.4 mm! Switch to AXIAL (All N-Up).'
-        : magProf.hasSideLobeCollision
-          ? '6× Ø10×3 N52 is overpowered — side lobes (>3 mT at ±18 mm) trip adjacent 25 mm reeds! Step down to 6× Ø6×2 N35.'
-          : 'Crisp single central axial peak right at y = 0 with clean <2.2 mT drop-off outside ±15 mm for 12.5 mm resolution.',
-      status: magProf.hasCenterNull ? 'err' : magProf.hasSideLobeCollision ? 'warn' : 'ok'
+        ? 'Single vertical/radial ring creates a 0.0 mT dead-center NULL at y = 0! Switch to 2 Vertically Stacked Push-Pull Rings or Horizontal Axial.'
+        : magProf.isAsymmetric
+          ? `Asymmetric 1-ring tilt shifts peak to y = ${magProf.peakY} mm! Add Ring 2 (mirrored) to center the peak and suppress side-lobes.`
+          : magProf.hasSideLobeCollision
+            ? `Side-lobes (${magProf.sideLobeMax.toFixed(1)} mT ≥16 mm) can trip adjacent 25 mm reeds! Reduce to 3/ring or step down to Ø6×2 N35.`
+            : `${magProf.arraySummary} — clean single peak right at y = 0 with safe side-lobes (${magProf.sideLobeMax.toFixed(1)} mT).`,
+      status: magProf.hasCenterNull ? 'err' : magProf.hasSideLobeCollision || magProf.isAsymmetric ? 'warn' : 'ok'
     },
     {
       id: 'glide_silt',

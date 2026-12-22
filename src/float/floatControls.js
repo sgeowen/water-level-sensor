@@ -3,7 +3,13 @@
  * Live Critical Audit Panel, STL Exporter & Dynamic BOM for Sealed PVC Float CAD Pro.
  */
 import { FLOAT_ARCHS, FLOAT_MAGNETS, FLOAT_MAT, evaluateFloatAudit } from './floatPhysics.js';
-import { buildFloatCarrierBaseMeshData, buildFloatCarrierLidMeshData, encodeFloatBinaryStl } from './floatStl.js';
+import {
+  buildFloatCarrierBaseMeshData,
+  buildFloatCarrierLidMeshData,
+  buildVerticalCoreMeshData,
+  buildVerticalSleeveMeshData,
+  encodeFloatBinaryStl
+} from './floatStl.js';
 import { buildFloatBomItems } from './floatBom.js';
 import { floatState, floatCtx } from './floatState.js';
 import { rebuildFloatScene, applyFloatExplode, updateFloatWaterline, setFloatCameraPreset } from './floatScene.js';
@@ -164,13 +170,11 @@ export function syncFloatUi() {
   if (tMag && tMagSub) {
     tMag.textContent = magProf.hasCenterNull
       ? '0.0 mT · NULL!'
-      : `${magProf.centerMt.toFixed(1)} mT · PEAK`;
-    tMag.className = `tele-val ${magProf.hasCenterNull ? 'err' : magProf.hasSideLobeCollision ? 'warn' : 'odd'}`;
+      : `${magProf.centerMt.toFixed(1)} mT (${magProf.mtPerMagnet.toFixed(2)}/m)`;
+    tMag.className = `tele-val ${magProf.hasCenterNull ? 'err' : magProf.hasSideLobeCollision || magProf.isAsymmetric ? 'warn' : 'odd'}`;
     tMagSub.textContent = magProf.hasCenterNull
-      ? 'Radial 2-Lobe Bug!'
-      : magProf.hasSideLobeCollision
-        ? `Side ${magProf.sideLobeMax.toFixed(1)} mT (Multi-Trip!)`
-        : 'Axial N-Up · Crisp 12.5mm';
+      ? 'Null! Use 2 Rings or Horiz'
+      : `${magProf.totalMagnets} mags · SNR ${magProf.snr.toFixed(1)}×`;
   }
 
   const tSeal = document.getElementById('tele-seal');
@@ -182,9 +186,10 @@ export function syncFloatUi() {
   }
 
   // Quick Dock status line & pill states
+  const orientLabels = { horiz: 'Horiz 0°', vert: 'Vert 90°', angle45: '45° Tilt', halbach: 'Halbach' };
   const qTxt = document.getElementById('quick-status-txt');
   if (qTxt) {
-    qTxt.textContent = `${hydro.arch.shortName} · ${hydro.floats ? '+' : ''}${hydro.netBuoyancyG.toFixed(1)} g · ${floatState.polarity === 'axial' ? 'Axial N↑' : 'Radial ⚠'}`;
+    qTxt.textContent = `${floatState.ringCount}R×${floatState.magsPerRing} ${orientLabels[floatState.magOrient] || 'Horiz'} · ${magProf.centerMt.toFixed(1)} mT (${magProf.mtPerMagnet.toFixed(2)}/mag)`;
   }
   document.querySelectorAll('[data-qarch]').forEach((b) => {
     b.classList.toggle('is-on', b.dataset.qarch === floatState.archId);
@@ -192,11 +197,28 @@ export function syncFloatUi() {
   document.querySelectorAll('#grp-arch button').forEach((b) => {
     b.classList.toggle('is-active', b.dataset.arch === floatState.archId);
   });
-  const btnQPol = document.getElementById('btn-q-pol');
-  if (btnQPol) {
-    btnQPol.textContent = floatState.polarity === 'axial' ? 'Axial N↑' : 'Radial ⚠';
-    btnQPol.classList.toggle('is-mag', floatState.polarity === 'axial');
+  const btnQRings = document.getElementById('btn-q-rings');
+  if (btnQRings) {
+    btnQRings.textContent = floatState.ringCount === 1 ? '1R' : '2R';
+    btnQRings.classList.toggle('is-on', floatState.ringCount === 2);
   }
+  const btnQMpr = document.getElementById('btn-q-mpr');
+  if (btnQMpr) {
+    btnQMpr.textContent = `${floatState.magsPerRing}/R`;
+    btnQMpr.classList.toggle('is-on', floatState.magsPerRing === 6);
+  }
+  document.querySelectorAll('[data-qorient]').forEach((b) => {
+    b.classList.toggle('is-on', b.dataset.qorient === floatState.magOrient);
+  });
+  document.querySelectorAll('#grp-rings button').forEach((b) => {
+    b.classList.toggle('is-active', parseInt(b.dataset.rings, 10) === floatState.ringCount);
+  });
+  document.querySelectorAll('#grp-mpr button').forEach((b) => {
+    b.classList.toggle('is-active', parseInt(b.dataset.mpr, 10) === floatState.magsPerRing);
+  });
+  document.querySelectorAll('#grp-orient button').forEach((b) => {
+    b.classList.toggle('is-active', b.dataset.orient === floatState.magOrient);
+  });
   const btnQXray = document.getElementById('btn-q-xray');
   if (btnQXray) btnQXray.classList.toggle('is-on', Boolean(floatState.xrayLid));
   const chkXray = document.getElementById('chk-xray-lid');
@@ -216,6 +238,11 @@ export function syncFloatUi() {
   setTxt('val-mass-g', `${hydro.totalMassG.toFixed(1)} g`);
   setTxt('val-disp-g', `${hydro.displacedWaterG.toFixed(1)} g`);
   setTxt('val-vol-cm3', `${(hydro.vSealedAirCm3 + hydro.vFoamCm3).toFixed(1)} cm³`);
+  setTxt('val-mt-per-mag', `${magProf.mtPerMagnet.toFixed(2)} mT`);
+  setTxt('val-mag-total', `${magProf.totalMagnets} pcs`);
+  setTxt('val-sidelobe', `${magProf.sideLobeMax.toFixed(2)} mT`);
+  setTxt('val-snr', `${magProf.snr.toFixed(1)}×`);
+  setTxt('mag-diag-note', magProf.arraySummary);
   const netEl = document.getElementById('val-net-g');
   if (netEl) {
     netEl.textContent = `${hydro.netBuoyancyG >= 0 ? '+' : ''}${hydro.netBuoyancyG.toFixed(1)} g`;
@@ -224,11 +251,15 @@ export function syncFloatUi() {
 
   const mTag = document.getElementById('mag-plot-tag');
   if (mTag) {
-    mTag.textContent = magProf.hasCenterNull ? '0 mT NULL' : magProf.hasSideLobeCollision ? 'SIDE-LOBE WARN' : 'SINGLE PEAK';
-    mTag.className = `tag ${magProf.hasCenterNull ? 'err' : magProf.hasSideLobeCollision ? 'warn' : 'ok'}`;
+    mTag.textContent = magProf.hasCenterNull
+      ? '0 mT NULL'
+      : magProf.isAsymmetric
+        ? `SKEWED @${magProf.peakY}mm`
+        : magProf.hasSideLobeCollision
+          ? 'SIDE-LOBE WARN'
+          : 'SINGLE PEAK';
+    mTag.className = `tag ${magProf.hasCenterNull ? 'err' : magProf.hasSideLobeCollision || magProf.isAsymmetric ? 'warn' : 'ok'}`;
   }
-  document.getElementById('btn-pol-axial')?.classList.toggle('is-active', floatState.polarity === 'axial');
-  document.getElementById('btn-pol-radial')?.classList.toggle('is-active', floatState.polarity === 'radial');
 
   // Audit Tab Rows
   setTxt('audit-count-lbl', `${passCount}/${total} PASS`);
@@ -338,15 +369,38 @@ export function bindFloatControls() {
     floatCtx.needsRender = true;
   });
 
-  // Polarity toggles
-  const setPol = (p) => {
-    floatState.polarity = p;
+  // Magnet Ring Configurator Toggles (# of Rings, # of Magnets/Ring, Orientation!)
+  const updateCarrierOption = ({ ringCount, magsPerRing, magOrient } = {}) => {
+    if (ringCount === 1 || ringCount === 2) floatState.ringCount = ringCount;
+    if (magsPerRing === 3 || magsPerRing === 6) floatState.magsPerRing = magsPerRing;
+    if (magOrient) floatState.magOrient = magOrient;
+    if (floatState.archId !== 'compact_dn40' && floatState.archId !== 'pontoon_dn50') {
+      floatState.archId = 'compact_dn40';
+    }
+    floatState.polarity = 'axial';
     rebuildFloatScene();
+    if (floatState.carrierSolo) setFloatCameraPreset('carrier', false);
     syncFloatUi();
   };
-  document.getElementById('btn-pol-axial')?.addEventListener('click', () => setPol('axial'));
-  document.getElementById('btn-pol-radial')?.addEventListener('click', () => setPol('radial'));
-  document.getElementById('btn-q-pol')?.addEventListener('click', () => setPol(floatState.polarity === 'axial' ? 'radial' : 'axial'));
+
+  document.getElementById('btn-q-rings')?.addEventListener('click', () => {
+    updateCarrierOption({ ringCount: floatState.ringCount === 1 ? 2 : 1 });
+  });
+  document.getElementById('btn-q-mpr')?.addEventListener('click', () => {
+    updateCarrierOption({ magsPerRing: floatState.magsPerRing === 3 ? 6 : 3 });
+  });
+  document.querySelectorAll('[data-qorient]').forEach((b) => {
+    b.addEventListener('click', () => updateCarrierOption({ magOrient: b.dataset.qorient }));
+  });
+  document.querySelectorAll('#grp-rings button').forEach((b) => {
+    b.addEventListener('click', () => updateCarrierOption({ ringCount: parseInt(b.dataset.rings, 10) }));
+  });
+  document.querySelectorAll('#grp-mpr button').forEach((b) => {
+    b.addEventListener('click', () => updateCarrierOption({ magsPerRing: parseInt(b.dataset.mpr, 10) }));
+  });
+  document.querySelectorAll('#grp-orient button').forEach((b) => {
+    b.addEventListener('click', () => updateCarrierOption({ magOrient: b.dataset.orient }));
+  });
 
   // Waterline & Length sliders
   document.getElementById('inp-water-y')?.addEventListener('input', (e) => {
@@ -401,7 +455,7 @@ export function bindFloatControls() {
     syncFloatUi();
   });
 
-  // Download BOTH Watertight 2-Part Snap-Lock Magnet Carrier STLs (DN40 or DN50 auto-matched!)
+  // Download Watertight STLs for BOTH Print Design 1 (Horizontal) & Print Design 2 (Vertical 2-Ring Push-Pull)!
   const getCarrierOpts = () => {
     const isDn50 = floatState.archId === 'pontoon_dn50';
     const mag = FLOAT_MAGNETS[floatState.magnetId] || FLOAT_MAGNETS.n35_6x2;
@@ -410,25 +464,38 @@ export function bindFloatControls() {
       bore: isDn50 ? 33.8 : 27.0,
       magDia: mag.diaMm,
       magThick: mag.thickMm,
-      magCount: mag.count
+      magCount: 6,
+      ringCount: floatState.ringCount === 1 ? 1 : 2
     };
   };
 
   document.getElementById('btn-dl-carrier-base')?.addEventListener('click', () => {
     const mesh = buildFloatCarrierBaseMeshData(getCarrierOpts());
-    const buf = encodeFloatBinaryStl(mesh, 'Part A Base Seat Plate - 2-Part Permanent Snap-Lock Magnet Carrier');
+    const buf = encodeFloatBinaryStl(mesh, 'Print Design 1A Base Seat Plate - Snap-Lock Magnet Carrier');
     floatDownloadBlob(buf, `${mesh.name}.stl`, 'application/sla');
   });
 
   document.getElementById('btn-dl-carrier-lid')?.addEventListener('click', () => {
     const mesh = buildFloatCarrierLidMeshData({ ...getCarrierOpts(), printOriented: true });
-    const buf = encodeFloatBinaryStl(mesh, 'Part B Snap-Lock Lid (Roof-Down Print) - Permanent Magnet Carrier');
+    const buf = encodeFloatBinaryStl(mesh, 'Print Design 1B Snap Lid (Roof-Down) - Magnet Carrier');
+    floatDownloadBlob(buf, `${mesh.name}.stl`, 'application/sla');
+  });
+
+  document.getElementById('btn-dl-vert-core')?.addEventListener('click', () => {
+    const mesh = buildVerticalCoreMeshData(getCarrierOpts());
+    const buf = encodeFloatBinaryStl(mesh, 'Print Design 2A Vertical 2-Ring Slotted Core - Magnet Carrier');
+    floatDownloadBlob(buf, `${mesh.name}.stl`, 'application/sla');
+  });
+
+  document.getElementById('btn-dl-vert-sleeve')?.addEventListener('click', () => {
+    const mesh = buildVerticalSleeveMeshData({ ...getCarrierOpts(), printOriented: true });
+    const buf = encodeFloatBinaryStl(mesh, 'Print Design 2B Outer Snap-Over Sleeve (Top-Down) - Magnet Carrier');
     floatDownloadBlob(buf, `${mesh.name}.stl`, 'application/sla');
   });
 
   syncFloatUi();
   // Mobile-First: sheet starts closed on phones (<960px); docks open to Buoyancy Lab on desktop (>=960px)
-  if (window.innerWidth >= 960 && !floatState.carrierSolo) {
+  if (window.innerWidth >= 960) {
     openFloatTab('buoyancy');
   }
 }

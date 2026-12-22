@@ -76,6 +76,12 @@ function initFloatApp() {
 
   const params = new URLSearchParams(window.location.search);
   const startCarrier = params.get('mode') === 'carrier';
+  if (params.has('rings')) floatState.ringCount = parseInt(params.get('rings'), 10) === 1 ? 1 : 2;
+  if (params.has('mpr')) floatState.magsPerRing = parseInt(params.get('mpr'), 10) === 6 ? 6 : 3;
+  if (params.has('orient')) {
+    const o = params.get('orient');
+    if (['horiz', 'vert', 'angle45', 'halbach'].includes(o)) floatState.magOrient = o;
+  }
   if (startCarrier) {
     floatState.carrierSolo = true;
     floatState.explode = params.has('explode') ? Math.max(0, Math.min(1, parseFloat(params.get('explode')) || 0)) : 0.65;
@@ -109,6 +115,15 @@ function initFloatApp() {
     setXrayLid: (on) => {
       floatState.xrayLid = Boolean(on);
       rebuildFloatScene();
+      syncFloatUi();
+    },
+    setCarrierConfig: ({ ringCount, magsPerRing, magOrient } = {}) => {
+      if (ringCount === 1 || ringCount === 2) floatState.ringCount = ringCount;
+      if (magsPerRing === 3 || magsPerRing === 6) floatState.magsPerRing = magsPerRing;
+      if (['horiz', 'vert', 'angle45', 'halbach'].includes(magOrient)) floatState.magOrient = magOrient;
+      floatState.polarity = 'axial';
+      rebuildFloatScene();
+      if (floatState.carrierSolo) setFloatCameraPreset('carrier', true);
       syncFloatUi();
     },
     setExplode: (v) => {

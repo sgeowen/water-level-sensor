@@ -271,6 +271,7 @@ export function getFloatCarrierSpecs({
   magDia = 6.0,
   magThick = 2.0,
   magCount = 6,
+  ringCount = 1,
   cham = 0.2
 } = {}) {
   const rOut = od / 2;
@@ -284,15 +285,16 @@ export function getFloatCarrierSpecs({
   const radialMagWall = (radialWall - magPocketD) / 2;
   const plungerD = Math.max(3.6, magPocketD - 1.10);
 
-  // Vertical stack-up (mm) — scales cleanly with magnet thickness
+  // Vertical stack-up (mm) — supports 1-ring OR 2 vertically stacked horizontal decks (one above the other!)
+  const stackThick = ringCount === 2 ? magThick * 2 + 1.0 : magThick;
   const zFloorSeal = 1.00;                    // Solid sealed bottom floor entombing snap barbs!
   const zCavernTop = 2.60;                    // Entombed permanent catch shelf height
   const zMagFloor = 2.40;                     // Blind magnet seat floor
-  const zDeck = Math.max(4.60, zMagFloor + magThick + 0.20); // Base valley deck (4.60 mm for 2 mm disc)
-  const zTurretTop = zDeck + 2.80;            // Base raised castle-turret battlements (7.40 mm)
-  const zBridgeBot = zDeck + 0.20;            // Lid downward interlock crown lug bottom (4.80 mm)
-  const zRoofBot = zTurretTop + 0.20;         // Lid underside roof datum (7.60 mm)
-  const zRoofTop = zRoofBot + 2.00;           // Solid top roof exterior (9.60 mm total height!)
+  const zDeck = Math.max(4.60, zMagFloor + stackThick + 0.20); // 4.60 mm (1-ring) or 7.60 mm (2-ring stacked!)
+  const zTurretTop = zDeck + 2.80;            // Base raised castle-turret battlements
+  const zBridgeBot = zDeck + 0.20;            // Lid downward interlock crown lug bottom
+  const zRoofBot = zTurretTop + 0.20;         // Lid underside roof datum
+  const zRoofTop = zRoofBot + 2.00;           // Solid top roof exterior (9.6 mm 1-ring / 12.6 mm 2-ring)
 
   // Split-Harpoon Permanent Snap-Lock geometry (cantilevers from zRoofBot = 7.60 down to z = 1.20!)
   const cavernRad = Math.min(4.00, radialWall - 2.40);
@@ -318,7 +320,7 @@ export function getFloatCarrierSpecs({
   const socketKeyW = 4.85;
 
   return {
-    od, bore, rOut, rIn, radialWall, rPcd, cham,
+    od, bore, rOut, rIn, radialWall, rPcd, cham, ringCount, stackThick,
     magDia, magThick, magCount, magPocketD, radialMagWall, plungerD, pocketFitsMag,
     zFloorSeal, zCavernTop, zMagFloor, zDeck, zTurretTop, zBridgeBot, zRoofBot, zRoofTop,
     cavernRad, throatRad, tineRad,
@@ -623,7 +625,7 @@ export function buildFloatCarrierLidMeshData(opts = {}) {
     const bayHoles = [];
 
     // 1) Two Circular Anti-Rattle Magnet-Pinning Plungers (at degSnap - 30° & degSnap + 30°)
-    const zPlungerTip = sp.zMagFloor + sp.magThick + 0.05; // Pins 2.0 mm magnet flush with 0.05 mm snug gap!
+    const zPlungerTip = sp.zMagFloor + sp.stackThick + 0.05; // Pins 1-ring or 2-ring vertical stack flush!
     for (const degMag of [degSnap - 30, degSnap + 30]) {
       const angM = (degMag * Math.PI) / 180;
       const mx = sp.rPcd * Math.cos(angM);
@@ -692,10 +694,389 @@ export function buildFloatCarrierLidMeshData(opts = {}) {
   }
 
   return {
-    name: `float_carrier_partB_lid_dn${sp.od > 48 ? '50' : '40'}_${sp.magCount}x${sp.magDia.toFixed(0)}mm`,
+    name: `float_carrier_partB_lid_dn${sp.od > 48 ? '50' : '40'}_${sp.ringCount}ring_${sp.magCount}x${sp.magDia.toFixed(0)}mm`,
     verts: outVerts,
     faces,
     meta: { ...sp, part: 'B_LID', printOriented, printNote: 'Auto-flipped roof-down on bed (0 supports, snap permanently onto Part A)' }
+  };
+}
+
+// =============================================================================
+// PRINT DESIGN 2: 2-RING VERTICALLY STACKED PUSH-PULL CORE + OUTER SNAP SLEEVE
+//   * 12 vertical edge-standing pockets (2 rings of 6 stacked ONE ABOVE THE OTHER at Δy = 11 mm)
+//   * Magnets hug the DN20 inner pipe at R = 15.35 mm -> +15..24% MORE force per magnet!
+//   * Bench-tunable: slide 3+3 (staggered 60°) or 6+6 discs in radially, test reed snap, then
+//     push the Outer Locking Sleeve straight down until all 3 split-harpoons lock permanently!
+// =============================================================================
+
+export function getVerticalCarrierSpecs({
+  od = 42.2,
+  bore = 27.0,
+  magDia = 6.0,
+  magThick = 2.0,
+  cham = 0.2
+} = {}) {
+  const rOut = od / 2;
+  const rIn = bore / 2;
+  const rPocketBack = rIn + 0.70;                           // 14.20 mm (0.70 mm solid inner wall behind standing magnet!)
+  const rBarrel = rPocketBack + (magThick + 0.40);          // 16.60 mm (Ø33.2 OD -> 2.40 mm radial slot for 2 mm disc!)
+  const rMagCenter = (rPocketBack + rBarrel) / 2;           // 15.40 mm (hugs DN20!)
+  const rSleeveIn = rBarrel + 0.20;                         // 16.80 mm (+0.20 mm radial slip fit over barrel!)
+  const rFlangeSnapPcd = (rSleeveIn + rOut) / 2;            // 18.95 mm (dead center of 4.30 mm outer locking sleeve wall!)
+
+  // Vertically stacked 2-ring geometry (totalH = 22.0 mm, Δy = 11.0 mm between ring centers!)
+  const zFlangeTop = 3.40;
+  const zFloorSeal = 0.80;
+  const zCavernTop = 2.20;
+  const slotH = magDia + 0.40;                              // 6.40 mm tall vertical pocket
+  const zRing1Center = 7.20;                                // Lower ring center (z = 4.00 .. 10.40)
+  const zRing2Center = 18.20;                               // Upper ring center (z = 15.00 .. 21.40 -> Δy = 11.0 mm!)
+  const zRing1Lo = zRing1Center - slotH / 2;                // 4.00 mm
+  const zRing1Hi = zRing1Center + slotH / 2;                // 10.40 mm
+  const zRing2Lo = zRing2Center - slotH / 2;                // 15.00 mm
+  const zRing2Hi = zRing2Center + slotH / 2;                // 21.40 mm
+  const zTop = zRing2Hi + 0.60;                             // 22.00 mm total height
+
+  // Pocket angular half-width: chord >= magDia + 0.40 mm at rPocketBack
+  const halfSlotDeg = Math.ceil((Math.asin(Math.min(0.45, (magDia + 0.40) / (2 * rPocketBack))) * 180) / Math.PI); // 13° for Ø6!
+
+  // Sleeve bottom snap harpoons (cantilever from recessed flex arch z = 7.40 down to z = 1.00 -> L = 5.5 mm!)
+  const zSleeveBot = zFlangeTop + 0.20;                     // 3.60 mm
+  const zFlexArch = 7.40;
+  const cavernRad = Math.min(2.90, rOut - rSleeveIn - 1.20);
+  const throatRad = cavernRad - 0.40;
+  const tineRad = throatRad - 0.50;
+  const cavernArcW = 5.40;
+  const throatArcW = 3.50;
+  const tineGap = 1.40;
+  const tineThick = 0.95;
+  const barbOut = 0.55;
+  const barbSpanW = tineGap + 2 * (tineThick + barbOut);    // 4.40 mm across barbs
+  const deflectionMm = (barbSpanW - throatArcW) / 2;        // 0.45 mm per tine
+  const leverArmMm = zFlexArch - 1.85;                      // 5.55 mm true cantilever beam length!
+  const peakStrainPct = ((3 * tineThick * deflectionMm) / (2 * leverArmMm * leverArmMm)) * 100;
+
+  return {
+    od, bore, rOut, rIn, cham,
+    rPocketBack, rBarrel, rMagCenter, rSleeveIn, rFlangeSnapPcd,
+    zFlangeTop, zFloorSeal, zCavernTop, zRing1Center, zRing2Center,
+    zRing1Lo, zRing1Hi, zRing2Lo, zRing2Hi, zTop, zSleeveBot, zFlexArch,
+    halfSlotDeg, magDia, magThick,
+    cavernRad, throatRad, tineRad, cavernArcW, throatArcW,
+    tineGap, tineThick, barbOut, barbSpanW, deflectionMm, leverArmMm, peakStrainPct
+  };
+}
+
+/**
+ * PRINT DESIGN 2A: Inner Vertical 2-Ring Slotted Core + Bottom Entombed Snap-Flange.
+ * Prints flat on z = 0 (0 supports). Verified watertight Genus-1 (Euler = 0, badEdges = 0).
+ */
+export function buildVerticalCoreMeshData(opts = {}) {
+  const sp = getVerticalCarrierSpecs(opts);
+  const N = 360;
+
+  const oFull = fCirclePts(0, 0, sp.rOut, N);
+  const oCham = fCirclePts(0, 0, sp.rOut - sp.cham, N);
+  const iFull = fCirclePts(0, 0, sp.rIn, N);
+  const iCham = fCirclePts(0, 0, sp.rIn + sp.cham, N);
+  const bFull = fCirclePts(0, 0, sp.rBarrel, N);
+  const bCham = fCirclePts(0, 0, sp.rBarrel - sp.cham, N);
+  const pFull = fCirclePts(0, 0, sp.rPocketBack, N);
+
+  const verts = [];
+  const addRing = (pts2d, z) => {
+    const s = verts.length;
+    for (const [x, y] of pts2d) verts.push([x, y, z]);
+    return pts2d.map((_, i) => s + i);
+  };
+
+  const faces = [];
+
+  // 1) Continuous inner pipe bore (z = 0 .. zTop, with bottom & top chamfers)
+  const i0 = addRing(iCham, 0);
+  const i1 = addRing(iFull, sp.cham);
+  const i2 = addRing(iFull, sp.zTop - sp.cham);
+  const i3 = addRing(iCham, sp.zTop);
+  fStrip(faces, i0, i1, true);
+  fStrip(faces, i1, i2, true);
+  fStrip(faces, i2, i3, true);
+
+  // 2) Bottom Ø42.2 mm Snap-Flange outer wall (z = 0 .. zFlangeTop) & sealed bottom floor (z = 0)
+  const o0 = addRing(oCham, 0);
+  const o1 = addRing(oFull, sp.cham);
+  const oTop = addRing(oFull, sp.zFlangeTop);
+  fStrip(faces, o0, o1, false);
+  fStrip(faces, o1, oTop, false);
+  for (const [a, b, c] of fEarClipWithHoles(oCham, o0, [{ pts: iCham, ids: i0 }])) {
+    faces.push([a, c, b]);
+  }
+
+  // 3) Outer barrel base ring at z = zFlangeTop (shared between flange top deck & lower barrel!)
+  const bBase = addRing(bFull, sp.zFlangeTop);
+
+  // Build the 3 Entombed Snap-Lock Caverns (30°, 150°, 270°) + 3 Poka-Yoke Sockets (90°, 210°, 330°) in the flange deck!
+  const flangeHoles = [{ pts: bFull, ids: bBase }];
+  for (const degSnap of [30, 150, 270]) {
+    const ang = (degSnap * Math.PI) / 180;
+    const cavPts = fPolarRectPts(sp.rFlangeSnapPcd, ang, -sp.cavernRad / 2, sp.cavernRad / 2, -sp.cavernArcW / 2, sp.cavernArcW / 2);
+    const thrPts = fPolarRectPts(sp.rFlangeSnapPcd, ang, -sp.throatRad / 2, sp.throatRad / 2, -sp.throatArcW / 2, sp.throatArcW / 2);
+    const cBot = addRing(cavPts, sp.zFloorSeal);
+    const cTop = addRing(cavPts, sp.zCavernTop);
+    const tBot = addRing(thrPts, sp.zCavernTop);
+    const tTop = addRing(thrPts, sp.zFlangeTop);
+    fCapConvex(faces, cBot, false);
+    fStrip(faces, cBot, cTop, true);
+    for (const [a, b, c] of fEarClipWithHoles(cavPts, cTop, [{ pts: thrPts, ids: tBot }])) {
+      faces.push([a, c, b]);
+    }
+    fStrip(faces, tBot, tTop, true);
+    flangeHoles.push({ pts: thrPts, ids: tTop });
+  }
+  for (const degKey of [90, 210, 330]) {
+    const ang = (degKey * Math.PI) / 180;
+    const wSock = degKey === 90 ? 4.20 : 2.80;
+    const rSock = sp.throatRad;
+    const sockPts = fPolarRectPts(sp.rFlangeSnapPcd, ang, -rSock / 2, rSock / 2, -wSock / 2, wSock / 2);
+    const sBot = addRing(sockPts, 1.40);
+    const sTop = addRing(sockPts, sp.zFlangeTop);
+    fCapConvex(faces, sBot, false);
+    fStrip(faces, sBot, sTop, true);
+    flangeHoles.push({ pts: sockPts, ids: sTop });
+  }
+  // Flange top annular deck at z = zFlangeTop (+Z normal)
+  for (const tri of fEarClipWithHoles(oFull, oTop, flangeHoles)) {
+    faces.push(tri);
+  }
+
+  // 4) Vertically Stacked 2-Ring Slotted Barrel (zFlangeTop -> zTop)
+  const bR1Lo = addRing(bFull, sp.zRing1Lo);
+  const bR1Hi = addRing(bFull, sp.zRing1Hi);
+  const bR2Lo = addRing(bFull, sp.zRing2Lo);
+  const bR2Hi = addRing(bFull, sp.zRing2Hi);
+  const bTop1 = addRing(bFull, sp.zTop - sp.cham);
+  const bTop2 = addRing(bCham, sp.zTop);
+
+  // Solid cylindrical bands below Ring 1, between Ring 1 & Ring 2, and above Ring 2
+  fStrip(faces, bBase, bR1Lo, false);
+  fStrip(faces, bR1Hi, bR2Lo, false);
+  fStrip(faces, bR2Hi, bTop1, false);
+  fStrip(faces, bTop1, bTop2, false);
+
+  // Carve 6 radial-entry vertical magnet pockets on BOTH Ring 1 (Lower) AND Ring 2 (Upper)!
+  const hs = sp.halfSlotDeg; // e.g. 13° -> ±13° slot, ±17° solid pillar!
+  const addPocketBand = (bLo, bHi, zLo, zHi) => {
+    // 6 Solid pillar arcs between pockets (30°, 90°, 150°, 210°, 270°, 330°)
+    for (let k = 0; k < 6; k++) {
+      const dA = k * 60 + hs;
+      const dB = (k + 1) * 60 - hs;
+      fOpenStrip(faces, fArcSlice(bLo, dA, dB, N), fArcSlice(bHi, dA, dB, N), false);
+    }
+    // 6 Recessed radial pockets at 0°, 60°, 120°, 180°, 240°, 300°
+    for (let k = 0; k < 6; k++) {
+      const degC = k * 60;
+      const dA = degC - hs;
+      const dB = degC + hs;
+      const bArcLo = fArcSlice(bLo, dA, dB, N);
+      const bArcHi = fArcSlice(bHi, dA, dB, N);
+      const pPts = fArcSlice(pFull, dA, dB, N);
+      const pLo = addRing(pPts, zLo);
+      const pHi = addRing(pPts, zHi);
+      // Pocket back wall (+r), floor (+Z), ceiling (-Z)
+      fOpenStrip(faces, pLo, pHi, false);
+      fOpenStrip(faces, bArcLo, pLo, false);
+      fOpenStrip(faces, bArcHi, pHi, true);
+      // Left sidewall at dA (facing +theta into pocket) & Right sidewall at dB (facing -theta into pocket)
+      const last = pLo.length - 1;
+      faces.push([pLo[0], bArcHi[0], bArcLo[0]]);
+      faces.push([pLo[0], pHi[0], bArcHi[0]]);
+      faces.push([pLo[last], bArcLo[last], bArcHi[last]]);
+      faces.push([pLo[last], bArcHi[last], pHi[last]]);
+    }
+  };
+
+  addPocketBand(bR1Lo, bR1Hi, sp.zRing1Lo, sp.zRing1Hi);
+  addPocketBand(bR2Lo, bR2Hi, sp.zRing2Lo, sp.zRing2Hi);
+
+  // Top flat annular rim at z = zTop (+Z normal)
+  for (const tri of fEarClipWithHoles(bCham, bTop2, [{ pts: iCham, ids: i3 }])) {
+    faces.push(tri);
+  }
+
+  return {
+    name: `float_carrier_vert2ring_core_dn${sp.od > 48 ? '50' : '40'}`,
+    verts,
+    faces,
+    meta: { ...sp, part: '2A_VERT_CORE', printNote: 'Print flat bottom-flange-down on z=0 (0 supports · 12 vertical pockets in 2 stacked rings)' }
+  };
+}
+
+/**
+ * PRINT DESIGN 2B: Outer Snap-Over Locking Sleeve (caps all 12 vertical pockets permanently flush!).
+ * Exported auto-flipped roof-down (`printOriented = true`) for 0-support PETG printing.
+ * Verified watertight Genus-1 (Euler = 0, badEdges = 0).
+ */
+export function buildVerticalSleeveMeshData(opts = {}) {
+  const { printOriented = false, ...rest } = opts;
+  const sp = getVerticalCarrierSpecs(rest);
+  const N = 360;
+
+  const oFull = fCirclePts(0, 0, sp.rOut, N);
+  const oCham = fCirclePts(0, 0, sp.rOut - sp.cham, N);
+  const iFull = fCirclePts(0, 0, sp.rSleeveIn, N);
+  const iCham = fCirclePts(0, 0, sp.rSleeveIn + sp.cham, N);
+
+  const verts = [];
+  const addRing = (pts2d, z) => {
+    const s = verts.length;
+    for (const [x, y] of pts2d) verts.push([x, y, z]);
+    return pts2d.map((_, i) => s + i);
+  };
+
+  const addDownwardSweptPost = (faces, stationSpecs, topAttachIds) => {
+    const rings = [];
+    for (let i = 0; i < stationSpecs.length - 1; i++) {
+      rings.push(addRing(stationSpecs[i].pts, stationSpecs[i].z));
+    }
+    rings.push(topAttachIds);
+    fCapConvex(faces, rings[0], true);
+    for (let i = 0; i < rings.length - 1; i++) {
+      fStrip(faces, rings[i], rings[i + 1], false);
+    }
+  };
+
+  const faces = [];
+
+  // Continuous upper sleeve cylinder (zFlexArch .. zTop, with top chamfer)
+  const oMid = addRing(oFull, sp.zFlexArch);
+  const oTop1 = addRing(oFull, sp.zTop - sp.cham);
+  const oTop2 = addRing(oCham, sp.zTop);
+
+  const iMid = addRing(iFull, sp.zFlexArch);
+  const iTop1 = addRing(iFull, sp.zTop - sp.cham);
+  const iTop2 = addRing(iCham, sp.zTop);
+
+  fStrip(faces, oMid, oTop1, false);
+  fStrip(faces, oTop1, oTop2, false);
+  fStrip(faces, iMid, iTop1, true);
+  fStrip(faces, iTop1, iTop2, true);
+  for (const tri of fEarClipWithHoles(oCham, oTop2, [{ pts: iCham, ids: iTop2 }])) {
+    faces.push(tri);
+  }
+
+  // Partition lower rim (zSleeveBot .. zFlexArch) into:
+  //   - 3 Recessed Flexing Arch Bays at 30°, 150°, 270° (±13° -> harpoons cantilever L = 5.55 mm!)
+  //   - 3 Full-Depth Locking Skirt Arcs spanning between them (covering 90°, 210°, 330° with Poka-Yoke dowels!)
+  const archHalf = 13;
+
+  // A) 3 Full-Depth Skirt Arcs centered at 90°, 210°, 330° (span ±47° -> exact meet with ±13° arches!)
+  for (const degSkirt of [90, 210, 330]) {
+    const dA = degSkirt - (60 - archHalf);
+    const dB = degSkirt + (60 - archHalf);
+    const ang = (degSkirt * Math.PI) / 180;
+
+    const oArcHi = fArcSlice(oMid, dA, dB, N);
+    const iArcHi = fArcSlice(iMid, dA, dB, N);
+    const oPts = fArcSlice(oFull, dA, dB, N);
+    const iPts = fArcSlice(iFull, dA, dB, N);
+    const oArcLo = addRing(oPts, sp.zSleeveBot);
+    const iArcLo = addRing(iPts, sp.zSleeveBot);
+
+    fOpenStrip(faces, oArcLo, oArcHi, false);
+    fOpenStrip(faces, iArcLo, iArcHi, true);
+    const last = oArcLo.length - 1;
+    // Radial end cliffs at dA (-theta) and dB (+theta)
+    faces.push([iArcLo[0], oArcLo[0], oArcHi[0]]);
+    faces.push([iArcLo[0], oArcHi[0], iArcHi[0]]);
+    faces.push([iArcLo[last], oArcHi[last], oArcLo[last]]);
+    faces.push([iArcLo[last], iArcHi[last], oArcHi[last]]);
+
+    // Tapered Poka-Yoke Alignment Dowel at degSkirt (90° wide key)
+    const wPin = degSkirt === 90 ? 3.70 : 2.35;
+    const rPin = sp.tineRad;
+    const pinTop = fPolarRectPts(sp.rFlangeSnapPcd, ang, -rPin / 2, rPin / 2, -wPin / 2, wPin / 2);
+    const pinTip = fPolarRectPts(sp.rFlangeSnapPcd, ang, -(rPin - 0.6) / 2, (rPin - 0.6) / 2, -(wPin - 0.6) / 2, (wPin - 0.6) / 2);
+    const pinAttach = addRing(pinTop, sp.zSleeveBot);
+    addDownwardSweptPost(
+      faces,
+      [
+        { pts: pinTip, z: 1.65 },
+        { pts: pinTop, z: 2.20 },
+        { pts: pinTop, z: sp.zSleeveBot }
+      ],
+      pinAttach
+    );
+
+    const skirtPts = [...oPts, ...iPts.slice().reverse()];
+    const skirtIds = [...oArcLo, ...iArcLo.slice().reverse()];
+    for (const [a, b, c] of fEarClipWithHoles(skirtPts, skirtIds, [{ pts: pinTop, ids: pinAttach }])) {
+      faces.push([a, c, b]);
+    }
+  }
+
+  // B) 3 Recessed Flex-Arch Bays at 30°, 150°, 270° (±13° at z = zFlexArch) carrying Twin-Tine Permanent Split-Harpoons!
+  for (const degSnap of [30, 150, 270]) {
+    const dA = degSnap - archHalf;
+    const dB = degSnap + archHalf;
+    const ang = (degSnap * Math.PI) / 180;
+
+    const oIds = fArcSlice(oMid, dA, dB, N);
+    const iIds = fArcSlice(iMid, dA, dB, N);
+    const oPts = fArcSlice(oFull, dA, dB, N);
+    const iPts = fArcSlice(iFull, dA, dB, N);
+    const bayPts = [...oPts, ...iPts.slice().reverse()];
+    const bayIds = [...oIds, ...iIds.slice().reverse()];
+    const bayHoles = [];
+
+    const halfGap = sp.tineGap / 2;
+    const outShaft = halfGap + sp.tineThick;
+    const outRoot = outShaft + 0.08;
+    const outBarb = outShaft + sp.barbOut;
+    const outTip = halfGap + 0.65;
+    const hr = sp.tineRad / 2;
+
+    for (const side of [-1, 1]) {
+      const mkSpan = (a, b) => (side > 0 ? [a, b] : [-b, -a]);
+      const [r0, r1] = mkSpan(halfGap - 0.04, outRoot);
+      const [s0, s1] = mkSpan(halfGap, outShaft);
+      const [b0, b1] = mkSpan(halfGap, outBarb);
+      const [t0, t1] = mkSpan(halfGap, outTip);
+
+      const stTip = fPolarRectPts(sp.rFlangeSnapPcd, ang, -(hr - 0.2), hr - 0.2, t0, t1);
+      const stBarb = fPolarRectPts(sp.rFlangeSnapPcd, ang, -hr, hr, b0, b1);
+      const stCatch = fPolarRectPts(sp.rFlangeSnapPcd, ang, -hr, hr, s0, s1);
+      const stUpper = fPolarRectPts(sp.rFlangeSnapPcd, ang, -hr, hr, s0, s1);
+      const stRoot = fPolarRectPts(sp.rFlangeSnapPcd, ang, -hr, hr, r0, r1);
+
+      const attachIds = addRing(stRoot, sp.zFlexArch);
+      addDownwardSweptPost(
+        faces,
+        [
+          { pts: stTip, z: 1.00 },
+          { pts: stBarb, z: 1.85 },
+          { pts: stCatch, z: 2.05 },
+          { pts: stUpper, z: sp.zFlexArch - 0.7 },
+          { pts: stRoot, z: sp.zFlexArch }
+        ],
+        attachIds
+      );
+      bayHoles.push({ pts: stRoot, ids: attachIds });
+    }
+
+    for (const [a, b, c] of fEarClipWithHoles(bayPts, bayIds, bayHoles)) {
+      faces.push([a, c, b]);
+    }
+  }
+
+  let outVerts = verts;
+  if (printOriented) {
+    outVerts = verts.map(([x, y, z]) => [x, -y, sp.zTop - z]);
+  }
+
+  return {
+    name: `float_carrier_vert2ring_sleeve_dn${sp.od > 48 ? '50' : '40'}`,
+    verts: outVerts,
+    faces,
+    meta: { ...sp, part: '2B_VERT_SLEEVE', printOriented, printNote: 'Auto-flipped top-down on bed (0 supports, snap permanently down over Core)' }
   };
 }
 
