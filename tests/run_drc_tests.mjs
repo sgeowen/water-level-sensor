@@ -40,7 +40,9 @@ import {
   evaluateFloatAudit
 } from '../src/float/floatPhysics.js';
 import {
-  buildFloatMagnetCarrierMeshData,
+  buildFloatCarrierBaseMeshData,
+  buildFloatCarrierLidMeshData,
+  getFloatCarrierSpecs,
   verifyFloatMeshManifold,
   encodeFloatBinaryStl
 } from '../src/float/floatStl.js';
@@ -266,16 +268,47 @@ test('Float Magnetic Dipole Physics: PDF Radial has 0 mT center null; Axial N35 
   const axN35 = analyzeFloatMagneticProfile({ archId: 'compact_dn40', magnetId: 'n35_6x2', polarity: 'axial' });
   assert.equal(axN35.hasCenterNull, false);
   assert.equal(axN35.hasSideLobeCollision, false);
-  assert.ok(axN35.centerMt > 7.5 && axN35.centerMt < 14.0, `Expected crisp ~9.7 mT peak, got ${axN35.centerMt}`);
+  assert.ok(axN35.centerMt > 5.0 && axN35.centerMt < 10.0, `Expected crisp ~6.15 mT peak at R=17.3 mm, got ${axN35.centerMt}`);
 });
 
-test('Float Watertight Genus-7 STL: Axial 6-Magnet Carrier Ring (Euler = -12, badEdges === 0)', () => {
-  const carrier = buildFloatMagnetCarrierMeshData({ od: 42.0, bore: 27.0, height: 6.0, magPocketD: 6.4, magCount: 6 });
-  const stats = verifyFloatMeshManifold(carrier);
-  assert.equal(stats.badEdges, 0, `carrier badEdges=${stats.badEdges}`);
-  assert.equal(stats.euler, -12, `carrier Euler=${stats.euler} != -12`);
-  assert.ok(stats.volumeMm3 > 2500 && stats.volumeMm3 < 4500, `carrier vol=${stats.volumeMm3}`);
-  assert.equal(encodeFloatBinaryStl(carrier).byteLength, 84 + carrier.faces.length * 50);
+test('Float 2-Part Permanent Snap-Lock Carrier STLs (Part A Base + Part B Lid): Watertight Genus-1, 2.16% PETG Strain & Poka-Yoke', () => {
+  for (const opts of [
+    { od: 42.2, bore: 27.0, magDia: 6.0, magThick: 2.0, magCount: 6 },
+    { od: 53.3, bore: 33.8, magDia: 6.0, magThick: 2.0, magCount: 6 }
+  ]) {
+    const sp = getFloatCarrierSpecs(opts);
+    // Elastic PETG cantilever strain safety + permanent one-way snap-lock geometry + Poka-Yoke key check!
+    assert.ok(sp.peakStrainPct > 1.0 && sp.peakStrainPct <= 2.5, `PETG strain=${sp.peakStrainPct}% out of safe elastic range`);
+    assert.ok(sp.barbSpanW > sp.throatArcW + 0.6 && sp.barbSpanW < sp.cavernArcW - 0.6, 'Barbs must lock behind throat inside cavern');
+    assert.ok(sp.dowelKeyW > sp.socketStdW + 0.5 && sp.dowelKeyW < sp.socketKeyW - 0.2, '90 deg Poka-Yoke key must prevent wrong orientation');
+
+    const partA = buildFloatCarrierBaseMeshData(opts);
+    const sA = verifyFloatMeshManifold(partA);
+    assert.equal(sA.badEdges, 0, `Part A badEdges=${sA.badEdges}`);
+    assert.equal(sA.euler, 0, `Part A Euler=${sA.euler} != 0 (Genus-1)`);
+    assert.equal(sA.watertight, true);
+    assert.equal(sA.zRange[0], 0);
+    assert.equal(encodeFloatBinaryStl(partA).byteLength, 84 + partA.faces.length * 50);
+
+    const partBAsm = buildFloatCarrierLidMeshData({ ...opts, printOriented: false });
+    const sBAsm = verifyFloatMeshManifold(partBAsm);
+    assert.equal(sBAsm.badEdges, 0, `Part B assembled badEdges=${sBAsm.badEdges}`);
+    assert.equal(sBAsm.euler, 0, `Part B assembled Euler=${sBAsm.euler} != 0`);
+    assert.equal(sBAsm.watertight, true);
+
+    const partBPrt = buildFloatCarrierLidMeshData({ ...opts, printOriented: true });
+    const sBPrt = verifyFloatMeshManifold(partBPrt);
+    assert.equal(sBPrt.badEdges, 0, `Part B print-oriented badEdges=${sBPrt.badEdges}`);
+    assert.equal(sBPrt.euler, 0, `Part B print-oriented Euler=${sBPrt.euler} != 0`);
+    assert.equal(sBPrt.watertight, true);
+    assert.equal(sBPrt.zRange[0], 0, 'Print-oriented Lid must sit flat on z = 0 build plate');
+    assert.equal(encodeFloatBinaryStl(partBPrt).byteLength, 84 + partBPrt.faces.length * 50);
+  }
+  // Verify exported binary STL files exist in exports/
+  for (const fn of ['float_carrier_partA_base_dn40.stl', 'float_carrier_partB_lid_dn40.stl']) {
+    const p = path.join(ROOT, 'exports', fn);
+    assert.ok(fs.existsSync(p) && fs.statSync(p).size > 200000, `${fn} missing or too small`);
+  }
 });
 
 test('Bundle Integrity: ALL 3 apps (water-sensor-cad.html, m2-truss-cad.html, float-cad.html) pass ES module syntax checks', () => {

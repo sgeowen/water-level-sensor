@@ -3,7 +3,7 @@
 Three self-contained interactive Three.js WebGL 3D CAD apps for zero-PCB, non-magnetic brass-rod water tank level sensing — designed **mobile-first** with full touch UX, interactive simulators, spatial/hydrostatic/magnetic DRC analyzers, 4-sheet 2D engineering drawings/DXF studios, dynamic BOM trackers, and **verified watertight 3D-printable STLs**:
 
 - **[Open Mobile-First Architecture Launcher (`index.html`)](https://sgeowen.github.io/water-level-sensor/)**
-- **[Sealed PVC Magnetic Float & Buoyancy CAD Pro (`float-cad.html`)](https://sgeowen.github.io/water-level-sensor/float-cad.html)** — Dedicated float buoyancy & magnetic physics studio (Archimedes balance, 3D Biot-Savart `B_y(y)` plotter, Critical Engineering Audit, 4 switchable float mechanisms, explosion view, and Genus-7 PETG 6-magnet carrier STL)
+- **[Sealed PVC Magnetic Float & Buoyancy CAD Pro (`float-cad.html`)](https://sgeowen.github.io/water-level-sensor/float-cad.html)** — includes **[★ 2-Part Permanent Snap-Lock Magnet Carrier Macro](https://sgeowen.github.io/water-level-sensor/float-cad.html?mode=carrier)** (Archimedes balance, 3D Biot-Savart `B_y(y)` plotter, Critical Engineering Audit, 4 switchable float mechanisms, and ready-to-slice Part A Base & Part B Lid PETG STLs)
 - **[Option 1 (Latest · Mobile-First v3): `3 × M2 (250 mm)` Interlaced Triangular Truss (`m2-truss-cad.html`)](https://sgeowen.github.io/water-level-sensor/m2-truss-cad.html)** — includes **[★ Single-Reed Exploded Hero Macro](https://sgeowen.github.io/water-level-sensor/m2-truss-cad.html?mode=hero)**
 - **[Option 2 (Preserved · v2.1): `M4 (500 mm)` Single-Rod 3-Tank System (`water-sensor-cad.html`)](https://sgeowen.github.io/water-level-sensor/water-sensor-cad.html)**
 
@@ -34,7 +34,14 @@ All three single-file apps work directly on **GitHub Pages** and via local doubl
 
 ---
 
-## 7 Watertight, Support-Free 3D-Printable STLs (`exports/` + In-Browser Generators)
+## 9 Watertight, Support-Free 3D-Printable STLs (`exports/` + In-Browser Generators)
+
+### Sealed PVC Float — 2-Part Permanent Snap-Lock Magnet Carrier
+
+| STL File | Dimensions | Role | Topology Check |
+| :--- | :--- | :--- | :--- |
+| [`float_carrier_partA_base_dn40.stl`](exports/float_carrier_partA_base_dn40.stl) | `Ø42.2 × Ø27.0 × 7.4 mm` | **Part A (Seat Base Plate):** 6 blind `Ø6.3 mm` magnet seats in 6 raised castle turrets, 3 entombed snap caverns (`1.0 mm` sealed floor), 3 Poka-Yoke sockets (`0 supports`) | Genus-1, `Euler = 0`, `bad_edges = 0` |
+| [`float_carrier_partB_lid_dn40.stl`](exports/float_carrier_partB_lid_dn40.stl) | `Ø42.2 × Ø27.0 × 8.4 mm` | **Part B (Permanent Snap Lid · roof-down print):** 6 anti-rattle magnet plungers, 3 crown interlock lugs, `90°` Poka-Yoke key & 3 twin-tine split harpoons (`2.16%` PETG strain, `0 supports`) | Genus-1, `Euler = 0`, `bad_edges = 0` |
 
 ### 3 × M2 Interlaced Truss (v3)
 

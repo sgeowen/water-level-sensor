@@ -116,6 +116,12 @@ bundleApp({
   outputPath: path.join(ROOT, 'm2-truss-cad.html')
 });
 
+import {
+  buildFloatCarrierBaseMeshData,
+  buildFloatCarrierLidMeshData,
+  encodeFloatBinaryStl
+} from '../src/float/floatStl.js';
+
 // 3. Sealed PVC Magnetic Float & Buoyancy Mechanism Studio (Dedicated Mobile-First Viewer!)
 bundleApp({
   templatePath: path.join(ROOT, 'src', 'float', 'floatTemplate.html'),
@@ -125,3 +131,14 @@ bundleApp({
   scriptTag: '<script type="module" src="./src/float/floatMain.js"></script>',
   outputPath: path.join(ROOT, 'float-cad.html')
 });
+
+// 4. Export Ready-to-Slice 2-Part Permanent Snap-Lock Magnet Carrier STLs into exports/
+const exportsDir = path.join(ROOT, 'exports');
+fs.mkdirSync(exportsDir, { recursive: true });
+const carrierBaseMesh = buildFloatCarrierBaseMeshData({ od: 42.2, bore: 27.0, magDia: 6.0, magThick: 2.0, magCount: 6 });
+const carrierLidMesh = buildFloatCarrierLidMeshData({ od: 42.2, bore: 27.0, magDia: 6.0, magThick: 2.0, magCount: 6, printOriented: true });
+const baseBuf = Buffer.from(encodeFloatBinaryStl(carrierBaseMesh, 'Part A Base Seat Plate - 2-Part Snap-Lock Magnet Carrier DN40'));
+const lidBuf = Buffer.from(encodeFloatBinaryStl(carrierLidMesh, 'Part B Snap-Lock Lid (Roof-Down) - 2-Part Magnet Carrier DN40'));
+fs.writeFileSync(path.join(exportsDir, 'float_carrier_partA_base_dn40.stl'), baseBuf);
+fs.writeFileSync(path.join(exportsDir, 'float_carrier_partB_lid_dn40.stl'), lidBuf);
+console.log(`Exported exports/float_carrier_partA_base_dn40.stl (${(baseBuf.length / 1024).toFixed(1)} KB) & float_carrier_partB_lid_dn40.stl (${(lidBuf.length / 1024).toFixed(1)} KB)`);

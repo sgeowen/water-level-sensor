@@ -580,6 +580,7 @@ body.sheet-open .cam-rail { display: none; }
             <label class="chk-item"><input id="chk-water" type="checkbox" checked />Waterline</label>
             <label class="chk-item"><input id="chk-flux" type="checkbox" checked />3D Flux Loops</label>
             <label class="chk-item"><input id="chk-shroud" type="checkbox" />Show Shroud</label>
+            <label class="chk-item"><input id="chk-xray-lid" type="checkbox" />X-Ray Snap Lid</label>
           </div>
         </div>
       </div>
@@ -595,14 +596,25 @@ body.sheet-open .cam-rail { display: none; }
         </div>
       </div>
 
-      <!-- TAB 4: WATERTIGHT STL & AS/NZS 1477 BOM -->
+      <!-- TAB 4: WATERTIGHT 2-PART SNAP-LOCK STLs & AS/NZS 1477 BOM -->
       <div id="tab-stlbom" class="tab-pane hidden">
         <div class="sec-card">
-          <div class="sec-head"><span>3D-Printable Axial Magnet Carrier STL</span></div>
-          <div style="font-size:11.5px;color:var(--text-muted);line-height:1.45;">
-            Snaps snugly over the sealed <span class="mono">DN20 (Ø26.7)</span> inner tube inside the dry <span class="mono">DN40 (Ø42.7 ID)</span> air chamber, locking <span class="mono">6× Ø6×2 mm</span> magnets strictly vertical (All N-Up). Prints flat with <strong>0 supports</strong> · PETG · verified <span class="mono">Genus-7, Euler = -12, bad_edges = 0</span>.
+          <div class="sec-head">
+            <span>2-Part Snap-Lock Magnet Carrier STLs</span>
+            <span id="carrier-spec-tag" class="tag ok">2.16% STRAIN</span>
           </div>
-          <button id="btn-dl-carrier-stl" type="button" class="seg-btn primary">Download Axial Magnet Carrier STL</button>
+          <div id="carrier-stl-desc" style="font-size:11.5px;color:var(--text-muted);line-height:1.45;">
+            Zero-glue permanent PETG clamshell (<span class="mono">0 supports</span> on both plates · verified watertight <span class="mono">Genus-1, Euler = 0, bad_edges = 0</span>):
+            <ul style="margin:6px 0 6px 16px;padding:0;display:flex;flex-direction:column;gap:3px;">
+              <li><strong>Part A (Teal Base Seat Plate):</strong> 6 blind <span class="mono">Ø6.3 mm</span> magnet seats inside 6 raised castle turrets + 3 entombed snap caverns (<span class="mono">1.0 mm</span> sealed floor!) + 3 Poka-Yoke sockets.</li>
+              <li><strong>Part B (Amber Permanent Lid):</strong> Auto-flipped roof-down for printing. 6 anti-rattle magnet plungers + 3 crown interlock lugs + <span class="mono">90°</span> Poka-Yoke key + 3 twin-tine split harpoons (<span class="mono">L = 5.45 mm</span>) that click irreversibly into Part A.</li>
+            </ul>
+          </div>
+          <div class="seg-btns" style="grid-template-columns:1fr 1fr;">
+            <button id="btn-dl-carrier-base" type="button" class="seg-btn primary">⬇ Part A: Seat Base STL</button>
+            <button id="btn-dl-carrier-lid" type="button" class="seg-btn primary" style="background:linear-gradient(135deg,#d97706,#f59e0b);border-color:#fbbf24;color:#0b1120;">⬇ Part B: Snap Lid STL</button>
+          </div>
+          <button id="btn-open-carrier-studio" type="button" class="seg-btn" style="margin-top:4px;">★ Inspect 2-Part Snap-Lock Carrier in 3D Macro</button>
         </div>
 
         <div class="sec-card">
@@ -617,7 +629,7 @@ body.sheet-open .cam-rail { display: none; }
   <section id="hero-dock" class="hero-dock" aria-label="Float Quick Explode &amp; Compare">
     <div class="hero-row-top">
       <span class="hero-tag" style="color:#fb923c;">SEALED PVC FLOAT STUDIO</span>
-      <span id="quick-status-txt" class="mono hero-band-info">DN40 Sealed · +64.2 g Lift · Dry Magnets</span>
+      <span id="quick-status-txt" class="mono hero-band-info">DN40 Sealed · +53.9 g Lift · 2-Part Snap Carrier</span>
     </div>
     <div class="hero-explode-row">
       <label class="hero-exp-lbl" for="inp-explode">Explode <strong id="val-explode">0%</strong></label>
@@ -628,7 +640,8 @@ body.sheet-open .cam-rail { display: none; }
       <button class="hero-pill is-on" data-qarch="compact_dn40">DN40 ★</button>
       <button class="hero-pill" data-qarch="pontoon_dn50">DN50</button>
       <button class="hero-pill" data-qarch="foam_collar">Foam</button>
-      <button class="hero-pill" data-qarch="pdf_as_drawn">PDF Sinks!</button>
+      <button class="hero-pill" data-qarch="pdf_as_drawn">PDF ⚠</button>
+      <button id="btn-q-xray" type="button" class="hero-pill">X-Ray</button>
       <button id="btn-q-pol" type="button" class="hero-pill is-mag">Axial N↑</button>
     </div>
   </section>
@@ -637,7 +650,8 @@ body.sheet-open .cam-rail { display: none; }
   <nav id="m-bottom-chrome" class="m-bottom-chrome" aria-label="Camera and Tool Navigation">
     <div class="cam-rail" role="group" aria-label="Camera Presets">
       <button class="cam-chip is-active" data-cam="hero">3/4 Cutaway</button>
-      <button class="cam-chip" data-cam="waterline">Waterline Test</button>
+      <button class="cam-chip" data-cam="carrier" style="border-color:rgba(245,158,11,0.55);color:#fcd34d;">★ 2-Part Carrier</button>
+      <button class="cam-chip" data-cam="waterline">Waterline</button>
       <button class="cam-chip" data-cam="magnet">Magnet &amp; Reed</button>
       <button class="cam-chip" data-cam="section">End Section</button>
     </div>
@@ -693,8 +707,10 @@ const floatState = {
   showWater: true,
   showFlux: true,
   showShroud: false,       // Optional outer 65/80 mm PVC shroud clearance envelope
+  carrierSolo: false,      // Isolate the 2-part snap-lock PETG magnet carrier for extreme macro inspection
+  xrayLid: false,          // Translucent X-Ray Part B Lid to inspect entombed harpoon snap engagement
 
-  activeCam: 'hero',       // 'hero' | 'section' | 'magnet' | 'waterline'
+  activeCam: 'hero',       // 'hero' | 'carrier' | 'waterline' | 'magnet' | 'section'
   activeTab: null,         // null | 'buoyancy' | 'options' | 'audit' | 'stlbom'
   chromeHidden: false
 };
@@ -1013,12 +1029,12 @@ const FLOAT_ARCHS = {
     outerOd: 48.3,
     outerId: 42.7,
     collarOd: 56.0,   // 40x20 Holman reducer skirt OD -> fits cleanly inside 65mm (68mm ID) & 80mm shrouds!
-    magRadiusMm: 14.8,
+    magRadiusMm: 17.30, // Exact 2-part PETG snap-lock carrier PCD ((42.2 + 27.0) / 4)
     sealedMagnets: true,
     potableSafe: true,
     shroudFit: '65 mm & 80 mm',
     summary:
-      'Drops redundant DN20 stationary pipe. Solvent-welds a DN20 inner sliding core inside two 40×20 reducers + DN40 outer air jacket. 100% bone-dry sealed air & magnets, positive buoyancy, fits 65 mm shroud.'
+      'Drops redundant DN20 stationary pipe. Solvent-welds a DN20 inner sliding core inside two 40×20 reducers + DN40 outer air jacket, with a 2-part permanently snap-locking PETG 6-magnet clamshell inside.'
   },
   pontoon_dn50: {
     id: 'pontoon_dn50',
@@ -1035,12 +1051,12 @@ const FLOAT_ARCHS = {
     outerOd: 60.3,
     outerId: 54.0,
     collarOd: 68.0,   // 50x25 Holman reducers -> fits 80 mm shroud (82 mm ID)
-    magRadiusMm: 18.0,
+    magRadiusMm: 21.78, // Exact DN50 2-part PETG snap-lock carrier PCD ((53.3 + 33.8) / 4)
     sealedMagnets: true,
     potableSafe: true,
     shroudFit: '80 mm Shroud',
     summary:
-      'Preserves the DN25 barrel and adds a hermetically solvent-welded DN50 outer annular air chamber (2× 50×25 reducers) sealing both buoyancy air and axial magnets completely dry.'
+      'Preserves the DN25 barrel and adds a hermetically solvent-welded DN50 outer annular air chamber (2× 50×25 reducers) sealing both buoyancy air and the 2-part snap-lock axial magnet carrier completely dry.'
   },
   foam_collar: {
     id: 'foam_collar',
@@ -1129,7 +1145,7 @@ function evaluateFloatHydrostatics({
     const vOuter = cylVolCm3(48.3, 42.7, lengthMm);
     const vCaps = 2 * cylVolCm3(54.0, 26.7, 10);
     vPvcCm3 = vInner + vOuter + vCaps;
-    vCarrierCm3 = 3.2; // PETG 6-magnet axial retainer ring
+    vCarrierCm3 = 6.46; // 2-part snap-lock PETG clamshell (Part A 3.64 + Part B 2.82 cm³ = 8.2 g)
     vSealedAirCm3 = Math.max(0, cylVolCm3(42.7, 26.7, lengthMm) - vMagCm3 - vCarrierCm3);
     totalHeightMm = lengthMm + 34;
   } else {
@@ -1138,7 +1154,7 @@ function evaluateFloatHydrostatics({
     const vOuter = cylVolCm3(60.3, 54.0, lengthMm);
     const vCaps = 2 * cylVolCm3(66.5, 33.5, 11);
     vPvcCm3 = vInner + vOuter + vCaps;
-    vCarrierCm3 = 4.2;
+    vCarrierCm3 = 10.83; // DN50 2-part snap-lock PETG clamshell (Part A 6.64 + Part B 4.19 cm³ = 13.7 g)
     vSealedAirCm3 = Math.max(0, cylVolCm3(54.0, 33.5, lengthMm) - vMagCm3 - vCarrierCm3);
     totalHeightMm = lengthMm + 38;
   }
@@ -1318,21 +1334,55 @@ function evaluateFloatAudit(st) {
 
 // --- Module: src/float/floatStl.js ---
 /**
- * Watertight Binary STL Generator for the Companion 3D-Printed Float Magnet Carrier Ring
- * (Fits snugly over DN20 Ø26.7 mm inner core inside the sealed DN40 Ø42.7 mm air pontoon,
- * holding 6 × Ø6×2 mm axially-aligned N35 magnets strictly vertical with zero rattling!).
+ * Watertight Binary STL Generator for the 2-Part Interlocking, Permanently Snap-Locking
+ * 6-Magnet Axial Carrier Clamshell (PETG, Print Flat, 0 Supports on BOTH Parts!).
  *
- * Pure JS (zero Three.js dependencies) — verified Genus-7 (1 center bore + 6 axial magnet pockets)
- * or clean Genus-1 / Genus-7 watertight manifold (`badEdges === 0`).
+ * Mechanical Architecture (100% Pure JS — zero Three.js dependencies):
+ *  - Part A (Base Magnet Seat Plate · prints flat floor-down, z = 0 on bed):
+ *      * 6 blind circular magnet seats (Ø6.30 mm) centered at z = 2.40..4.60 mm inside
+ *        6 raised castle-turret battlements (0°, 60°, 120°, 180°, 240°, 300°).
+ *      * 3 entombed permanent snap-lock capture caverns (30°, 150°, 270°) with a solid
+ *        1.0 mm bottom floor (seals barbs permanently inside solid PETG!) and narrow
+ *        3.60 mm bridged pinch throats above 5.60 mm capture chambers (3.6 mm straight
+ *        support-free FDM bridge!).
+ *      * 3 blind Poka-Yoke alignment sockets (90° oversized key, 210° & 330° standard).
+ *      * Verified Watertight Genus-1 Manifold (Euler = 0, badEdges = 0).
+ *
+ *  - Part B (Permanent Snap-Lock Lid · exported auto-flipped roof-down for 0-support print):
+ *      * 2.0 mm solid top roof + 6 circular magnet-pinning plungers (Ø5.20 mm) that press
+ *        every Ø6×2 mm N35 magnet flush inside its blind seat with zero axial rattle.
+ *      * 3 deep castle-crown interlock bridge lugs (90°, 210°, 330°) that nest between the
+ *        Base's 6 turrets with exact 1.0° (~0.30 mm) FDM clearance against twist & shear,
+ *        carrying 3 tapered Poka-Yoke alignment dowels (90° widened index key).
+ *      * 3 twin-tine permanent split-harpoon cantilevers (30°, 150°, 270°, L = 5.45 mm
+ *        true lever arm -> ~2.16% peak PETG elastic strain) that compress smoothly through
+ *        the pinch throat and lock irreversibly behind the entombed catch shelves.
+ *      * Verified Watertight Genus-1 Manifold (Euler = 0, badEdges = 0).
  */
 
-function fCirclePts(cx, cy, r, n = 48) {
+function fCirclePts(cx, cy, r, n = 28) {
   const pts = [];
   for (let i = 0; i < n; i++) {
     const a = (2 * Math.PI * i) / n;
     pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]);
   }
   return pts;
+}
+
+/** Local polar-tangent rectangle in CCW XY order around (rPcd, angRad). */
+function fPolarRectPts(rPcd, angRad, drMin, drMax, dtMin, dtMax) {
+  const c = Math.cos(angRad);
+  const s = Math.sin(angRad);
+  const toXY = (dr, dt) => [
+    (rPcd + dr) * c - dt * s,
+    (rPcd + dr) * s + dt * c
+  ];
+  return [
+    toXY(drMin, dtMin),
+    toXY(drMax, dtMin),
+    toXY(drMax, dtMax),
+    toXY(drMin, dtMax)
+  ];
 }
 
 function fCross2(ax, ay, bx, by, cx, cy) {
@@ -1390,7 +1440,16 @@ function fBridgeHole(outerPts, outerIds, holePts, holeIds) {
   if (!Number.isFinite(bestDist)) {
     for (let i = 0; i < nO; i++) {
       const d = Math.hypot(outerPts[i][0] - hx, outerPts[i][1] - hy);
-      if (d < bestDist) {
+      let blocked = false;
+      for (let j = 0; j < nO; j++) {
+        const jn = (j + 1) % nO;
+        if (j === i || jn === i) continue;
+        if (fSegsIntersect(hx, hy, outerPts[i][0], outerPts[i][1], outerPts[j][0], outerPts[j][1], outerPts[jn][0], outerPts[jn][1])) {
+          blocked = true;
+          break;
+        }
+      }
+      if (!blocked && d < bestDist) {
         bestDist = d;
         bestO = i;
       }
@@ -1415,7 +1474,7 @@ function fBridgeHole(outerPts, outerIds, holePts, holeIds) {
   return { pts: newPts, ids: newIds };
 }
 
-function fEarClipWithHoles(outerPts, outerIds, holes) {
+function fEarClipWithHoles(outerPts, outerIds, holes = []) {
   const sorted = holes.slice().sort((a, b) => {
     const maxA = Math.max(...a.pts.map((p) => p[0]));
     const maxB = Math.max(...b.pts.map((p) => p[0]));
@@ -1433,7 +1492,7 @@ function fEarClipWithHoles(outerPts, outerIds, holes) {
   const idx = polyPts.map((_, i) => i);
   const tris = [];
   let guard = 0;
-  const maxGuard = idx.length * idx.length + 300;
+  const maxGuard = idx.length * idx.length + 400;
   while (idx.length > 3 && guard++ < maxGuard) {
     let clipped = false;
     const n = idx.length;
@@ -1488,6 +1547,7 @@ function fEarClipWithHoles(outerPts, outerIds, holes) {
   return tris;
 }
 
+/** Closed cylinder/prism strip between two equal-length CCW rings (ra = lower z, rb = higher z). */
 function fStrip(faces, ra, rb, flip = false) {
   const m = ra.length;
   for (let k = 0; k < m; k++) {
@@ -1502,29 +1562,121 @@ function fStrip(faces, ra, rb, flip = false) {
   }
 }
 
+/** Open arc wall strip along vertex index arrays ra[0..m-1] (lower z) and rb[0..m-1] (higher z). */
+function fOpenStrip(faces, ra, rb, flip = false) {
+  for (let k = 0; k < ra.length - 1; k++) {
+    if (!flip) {
+      faces.push([ra[k], ra[k + 1], rb[k + 1]]);
+      faces.push([ra[k], rb[k + 1], rb[k]]);
+    } else {
+      faces.push([ra[k], rb[k + 1], ra[k + 1]]);
+      faces.push([ra[k], rb[k], rb[k + 1]]);
+    }
+  }
+}
+
+/** Triangulate convex CCW polygon fan (+Z if !flip, -Z if flip). */
+function fCapConvex(faces, ringIds, flip = false) {
+  for (let i = 1; i < ringIds.length - 1; i++) {
+    if (!flip) faces.push([ringIds[0], ringIds[i], ringIds[i + 1]]);
+    else faces.push([ringIds[0], ringIds[i + 1], ringIds[i]]);
+  }
+}
+
+/** Slice a circular ring array inclusively from degStart to degEnd (supports wrap-around mod N). */
+function fArcSlice(arr, startDeg, endDeg, N = 360) {
+  const out = [];
+  let cur = ((startDeg % N) + N) % N;
+  const end = ((endDeg % N) + N) % N;
+  for (let guard = 0; guard <= N; guard++) {
+    out.push(arr[cur]);
+    if (cur === end) break;
+    cur = (cur + 1) % N;
+  }
+  return out;
+}
+
 /**
- * 3D-Printable Sealed-Pontoon Axial Magnet Carrier Ring (PETG, print flat, 0 supports).
- * Default: Ø42.0 mm OD (slides into DN40 ID 42.7 mm), Ø27.0 mm bore (slips over DN20 OD 26.7 mm),
- * 6 × Ø6.4 mm vertical axial magnet pockets on Ø34.6 mm PCD (R = 17.3 mm), height = 6.0 mm.
- * Topology: 7 through-holes (1 center + 6 magnet pockets) -> Genus 7 -> Euler = 2 - 2*7 = -12!
+ * Computes exact parametric specs for the 2-part Crown-Interlock & Entombed Split-Harpoon
+ * Permanent Snap-Lock 6-Magnet Carrier (Single Source of Truth for STL, 3D scene, UI & Tests).
  */
-function buildFloatMagnetCarrierMeshData({
-  od = 42.0,
+function getFloatCarrierSpecs({
+  od = 42.2,
   bore = 27.0,
-  height = 6.0,
-  magPocketD = 6.4,
+  magDia = 6.0,
+  magThick = 2.0,
   magCount = 6,
-  cham = 0.4
+  cham = 0.2
 } = {}) {
   const rOut = od / 2;
   const rIn = bore / 2;
-  const rPcd = (rOut + rIn) / 2; // Dead center of annular wall (17.25 mm for DN40/DN20)
-  const rMag = magPocketD / 2;
+  const radialWall = rOut - rIn;
+  const rPcd = (rOut + rIn) / 2;
 
-  const oFull = fCirclePts(0, 0, rOut, 72);
-  const oCham = fCirclePts(0, 0, rOut - cham, 72);
-  const iFull = fCirclePts(0, 0, rIn, 64);
-  const iCham = fCirclePts(0, 0, rIn + cham, 64);
+  // Clamp pocket cleanly inside radial wall so wall >= 0.55 mm even if user previews N52 10x3 in DN40
+  const pocketFitsMag = magDia + 0.30 <= radialWall - 0.90;
+  const magPocketD = Math.min(magDia + 0.30, Math.max(4.4, radialWall - 1.00));
+  const radialMagWall = (radialWall - magPocketD) / 2;
+  const plungerD = Math.max(3.6, magPocketD - 1.10);
+
+  // Vertical stack-up (mm) — scales cleanly with magnet thickness
+  const zFloorSeal = 1.00;                    // Solid sealed bottom floor entombing snap barbs!
+  const zCavernTop = 2.60;                    // Entombed permanent catch shelf height
+  const zMagFloor = 2.40;                     // Blind magnet seat floor
+  const zDeck = Math.max(4.60, zMagFloor + magThick + 0.20); // Base valley deck (4.60 mm for 2 mm disc)
+  const zTurretTop = zDeck + 2.80;            // Base raised castle-turret battlements (7.40 mm)
+  const zBridgeBot = zDeck + 0.20;            // Lid downward interlock crown lug bottom (4.80 mm)
+  const zRoofBot = zTurretTop + 0.20;         // Lid underside roof datum (7.60 mm)
+  const zRoofTop = zRoofBot + 2.00;           // Solid top roof exterior (9.60 mm total height!)
+
+  // Split-Harpoon Permanent Snap-Lock geometry (cantilevers from zRoofBot = 7.60 down to z = 1.20!)
+  const cavernRad = Math.min(4.00, radialWall - 2.40);
+  const throatRad = cavernRad - 0.40;
+  const tineRad = throatRad - 0.60;
+
+  const cavernArcW = 5.60;
+  const throatArcW = 3.60;
+  const tineGap = 1.50;
+  const tineThick = 0.95;                     // Beam thickness t (2-3 PETG perimeters)
+  const barbOut = 0.55;                       // Outward barb hook step per tine
+  const barbSpanW = tineGap + 2 * (tineThick + barbOut); // 4.50 mm across relaxed barbs
+  const deflectionMm = (barbSpanW - throatArcW) / 2;     // 0.45 mm elastic flex per tine
+  const leverArmMm = zRoofBot - 2.15;                    // 5.45 mm true cantilever beam length!
+  const peakStrainPct = ((3 * tineThick * deflectionMm) / (2 * leverArmMm * leverArmMm)) * 100;
+
+  // Poka-Yoke Alignment Dowels (90° widened key prevents wrong-orientation closing)
+  const dowelRad = Math.min(3.00, throatRad - 0.40);
+  const socketRad = dowelRad + 0.45;
+  const dowelStdW = 3.00;
+  const socketStdW = 3.45;
+  const dowelKeyW = 4.40;
+  const socketKeyW = 4.85;
+
+  return {
+    od, bore, rOut, rIn, radialWall, rPcd, cham,
+    magDia, magThick, magCount, magPocketD, radialMagWall, plungerD, pocketFitsMag,
+    zFloorSeal, zCavernTop, zMagFloor, zDeck, zTurretTop, zBridgeBot, zRoofBot, zRoofTop,
+    cavernRad, throatRad, tineRad,
+    cavernArcW, throatArcW, tineGap, tineThick, barbOut, barbSpanW,
+    deflectionMm, leverArmMm, peakStrainPct,
+    dowelRad, socketRad, dowelStdW, socketStdW, dowelKeyW, socketKeyW
+  };
+}
+
+/**
+ * PART A: Base Magnet Seat Plate (prints flat floor-down, z = 0 on build plate, 0 supports).
+ * Features 6 blind magnet seats in 6 raised castle-turret battlements, 3 entombed permanent
+ * snap-lock capture caverns (with 3.6 mm support-free bridged catch shelves), and 3 Poka-Yoke
+ * alignment sockets. Strictly watertight Genus-1 manifold (Euler = 0, badEdges = 0).
+ */
+function buildFloatCarrierBaseMeshData(opts = {}) {
+  const sp = getFloatCarrierSpecs(opts);
+  const N = 360; // Exact 1.0° stations -> exact 1.0° (~0.30 mm) interlock clearance!
+
+  const oFull = fCirclePts(0, 0, sp.rOut, N);
+  const oCham = fCirclePts(0, 0, sp.rOut - sp.cham, N);
+  const iFull = fCirclePts(0, 0, sp.rIn, N);
+  const iCham = fCirclePts(0, 0, sp.rIn + sp.cham, N);
 
   const verts = [];
   const addRing = (pts2d, z) => {
@@ -1533,41 +1685,358 @@ function buildFloatMagnetCarrierMeshData({
     return pts2d.map((_, i) => s + i);
   };
 
-  const o0 = addRing(oCham, 0), o1 = addRing(oFull, cham), o2 = addRing(oFull, height - cham), o3 = addRing(oCham, height);
-  const i0 = addRing(iCham, 0), i1 = addRing(iFull, cham), i2 = addRing(iFull, height - cham), i3 = addRing(iCham, height);
+  // Continuous lower cylindrical exterior & bore (z = 0 .. zDeck)
+  const o0 = addRing(oCham, 0);
+  const o1 = addRing(oFull, sp.cham);
+  const oDeck = addRing(oFull, sp.zDeck);
+
+  const i0 = addRing(iCham, 0);
+  const i1 = addRing(iFull, sp.cham);
+  const iDeck = addRing(iFull, sp.zDeck);
 
   const faces = [];
+  // Outer cylinder lower
   fStrip(faces, o0, o1, false);
-  fStrip(faces, o1, o2, false);
-  fStrip(faces, o2, o3, false);
+  fStrip(faces, o1, oDeck, false);
+  // Inner bore lower
   fStrip(faces, i0, i1, true);
-  fStrip(faces, i1, i2, true);
-  fStrip(faces, i2, i3, true);
-
-  const botHoles = [{ pts: iCham, ids: i0 }];
-  const topHoles = [{ pts: iCham, ids: i3 }];
-
-  for (let k = 0; k < magCount; k++) {
-    const ang = (2 * Math.PI * k) / magCount;
-    const mx = rPcd * Math.cos(ang);
-    const my = rPcd * Math.sin(ang);
-    const mPts = fCirclePts(mx, my, rMag, 24);
-    const m0 = addRing(mPts, 0);
-    const mH = addRing(mPts, height);
-    fStrip(faces, m0, mH, true);
-    botHoles.push({ pts: mPts, ids: m0 });
-    topHoles.push({ pts: mPts, ids: mH });
+  fStrip(faces, i1, iDeck, true);
+  // Solid bottom sealed floor at z = 0 (-Z normal, 1 center bore hole -> seals ALL snap caverns permanently!)
+  for (const [a, b, c] of fEarClipWithHoles(oCham, o0, [{ pts: iCham, ids: i0 }])) {
+    faces.push([a, c, b]);
   }
 
-  for (const t of fEarClipWithHoles(oCham, o3, topHoles)) faces.push(t);
-  for (const [a, b, c] of fEarClipWithHoles(oCham, o0, botHoles)) faces.push([a, c, b]);
+  // 6 Raised Castle-Turret Battlements at k*60° (span ±14°) with 6 Blind Magnet Seats
+  for (let k = 0; k < 6; k++) {
+    const degC = k * 60;
+    const dA = degC - 14;
+    const dB = degC + 14;
+
+    const oArcLow = fArcSlice(oDeck, dA, dB, N);
+    const iArcLow = fArcSlice(iDeck, dA, dB, N);
+    const oArcPts = fArcSlice(oFull, dA, dB, N);
+    const iArcPts = fArcSlice(iFull, dA, dB, N);
+
+    const oArcHigh = addRing(oArcPts, sp.zTurretTop);
+    const iArcHigh = addRing(iArcPts, sp.zTurretTop);
+
+    // Flush outer & inner turret cylindrical walls
+    fOpenStrip(faces, oArcLow, oArcHigh, false);
+    fOpenStrip(faces, iArcLow, iArcHigh, true);
+
+    // Two radial turret cliff walls facing -theta (at dA) and +theta (at dB)
+    const mA = 0;
+    const mB = oArcLow.length - 1;
+    // Cliff at dA (outward normal -theta)
+    faces.push([iArcLow[mA], oArcLow[mA], oArcHigh[mA]]);
+    faces.push([iArcLow[mA], oArcHigh[mA], iArcHigh[mA]]);
+    // Cliff at dB (outward normal +theta)
+    faces.push([iArcLow[mB], oArcHigh[mB], oArcLow[mB]]);
+    faces.push([iArcLow[mB], iArcHigh[mB], oArcHigh[mB]]);
+
+    // Blind Circular Magnet Seat inside turret (floor at zMagFloor -> top at zTurretTop)
+    const ang = (degC * Math.PI) / 180;
+    const mx = sp.rPcd * Math.cos(ang);
+    const my = sp.rPcd * Math.sin(ang);
+    const mPts = fCirclePts(mx, my, sp.magPocketD / 2, 28);
+    const mBot = addRing(mPts, sp.zMagFloor);
+    const mTop = addRing(mPts, sp.zTurretTop);
+    fCapConvex(faces, mBot, false); // +Z upward seat floor
+    fStrip(faces, mBot, mTop, true); // Inward pocket wall
+
+    // Turret top deck at z = zTurretTop (+Z normal, with magnet seat hole)
+    const sectorPts = [...oArcPts, ...iArcPts.slice().reverse()];
+    const sectorIds = [...oArcHigh, ...iArcHigh.slice().reverse()];
+    for (const tri of fEarClipWithHoles(sectorPts, sectorIds, [{ pts: mPts, ids: mTop }])) {
+      faces.push(tri);
+    }
+  }
+
+  // 6 Alternating Valley Saddles at k*60° + 30° (span ±16°, flush between turrets!)
+  for (let k = 0; k < 6; k++) {
+    const degV = k * 60 + 30;
+    const dA = degV - 16; // Exact match with previous turret's +14°!
+    const dB = degV + 16; // Exact match with next turret's -14°!
+    const ang = (degV * Math.PI) / 180;
+
+    const oArcIds = fArcSlice(oDeck, dA, dB, N);
+    const iArcIds = fArcSlice(iDeck, dA, dB, N);
+    const oArcPts = fArcSlice(oFull, dA, dB, N);
+    const iArcPts = fArcSlice(iFull, dA, dB, N);
+
+    const valleyPts = [...oArcPts, ...iArcPts.slice().reverse()];
+    const valleyIds = [...oArcIds, ...iArcIds.slice().reverse()];
+
+    if (k % 2 === 0) {
+      // EVEN valleys (30°, 150°, 270°): ENTOMBED PERMANENT SNAP-LOCK CAPTURE CAVERN + BRIDGED PINCH THROAT!
+      const cavPts = fPolarRectPts(sp.rPcd, ang, -sp.cavernRad / 2, sp.cavernRad / 2, -sp.cavernArcW / 2, sp.cavernArcW / 2);
+      const thrPts = fPolarRectPts(sp.rPcd, ang, -sp.throatRad / 2, sp.throatRad / 2, -sp.throatArcW / 2, sp.throatArcW / 2);
+
+      const cBot = addRing(cavPts, sp.zFloorSeal);
+      const cTop = addRing(cavPts, sp.zCavernTop);
+      const tBot = addRing(thrPts, sp.zCavernTop);
+      const tTop = addRing(thrPts, sp.zDeck);
+
+      // Cavern floor (+Z) & inward cavern walls
+      fCapConvex(faces, cBot, false);
+      fStrip(faces, cBot, cTop, true);
+      // Bridged permanent horizontal catch shelf ceiling at z = zCavernTop (-Z normal!)
+      for (const [a, b, c] of fEarClipWithHoles(cavPts, cTop, [{ pts: thrPts, ids: tBot }])) {
+        faces.push([a, c, b]);
+      }
+      // Narrow pinch throat inward walls (zCavernTop -> zDeck)
+      fStrip(faces, tBot, tTop, true);
+      // Valley saddle deck at z = zDeck (+Z normal, with pinch throat hole)
+      for (const tri of fEarClipWithHoles(valleyPts, valleyIds, [{ pts: thrPts, ids: tTop }])) {
+        faces.push(tri);
+      }
+    } else {
+      // ODD valleys (90° Poka-Yoke Key, 210° & 330° Standard): BLIND ALIGNMENT PIN SOCKETS!
+      const isKey = degV === 90;
+      const wSock = isKey ? sp.socketKeyW : sp.socketStdW;
+      const sockPts = fPolarRectPts(sp.rPcd, ang, -sp.socketRad / 2, sp.socketRad / 2, -wSock / 2, wSock / 2);
+
+      const sBot = addRing(sockPts, 1.60);
+      const sTop = addRing(sockPts, sp.zDeck);
+      fCapConvex(faces, sBot, false); // +Z socket floor
+      fStrip(faces, sBot, sTop, true); // Inward socket wall
+
+      // Valley saddle deck at z = zDeck (+Z normal, with alignment socket hole)
+      for (const tri of fEarClipWithHoles(valleyPts, valleyIds, [{ pts: sockPts, ids: sTop }])) {
+        faces.push(tri);
+      }
+    }
+  }
 
   return {
-    name: `float_axial_magnet_carrier_dn40_${magCount}x${(magPocketD - 0.4).toFixed(0)}mm`,
+    name: `float_carrier_partA_base_dn${sp.od > 48 ? '50' : '40'}_${sp.magCount}x${sp.magDia.toFixed(0)}mm`,
     verts,
     faces,
-    meta: { od, bore, height, rPcd, magPocketD, magCount }
+    meta: { ...sp, part: 'A_BASE', printNote: 'Print flat right-side-up (floor on bed, 0 supports)' }
   };
+}
+
+/**
+ * PART B: Permanent Snap-Lock Interlocking Lid Plate.
+ *  - When `printOriented = false` (default for 3D CAD scene): returned in exact assembled Z
+ *    coordinates (`z = 1.20 .. 9.60 mm`) aligned directly onto Part A.
+ *  - When `printOriented = true` (STL export for slicing): flipped upside-down (roof flat at
+ *    `z = 0` on the build plate) so all 3 crown lugs, 6 magnet plungers, 3 Poka-Yoke dowels,
+ *    and 3 twin-tine split-harpoon snaps grow straight UP with ZERO supports!
+ * Strictly watertight Genus-1 manifold (Euler = 0, badEdges = 0).
+ */
+function buildFloatCarrierLidMeshData(opts = {}) {
+  const { printOriented = false, ...rest } = opts;
+  const sp = getFloatCarrierSpecs(rest);
+  const N = 360;
+
+  const oFull = fCirclePts(0, 0, sp.rOut, N);
+  const oCham = fCirclePts(0, 0, sp.rOut - sp.cham, N);
+  const iFull = fCirclePts(0, 0, sp.rIn, N);
+  const iCham = fCirclePts(0, 0, sp.rIn + sp.cham, N);
+
+  const verts = [];
+  const addRing = (pts2d, z) => {
+    const s = verts.length;
+    for (const [x, y] of pts2d) verts.push([x, y, z]);
+    return pts2d.map((_, i) => s + i);
+  };
+
+  /** Sweeps a downward solid protrusion from a -Z ceiling hole (`attachRing` at top) down to `stations[0]` (tip). */
+  const addDownwardSweptPost = (faces, stationSpecs, topAttachIds) => {
+    // stationSpecs ordered bottom-to-top: [{ pts, z }, ..., { pts, z: zAttach }]
+    const rings = [];
+    for (let i = 0; i < stationSpecs.length - 1; i++) {
+      rings.push(addRing(stationSpecs[i].pts, stationSpecs[i].z));
+    }
+    rings.push(topAttachIds);
+    // Cap bottom tip facing -Z
+    fCapConvex(faces, rings[0], true);
+    // Outward walls from bottom to top (fStrip low->high, flip=false gives +outward normal & CW top edge!)
+    for (let i = 0; i < rings.length - 1; i++) {
+      fStrip(faces, rings[i], rings[i + 1], false);
+    }
+  };
+
+  // Solid Top Roof Ring (zRoofBot .. zRoofTop, with top exterior chamfer)
+  const oBot = addRing(oFull, sp.zRoofBot);
+  const oTop1 = addRing(oFull, sp.zRoofTop - sp.cham);
+  const oTop2 = addRing(oCham, sp.zRoofTop);
+
+  const iBot = addRing(iFull, sp.zRoofBot);
+  const iTop1 = addRing(iFull, sp.zRoofTop - sp.cham);
+  const iTop2 = addRing(iCham, sp.zRoofTop);
+
+  const faces = [];
+  // Roof outer wall + top chamfer
+  fStrip(faces, oBot, oTop1, false);
+  fStrip(faces, oTop1, oTop2, false);
+  // Roof inner bore wall + top chamfer
+  fStrip(faces, iBot, iTop1, true);
+  fStrip(faces, iTop1, iTop2, true);
+  // Flat solid top roof face at z = zRoofTop (+Z normal, 1 center bore hole)
+  for (const tri of fEarClipWithHoles(oCham, oTop2, [{ pts: iCham, ids: iTop2 }])) {
+    faces.push(tri);
+  }
+
+  // Partition the underside at z = zRoofBot into:
+  //   - 3 Deep Interlocking Crown Bridge Lugs at 90°, 210°, 330° (span ±15° -> exact 1.0° FDM gap to Base turrets!)
+  //   - 3 Continuous High-Ceiling Bays spanning the 220°? Wait: exact 90° arcs between the 3 Crown Lugs!
+  //     Each 90° bay spans [degLug + 15° .. nextDegLug - 15°] covering:
+  //       (Turret at k*60°) + (Snap-Lock Bay at k*60°+30°) + (Turret at (k+1)*60°)!
+  //     Look how CLEAN that is: 3 exact 90° high-ceiling bays + 3 exact 30° deep Crown Interlock Lugs!
+
+  // A) 3 Deep Interlocking Crown Bridge Lugs at 90°, 210°, 330° (span ±15°, zBridgeBot .. zRoofBot)
+  for (const degLug of [90, 210, 330]) {
+    const dA = degLug - 15;
+    const dB = degLug + 15;
+    const ang = (degLug * Math.PI) / 180;
+
+    const oArcHigh = fArcSlice(oBot, dA, dB, N);
+    const iArcHigh = fArcSlice(iBot, dA, dB, N);
+    const oArcPts = fArcSlice(oFull, dA, dB, N);
+    const iArcPts = fArcSlice(iFull, dA, dB, N);
+
+    const oArcLow = addRing(oArcPts, sp.zBridgeBot);
+    const iArcLow = addRing(iArcPts, sp.zBridgeBot);
+
+    // Flush outer & inner lug cylindrical walls
+    fOpenStrip(faces, oArcLow, oArcHigh, false);
+    fOpenStrip(faces, iArcLow, iArcHigh, true);
+
+    // Two radial interlock cliff walls facing -theta (dA) and +theta (dB)
+    const mA = 0;
+    const mB = oArcLow.length - 1;
+    faces.push([iArcLow[mA], oArcLow[mA], oArcHigh[mA]]);
+    faces.push([iArcLow[mA], oArcHigh[mA], iArcHigh[mA]]);
+    faces.push([iArcLow[mB], oArcHigh[mB], oArcLow[mB]]);
+    faces.push([iArcLow[mB], iArcHigh[mB], oArcHigh[mB]]);
+
+    // Tapered Alignment / Poka-Yoke Dowel Pin protruding straight down from lug bottom (z = 1.85 .. zBridgeBot)
+    const isKey = degLug === 90;
+    const wPin = isKey ? sp.dowelKeyW : sp.dowelStdW;
+    const rPin = sp.dowelRad;
+    const pinTopPts = fPolarRectPts(sp.rPcd, ang, -rPin / 2, rPin / 2, -wPin / 2, wPin / 2);
+    const pinMidPts = fPolarRectPts(sp.rPcd, ang, -rPin / 2, rPin / 2, -wPin / 2, wPin / 2);
+    const pinTipPts = fPolarRectPts(sp.rPcd, ang, -(rPin - 0.8) / 2, (rPin - 0.8) / 2, -(wPin - 0.8) / 2, (wPin - 0.8) / 2);
+
+    const pinAttachIds = addRing(pinTopPts, sp.zBridgeBot);
+    addDownwardSweptPost(
+      faces,
+      [
+        { pts: pinTipPts, z: 1.85 },
+        { pts: pinMidPts, z: 2.45 },
+        { pts: pinTopPts, z: sp.zBridgeBot }
+      ],
+      pinAttachIds
+    );
+
+    // Bridge Lug bottom face at z = zBridgeBot (-Z normal, with dowel attachment hole)
+    const lugPts = [...oArcPts, ...iArcPts.slice().reverse()];
+    const lugIds = [...oArcLow, ...iArcLow.slice().reverse()];
+    for (const [a, b, c] of fEarClipWithHoles(lugPts, lugIds, [{ pts: pinTopPts, ids: pinAttachIds }])) {
+      faces.push([a, c, b]);
+    }
+  }
+
+  // B) 3 High-Ceiling 90° Bays centered at 30°, 150°, 270° (span ±45° between the 3 Crown Lugs!)
+  //    Each bay holds:
+  //      - 2 Circular Magnet-Pinning Plungers at (degSnap - 30°) and (degSnap + 30°)
+  //      - 1 Twin-Tine Permanent Split-Harpoon Snap-Lock at degSnap (cantilevering L = 5.45 mm!)
+  for (const degSnap of [30, 150, 270]) {
+    const dA = degSnap - 45; // Matches previous Crown Lug's +15°!
+    const dB = degSnap + 45; // Matches next Crown Lug's -15°!
+    const angSnap = (degSnap * Math.PI) / 180;
+
+    const oArcIds = fArcSlice(oBot, dA, dB, N);
+    const iArcIds = fArcSlice(iBot, dA, dB, N);
+    const oArcPts = fArcSlice(oFull, dA, dB, N);
+    const iArcPts = fArcSlice(iFull, dA, dB, N);
+
+    const bayPts = [...oArcPts, ...iArcPts.slice().reverse()];
+    const bayIds = [...oArcIds, ...iArcIds.slice().reverse()];
+    const bayHoles = [];
+
+    // 1) Two Circular Anti-Rattle Magnet-Pinning Plungers (at degSnap - 30° & degSnap + 30°)
+    const zPlungerTip = sp.zMagFloor + sp.magThick + 0.05; // Pins 2.0 mm magnet flush with 0.05 mm snug gap!
+    for (const degMag of [degSnap - 30, degSnap + 30]) {
+      const angM = (degMag * Math.PI) / 180;
+      const mx = sp.rPcd * Math.cos(angM);
+      const my = sp.rPcd * Math.sin(angM);
+      const pTopPts = fCirclePts(mx, my, sp.plungerD / 2, 24);
+      const pTipPts = fCirclePts(mx, my, sp.plungerD / 2 - 0.30, 24);
+      const pAttachIds = addRing(pTopPts, sp.zRoofBot);
+      addDownwardSweptPost(
+        faces,
+        [
+          { pts: pTipPts, z: zPlungerTip },
+          { pts: pTopPts, z: zPlungerTip + 0.35 },
+          { pts: pTopPts, z: sp.zRoofBot }
+        ],
+        pAttachIds
+      );
+      bayHoles.push({ pts: pTopPts, ids: pAttachIds });
+    }
+
+    // 2) Twin-Tine Permanent Split-Harpoon Cantilever Pair at degSnap (L = 5.45 mm -> 2.16% PETG strain!)
+    const halfGap = sp.tineGap / 2;           // 0.75 mm
+    const outShaft = halfGap + sp.tineThick;  // 1.70 mm
+    const outRoot = outShaft + 0.08;          // 1.78 mm root fillet
+    const outBarb = outShaft + sp.barbOut;    // 2.25 mm -> 4.50 mm across barbs!
+    const outTip = halfGap + 0.70;            // 1.45 mm -> 2.90 mm easy lead-in nose!
+    const hr = sp.tineRad / 2;                // 1.50 mm
+
+    for (const side of [-1, 1]) {
+      const mkSpan = (a, b) => (side > 0 ? [a, b] : [-b, -a]);
+      const [r0, r1] = mkSpan(halfGap - 0.05, outRoot);
+      const [s0, s1] = mkSpan(halfGap, outShaft);
+      const [b0, b1] = mkSpan(halfGap, outBarb);
+      const [t0, t1] = mkSpan(halfGap, outTip);
+
+      const stTip = fPolarRectPts(sp.rPcd, angSnap, -(hr - 0.25), hr - 0.25, t0, t1);
+      const stBarb = fPolarRectPts(sp.rPcd, angSnap, -hr, hr, b0, b1);
+      const stCatch = fPolarRectPts(sp.rPcd, angSnap, -hr, hr, s0, s1);
+      const stUpper = fPolarRectPts(sp.rPcd, angSnap, -hr, hr, s0, s1);
+      const stRoot = fPolarRectPts(sp.rPcd, angSnap, -hr, hr, r0, r1);
+
+      const attachIds = addRing(stRoot, sp.zRoofBot);
+      addDownwardSweptPost(
+        faces,
+        [
+          { pts: stTip, z: 1.20 },              // 40° tapered insertion nose (clears 1.0 mm floor by 0.20 mm)
+          { pts: stBarb, z: 2.15 },             // Sharp 65.6° permanent outward harpoon barb peak
+          { pts: stCatch, z: 2.40 },            // Permanent back-catch shoulder (sits 0.20 mm below 2.60 shelf!)
+          { pts: stUpper, z: sp.zRoofBot - 0.7 }, // Smooth flexible PETG beam shaft
+          { pts: stRoot, z: sp.zRoofBot }       // Reinforced flared cantilever root
+        ],
+        attachIds
+      );
+      bayHoles.push({ pts: stRoot, ids: attachIds });
+    }
+
+    // High-ceiling bay underside at z = zRoofBot (-Z normal, with 2 plunger holes + 2 harpoon tine holes)
+    for (const [a, b, c] of fEarClipWithHoles(bayPts, bayIds, bayHoles)) {
+      faces.push([a, c, b]);
+    }
+  }
+
+  // If exporting for 3D slicing, flip roof-down onto the build plate (180° around X, shifted to z = 0)
+  let outVerts = verts;
+  if (printOriented) {
+    outVerts = verts.map(([x, y, z]) => [x, -y, sp.zRoofTop - z]);
+  }
+
+  return {
+    name: `float_carrier_partB_lid_dn${sp.od > 48 ? '50' : '40'}_${sp.magCount}x${sp.magDia.toFixed(0)}mm`,
+    verts: outVerts,
+    faces,
+    meta: { ...sp, part: 'B_LID', printOriented, printNote: 'Auto-flipped roof-down on bed (0 supports, snap permanently onto Part A)' }
+  };
+}
+
+/** Backwards-compatible alias returning Part A (Base Seat Plate). */
+function buildFloatMagnetCarrierMeshData(opts = {}) {
+  return buildFloatCarrierBaseMeshData(opts);
 }
 
 function verifyFloatMeshManifold(mesh) {
@@ -1575,6 +2044,12 @@ function verifyFloatMeshManifold(mesh) {
   const edgeDir = new Map();
   const undir = new Set();
   let vol6 = 0;
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, minZ = Infinity, maxZ = -Infinity;
+  for (const [x, y, z] of verts) {
+    if (x < minX) minX = x; if (x > maxX) maxX = x;
+    if (y < minY) minY = y; if (y > maxY) maxY = y;
+    if (z < minZ) minZ = z; if (z > maxZ) maxZ = z;
+  }
   for (const [a, b, c] of faces) {
     const p0 = verts[a], p1 = verts[b], p2 = verts[c];
     vol6 +=
@@ -1593,10 +2068,18 @@ function verifyFloatMeshManifold(mesh) {
     if (cnt !== 1 || (edgeDir.get(`${v},${u}`) || 0) !== 1) badEdges++;
   }
   const V = verts.length, E = undir.size, F = faces.length;
-  return { V, E, F, euler: V - E + F, badEdges, volumeMm3: vol6 / 6, watertight: badEdges === 0 && vol6 > 0 };
+  return {
+    V, E, F,
+    euler: V - E + F,
+    badEdges,
+    volumeMm3: vol6 / 6,
+    bbox: [+(maxX - minX).toFixed(3), +(maxY - minY).toFixed(3), +(maxZ - minZ).toFixed(3)],
+    zRange: [+minZ.toFixed(3), +maxZ.toFixed(3)],
+    watertight: badEdges === 0 && vol6 > 0
+  };
 }
 
-function encodeFloatBinaryStl(mesh, hdr = 'Sealed PVC Float Axial Magnet Carrier CAD Pro') {
+function encodeFloatBinaryStl(mesh, hdr = 'Sealed PVC Float 2-Part Snap-Lock Magnet Carrier') {
   const { verts, faces } = mesh;
   const buf = new ArrayBuffer(84 + faces.length * 50);
   const view = new DataView(buf);
@@ -1711,10 +2194,26 @@ function createFloatPbrMaterials() {
     }),
     carrierPetg: new THREE.MeshStandardMaterial({
       color: 0x14b8a6,
-      roughness: 0.38,
-      metalness: 0.05,
+      roughness: 0.34,
+      metalness: 0.06,
       bumpMap: foamTex,
-      bumpScale: 0.04
+      bumpScale: 0.03
+    }),
+    carrierLidPetg: new THREE.MeshStandardMaterial({
+      color: 0xf59e0b,
+      roughness: 0.30,
+      metalness: 0.08,
+      bumpMap: foamTex,
+      bumpScale: 0.03
+    }),
+    carrierLidXray: new THREE.MeshPhysicalMaterial({
+      color: 0xfbbf24,
+      roughness: 0.14,
+      metalness: 0.04,
+      transparent: true,
+      opacity: 0.38,
+      depthWrite: false,
+      side: THREE.DoubleSide
     }),
     glidePtfe: new THREE.MeshStandardMaterial({
       color: 0xf8fafc,
@@ -1905,17 +2404,23 @@ function rebuildFloatScene() {
   const thetaStart = cutRad / 2;
   const thetaLen = Math.max(0.05, Math.PI * 2 - cutRad);
 
+  const solo = Boolean(floatState.carrierSolo);
+
   // =========================================================================
   // 1. STATIONARY INNER DN15 SENSOR CONDUIT + 3xM2 CENTERED REED TRUSS
   // =========================================================================
+  const stationaryGrp = new THREE.Group();
+  stationaryGrp.visible = !solo;
+  root.add(stationaryGrp);
+
   const pipeH = 290;
   const dn15Wall = makeHollowCutCylinder(AS1477.dn15.od / 2, AS1477.dn15.id / 2, pipeH, thetaStart, thetaLen, mats.pvcInnerTrans);
-  root.add(dn15Wall);
+  stationaryGrp.add(dn15Wall);
 
   // Stationary DN20 middle guide sleeve ONLY on architectures that retain the PDF's DN20 guide pipe
   if (arch.guidePipe.includes('DN20')) {
     const dn20Wall = makeHollowCutCylinder(AS1477.dn20.od / 2, AS1477.dn20.id / 2, pipeH - 12, thetaStart, thetaLen, mats.pvcInnerTrans);
-    root.add(dn20Wall);
+    stationaryGrp.add(dn20Wall);
   }
 
   // Bottom float stop collar at y = -112 mm (rest height when tank is empty or float SINKS!)
@@ -1923,7 +2428,7 @@ function rebuildFloatScene() {
   const bottomStop = new THREE.Mesh(new THREE.TorusGeometry(stopR + 1.8, 1.8, 12, 36), mats.stopCollar);
   bottomStop.rotation.x = Math.PI / 2;
   bottomStop.position.y = -112;
-  root.add(bottomStop);
+  stationaryGrp.add(bottomStop);
 
   // Centered 3xM2 Brass Rod Truss & Vertical Glass Reed Switches every 25 mm inside DN15!
   if (floatState.showCore) {
@@ -1933,14 +2438,14 @@ function rebuildFloatScene() {
       const rad = (deg * Math.PI) / 180;
       const rm = new THREE.Mesh(rodGeo, mats.brassRod);
       rm.position.set(4.75 * Math.cos(rad), 0, -4.75 * Math.sin(rad));
-      root.add(rm);
+      stationaryGrp.add(rm);
     }
     // Spacer discs every 100 mm
     const spGeo = new THREE.CylinderGeometry(7.75, 7.75, 2.0, 28);
     for (const sy of [-100, 0, 100]) {
       const sp = new THREE.Mesh(spGeo, mats.spacerDisc);
       sp.position.y = sy;
-      root.add(sp);
+      stationaryGrp.add(sp);
     }
     // Strictly Vertical & Centered Glass Reed Switches every 25 mm along (0, 0)
     const rGlassGeo = new THREE.CylinderGeometry(1.0, 1.0, 11.2, 12);
@@ -1955,7 +2460,7 @@ function rebuildFloatScene() {
       hMesh.position.set(0, ry, 0);
       hMesh.rotation.x = Math.PI / 2;
       hMesh.visible = false;
-      root.add(gMesh, bMesh, hMesh);
+      stationaryGrp.add(gMesh, bMesh, hMesh);
       floatCtx.reedNodes.push({ y: ry, bladeMesh: bMesh, haloMesh: hMesh });
     }
   }
@@ -1965,7 +2470,7 @@ function rebuildFloatScene() {
     const shId = floatState.shroud === '80' ? 82.0 : 68.0;
     const shOd = floatState.shroud === '80' ? 88.9 : 75.3;
     const shWall = makeHollowCutCylinder(shOd / 2, shId / 2, pipeH - 20, Math.max(thetaStart, 1.45), Math.min(thetaLen, Math.PI * 2 - 2.9), mats.shroudWall);
-    root.add(shWall);
+    stationaryGrp.add(shWall);
   }
 
   // =========================================================================
@@ -1985,129 +2490,170 @@ function rebuildFloatScene() {
   const magnetRingGrp = new THREE.Group();
   const fluxGrp = new THREE.Group();
   const guidesGrp = new THREE.Group();
-  floatGrp.add(innerCoreGrp, outerBodyGrp, topCapGrp, botCapGrp, magnetRingGrp, fluxGrp, guidesGrp);
+  const carrierGuidesGrp = new THREE.Group();
+  floatGrp.add(innerCoreGrp, outerBodyGrp, topCapGrp, botCapGrp, magnetRingGrp, fluxGrp, guidesGrp, carrierGuidesGrp);
 
   const magPivotItems = [];
+  let carrierBaseMesh = null;
+  let carrierLidMesh = null;
+  let yBaseOffset = -3.4;
 
-  if (arch.id === 'compact_dn40' || arch.id === 'pontoon_dn50') {
+  const isPontoon = arch.id === 'compact_dn40' || arch.id === 'pontoon_dn50';
+
+  if (isPontoon || solo) {
     // --- HERMETICALLY SEALED DOUBLE-WALL ANNULAR PVC AIR PONTOON ---
-    const rInOut = arch.innerTubeOd / 2;
-    const rInIn = arch.innerTubeId / 2;
-    const rOutOut = arch.outerOd / 2;
-    const rOutIn = arch.outerId / 2;
-    const rCollar = arch.collarOd / 2;
+    const refArch = isPontoon ? arch : { outerId: 42.7, innerTubeOd: 26.7, innerTubeId: 22.1, outerOd: 48.3, collarOd: 56.0, glideBoreId: 23.4 };
+    const rInOut = refArch.innerTubeOd / 2;
+    const rInIn = refArch.innerTubeId / 2;
+    const rOutOut = refArch.outerOd / 2;
+    const rOutIn = refArch.outerId / 2;
+    const rCollar = refArch.collarOd / 2;
 
-    // Continuous Sealed Inner PVC Core (water ONLY touches smooth inner bore!)
-    innerCoreGrp.add(makeHollowCutCylinder(rInOut, rInIn, L + 26, thetaStart, thetaLen, mats.pvcPipe));
+    if (!solo) {
+      // Continuous Sealed Inner PVC Core (water ONLY touches smooth inner bore!)
+      innerCoreGrp.add(makeHollowCutCylinder(rInOut, rInIn, L + 26, thetaStart, thetaLen, mats.pvcPipe));
 
-    // Low-friction white PETG/PTFE chamfered anti-silt glide bushings at top & bottom of inner bore
-    const glideRIn = arch.glideBoreId / 2;
-    for (const gy of [halfL + 10, -halfL - 10]) {
-      const bush = makeHollowCutCylinder(rInIn + 0.1, glideRIn, 6.0, thetaStart, thetaLen, mats.glidePtfe);
-      bush.position.y = gy;
-      innerCoreGrp.add(bush);
+      // Low-friction white PETG/PTFE chamfered anti-silt glide bushings at top & bottom of inner bore
+      const glideRIn = refArch.glideBoreId / 2;
+      for (const gy of [halfL + 10, -halfL - 10]) {
+        const bush = makeHollowCutCylinder(rInIn + 0.1, glideRIn, 6.0, thetaStart, thetaLen, mats.glidePtfe);
+        bush.position.y = gy;
+        innerCoreGrp.add(bush);
+      }
+
+      // Outer Hermetically Sealed Pressure PVC Buoyancy Jacket (DN40 or DN50)
+      outerBodyGrp.add(makeHollowCutCylinder(rOutOut, rOutIn, L, thetaStart, thetaLen, mats.pvcOuterJacket));
+      // Translucent Dry Trapped Air Chamber Visualization inside the annular void!
+      outerBodyGrp.add(makeHollowCutCylinder(rOutIn - 0.3, rInOut + 0.3, L - 4, thetaStart, thetaLen, mats.airChamberGlow));
+
+      // Top & Bottom Solvent-Welded Holman Pressure Reducers (40x20 or 50x25) + Blue Primer Weld Rings!
+      const topRed = makeSteppedReducer(rCollar, rOutOut, rInOut + 3.2, rInOut, 18, 16, true, thetaStart, thetaLen, mats.pvcFitting);
+      topRed.position.y = halfL + 16;
+      topCapGrp.add(topRed);
+      const weldTop = new THREE.Mesh(new THREE.TorusGeometry(rOutOut + 0.25, 0.55, 8, 36, thetaLen), mats.pvcPrimerBlue);
+      weldTop.rotation.x = Math.PI / 2;
+      weldTop.rotation.z = Math.PI / 2 - thetaStart - thetaLen;
+      weldTop.position.y = halfL - 1.5;
+      topCapGrp.add(weldTop);
+
+      const botRed = makeSteppedReducer(rCollar, rOutOut, rInOut + 3.2, rInOut, 18, 16, false, thetaStart, thetaLen, mats.pvcFitting);
+      botRed.position.y = -halfL - 16;
+      botCapGrp.add(botRed);
+      const weldBot = new THREE.Mesh(new THREE.TorusGeometry(rOutOut + 0.25, 0.55, 8, 36, thetaLen), mats.pvcPrimerBlue);
+      weldBot.rotation.x = Math.PI / 2;
+      weldBot.rotation.z = Math.PI / 2 - thetaStart - thetaLen;
+      weldBot.position.y = -halfL + 1.5;
+      botCapGrp.add(weldBot);
     }
 
-    // Outer Hermetically Sealed Pressure PVC Buoyancy Jacket (DN40 or DN50)
-    outerBodyGrp.add(makeHollowCutCylinder(rOutOut, rOutIn, L, thetaStart, thetaLen, mats.pvcOuterJacket));
-    // Translucent Dry Trapped Air Chamber Visualization inside the annular void!
-    outerBodyGrp.add(makeHollowCutCylinder(rOutIn - 0.3, rInOut + 0.3, L - 4, thetaStart, thetaLen, mats.airChamberGlow));
+    // =========================================================================
+    // 2-PART INTERLOCKING & PERMANENTLY SNAP-LOCKING PETG MAGNET CARRIER!
+    //   Part A (Teal PETG) : Base Seat Plate (6 blind seats, 6 battlements, 3 entombed snap caverns)
+    //   Part B (Amber PETG): Snap-Lock Lid (6 plungers, 3 crown lugs, 3 Poka-Yoke dowels, 3 split harpoons)
+    // =========================================================================
+    const carrierOpts = {
+      od: refArch.outerId > 48 ? 53.3 : 42.2,
+      bore: refArch.innerTubeOd > 30 ? 33.8 : 27.0,
+      magDia: mag.diaMm,
+      magThick: mag.thickMm,
+      magCount: mag.count
+    };
+    const sp = getFloatCarrierSpecs(carrierOpts);
+    yBaseOffset = -(sp.zMagFloor + sp.magThick / 2); // Aligns magnet vertical center dead-on y = 0!
 
-    // Top & Bottom Solvent-Welded Holman Pressure Reducers (40x20 or 50x25) + Blue Primer Weld Rings!
-    const topRed = makeSteppedReducer(rCollar, rOutOut, rInOut + 3.2, rInOut, 18, 16, true, thetaStart, thetaLen, mats.pvcFitting);
-    topRed.position.y = halfL + 16;
-    topCapGrp.add(topRed);
-    const weldTop = new THREE.Mesh(new THREE.TorusGeometry(rOutOut + 0.25, 0.55, 8, 36, thetaLen), mats.pvcPrimerBlue);
-    weldTop.rotation.x = Math.PI / 2;
-    weldTop.rotation.z = Math.PI / 2 - thetaStart - thetaLen;
-    weldTop.position.y = halfL - 1.5;
-    topCapGrp.add(weldTop);
+    const baseGeo = stlDataToGeo(buildFloatCarrierBaseMeshData(carrierOpts));
+    carrierBaseMesh = new THREE.Mesh(baseGeo, mats.carrierPetg);
+    carrierBaseMesh.position.y = yBaseOffset;
+    magnetRingGrp.add(carrierBaseMesh);
 
-    const botRed = makeSteppedReducer(rCollar, rOutOut, rInOut + 3.2, rInOut, 18, 16, false, thetaStart, thetaLen, mats.pvcFitting);
-    botRed.position.y = -halfL - 16;
-    botCapGrp.add(botRed);
-    const weldBot = new THREE.Mesh(new THREE.TorusGeometry(rOutOut + 0.25, 0.55, 8, 36, thetaLen), mats.pvcPrimerBlue);
-    weldBot.rotation.x = Math.PI / 2;
-    weldBot.rotation.z = Math.PI / 2 - thetaStart - thetaLen;
-    weldBot.position.y = -halfL + 1.5;
-    botCapGrp.add(weldBot);
+    const lidGeo = stlDataToGeo(buildFloatCarrierLidMeshData({ ...carrierOpts, printOriented: false }));
+    carrierLidMesh = new THREE.Mesh(lidGeo, floatState.xrayLid ? mats.carrierLidXray : mats.carrierLidPetg);
+    carrierLidMesh.position.y = yBaseOffset;
+    magnetRingGrp.add(carrierLidMesh);
 
-    // Exact STL-Matched 3D-Printed Teal PETG 6-Magnet Axial Carrier Ring seated dry inside air chamber!
-    const carrierOd = arch.outerId - 0.7;
-    const carrierBore = arch.innerTubeOd + 0.3;
-    const carrierGeo = stlDataToGeo(
-      buildFloatMagnetCarrierMeshData({
-        od: carrierOd,
-        bore: carrierBore,
-        height: 6.0,
-        magPocketD: mag.diaMm + 0.4,
-        magCount: mag.count
-      })
-    );
-    const carrierMesh = new THREE.Mesh(carrierGeo, mats.carrierPetg);
-    carrierMesh.position.y = -3.0;
-    magnetRingGrp.add(carrierMesh);
-
-    const rMagRing = (carrierOd / 2 + carrierBore / 2) / 2;
+    // 6 Polarized Disc Magnets seated strictly inside Part A's 6 blind circular seats (Note: STL +y -> Three -z!)
+    const rMagRing = sp.rPcd;
     for (let i = 0; i < mag.count; i++) {
       const ang = (2 * Math.PI * i) / mag.count;
-      const mObj = makePolarizedDiscMagnet(mag.diaMm, mag.thickMm, floatState.polarity, ang, mats);
-      mObj.position.set(rMagRing * Math.cos(ang), 0, rMagRing * Math.sin(ang));
+      const mx = rMagRing * Math.cos(ang);
+      const mz = -rMagRing * Math.sin(ang);
+      const mObj = makePolarizedDiscMagnet(mag.diaMm, mag.thickMm, floatState.polarity, -ang, mats);
+      mObj.position.set(mx, 0, mz);
       magnetRingGrp.add(mObj);
-      magPivotItems.push({ obj: mObj, ang, baseR: rMagRing });
+      magPivotItems.push({ obj: mObj, ang, baseR: rMagRing, isTwoPart: true });
+
+      // Vertical cyan dashed drop-in axis through each blind magnet seat & lid plunger
+      carrierGuidesGrp.add(makeDashedAxis([mx, -18, mz], [mx, 30, mz], 0x38bdf8));
+    }
+
+    // 3 Amber dashed snap-lock harpoon engagement axes at 30°, 150°, 270°
+    for (const degSnap of [30, 150, 270]) {
+      const angS = (degSnap * Math.PI) / 180;
+      const sx = rMagRing * Math.cos(angS);
+      const sz = -rMagRing * Math.sin(angS);
+      carrierGuidesGrp.add(makeDashedAxis([sx, -18, sz], [sx, 32, sz], 0xf59e0b));
+    }
+
+    // In Solo Carrier Studio mode, draw crisp reference clearance rings for inner DN20 OD & outer DN40 ID!
+    if (solo) {
+      const refInner = new THREE.Mesh(
+        new THREE.TorusGeometry(rInOut, 0.16, 8, 64),
+        new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.45 })
+      );
+      refInner.rotation.x = Math.PI / 2;
+      refInner.position.y = yBaseOffset - 1.5;
+      const refOuter = new THREE.Mesh(
+        new THREE.TorusGeometry(rOutIn, 0.16, 8, 64),
+        new THREE.MeshBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0.35 })
+      );
+      refOuter.rotation.x = Math.PI / 2;
+      refOuter.position.y = yBaseOffset - 1.5;
+      magnetRingGrp.add(refInner, refOuter);
     }
   } else {
     // --- PDF DUAL-REDUCER CORE (foam_collar OR pdf_as_drawn) ---
-    // DN25 Pipe Jacket (Ø33.5 OD / Ø28.5 ID) with beveled leading-edge magnet pockets
     innerCoreGrp.add(makeHollowCutCylinder(AS1477.dn25.od / 2, AS1477.dn25.id / 2, L, thetaStart, thetaLen, mats.pvcOuterJacket));
 
-    // Skirt A (Bottom 25x20 Reducer, Ø41.5 OD, 20 mm internal stop bored flush!)
     const skirtA = makeSteppedReducer(20.75, 16.75, 17.0, 13.55, 28, 24, false, thetaStart, thetaLen, mats.pvcFitting);
     skirtA.position.y = -halfL - 22;
     botCapGrp.add(skirtA);
 
-    // Skirt B (Top 25x20 Sealing Reducer)
     const skirtB = makeSteppedReducer(20.75, 16.75, 17.0, 13.55, 28, 24, true, thetaStart, thetaLen, mats.pvcFitting);
     skirtB.position.y = halfL + 22;
     topCapGrp.add(skirtB);
 
     if (arch.id === 'foam_collar') {
-      // Closed-Cell Orange EVA/PE Foam Buoyancy Collar locked cleanly between Skirt A & Skirt B!
       const foamH = Math.max(40, L - 10);
       outerBodyGrp.add(makeHollowCutCylinder(arch.outerOd / 2, AS1477.dn25.od / 2 + 0.15, foamH, thetaStart, thetaLen, mats.foamCollar));
-      // Translucent Amber Marine-Epoxy Potting sealing the magnet pockets dry!
       const potRing = makeHollowCutCylinder(16.65, 13.50, mag.diaMm + 2.5, thetaStart, thetaLen, mats.epoxyPot);
       potRing.position.y = -halfL + 6;
       magnetRingGrp.add(potRing);
     } else {
-      // PDF As-Drawn: Show RED-TINTED FLOODED WATER invading the unsealed 0.9 mm radial void!
       outerBodyGrp.add(makeHollowCutCylinder(14.20, 13.40, L + 16, thetaStart, thetaLen, mats.floodedWater));
     }
 
-    // 6x Neodymium Disc Magnets in the 3.4 mm Radial Pocket at Skirt A leading edge
     const rMagRing = arch.magRadiusMm;
-    const yMagPocket = arch.id === 'pdf_as_drawn' ? -halfL + 6 : -halfL + 6;
+    const yMagPocket = -halfL + 6;
     for (let i = 0; i < mag.count; i++) {
       const ang = (2 * Math.PI * i) / mag.count;
       const mObj = makePolarizedDiscMagnet(mag.diaMm, mag.thickMm, floatState.polarity, ang, mats);
       mObj.position.set(rMagRing * Math.cos(ang), yMagPocket, rMagRing * Math.sin(ang));
       magnetRingGrp.add(mObj);
-      magPivotItems.push({ obj: mObj, ang, baseR: rMagRing });
+      magPivotItems.push({ obj: mObj, ang, baseR: rMagRing, isTwoPart: false });
     }
   }
 
   // =========================================================================
   // 3. LIVE 3D MAGNETIC DIPOLE FLUX LOOPS (AXIAL SINGLE-PEAK vs RADIAL 2-LOBE)
   // =========================================================================
-  const yMagLocal = (arch.id === 'compact_dn40' || arch.id === 'pontoon_dn50') ? 0 : -halfL + 6;
+  const yMagLocal = (isPontoon || solo) ? 0 : -halfL + 6;
   fluxGrp.position.y = yMagLocal;
-  fluxGrp.visible = floatState.showFlux;
+  fluxGrp.visible = floatState.showFlux && !solo;
   const fluxMat = floatState.polarity === 'axial' ? mats.fluxAxial : mats.fluxRadial;
   for (let i = 0; i < 6; i++) {
     const ang = (i * Math.PI) / 3;
     const pts = [];
     if (floatState.polarity === 'axial') {
-      // Clean vertical flux loops passing straight vertically through centered reed at (0, 0)!
       for (let t = 0; t <= 24; t++) {
         const a = (t / 24) * Math.PI * 2;
         const r = 8.5 + 8.5 * Math.cos(a);
@@ -2115,7 +2661,6 @@ function rebuildFloatScene() {
         pts.push(new THREE.Vector3(r * Math.cos(ang), y, r * Math.sin(ang)));
       }
     } else {
-      // PDF Radial N-Inward: flux splits ABOVE and BELOW center (zero axial field right at y = 0!)
       for (let t = 0; t <= 20; t++) {
         const a = (t / 20) * Math.PI;
         const r = 14.5 * Math.sin(a) + 2.5;
@@ -2127,7 +2672,7 @@ function rebuildFloatScene() {
     fluxGrp.add(new THREE.Mesh(geo, fluxMat));
   }
 
-  // CAD Dashed Explosion Axis Lines
+  // CAD Dashed Explosion Axis Lines (full float)
   guidesGrp.add(
     makeDashedAxis([0, -halfL - 70, 0], [0, halfL + 70, 0], 0x38bdf8),
     makeDashedAxis([arch.outerOd / 2 + 4, -halfL - 55, 0], [arch.outerOd / 2 + 4, halfL + 55, 0], 0xeab308)
@@ -2144,7 +2689,7 @@ function rebuildFloatScene() {
   wTop.rotation.x = -Math.PI / 2;
   wTop.name = 'wTop';
   waterGrp.add(wCyl, wTop);
-  waterGrp.visible = floatState.showWater;
+  waterGrp.visible = floatState.showWater && !solo;
   floatCtx.waterGroup = waterGrp;
   root.add(waterGrp);
 
@@ -2154,9 +2699,14 @@ function rebuildFloatScene() {
     outerBodyGrp,
     magnetRingGrp,
     guidesGrp,
+    carrierGuidesGrp,
+    carrierBaseMesh,
+    carrierLidMesh,
+    yBaseOffset,
     magPivotItems,
     yMagLocal,
-    halfL
+    halfL,
+    solo
   };
 
   applyFloatExplode(floatState.explode);
@@ -2165,7 +2715,7 @@ function rebuildFloatScene() {
   floatCtx.needsRender = true;
 }
 
-/** Smoothly applies 0..100% multi-axis explosion without rebuilding geometries. */
+/** Smoothly applies 0..100% multi-axis explosion (and 2-part clamshell separation!) without rebuilding geometries. */
 function applyFloatExplode(e) {
   const refs = floatCtx.explodeRefs;
   if (!refs) return;
@@ -2174,18 +2724,35 @@ function applyFloatExplode(e) {
   refs.topCapGrp.position.y = 46 * v;
   refs.botCapGrp.position.y = -46 * v;
   refs.outerBodyGrp.position.z = -24 * v;
-  refs.magnetRingGrp.position.y = 14 * v;
-  refs.guidesGrp.visible = v > 0.04;
+  refs.magnetRingGrp.position.y = refs.solo ? 0 : 10 * v;
+  refs.guidesGrp.visible = !refs.solo && v > 0.04;
+  refs.carrierGuidesGrp.visible = Boolean(refs.carrierBaseMesh) && v > 0.04;
 
-  for (const item of refs.magPivotItems) {
-    const r = item.baseR + 11.5 * v;
-    item.obj.position.x = r * Math.cos(item.ang);
-    item.obj.position.z = r * Math.sin(item.ang);
+  if (refs.carrierBaseMesh && refs.carrierLidMesh) {
+    // 2-Part Clamshell Vertical Separation:
+    //   Part A (Teal Base Seat Plate) drops down;
+    //   6 Axial Magnets float out cleanly above their 6 blind seats;
+    //   Part B (Amber Snap-Lock Lid) rises up revealing harpoons, plungers & crown lugs!
+    const baseDrop = refs.solo ? 13 * v : 14 * v;
+    const lidRise = refs.solo ? 24 * v : 22 * v;
+    refs.carrierBaseMesh.position.y = refs.yBaseOffset - baseDrop;
+    refs.carrierLidMesh.position.y = refs.yBaseOffset + lidRise;
+    for (const item of refs.magPivotItems) {
+      item.obj.position.x = item.baseR * Math.cos(item.ang);
+      item.obj.position.z = -item.baseR * Math.sin(item.ang);
+      item.obj.position.y = 3.5 * v;
+    }
+  } else {
+    for (const item of refs.magPivotItems) {
+      const r = item.baseR + 11.5 * v;
+      item.obj.position.x = r * Math.cos(item.ang);
+      item.obj.position.z = r * Math.sin(item.ang);
+    }
   }
   floatCtx.needsRender = true;
 }
 
-/** Positions the float at its exact Archimedes equilibrium draft (or sinks it to the bottom stop!) & updates live 3xM2 reeds! */
+/** Positions the float at its exact Archimedes equilibrium draft (or centers at y=0 in Solo Carrier Studio). */
 function updateFloatWaterline() {
   const audit = floatCtx.latestAudit || evaluateFloatAudit(floatState);
   const { hydro } = audit;
@@ -2193,24 +2760,27 @@ function updateFloatWaterline() {
   const waterGrp = floatCtx.waterGroup;
   if (!floatGrp || !waterGrp) return;
 
+  if (floatState.carrierSolo) {
+    floatGrp.position.y = 0;
+    waterGrp.visible = false;
+    floatCtx.needsRender = true;
+    return;
+  }
+
   const halfTotal = hydro.totalHeightMm / 2;
-  const minCenterY = -112 + halfTotal; // Resting on bottom stop collar
+  const minCenterY = -112 + halfTotal;
   const maxCenterY = 105 - halfTotal;
 
   let floatCenterY;
   if (hydro.floats) {
-    // Exact Archimedes waterline: draftRatio fraction sits BELOW waterY, (1 - draftRatio) sits ABOVE!
-    // Center of float = waterY + (0.5 - draftRatio) * totalHeightMm
     const eqY = floatState.waterY + (0.5 - hydro.draftRatio) * hydro.totalHeightMm;
     floatCenterY = Math.max(minCenterY, Math.min(maxCenterY, eqY));
   } else {
-    // NEGATIVE BUOYANCY -> SINKS STRAIGHT TO THE BOTTOM STOP COLLAR!
     floatCenterY = minCenterY;
   }
 
   floatGrp.position.y = floatCenterY;
 
-  // Update translucent water column height & meniscus
   const wFloor = -140;
   const wH = Math.max(4, floatState.waterY - wFloor);
   const wCyl = waterGrp.getObjectByName('wCyl');
@@ -2222,7 +2792,6 @@ function updateFloatWaterline() {
   }
   waterGrp.visible = floatState.showWater;
 
-  // Actuate centered 3xM2 vertical reed switches using EXACT 3D magnetic dipole field B_y(y)!
   const magWorldY = floatCenterY + (floatCtx.explodeRefs ? floatCtx.explodeRefs.yMagLocal : 0);
   const mats = floatCtx.mats;
   for (const node of floatCtx.reedNodes) {
@@ -2236,9 +2805,20 @@ function updateFloatWaterline() {
   floatCtx.needsRender = true;
 }
 
-/** Responsive mobile-aware camera presets for the Float Viewer. */
+/** Responsive mobile-aware camera presets for the Float Viewer & 2-Part Carrier Studio. */
 function setFloatCameraPreset(name, instant = false) {
+  const prevSolo = floatState.carrierSolo;
   floatState.activeCam = name;
+  floatState.carrierSolo = name === 'carrier';
+  if (floatState.carrierSolo && floatState.archId !== 'compact_dn40' && floatState.archId !== 'pontoon_dn50') {
+    floatState.archId = 'compact_dn40';
+    floatState.polarity = 'axial';
+    floatState.magnetId = 'n35_6x2';
+  }
+  if (prevSolo !== floatState.carrierSolo) {
+    rebuildFloatScene();
+  }
+
   if (!floatCtx.camera || !floatCtx.controls) return;
   const portrait = window.innerHeight > window.innerWidth * 1.1;
   const ps = portrait ? 1.38 : 1.0;
@@ -2246,6 +2826,13 @@ function setFloatCameraPreset(name, instant = false) {
 
   let pos, target;
   switch (name) {
+    case 'carrier': {
+      const eOff = floatState.explode * 4.5;
+      const cs = portrait ? 1.56 : 1.04;
+      pos = [38 * cs, 29 * cs + eOff, 54 * cs];
+      target = [0, 1 + eOff, 0];
+      break;
+    }
     case 'section':
       pos = [0.5, cy + 165 * ps, 42 * ps];
       target = [0, cy, 0];
@@ -2335,7 +2922,7 @@ function buildFloatBomItems(st) {
       { id: 'dn40_pipe', name: 'DN40 AS/NZS 1477 Pressure PVC Pipe (Ø48.3 OD / 42.7 ID)', spec: `Outer hermetically sealed air pontoon jacket (cut to ${L} mm)`, qty: `${L} mm` },
       { id: 'dn20_pipe', name: 'DN20 AS/NZS 1477 Pressure PVC Pipe (Ø26.7 OD / 22.1 ID)', spec: `Continuous sealed inner sliding core over DN15 (cut to ${L + 28} mm, lightly ream ID to 23.4 mm)`, qty: `${L + 28} mm` },
       { id: 'red_40x20', name: 'Holman 40×20 mm PN18 Pressure PVC Reducers', spec: 'Solvent-weld onto BOTH DN40 & DN20 ends — 100% hermetic dry air chamber (fits 65 mm shroud!)', qty: '2 pcs' },
-      { id: 'carrier_stl', name: '3D-Printed Axial 6-Magnet Carrier Ring (PETG STL)', spec: 'Ø42.0 OD × Ø27.0 bore — locks 6× magnets strictly vertical inside dry DN40 chamber', qty: '1 pc' },
+      { id: 'carrier_stl', name: '2-Part Snap-Lock PETG 6-Magnet Carrier (Part A Base + Part B Lid STLs)', spec: 'Ø42.2 OD × Ø27.0 bore × 9.6 mm — blind seats, 3 crown lugs, 90° Poka-Yoke key & 3 entombed split harpoons (0 glue, 0 supports)', qty: '1 set (2 pcs)' },
       ...common
     ];
   }
@@ -2344,6 +2931,7 @@ function buildFloatBomItems(st) {
       { id: 'dn50_pipe', name: 'DN50 AS/NZS 1477 Pressure PVC Pipe (Ø60.3 OD / 54.0 ID)', spec: `Outer hermetically sealed annular air pontoon (cut to ${L} mm · fits 80 mm shroud)`, qty: `${L} mm` },
       { id: 'dn25_pipe', name: 'DN25 AS/NZS 1477 Pressure PVC Pipe (Ø33.5 OD / 28.5 ID)', spec: `Continuous sealed inner core (cut to ${L + 30} mm)`, qty: `${L + 30} mm` },
       { id: 'red_50x25', name: 'Holman 50×25 mm PN18 Pressure PVC Reducers', spec: 'Solvent-weld onto both ends of DN50 & DN25 to seal air + axial magnets bone-dry', qty: '2 pcs' },
+      { id: 'carrier_dn50', name: '2-Part Snap-Lock PETG 6-Magnet Carrier — DN50 Size (Part A + Part B STLs)', spec: 'Ø53.3 OD × Ø33.8 bore × 9.6 mm — zero-glue permanent split-harpoon clamshell (0 supports)', qty: '1 set (2 pcs)' },
       { id: 'glide_ring', name: 'DN25→DN15 Low-Friction Glide Bushings (PETG / PTFE)', spec: 'Centers DN25 inner bore directly on DN15 (Ø23.5 mm ID -> +1.1 mm silt-proof glide gap)', qty: '2 pcs' },
       ...common
     ];
@@ -2564,6 +3152,10 @@ function syncFloatUi() {
     btnQPol.textContent = floatState.polarity === 'axial' ? 'Axial N↑' : 'Radial ⚠';
     btnQPol.classList.toggle('is-mag', floatState.polarity === 'axial');
   }
+  const btnQXray = document.getElementById('btn-q-xray');
+  if (btnQXray) btnQXray.classList.toggle('is-on', Boolean(floatState.xrayLid));
+  const chkXray = document.getElementById('chk-xray-lid');
+  if (chkXray) chkXray.checked = Boolean(floatState.xrayLid);
 
   // Buoyancy Tab Readouts
   const archTag = document.getElementById('arch-badge-tag');
@@ -2745,16 +3337,53 @@ function bindFloatControls() {
   document.getElementById('chk-flux')?.addEventListener('change', (e) => { floatState.showFlux = e.target.checked; rebuildFloatScene(); });
   document.getElementById('chk-shroud')?.addEventListener('change', (e) => { floatState.showShroud = e.target.checked; rebuildFloatScene(); });
 
-  // Download watertight Genus-7 Magnet Carrier STL
-  document.getElementById('btn-dl-carrier-stl')?.addEventListener('click', () => {
-    const mesh = buildFloatMagnetCarrierMeshData({ od: 42.0, bore: 27.0, height: 6.0, magPocketD: 6.4, magCount: 6 });
-    const buf = encodeFloatBinaryStl(mesh, 'Sealed DN40 Float Axial 6-Magnet Carrier PETG');
+  const toggleXray = (next) => {
+    floatState.xrayLid = next;
+    rebuildFloatScene();
+    syncFloatUi();
+  };
+  document.getElementById('chk-xray-lid')?.addEventListener('change', (e) => toggleXray(e.target.checked));
+  document.getElementById('btn-q-xray')?.addEventListener('click', () => toggleXray(!floatState.xrayLid));
+
+  document.getElementById('btn-open-carrier-studio')?.addEventListener('click', () => {
+    floatState.explode = 0.65;
+    const sl = document.getElementById('inp-explode');
+    const lb = document.getElementById('val-explode');
+    if (sl) sl.value = '65';
+    if (lb) lb.textContent = '65%';
+    setFloatCameraPreset('carrier', false);
+    if (window.innerWidth < 960 && floatState.activeTab !== null) openFloatTab(null);
+    syncFloatUi();
+  });
+
+  // Download BOTH Watertight 2-Part Snap-Lock Magnet Carrier STLs (DN40 or DN50 auto-matched!)
+  const getCarrierOpts = () => {
+    const isDn50 = floatState.archId === 'pontoon_dn50';
+    const mag = FLOAT_MAGNETS[floatState.magnetId] || FLOAT_MAGNETS.n35_6x2;
+    return {
+      od: isDn50 ? 53.3 : 42.2,
+      bore: isDn50 ? 33.8 : 27.0,
+      magDia: mag.diaMm,
+      magThick: mag.thickMm,
+      magCount: mag.count
+    };
+  };
+
+  document.getElementById('btn-dl-carrier-base')?.addEventListener('click', () => {
+    const mesh = buildFloatCarrierBaseMeshData(getCarrierOpts());
+    const buf = encodeFloatBinaryStl(mesh, 'Part A Base Seat Plate - 2-Part Permanent Snap-Lock Magnet Carrier');
+    floatDownloadBlob(buf, `${mesh.name}.stl`, 'application/sla');
+  });
+
+  document.getElementById('btn-dl-carrier-lid')?.addEventListener('click', () => {
+    const mesh = buildFloatCarrierLidMeshData({ ...getCarrierOpts(), printOriented: true });
+    const buf = encodeFloatBinaryStl(mesh, 'Part B Snap-Lock Lid (Roof-Down Print) - Permanent Magnet Carrier');
     floatDownloadBlob(buf, `${mesh.name}.stl`, 'application/sla');
   });
 
   syncFloatUi();
   // Mobile-First: sheet starts closed on phones (<960px); docks open to Buoyancy Lab on desktop (>=960px)
-  if (window.innerWidth >= 960) {
+  if (window.innerWidth >= 960 && !floatState.carrierSolo) {
     openFloatTab('buoyancy');
   }
 }
@@ -2816,7 +3445,7 @@ function initFloatApp() {
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
-  controls.minDistance = 24;
+  controls.minDistance = 16;
   controls.maxDistance = 1200;
   controls.addEventListener('change', () => {
     floatCtx.needsRender = true;
@@ -2828,9 +3457,24 @@ function initFloatApp() {
   floatCtx.controls = controls;
   initFloatMaterials();
 
+  const params = new URLSearchParams(window.location.search);
+  const startCarrier = params.get('mode') === 'carrier';
+  if (startCarrier) {
+    floatState.carrierSolo = true;
+    floatState.explode = params.has('explode') ? Math.max(0, Math.min(1, parseFloat(params.get('explode')) || 0)) : 0.65;
+  }
+
   rebuildFloatScene();
-  setFloatCameraPreset('hero', true);
+  setFloatCameraPreset(startCarrier ? 'carrier' : 'hero', true);
   bindFloatControls();
+
+  if (startCarrier) {
+    const sl = document.getElementById('inp-explode');
+    const lb = document.getElementById('val-explode');
+    const pct = Math.round(floatState.explode * 100);
+    if (sl) sl.value = String(pct);
+    if (lb) lb.textContent = `${pct}%`;
+  }
 
   window.addEventListener('resize', () => {
     const nw = container.clientWidth || window.innerWidth;
@@ -2845,6 +3489,11 @@ function initFloatApp() {
     state: floatState,
     setCamera: (name, instant = true) => setFloatCameraPreset(name, instant),
     openTab: (name) => openFloatTab(name),
+    setXrayLid: (on) => {
+      floatState.xrayLid = Boolean(on);
+      rebuildFloatScene();
+      syncFloatUi();
+    },
     setExplode: (v) => {
       floatState.explode = Math.max(0, Math.min(1, v));
       applyFloatExplode(floatState.explode);

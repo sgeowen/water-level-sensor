@@ -2,8 +2,8 @@
  * Mobile-First UI Controller, Live Axial-vs-Radial B_y(y) Magnetic Field Plotter,
  * Live Critical Audit Panel, STL Exporter & Dynamic BOM for Sealed PVC Float CAD Pro.
  */
-import { FLOAT_ARCHS, FLOAT_MAT, evaluateFloatAudit } from './floatPhysics.js';
-import { buildFloatMagnetCarrierMeshData, encodeFloatBinaryStl } from './floatStl.js';
+import { FLOAT_ARCHS, FLOAT_MAGNETS, FLOAT_MAT, evaluateFloatAudit } from './floatPhysics.js';
+import { buildFloatCarrierBaseMeshData, buildFloatCarrierLidMeshData, encodeFloatBinaryStl } from './floatStl.js';
 import { buildFloatBomItems } from './floatBom.js';
 import { floatState, floatCtx } from './floatState.js';
 import { rebuildFloatScene, applyFloatExplode, updateFloatWaterline, setFloatCameraPreset } from './floatScene.js';
@@ -197,6 +197,10 @@ export function syncFloatUi() {
     btnQPol.textContent = floatState.polarity === 'axial' ? 'Axial N↑' : 'Radial ⚠';
     btnQPol.classList.toggle('is-mag', floatState.polarity === 'axial');
   }
+  const btnQXray = document.getElementById('btn-q-xray');
+  if (btnQXray) btnQXray.classList.toggle('is-on', Boolean(floatState.xrayLid));
+  const chkXray = document.getElementById('chk-xray-lid');
+  if (chkXray) chkXray.checked = Boolean(floatState.xrayLid);
 
   // Buoyancy Tab Readouts
   const archTag = document.getElementById('arch-badge-tag');
@@ -378,16 +382,53 @@ export function bindFloatControls() {
   document.getElementById('chk-flux')?.addEventListener('change', (e) => { floatState.showFlux = e.target.checked; rebuildFloatScene(); });
   document.getElementById('chk-shroud')?.addEventListener('change', (e) => { floatState.showShroud = e.target.checked; rebuildFloatScene(); });
 
-  // Download watertight Genus-7 Magnet Carrier STL
-  document.getElementById('btn-dl-carrier-stl')?.addEventListener('click', () => {
-    const mesh = buildFloatMagnetCarrierMeshData({ od: 42.0, bore: 27.0, height: 6.0, magPocketD: 6.4, magCount: 6 });
-    const buf = encodeFloatBinaryStl(mesh, 'Sealed DN40 Float Axial 6-Magnet Carrier PETG');
+  const toggleXray = (next) => {
+    floatState.xrayLid = next;
+    rebuildFloatScene();
+    syncFloatUi();
+  };
+  document.getElementById('chk-xray-lid')?.addEventListener('change', (e) => toggleXray(e.target.checked));
+  document.getElementById('btn-q-xray')?.addEventListener('click', () => toggleXray(!floatState.xrayLid));
+
+  document.getElementById('btn-open-carrier-studio')?.addEventListener('click', () => {
+    floatState.explode = 0.65;
+    const sl = document.getElementById('inp-explode');
+    const lb = document.getElementById('val-explode');
+    if (sl) sl.value = '65';
+    if (lb) lb.textContent = '65%';
+    setFloatCameraPreset('carrier', false);
+    if (window.innerWidth < 960 && floatState.activeTab !== null) openFloatTab(null);
+    syncFloatUi();
+  });
+
+  // Download BOTH Watertight 2-Part Snap-Lock Magnet Carrier STLs (DN40 or DN50 auto-matched!)
+  const getCarrierOpts = () => {
+    const isDn50 = floatState.archId === 'pontoon_dn50';
+    const mag = FLOAT_MAGNETS[floatState.magnetId] || FLOAT_MAGNETS.n35_6x2;
+    return {
+      od: isDn50 ? 53.3 : 42.2,
+      bore: isDn50 ? 33.8 : 27.0,
+      magDia: mag.diaMm,
+      magThick: mag.thickMm,
+      magCount: mag.count
+    };
+  };
+
+  document.getElementById('btn-dl-carrier-base')?.addEventListener('click', () => {
+    const mesh = buildFloatCarrierBaseMeshData(getCarrierOpts());
+    const buf = encodeFloatBinaryStl(mesh, 'Part A Base Seat Plate - 2-Part Permanent Snap-Lock Magnet Carrier');
+    floatDownloadBlob(buf, `${mesh.name}.stl`, 'application/sla');
+  });
+
+  document.getElementById('btn-dl-carrier-lid')?.addEventListener('click', () => {
+    const mesh = buildFloatCarrierLidMeshData({ ...getCarrierOpts(), printOriented: true });
+    const buf = encodeFloatBinaryStl(mesh, 'Part B Snap-Lock Lid (Roof-Down Print) - Permanent Magnet Carrier');
     floatDownloadBlob(buf, `${mesh.name}.stl`, 'application/sla');
   });
 
   syncFloatUi();
   // Mobile-First: sheet starts closed on phones (<960px); docks open to Buoyancy Lab on desktop (>=960px)
-  if (window.innerWidth >= 960) {
+  if (window.innerWidth >= 960 && !floatState.carrierSolo) {
     openFloatTab('buoyancy');
   }
 }

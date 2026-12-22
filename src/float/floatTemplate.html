@@ -153,6 +153,7 @@
             <label class="chk-item"><input id="chk-water" type="checkbox" checked />Waterline</label>
             <label class="chk-item"><input id="chk-flux" type="checkbox" checked />3D Flux Loops</label>
             <label class="chk-item"><input id="chk-shroud" type="checkbox" />Show Shroud</label>
+            <label class="chk-item"><input id="chk-xray-lid" type="checkbox" />X-Ray Snap Lid</label>
           </div>
         </div>
       </div>
@@ -168,14 +169,25 @@
         </div>
       </div>
 
-      <!-- TAB 4: WATERTIGHT STL & AS/NZS 1477 BOM -->
+      <!-- TAB 4: WATERTIGHT 2-PART SNAP-LOCK STLs & AS/NZS 1477 BOM -->
       <div id="tab-stlbom" class="tab-pane hidden">
         <div class="sec-card">
-          <div class="sec-head"><span>3D-Printable Axial Magnet Carrier STL</span></div>
-          <div style="font-size:11.5px;color:var(--text-muted);line-height:1.45;">
-            Snaps snugly over the sealed <span class="mono">DN20 (Ø26.7)</span> inner tube inside the dry <span class="mono">DN40 (Ø42.7 ID)</span> air chamber, locking <span class="mono">6× Ø6×2 mm</span> magnets strictly vertical (All N-Up). Prints flat with <strong>0 supports</strong> · PETG · verified <span class="mono">Genus-7, Euler = -12, bad_edges = 0</span>.
+          <div class="sec-head">
+            <span>2-Part Snap-Lock Magnet Carrier STLs</span>
+            <span id="carrier-spec-tag" class="tag ok">2.16% STRAIN</span>
           </div>
-          <button id="btn-dl-carrier-stl" type="button" class="seg-btn primary">Download Axial Magnet Carrier STL</button>
+          <div id="carrier-stl-desc" style="font-size:11.5px;color:var(--text-muted);line-height:1.45;">
+            Zero-glue permanent PETG clamshell (<span class="mono">0 supports</span> on both plates · verified watertight <span class="mono">Genus-1, Euler = 0, bad_edges = 0</span>):
+            <ul style="margin:6px 0 6px 16px;padding:0;display:flex;flex-direction:column;gap:3px;">
+              <li><strong>Part A (Teal Base Seat Plate):</strong> 6 blind <span class="mono">Ø6.3 mm</span> magnet seats inside 6 raised castle turrets + 3 entombed snap caverns (<span class="mono">1.0 mm</span> sealed floor!) + 3 Poka-Yoke sockets.</li>
+              <li><strong>Part B (Amber Permanent Lid):</strong> Auto-flipped roof-down for printing. 6 anti-rattle magnet plungers + 3 crown interlock lugs + <span class="mono">90°</span> Poka-Yoke key + 3 twin-tine split harpoons (<span class="mono">L = 5.45 mm</span>) that click irreversibly into Part A.</li>
+            </ul>
+          </div>
+          <div class="seg-btns" style="grid-template-columns:1fr 1fr;">
+            <button id="btn-dl-carrier-base" type="button" class="seg-btn primary">⬇ Part A: Seat Base STL</button>
+            <button id="btn-dl-carrier-lid" type="button" class="seg-btn primary" style="background:linear-gradient(135deg,#d97706,#f59e0b);border-color:#fbbf24;color:#0b1120;">⬇ Part B: Snap Lid STL</button>
+          </div>
+          <button id="btn-open-carrier-studio" type="button" class="seg-btn" style="margin-top:4px;">★ Inspect 2-Part Snap-Lock Carrier in 3D Macro</button>
         </div>
 
         <div class="sec-card">
@@ -190,7 +202,7 @@
   <section id="hero-dock" class="hero-dock" aria-label="Float Quick Explode &amp; Compare">
     <div class="hero-row-top">
       <span class="hero-tag" style="color:#fb923c;">SEALED PVC FLOAT STUDIO</span>
-      <span id="quick-status-txt" class="mono hero-band-info">DN40 Sealed · +64.2 g Lift · Dry Magnets</span>
+      <span id="quick-status-txt" class="mono hero-band-info">DN40 Sealed · +53.9 g Lift · 2-Part Snap Carrier</span>
     </div>
     <div class="hero-explode-row">
       <label class="hero-exp-lbl" for="inp-explode">Explode <strong id="val-explode">0%</strong></label>
@@ -201,7 +213,8 @@
       <button class="hero-pill is-on" data-qarch="compact_dn40">DN40 ★</button>
       <button class="hero-pill" data-qarch="pontoon_dn50">DN50</button>
       <button class="hero-pill" data-qarch="foam_collar">Foam</button>
-      <button class="hero-pill" data-qarch="pdf_as_drawn">PDF Sinks!</button>
+      <button class="hero-pill" data-qarch="pdf_as_drawn">PDF ⚠</button>
+      <button id="btn-q-xray" type="button" class="hero-pill">X-Ray</button>
       <button id="btn-q-pol" type="button" class="hero-pill is-mag">Axial N↑</button>
     </div>
   </section>
@@ -210,7 +223,8 @@
   <nav id="m-bottom-chrome" class="m-bottom-chrome" aria-label="Camera and Tool Navigation">
     <div class="cam-rail" role="group" aria-label="Camera Presets">
       <button class="cam-chip is-active" data-cam="hero">3/4 Cutaway</button>
-      <button class="cam-chip" data-cam="waterline">Waterline Test</button>
+      <button class="cam-chip" data-cam="carrier" style="border-color:rgba(245,158,11,0.55);color:#fcd34d;">★ 2-Part Carrier</button>
+      <button class="cam-chip" data-cam="waterline">Waterline</button>
       <button class="cam-chip" data-cam="magnet">Magnet &amp; Reed</button>
       <button class="cam-chip" data-cam="section">End Section</button>
     </div>

@@ -37,7 +37,7 @@ export function buildFloatBomItems(st) {
       { id: 'dn40_pipe', name: 'DN40 AS/NZS 1477 Pressure PVC Pipe (Ø48.3 OD / 42.7 ID)', spec: `Outer hermetically sealed air pontoon jacket (cut to ${L} mm)`, qty: `${L} mm` },
       { id: 'dn20_pipe', name: 'DN20 AS/NZS 1477 Pressure PVC Pipe (Ø26.7 OD / 22.1 ID)', spec: `Continuous sealed inner sliding core over DN15 (cut to ${L + 28} mm, lightly ream ID to 23.4 mm)`, qty: `${L + 28} mm` },
       { id: 'red_40x20', name: 'Holman 40×20 mm PN18 Pressure PVC Reducers', spec: 'Solvent-weld onto BOTH DN40 & DN20 ends — 100% hermetic dry air chamber (fits 65 mm shroud!)', qty: '2 pcs' },
-      { id: 'carrier_stl', name: '3D-Printed Axial 6-Magnet Carrier Ring (PETG STL)', spec: 'Ø42.0 OD × Ø27.0 bore — locks 6× magnets strictly vertical inside dry DN40 chamber', qty: '1 pc' },
+      { id: 'carrier_stl', name: '2-Part Snap-Lock PETG 6-Magnet Carrier (Part A Base + Part B Lid STLs)', spec: 'Ø42.2 OD × Ø27.0 bore × 9.6 mm — blind seats, 3 crown lugs, 90° Poka-Yoke key & 3 entombed split harpoons (0 glue, 0 supports)', qty: '1 set (2 pcs)' },
       ...common
     ];
   }
@@ -46,6 +46,7 @@ export function buildFloatBomItems(st) {
       { id: 'dn50_pipe', name: 'DN50 AS/NZS 1477 Pressure PVC Pipe (Ø60.3 OD / 54.0 ID)', spec: `Outer hermetically sealed annular air pontoon (cut to ${L} mm · fits 80 mm shroud)`, qty: `${L} mm` },
       { id: 'dn25_pipe', name: 'DN25 AS/NZS 1477 Pressure PVC Pipe (Ø33.5 OD / 28.5 ID)', spec: `Continuous sealed inner core (cut to ${L + 30} mm)`, qty: `${L + 30} mm` },
       { id: 'red_50x25', name: 'Holman 50×25 mm PN18 Pressure PVC Reducers', spec: 'Solvent-weld onto both ends of DN50 & DN25 to seal air + axial magnets bone-dry', qty: '2 pcs' },
+      { id: 'carrier_dn50', name: '2-Part Snap-Lock PETG 6-Magnet Carrier — DN50 Size (Part A + Part B STLs)', spec: 'Ø53.3 OD × Ø33.8 bore × 9.6 mm — zero-glue permanent split-harpoon clamshell (0 supports)', qty: '1 set (2 pcs)' },
       { id: 'glide_ring', name: 'DN25→DN15 Low-Friction Glide Bushings (PETG / PTFE)', spec: 'Centers DN25 inner bore directly on DN15 (Ø23.5 mm ID -> +1.1 mm silt-proof glide gap)', qty: '2 pcs' },
       ...common
     ];

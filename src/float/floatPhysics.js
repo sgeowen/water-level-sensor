@@ -58,12 +58,12 @@ export const FLOAT_ARCHS = {
     outerOd: 48.3,
     outerId: 42.7,
     collarOd: 56.0,   // 40x20 Holman reducer skirt OD -> fits cleanly inside 65mm (68mm ID) & 80mm shrouds!
-    magRadiusMm: 14.8,
+    magRadiusMm: 17.30, // Exact 2-part PETG snap-lock carrier PCD ((42.2 + 27.0) / 4)
     sealedMagnets: true,
     potableSafe: true,
     shroudFit: '65 mm & 80 mm',
     summary:
-      'Drops redundant DN20 stationary pipe. Solvent-welds a DN20 inner sliding core inside two 40×20 reducers + DN40 outer air jacket. 100% bone-dry sealed air & magnets, positive buoyancy, fits 65 mm shroud.'
+      'Drops redundant DN20 stationary pipe. Solvent-welds a DN20 inner sliding core inside two 40×20 reducers + DN40 outer air jacket, with a 2-part permanently snap-locking PETG 6-magnet clamshell inside.'
   },
   pontoon_dn50: {
     id: 'pontoon_dn50',
@@ -80,12 +80,12 @@ export const FLOAT_ARCHS = {
     outerOd: 60.3,
     outerId: 54.0,
     collarOd: 68.0,   // 50x25 Holman reducers -> fits 80 mm shroud (82 mm ID)
-    magRadiusMm: 18.0,
+    magRadiusMm: 21.78, // Exact DN50 2-part PETG snap-lock carrier PCD ((53.3 + 33.8) / 4)
     sealedMagnets: true,
     potableSafe: true,
     shroudFit: '80 mm Shroud',
     summary:
-      'Preserves the DN25 barrel and adds a hermetically solvent-welded DN50 outer annular air chamber (2× 50×25 reducers) sealing both buoyancy air and axial magnets completely dry.'
+      'Preserves the DN25 barrel and adds a hermetically solvent-welded DN50 outer annular air chamber (2× 50×25 reducers) sealing both buoyancy air and the 2-part snap-lock axial magnet carrier completely dry.'
   },
   foam_collar: {
     id: 'foam_collar',
@@ -174,7 +174,7 @@ export function evaluateFloatHydrostatics({
     const vOuter = cylVolCm3(48.3, 42.7, lengthMm);
     const vCaps = 2 * cylVolCm3(54.0, 26.7, 10);
     vPvcCm3 = vInner + vOuter + vCaps;
-    vCarrierCm3 = 3.2; // PETG 6-magnet axial retainer ring
+    vCarrierCm3 = 6.46; // 2-part snap-lock PETG clamshell (Part A 3.64 + Part B 2.82 cm³ = 8.2 g)
     vSealedAirCm3 = Math.max(0, cylVolCm3(42.7, 26.7, lengthMm) - vMagCm3 - vCarrierCm3);
     totalHeightMm = lengthMm + 34;
   } else {
@@ -183,7 +183,7 @@ export function evaluateFloatHydrostatics({
     const vOuter = cylVolCm3(60.3, 54.0, lengthMm);
     const vCaps = 2 * cylVolCm3(66.5, 33.5, 11);
     vPvcCm3 = vInner + vOuter + vCaps;
-    vCarrierCm3 = 4.2;
+    vCarrierCm3 = 10.83; // DN50 2-part snap-lock PETG clamshell (Part A 6.64 + Part B 4.19 cm³ = 13.7 g)
     vSealedAirCm3 = Math.max(0, cylVolCm3(54.0, 33.5, lengthMm) - vMagCm3 - vCarrierCm3);
     totalHeightMm = lengthMm + 38;
   }

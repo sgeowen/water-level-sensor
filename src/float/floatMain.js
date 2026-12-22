@@ -62,7 +62,7 @@ function initFloatApp() {
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
-  controls.minDistance = 24;
+  controls.minDistance = 16;
   controls.maxDistance = 1200;
   controls.addEventListener('change', () => {
     floatCtx.needsRender = true;
@@ -74,9 +74,24 @@ function initFloatApp() {
   floatCtx.controls = controls;
   initFloatMaterials();
 
+  const params = new URLSearchParams(window.location.search);
+  const startCarrier = params.get('mode') === 'carrier';
+  if (startCarrier) {
+    floatState.carrierSolo = true;
+    floatState.explode = params.has('explode') ? Math.max(0, Math.min(1, parseFloat(params.get('explode')) || 0)) : 0.65;
+  }
+
   rebuildFloatScene();
-  setFloatCameraPreset('hero', true);
+  setFloatCameraPreset(startCarrier ? 'carrier' : 'hero', true);
   bindFloatControls();
+
+  if (startCarrier) {
+    const sl = document.getElementById('inp-explode');
+    const lb = document.getElementById('val-explode');
+    const pct = Math.round(floatState.explode * 100);
+    if (sl) sl.value = String(pct);
+    if (lb) lb.textContent = `${pct}%`;
+  }
 
   window.addEventListener('resize', () => {
     const nw = container.clientWidth || window.innerWidth;
@@ -91,6 +106,11 @@ function initFloatApp() {
     state: floatState,
     setCamera: (name, instant = true) => setFloatCameraPreset(name, instant),
     openTab: (name) => openFloatTab(name),
+    setXrayLid: (on) => {
+      floatState.xrayLid = Boolean(on);
+      rebuildFloatScene();
+      syncFloatUi();
+    },
     setExplode: (v) => {
       floatState.explode = Math.max(0, Math.min(1, v));
       applyFloatExplode(floatState.explode);

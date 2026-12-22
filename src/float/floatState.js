@@ -19,8 +19,10 @@ export const floatState = {
   showWater: true,
   showFlux: true,
   showShroud: false,       // Optional outer 65/80 mm PVC shroud clearance envelope
+  carrierSolo: false,      // Isolate the 2-part snap-lock PETG magnet carrier for extreme macro inspection
+  xrayLid: false,          // Translucent X-Ray Part B Lid to inspect entombed harpoon snap engagement
 
-  activeCam: 'hero',       // 'hero' | 'section' | 'magnet' | 'waterline'
+  activeCam: 'hero',       // 'hero' | 'carrier' | 'waterline' | 'magnet' | 'section'
   activeTab: null,         // null | 'buoyancy' | 'options' | 'audit' | 'stlbom'
   chromeHidden: false
 };
