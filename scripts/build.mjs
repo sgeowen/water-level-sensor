@@ -115,3 +115,13 @@ bundleApp({
   scriptTag: '<script type="module" src="./src/m2/m2Main.js"></script>',
   outputPath: path.join(ROOT, 'm2-truss-cad.html')
 });
+
+// 3. Sealed PVC Magnetic Float & Buoyancy Mechanism Studio (Dedicated Mobile-First Viewer!)
+bundleApp({
+  templatePath: path.join(ROOT, 'src', 'float', 'floatTemplate.html'),
+  cssPath: path.join(ROOT, 'styles', 'm2-mobile.css'),
+  cssTag: '<link rel="stylesheet" href="./styles/m2-mobile.css" />',
+  entryPath: path.join(ROOT, 'src', 'float', 'floatMain.js'),
+  scriptTag: '<script type="module" src="./src/float/floatMain.js"></script>',
+  outputPath: path.join(ROOT, 'float-cad.html')
+});

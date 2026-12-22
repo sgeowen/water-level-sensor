@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#070b13" />
+  <title>Sealed PVC Magnetic Float &amp; Buoyancy CAD Pro — AS/NZS 1477</title>
+  <meta name="description" content="Mobile-first Three.js 3D CAD viewer, Archimedes hydrostatic buoyancy simulator, axial-vs-radial B_y(y) magnetic field plotter, critical audit, and watertight PETG magnet carrier STL generator for the Sealed PVC Float Switch Magnet Assembly." />
+  <link rel="icon" href="data:," />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <link rel="stylesheet" href="./styles/m2-mobile.css" />
+</head>
+<body>
+  <main id="viewport" aria-label="Sealed PVC Float &amp; Buoyancy 3D CAD Viewport"></main>
+
+  <!-- Compact Mobile-First Top Bar -->
+  <header id="m-topbar" class="m-topbar">
+    <div class="m-brand">
+      <span class="m-swatch" aria-hidden="true" style="background:linear-gradient(180deg,#f97316 0%,#38bdf8 55%,#34d399 100%);"></span>
+      <div class="m-title-wrap">
+        <h1 class="m-title">PVC Float &amp; Buoyancy — CAD Pro</h1>
+        <p class="m-sub">AS/NZS 1477 Sealed Air Pontoon &amp; Foam Buoyancy · Archimedes + Dipole Audit</p>
+      </div>
+    </div>
+    <div class="m-top-actions">
+      <button id="btn-audit-pill" type="button" class="pill-btn is-ok" title="Open Critical Audit &amp; DRC">
+        <span class="dot"></span>
+        <span id="audit-pill-txt">6/6 PASS</span>
+      </button>
+      <a href="./m2-truss-cad.html" class="pill-btn" title="Switch to 3×M2 Brass Rod Truss Viewer">3×M2 ↗</a>
+      <button id="btn-hide-chrome" type="button" class="pill-btn is-active" title="Toggle HUD &amp; Panels">UI</button>
+    </div>
+  </header>
+
+  <!-- Always-Visible 3-Chip Hydrostatic & Magnetic Telemetry Strip -->
+  <section id="m-telemetry" class="m-telemetry" aria-label="Live Hydrostatic &amp; Magnetic Telemetry">
+    <div class="tele-chip" data-open-tab="buoyancy">
+      <div class="tele-lbl">Net Buoyancy (Archimedes)</div>
+      <div id="tele-buoy" class="tele-val even">+64.2 g · FLOATS</div>
+      <div id="tele-draft" class="tele-sub">70% draft · Mass 148 g</div>
+    </div>
+    <div class="tele-chip" data-open-tab="buoyancy">
+      <div class="tele-lbl">Center Axial Field B_y(0)</div>
+      <div id="tele-mag" class="tele-val odd">9.7 mT · PEAK</div>
+      <div id="tele-mag-sub" class="tele-sub">Axial N-Up · 0 double-trip</div>
+    </div>
+    <div class="tele-chip" data-open-tab="audit">
+      <div class="tele-lbl">Seal &amp; Shroud Fit</div>
+      <div id="tele-seal" class="tele-val even">DRY SEALED</div>
+      <div id="tele-seal-sub" class="tele-sub">Ø56 in 65 mm Shroud</div>
+    </div>
+  </section>
+
+  <!-- Collapsible Mobile Bottom Sheet (Promotes to Right Dock on Desktop >=960px) -->
+  <aside id="m-sheet" class="m-sheet is-closed" aria-label="Float Engineering Inspector">
+    <div class="sheet-handle-bar">
+      <span class="sheet-pill-grip" aria-hidden="true"></span>
+      <h2 id="sheet-title" class="sheet-title">Buoyancy &amp; Magnetic Lab</h2>
+      <button id="btn-close-sheet" type="button" class="sheet-close" aria-label="Close panel">&times;</button>
+    </div>
+
+    <div class="sheet-body cad-scroll">
+      <!-- TAB 1: BUOYANCY PHYSICS & MAGNETIC FIELD PLOTTER -->
+      <div id="tab-buoyancy" class="tab-pane">
+        <div class="sec-card">
+          <div class="sec-head">
+            <span>Buoyancy Mechanism Option</span>
+            <span id="arch-badge-tag" class="tag ok">FLOATS</span>
+          </div>
+          <div class="seg-btns" id="grp-arch" style="grid-template-columns:1fr 1fr;">
+            <button class="seg-btn is-active" data-arch="compact_dn40">DN40 Pontoon ★</button>
+            <button class="seg-btn" data-arch="pontoon_dn50">DN50 Pontoon</button>
+            <button class="seg-btn" data-arch="foam_collar">EVA Foam Collar</button>
+            <button class="seg-btn" data-arch="pdf_as_drawn">PDF As-Drawn ⚠</button>
+          </div>
+          <div id="arch-summary" style="font-size:11.5px;color:var(--text-muted);line-height:1.45;"></div>
+
+          <div class="ctrl-field">
+            <div class="ctrl-head"><span>Tank Water Level</span><strong id="val-water-y">+15 mm</strong></div>
+            <input id="inp-water-y" type="range" min="-75" max="75" step="1" value="15" />
+          </div>
+          <div class="ctrl-field">
+            <div class="ctrl-head"><span>Pontoon / Jacket Length</span><strong id="val-len-mm">125 mm</strong></div>
+            <input id="inp-len-mm" type="range" min="80" max="180" step="5" value="125" />
+          </div>
+
+          <div class="adc-dual">
+            <div class="adc-box">
+              <div class="ctrl-head"><span>Total Mass</span><strong id="val-mass-g">148 g</strong></div>
+              <div class="ctrl-head" style="margin-top:3px;"><span>Displaced Water</span><strong id="val-disp-g">212 g</strong></div>
+            </div>
+            <div class="adc-box">
+              <div class="ctrl-head"><span>Sealed Air / Foam</span><strong id="val-vol-cm3">108 cm³</strong></div>
+              <div class="ctrl-head" style="margin-top:3px;"><span>Reserve Lift</span><strong id="val-net-g" style="color:var(--emerald)">+64.2 g</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sec-card">
+          <div class="sec-head">
+            <span>Axial Magnetic Field B_y(y) @ Centered Reed</span>
+            <span id="mag-plot-tag" class="tag ok">SINGLE PEAK</span>
+          </div>
+          <canvas id="mag-canvas" class="sim-canvas"></canvas>
+          <div class="seg-btns">
+            <button id="btn-pol-axial" type="button" class="seg-btn is-active">Axial (All N-Up ★)</button>
+            <button id="btn-pol-radial" type="button" class="seg-btn">PDF Radial (N-In ⚠)</button>
+          </div>
+          <div id="mag-diag-note" class="mono" style="font-size:10.5px;color:var(--text-muted);">
+            Dashed line = 2.2 mT MKA-14103 pull-in. Red=N, Blue=S on 3D discs.
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: OPTIONS & VIEW CONTROLS -->
+      <div id="tab-options" class="tab-pane hidden">
+        <div class="sec-card">
+          <div class="sec-head"><span>Hardware &amp; Magnet Options</span></div>
+          <div class="ctrl-field">
+            <div class="ctrl-head"><span>Neodymium Magnet Pack</span></div>
+            <select id="sel-magnet" class="ctrl-select">
+              <option value="n35_6x2" selected>6× Ø6×2 mm N35 (Recommended · Crisp 12.5 mm)</option>
+              <option value="n52_10x3">6× Ø10×3 mm N52 (PDF Spec — Side-Lobe Multi-Trip!)</option>
+            </select>
+          </div>
+          <div class="ctrl-field">
+            <div class="ctrl-head"><span>Outer Tank Shroud Check</span></div>
+            <select id="sel-shroud" class="ctrl-select">
+              <option value="65" selected>65 mm Outer Shroud (68 mm ID)</option>
+              <option value="80">80 mm Outer Shroud (82 mm ID)</option>
+              <option value="none">No Outer Shroud</option>
+            </select>
+          </div>
+          <div class="ctrl-field">
+            <div class="ctrl-head"><span>Cutaway Section Window</span><strong id="val-cutaway">165°</strong></div>
+            <input id="inp-cutaway" type="range" min="0" max="320" step="5" value="165" />
+          </div>
+          <div class="chk-grid">
+            <label class="chk-item"><input id="chk-core" type="checkbox" checked />3×M2 Reed Core</label>
+            <label class="chk-item"><input id="chk-water" type="checkbox" checked />Waterline</label>
+            <label class="chk-item"><input id="chk-flux" type="checkbox" checked />3D Flux Loops</label>
+            <label class="chk-item"><input id="chk-shroud" type="checkbox" />Show Shroud</label>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: CRITICAL ASSESSMENT & LIVE 6-RULE DRC -->
+      <div id="tab-audit" class="tab-pane hidden">
+        <div class="sec-card">
+          <div class="sec-head">
+            <span>Critical Engineering Audit &amp; DRC</span>
+            <span id="audit-count-lbl" class="mono">6/6 PASS</span>
+          </div>
+          <div id="audit-rows" style="display:flex;flex-direction:column;gap:6px;"></div>
+        </div>
+      </div>
+
+      <!-- TAB 4: WATERTIGHT STL & AS/NZS 1477 BOM -->
+      <div id="tab-stlbom" class="tab-pane hidden">
+        <div class="sec-card">
+          <div class="sec-head"><span>3D-Printable Axial Magnet Carrier STL</span></div>
+          <div style="font-size:11.5px;color:var(--text-muted);line-height:1.45;">
+            Snaps snugly over the sealed <span class="mono">DN20 (Ø26.7)</span> inner tube inside the dry <span class="mono">DN40 (Ø42.7 ID)</span> air chamber, locking <span class="mono">6× Ø6×2 mm</span> magnets strictly vertical (All N-Up). Prints flat with <strong>0 supports</strong> · PETG · verified <span class="mono">Genus-7, Euler = -12, bad_edges = 0</span>.
+          </div>
+          <button id="btn-dl-carrier-stl" type="button" class="seg-btn primary">Download Axial Magnet Carrier STL</button>
+        </div>
+
+        <div class="sec-card">
+          <div class="sec-head"><span>AS/NZS 1477 Hardware BOM</span><span id="bom-arch-lbl" class="mono">DN40</span></div>
+          <div id="float-bom-list" style="display:flex;flex-direction:column;gap:6px;"></div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Thumb-Zone Quick Explode & Mechanism Switcher Dock -->
+  <section id="hero-dock" class="hero-dock" aria-label="Float Quick Explode &amp; Compare">
+    <div class="hero-row-top">
+      <span class="hero-tag" style="color:#fb923c;">SEALED PVC FLOAT STUDIO</span>
+      <span id="quick-status-txt" class="mono hero-band-info">DN40 Sealed · +64.2 g Lift · Dry Magnets</span>
+    </div>
+    <div class="hero-explode-row">
+      <label class="hero-exp-lbl" for="inp-explode">Explode <strong id="val-explode">0%</strong></label>
+      <input id="inp-explode" type="range" min="0" max="100" step="1" value="0" />
+      <button id="btn-auto-exp" type="button" class="hero-pill">Auto</button>
+    </div>
+    <div class="hero-toggles">
+      <button class="hero-pill is-on" data-qarch="compact_dn40">DN40 ★</button>
+      <button class="hero-pill" data-qarch="pontoon_dn50">DN50</button>
+      <button class="hero-pill" data-qarch="foam_collar">Foam</button>
+      <button class="hero-pill" data-qarch="pdf_as_drawn">PDF Sinks!</button>
+      <button id="btn-q-pol" type="button" class="hero-pill is-mag">Axial N↑</button>
+    </div>
+  </section>
+
+  <!-- Thumb-Zone Bottom Camera Rail + 4-Tab Bottom Nav -->
+  <nav id="m-bottom-chrome" class="m-bottom-chrome" aria-label="Camera and Tool Navigation">
+    <div class="cam-rail" role="group" aria-label="Camera Presets">
+      <button class="cam-chip is-active" data-cam="hero">3/4 Cutaway</button>
+      <button class="cam-chip" data-cam="waterline">Waterline Test</button>
+      <button class="cam-chip" data-cam="magnet">Magnet &amp; Reed</button>
+      <button class="cam-chip" data-cam="section">End Section</button>
+    </div>
+
+    <div class="m-botnav" role="tablist" style="grid-template-columns:repeat(4,1fr);">
+      <button class="nav-tab" data-tab="buoyancy" role="tab">
+        <svg viewBox="0 0 24 24"><path d="M2 16c2 0 3-2 5-2s3 2 5 2 3-2 5-2 3 2 5 2"/><path d="M12 3v9m-3-3l3-3 3 3"/></svg>
+        <span>Buoyancy</span>
+      </button>
+      <button class="nav-tab" data-tab="options" role="tab">
+        <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="11" cy="18" r="2"/></svg>
+        <span>Options</span>
+      </button>
+      <button class="nav-tab" data-tab="audit" role="tab">
+        <svg viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8.5-8 9-4.5-.5-8-4-8-9V7l8-4z"/><path d="M9 12l2 2 4-4"/></svg>
+        <span>Audit</span>
+      </button>
+      <button class="nav-tab" data-tab="stlbom" role="tab">
+        <svg viewBox="0 0 24 24"><path d="M12 2l9 5v10l-9 5-9-5V7l9-5z"/><path d="M12 22V12M21 7l-9 5-9-5"/></svg>
+        <span>STL/BOM</span>
+      </button>
+    </div>
+  </nav>
+
+  <script type="module" src="./src/float/floatMain.js"></script>
+</body>
+</html>

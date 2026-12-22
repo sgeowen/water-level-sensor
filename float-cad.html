@@ -1,0 +1,2902 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#070b13" />
+  <title>Sealed PVC Magnetic Float &amp; Buoyancy CAD Pro — AS/NZS 1477</title>
+  <meta name="description" content="Mobile-first Three.js 3D CAD viewer, Archimedes hydrostatic buoyancy simulator, axial-vs-radial B_y(y) magnetic field plotter, critical audit, and watertight PETG magnet carrier STL generator for the Sealed PVC Float Switch Magnet Assembly." />
+  <link rel="icon" href="data:," />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <style>
+:root {
+  --bg: #070b13;
+  --surface: rgba(12, 19, 32, 0.92);
+  --surface-solid: #0c1320;
+  --surface-elev: #131d30;
+  --surface-hover: #1b2942;
+  --border: rgba(148, 163, 184, 0.20);
+  --border-strong: rgba(148, 163, 184, 0.36);
+  --text: #eef2f8;
+  --text-muted: #94a3b8;
+  --text-dim: #64748b;
+  --brass: #eab308;
+  --cyan: #38bdf8;
+  --emerald: #34d399;
+  --amber: #f59e0b;
+  --rose: #fb7185;
+  --odd: #38bdf8;
+  --even: #34d399;
+  --topbar-h: 48px;
+  --camrail-h: 40px;
+  --botnav-h: 56px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --shadow: 0 18px 44px rgba(0, 0, 0, 0.52);
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0; padding: 0; width: 100%; height: 100%; height: 100dvh;
+  overflow: hidden; overscroll-behavior: none;
+  background: var(--bg); color: var(--text); font-family: var(--font-sans);
+  user-select: none; -webkit-font-smoothing: antialiased;
+}
+
+.hidden { display: none !important; }
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+#viewport {
+  position: fixed; inset: 0; width: 100vw; height: 100dvh; touch-action: none;
+}
+#viewport canvas { display: block; width: 100%; height: 100%; }
+
+.cad-scroll { -webkit-overflow-scrolling: touch; }
+.cad-scroll::-webkit-scrollbar { width: 4px; height: 4px; }
+.cad-scroll::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.30); border-radius: 999px; }
+
+/* ==================== MOBILE-FIRST TOP BAR ==================== */
+.m-topbar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 40;
+  min-height: var(--topbar-h);
+  padding: env(safe-area-inset-top, 0px) 10px 0;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  background: var(--surface); backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border);
+}
+.m-brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.m-swatch {
+  width: 8px; height: 28px; border-radius: 4px; flex-shrink: 0;
+  background: linear-gradient(180deg, #facc15 0%, #38bdf8 52%, #34d399 100%);
+}
+.m-title-wrap { min-width: 0; }
+.m-title {
+  margin: 0; font-size: 13px; font-weight: 700; letter-spacing: -0.01em;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.m-sub {
+  margin: 0; font-size: 10.5px; color: var(--text-muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  display: none;
+}
+.m-top-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+.pill-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  min-height: 34px; padding: 0 10px; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--surface-elev); color: var(--text);
+  font-size: 11.5px; font-weight: 600; text-decoration: none; cursor: pointer;
+  white-space: nowrap; transition: 0.14s;
+}
+.pill-btn:active { transform: scale(0.97); }
+.pill-btn:hover { background: var(--surface-hover); border-color: var(--border-strong); }
+.pill-btn.is-ok { color: var(--emerald); border-color: rgba(52, 211, 153, 0.45); background: rgba(52, 211, 153, 0.12); }
+.pill-btn.is-warn { color: var(--amber); border-color: rgba(245, 158, 11, 0.48); background: rgba(245, 158, 11, 0.14); }
+.pill-btn.is-err { color: var(--rose); border-color: rgba(251, 113, 133, 0.55); background: rgba(251, 113, 133, 0.16); }
+.pill-btn.is-active { color: var(--cyan); border-color: rgba(56, 189, 248, 0.50); background: rgba(56, 189, 248, 0.16); }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+
+/* ==================== FLOATING MINI TELEMETRY STRIP ==================== */
+.m-telemetry {
+  position: fixed;
+  top: calc(var(--topbar-h) + env(safe-area-inset-top, 0px) + 8px);
+  left: 8px; right: 8px; z-index: 30;
+  display: grid; grid-template-columns: 1.35fr 1fr 1fr; gap: 6px;
+  pointer-events: none;
+}
+.tele-chip {
+  pointer-events: auto;
+  padding: 6px 8px; border-radius: var(--radius-sm);
+  background: var(--surface); backdrop-filter: blur(12px);
+  border: 1px solid var(--border); box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+  min-width: 0; cursor: pointer;
+}
+.tele-lbl {
+  font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.06em;
+  color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.tele-val {
+  font-family: var(--font-mono); font-size: 12px; font-weight: 700; margin-top: 1px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.tele-val.brass { color: var(--brass); }
+.tele-val.odd { color: var(--odd); }
+.tele-val.even { color: var(--even); }
+.tele-val.warn { color: var(--amber); }
+.tele-val.err { color: var(--rose); }
+.tele-sub {
+  font-family: var(--font-mono); font-size: 10px; color: var(--text-muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* ==================== THUMB-ZONE CAMERA RAIL + BOTTOM NAV ==================== */
+.m-bottom-chrome {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 42;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: linear-gradient(180deg, rgba(7, 11, 19, 0) 0%, rgba(7, 11, 19, 0.85) 26%, var(--surface-solid) 48%);
+}
+
+.cam-rail {
+  display: flex; align-items: center; gap: 6px;
+  padding: 4px 10px 6px; overflow-x: auto; scrollbar-width: none;
+}
+.cam-rail::-webkit-scrollbar { display: none; }
+.cam-chip {
+  flex: 0 0 auto; min-height: 34px; padding: 0 11px; border-radius: 999px;
+  border: 1px solid var(--border); background: rgba(19, 29, 48, 0.90); color: var(--text-muted);
+  font-size: 11.5px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: 0.14s;
+}
+.cam-chip.is-active {
+  color: #070b13; background: var(--cyan); border-color: var(--cyan);
+}
+.cam-chip.is-hero {
+  color: #fde047; border-color: rgba(234, 179, 8, 0.55); background: rgba(234, 179, 8, 0.14);
+}
+.cam-chip.is-hero.is-active {
+  color: #070b13; background: var(--brass); border-color: var(--brass);
+}
+
+/* ==================== SINGLE-REED HERO FLOATING EXPLODE DOCK ==================== */
+.hero-dock {
+  position: fixed;
+  left: 8px; right: 8px;
+  bottom: calc(var(--botnav-h) + var(--camrail-h) + env(safe-area-inset-bottom, 0px) + 6px);
+  z-index: 39;
+  padding: 8px 10px;
+  border-radius: var(--radius-md);
+  background: var(--surface); backdrop-filter: blur(16px);
+  border: 1px solid rgba(234, 179, 8, 0.42);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.50);
+  display: flex; flex-direction: column; gap: 6px;
+}
+body.sheet-open .hero-dock { display: none; }
+.hero-row-top {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+}
+.hero-tag {
+  font-size: 10px; font-weight: 800; letter-spacing: 0.07em; color: var(--brass);
+  white-space: nowrap;
+}
+.hero-band-info {
+  font-size: 10.5px; color: var(--text-muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.hero-explode-row {
+  display: flex; align-items: center; gap: 8px;
+}
+.hero-exp-lbl {
+  font-size: 11px; color: var(--text-muted); white-space: nowrap; min-width: 78px;
+}
+.hero-exp-lbl strong { color: var(--brass); font-family: var(--font-mono); }
+.hero-explode-row input[type="range"] {
+  flex: 1; height: 28px; accent-color: var(--brass); cursor: pointer; margin: 0;
+}
+.hero-toggles {
+  display: flex; align-items: center; gap: 5px; overflow-x: auto; scrollbar-width: none;
+}
+.hero-toggles::-webkit-scrollbar { display: none; }
+.hero-pill {
+  flex: 0 0 auto; min-height: 30px; padding: 0 9px; border-radius: 7px;
+  border: 1px solid var(--border); background: var(--surface-solid); color: var(--text-muted);
+  font-size: 11px; font-weight: 600; cursor: pointer; white-space: nowrap;
+}
+.hero-pill.is-on {
+  color: #070b13; background: var(--cyan); border-color: var(--cyan);
+}
+.hero-pill.is-mag {
+  color: #070b13; background: var(--emerald); border-color: var(--emerald);
+}
+.hero-pill.is-auto {
+  color: #070b13; background: var(--brass); border-color: var(--brass);
+}
+.hero-select {
+  flex: 0 0 auto; min-height: 30px; padding: 0 6px; border-radius: 7px;
+  border: 1px solid var(--border); background: var(--surface-solid); color: var(--text);
+  font-family: var(--font-mono); font-size: 10.5px; cursor: pointer;
+}
+
+.m-botnav {
+  display: grid; grid-template-columns: repeat(5, 1fr);
+  height: var(--botnav-h); border-top: 1px solid var(--border);
+  background: var(--surface); backdrop-filter: blur(16px);
+}
+.nav-tab {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  border: 0; background: transparent; color: var(--text-muted);
+  font-size: 10.5px; font-weight: 600; cursor: pointer; position: relative;
+  min-height: 44px; padding: 4px 2px;
+}
+.nav-tab svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+.nav-tab.is-active { color: var(--cyan); }
+.nav-tab.is-active::after {
+  content: ''; position: absolute; top: 0; left: 22%; right: 22%; height: 2.5px;
+  border-radius: 0 0 3px 3px; background: var(--cyan);
+}
+
+/* ==================== MOBILE BOTTOM SHEET (PROMOTES TO SIDE DOCK ON DESKTOP) ==================== */
+body.sheet-open .cam-rail { display: none; }
+.m-sheet {
+  position: fixed; left: 0; right: 0;
+  bottom: calc(var(--botnav-h) + env(safe-area-inset-bottom, 0px));
+  z-index: 43; max-height: 58dvh;
+  display: flex; flex-direction: column;
+  background: var(--surface-solid); border-top: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  box-shadow: 0 -16px 42px rgba(0, 0, 0, 0.58);
+  transition: transform 0.22s ease, opacity 0.2s ease;
+}
+.m-sheet.is-closed {
+  transform: translateY(108%); opacity: 0; pointer-events: none;
+}
+.sheet-handle-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 14px 6px; border-bottom: 1px solid var(--border); flex-shrink: 0;
+}
+.sheet-pill-grip {
+  width: 38px; height: 4px; border-radius: 999px; background: rgba(148, 163, 184, 0.36);
+  position: absolute; left: 50%; top: 5px; transform: translateX(-50%);
+}
+.sheet-title { margin: 4px 0 0; font-size: 13px; font-weight: 700; }
+.sheet-close {
+  min-width: 34px; min-height: 34px; border-radius: 8px;
+  border: 1px solid var(--border); background: var(--surface-elev); color: var(--text);
+  font-size: 15px; font-weight: 700; cursor: pointer;
+}
+.sheet-body {
+  padding: 12px 14px 16px; overflow-y: auto; flex: 1;
+  display: flex; flex-direction: column; gap: 12px;
+}
+
+/* ==================== CONTROLS INSIDE SHEET ==================== */
+.sec-card {
+  padding: 10px 12px; border-radius: var(--radius-md);
+  background: var(--surface-elev); border: 1px solid var(--border);
+  display: flex; flex-direction: column; gap: 8px;
+}
+.sec-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em;
+  color: var(--text-muted);
+}
+
+.ctrl-field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
+.ctrl-head { display: flex; justify-content: space-between; align-items: baseline; color: var(--text-muted); }
+.ctrl-head strong { color: var(--text); font-family: var(--font-mono); font-size: 11.5px; }
+.ctrl-field input[type="range"] {
+  width: 100%; height: 28px; accent-color: var(--cyan); cursor: pointer; margin: 0;
+}
+.ctrl-select {
+  width: 100%; min-height: 38px; padding: 6px 10px; border-radius: 8px;
+  background: var(--surface-solid); color: var(--text); border: 1px solid var(--border);
+  font-size: 12.5px;
+}
+
+.seg-btns { display: grid; grid-template-columns: repeat(auto-fit, minmax(60px, 1fr)); gap: 5px; }
+.seg-btn {
+  min-height: 36px; padding: 4px 8px; border-radius: 8px; font-size: 11.5px; font-weight: 600;
+  border: 1px solid var(--border); background: var(--surface-solid); color: var(--text-muted);
+  cursor: pointer; text-align: center;
+}
+.seg-btn.is-active { background: var(--cyan); color: #070b13; border-color: var(--cyan); }
+.seg-btn.primary { background: var(--cyan); color: #070b13; border-color: var(--cyan); }
+.seg-btn.warn-btn.is-active { background: var(--amber); color: #070b13; border-color: var(--amber); }
+
+.chk-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; font-size: 12px; }
+.chk-item {
+  display: flex; align-items: center; gap: 8px; min-height: 34px; cursor: pointer;
+  padding: 4px 8px; border-radius: 8px; background: rgba(7, 11, 19, 0.45);
+  border: 1px solid var(--border);
+}
+.chk-item input { width: 16px; height: 16px; accent-color: var(--cyan); margin: 0; }
+
+/* Dual Channel ADC Bars */
+.adc-dual { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.adc-box {
+  padding: 8px; border-radius: 8px; background: rgba(7, 11, 19, 0.65); border: 1px solid var(--border);
+}
+.adc-bar-bg { height: 7px; border-radius: 999px; background: rgba(148, 163, 184, 0.16); overflow: hidden; margin-top: 5px; }
+.adc-bar-fill { height: 100%; border-radius: 999px; transition: width 0.12s; }
+.adc-bar-fill.odd { background: var(--odd); }
+.adc-bar-fill.even { background: var(--even); }
+
+.sim-canvas {
+  width: 100%; height: 104px; border-radius: 8px;
+  background: rgba(7, 11, 19, 0.85); border: 1px solid var(--border);
+}
+
+/* DRC & Checklist Rows */
+.drc-row {
+  display: flex; align-items: flex-start; gap: 8px; padding: 8px; border-radius: 8px;
+  background: rgba(7, 11, 19, 0.55); border: 1px solid var(--border); cursor: pointer;
+}
+.drc-row:hover { border-color: var(--cyan); }
+.tag {
+  font-family: var(--font-mono); font-size: 10px; font-weight: 700;
+  padding: 2px 6px; border-radius: 5px; flex-shrink: 0;
+}
+.tag.ok { background: rgba(52, 211, 153, 0.16); color: var(--emerald); }
+.tag.warn { background: rgba(245, 158, 11, 0.18); color: var(--amber); }
+.tag.err { background: rgba(251, 113, 133, 0.22); color: var(--rose); }
+
+/* Drawings Preview */
+.svg-box {
+  width: 100%; background: #ffffff; border-radius: 8px; padding: 6px;
+  border: 1px solid var(--border); overflow: auto; max-height: 44dvh;
+}
+.svg-box svg { display: block; width: 100%; height: auto; }
+
+/* BOM & STL Lists */
+.bom-item {
+  display: flex; align-items: flex-start; gap: 10px; padding: 8px 10px; border-radius: 8px;
+  background: rgba(7, 11, 19, 0.55); border: 1px solid var(--border); cursor: pointer;
+}
+.bom-item.is-done { opacity: 0.55; }
+.bom-item.is-done .bom-name { text-decoration: line-through; }
+.bom-item input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--emerald); }
+.bom-name { font-size: 12px; font-weight: 600; color: var(--text); }
+.bom-spec { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+.bom-qty {
+  font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--cyan);
+  background: rgba(56, 189, 248, 0.14); padding: 2px 7px; border-radius: 999px; white-space: nowrap;
+}
+
+.e24-table {
+  width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 11px;
+}
+.e24-table th, .e24-table td {
+  padding: 4px 5px; border-bottom: 1px solid var(--border); text-align: left;
+}
+.e24-table th { color: var(--text-muted); font-size: 10px; }
+.e24-table tr.is-active { background: rgba(56, 189, 248, 0.18); color: var(--cyan); }
+
+/* ==================== DESKTOP ENHANCEMENT (>= 960px) ==================== */
+@media (min-width: 960px) {
+  :root { --topbar-h: 54px; }
+  body.sheet-open .cam-rail { display: flex; }
+  .m-topbar { padding: 0 16px; }
+  .m-title { font-size: 14.5px; }
+  .m-sub { display: block; }
+
+  .m-telemetry {
+    left: 14px; right: auto; width: 444px;
+    top: calc(var(--topbar-h) + 12px);
+    grid-template-columns: 1.45fr 1fr 1fr;
+  }
+  .hero-dock {
+    left: 14px; right: auto; width: 444px;
+    bottom: 68px;
+  }
+  body.sheet-open .hero-dock { display: flex; }
+
+  /* Promote bottom sheet to sleek docked right inspector panel on desktop */
+  .m-sheet {
+    left: auto; right: 14px;
+    top: calc(var(--topbar-h) + 12px);
+    bottom: 66px;
+    width: 376px; max-height: none;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-strong);
+    box-shadow: var(--shadow);
+  }
+  .m-sheet.is-closed {
+    transform: translateX(110%);
+  }
+  .sheet-pill-grip { display: none; }
+
+  /* Center camera bar & compact bottom nav pills on desktop */
+  .m-bottom-chrome {
+    left: 50%; right: auto; bottom: 10px; transform: translateX(-50%);
+    background: var(--surface); backdrop-filter: blur(16px);
+    border: 1px solid var(--border); border-radius: 12px;
+    box-shadow: var(--shadow);
+    display: flex; align-items: center; gap: 8px; padding: 4px 8px;
+    max-width: calc(100vw - 28px);
+  }
+  .cam-rail { padding: 0; }
+  .m-botnav {
+    display: flex; height: auto; border-top: 0; border-left: 1px solid var(--border);
+    padding-left: 8px; gap: 4px; background: transparent; backdrop-filter: none;
+  }
+  .nav-tab {
+    flex-direction: row; gap: 5px; min-height: 34px; padding: 0 10px; border-radius: 8px;
+    font-size: 11.5px;
+  }
+  .nav-tab.is-active { background: rgba(56, 189, 248, 0.16); }
+  .nav-tab.is-active::after { display: none; }
+}
+
+/* ==================== 1:1 PRINT MODE ==================== */
+@media print {
+  body > *:not(#print-sheet-container) { display: none !important; }
+  #print-sheet-container { display: block !important; background: #ffffff !important; }
+  #print-sheet-container svg { width: 100%; height: auto; }
+}
+  </style>
+</head>
+<body>
+  <main id="viewport" aria-label="Sealed PVC Float &amp; Buoyancy 3D CAD Viewport"></main>
+
+  <!-- Compact Mobile-First Top Bar -->
+  <header id="m-topbar" class="m-topbar">
+    <div class="m-brand">
+      <span class="m-swatch" aria-hidden="true" style="background:linear-gradient(180deg,#f97316 0%,#38bdf8 55%,#34d399 100%);"></span>
+      <div class="m-title-wrap">
+        <h1 class="m-title">PVC Float &amp; Buoyancy — CAD Pro</h1>
+        <p class="m-sub">AS/NZS 1477 Sealed Air Pontoon &amp; Foam Buoyancy · Archimedes + Dipole Audit</p>
+      </div>
+    </div>
+    <div class="m-top-actions">
+      <button id="btn-audit-pill" type="button" class="pill-btn is-ok" title="Open Critical Audit &amp; DRC">
+        <span class="dot"></span>
+        <span id="audit-pill-txt">6/6 PASS</span>
+      </button>
+      <a href="./m2-truss-cad.html" class="pill-btn" title="Switch to 3×M2 Brass Rod Truss Viewer">3×M2 ↗</a>
+      <button id="btn-hide-chrome" type="button" class="pill-btn is-active" title="Toggle HUD &amp; Panels">UI</button>
+    </div>
+  </header>
+
+  <!-- Always-Visible 3-Chip Hydrostatic & Magnetic Telemetry Strip -->
+  <section id="m-telemetry" class="m-telemetry" aria-label="Live Hydrostatic &amp; Magnetic Telemetry">
+    <div class="tele-chip" data-open-tab="buoyancy">
+      <div class="tele-lbl">Net Buoyancy (Archimedes)</div>
+      <div id="tele-buoy" class="tele-val even">+64.2 g · FLOATS</div>
+      <div id="tele-draft" class="tele-sub">70% draft · Mass 148 g</div>
+    </div>
+    <div class="tele-chip" data-open-tab="buoyancy">
+      <div class="tele-lbl">Center Axial Field B_y(0)</div>
+      <div id="tele-mag" class="tele-val odd">9.7 mT · PEAK</div>
+      <div id="tele-mag-sub" class="tele-sub">Axial N-Up · 0 double-trip</div>
+    </div>
+    <div class="tele-chip" data-open-tab="audit">
+      <div class="tele-lbl">Seal &amp; Shroud Fit</div>
+      <div id="tele-seal" class="tele-val even">DRY SEALED</div>
+      <div id="tele-seal-sub" class="tele-sub">Ø56 in 65 mm Shroud</div>
+    </div>
+  </section>
+
+  <!-- Collapsible Mobile Bottom Sheet (Promotes to Right Dock on Desktop >=960px) -->
+  <aside id="m-sheet" class="m-sheet is-closed" aria-label="Float Engineering Inspector">
+    <div class="sheet-handle-bar">
+      <span class="sheet-pill-grip" aria-hidden="true"></span>
+      <h2 id="sheet-title" class="sheet-title">Buoyancy &amp; Magnetic Lab</h2>
+      <button id="btn-close-sheet" type="button" class="sheet-close" aria-label="Close panel">&times;</button>
+    </div>
+
+    <div class="sheet-body cad-scroll">
+      <!-- TAB 1: BUOYANCY PHYSICS & MAGNETIC FIELD PLOTTER -->
+      <div id="tab-buoyancy" class="tab-pane">
+        <div class="sec-card">
+          <div class="sec-head">
+            <span>Buoyancy Mechanism Option</span>
+            <span id="arch-badge-tag" class="tag ok">FLOATS</span>
+          </div>
+          <div class="seg-btns" id="grp-arch" style="grid-template-columns:1fr 1fr;">
+            <button class="seg-btn is-active" data-arch="compact_dn40">DN40 Pontoon ★</button>
+            <button class="seg-btn" data-arch="pontoon_dn50">DN50 Pontoon</button>
+            <button class="seg-btn" data-arch="foam_collar">EVA Foam Collar</button>
+            <button class="seg-btn" data-arch="pdf_as_drawn">PDF As-Drawn ⚠</button>
+          </div>
+          <div id="arch-summary" style="font-size:11.5px;color:var(--text-muted);line-height:1.45;"></div>
+
+          <div class="ctrl-field">
+            <div class="ctrl-head"><span>Tank Water Level</span><strong id="val-water-y">+15 mm</strong></div>
+            <input id="inp-water-y" type="range" min="-75" max="75" step="1" value="15" />
+          </div>
+          <div class="ctrl-field">
+            <div class="ctrl-head"><span>Pontoon / Jacket Length</span><strong id="val-len-mm">125 mm</strong></div>
+            <input id="inp-len-mm" type="range" min="80" max="180" step="5" value="125" />
+          </div>
+
+          <div class="adc-dual">
+            <div class="adc-box">
+              <div class="ctrl-head"><span>Total Mass</span><strong id="val-mass-g">148 g</strong></div>
+              <div class="ctrl-head" style="margin-top:3px;"><span>Displaced Water</span><strong id="val-disp-g">212 g</strong></div>
+            </div>
+            <div class="adc-box">
+              <div class="ctrl-head"><span>Sealed Air / Foam</span><strong id="val-vol-cm3">108 cm³</strong></div>
+              <div class="ctrl-head" style="margin-top:3px;"><span>Reserve Lift</span><strong id="val-net-g" style="color:var(--emerald)">+64.2 g</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sec-card">
+          <div class="sec-head">
+            <span>Axial Magnetic Field B_y(y) @ Centered Reed</span>
+            <span id="mag-plot-tag" class="tag ok">SINGLE PEAK</span>
+          </div>
+          <canvas id="mag-canvas" class="sim-canvas"></canvas>
+          <div class="seg-btns">
+            <button id="btn-pol-axial" type="button" class="seg-btn is-active">Axial (All N-Up ★)</button>
+            <button id="btn-pol-radial" type="button" class="seg-btn">PDF Radial (N-In ⚠)</button>
+          </div>
+          <div id="mag-diag-note" class="mono" style="font-size:10.5px;color:var(--text-muted);">
+            Dashed line = 2.2 mT MKA-14103 pull-in. Red=N, Blue=S on 3D discs.
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: OPTIONS & VIEW CONTROLS -->
+      <div id="tab-options" class="tab-pane hidden">
+        <div class="sec-card">
+          <div class="sec-head"><span>Hardware &amp; Magnet Options</span></div>
+          <div class="ctrl-field">
+            <div class="ctrl-head"><span>Neodymium Magnet Pack</span></div>
+            <select id="sel-magnet" class="ctrl-select">
+              <option value="n35_6x2" selected>6× Ø6×2 mm N35 (Recommended · Crisp 12.5 mm)</option>
+              <option value="n52_10x3">6× Ø10×3 mm N52 (PDF Spec — Side-Lobe Multi-Trip!)</option>
+            </select>
+          </div>
+          <div class="ctrl-field">
+            <div class="ctrl-head"><span>Outer Tank Shroud Check</span></div>
+            <select id="sel-shroud" class="ctrl-select">
+              <option value="65" selected>65 mm Outer Shroud (68 mm ID)</option>
+              <option value="80">80 mm Outer Shroud (82 mm ID)</option>
+              <option value="none">No Outer Shroud</option>
+            </select>
+          </div>
+          <div class="ctrl-field">
+            <div class="ctrl-head"><span>Cutaway Section Window</span><strong id="val-cutaway">165°</strong></div>
+            <input id="inp-cutaway" type="range" min="0" max="320" step="5" value="165" />
+          </div>
+          <div class="chk-grid">
+            <label class="chk-item"><input id="chk-core" type="checkbox" checked />3×M2 Reed Core</label>
+            <label class="chk-item"><input id="chk-water" type="checkbox" checked />Waterline</label>
+            <label class="chk-item"><input id="chk-flux" type="checkbox" checked />3D Flux Loops</label>
+            <label class="chk-item"><input id="chk-shroud" type="checkbox" />Show Shroud</label>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: CRITICAL ASSESSMENT & LIVE 6-RULE DRC -->
+      <div id="tab-audit" class="tab-pane hidden">
+        <div class="sec-card">
+          <div class="sec-head">
+            <span>Critical Engineering Audit &amp; DRC</span>
+            <span id="audit-count-lbl" class="mono">6/6 PASS</span>
+          </div>
+          <div id="audit-rows" style="display:flex;flex-direction:column;gap:6px;"></div>
+        </div>
+      </div>
+
+      <!-- TAB 4: WATERTIGHT STL & AS/NZS 1477 BOM -->
+      <div id="tab-stlbom" class="tab-pane hidden">
+        <div class="sec-card">
+          <div class="sec-head"><span>3D-Printable Axial Magnet Carrier STL</span></div>
+          <div style="font-size:11.5px;color:var(--text-muted);line-height:1.45;">
+            Snaps snugly over the sealed <span class="mono">DN20 (Ø26.7)</span> inner tube inside the dry <span class="mono">DN40 (Ø42.7 ID)</span> air chamber, locking <span class="mono">6× Ø6×2 mm</span> magnets strictly vertical (All N-Up). Prints flat with <strong>0 supports</strong> · PETG · verified <span class="mono">Genus-7, Euler = -12, bad_edges = 0</span>.
+          </div>
+          <button id="btn-dl-carrier-stl" type="button" class="seg-btn primary">Download Axial Magnet Carrier STL</button>
+        </div>
+
+        <div class="sec-card">
+          <div class="sec-head"><span>AS/NZS 1477 Hardware BOM</span><span id="bom-arch-lbl" class="mono">DN40</span></div>
+          <div id="float-bom-list" style="display:flex;flex-direction:column;gap:6px;"></div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Thumb-Zone Quick Explode & Mechanism Switcher Dock -->
+  <section id="hero-dock" class="hero-dock" aria-label="Float Quick Explode &amp; Compare">
+    <div class="hero-row-top">
+      <span class="hero-tag" style="color:#fb923c;">SEALED PVC FLOAT STUDIO</span>
+      <span id="quick-status-txt" class="mono hero-band-info">DN40 Sealed · +64.2 g Lift · Dry Magnets</span>
+    </div>
+    <div class="hero-explode-row">
+      <label class="hero-exp-lbl" for="inp-explode">Explode <strong id="val-explode">0%</strong></label>
+      <input id="inp-explode" type="range" min="0" max="100" step="1" value="0" />
+      <button id="btn-auto-exp" type="button" class="hero-pill">Auto</button>
+    </div>
+    <div class="hero-toggles">
+      <button class="hero-pill is-on" data-qarch="compact_dn40">DN40 ★</button>
+      <button class="hero-pill" data-qarch="pontoon_dn50">DN50</button>
+      <button class="hero-pill" data-qarch="foam_collar">Foam</button>
+      <button class="hero-pill" data-qarch="pdf_as_drawn">PDF Sinks!</button>
+      <button id="btn-q-pol" type="button" class="hero-pill is-mag">Axial N↑</button>
+    </div>
+  </section>
+
+  <!-- Thumb-Zone Bottom Camera Rail + 4-Tab Bottom Nav -->
+  <nav id="m-bottom-chrome" class="m-bottom-chrome" aria-label="Camera and Tool Navigation">
+    <div class="cam-rail" role="group" aria-label="Camera Presets">
+      <button class="cam-chip is-active" data-cam="hero">3/4 Cutaway</button>
+      <button class="cam-chip" data-cam="waterline">Waterline Test</button>
+      <button class="cam-chip" data-cam="magnet">Magnet &amp; Reed</button>
+      <button class="cam-chip" data-cam="section">End Section</button>
+    </div>
+
+    <div class="m-botnav" role="tablist" style="grid-template-columns:repeat(4,1fr);">
+      <button class="nav-tab" data-tab="buoyancy" role="tab">
+        <svg viewBox="0 0 24 24"><path d="M2 16c2 0 3-2 5-2s3 2 5 2 3-2 5-2 3 2 5 2"/><path d="M12 3v9m-3-3l3-3 3 3"/></svg>
+        <span>Buoyancy</span>
+      </button>
+      <button class="nav-tab" data-tab="options" role="tab">
+        <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="11" cy="18" r="2"/></svg>
+        <span>Options</span>
+      </button>
+      <button class="nav-tab" data-tab="audit" role="tab">
+        <svg viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8.5-8 9-4.5-.5-8-4-8-9V7l8-4z"/><path d="M9 12l2 2 4-4"/></svg>
+        <span>Audit</span>
+      </button>
+      <button class="nav-tab" data-tab="stlbom" role="tab">
+        <svg viewBox="0 0 24 24"><path d="M12 2l9 5v10l-9 5-9-5V7l9-5z"/><path d="M12 22V12M21 7l-9 5-9-5"/></svg>
+        <span>STL/BOM</span>
+      </button>
+    </div>
+  </nav>
+
+  <script type="module">
+import * as THREE from 'three';
+
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+
+
+// --- Module: src/float/floatState.js ---
+/**
+ * Reactive state & Three.js runtime context for the Sealed PVC Float & Buoyancy CAD Viewer.
+ */
+
+const floatState = {
+  archId: 'compact_dn40',  // 'compact_dn40' | 'pontoon_dn50' | 'foam_collar' | 'pdf_as_drawn'
+  lengthMm: 125,           // 80..180 mm pontoon / jacket length
+  magnetId: 'n35_6x2',     // 'n35_6x2' | 'n52_10x3'
+  polarity: 'axial',       // 'axial' (All N-Up) | 'radial' (PDF All N-In)
+  shroud: '65',            // '65' | '80' | 'none'
+
+  waterY: 15,              // Tank water level (-75 .. +75 mm)
+  explode: 0.0,            // 0..1 multi-axis assembly explosion
+  autoExplode: false,
+  explodeDir: 1,
+  cutawayDeg: 165,         // 0..360 deg cutaway opening on +Z front
+
+  showCore: true,          // Centered 3xM2 brass truss & glass reeds inside DN15
+  showWater: true,
+  showFlux: true,
+  showShroud: false,       // Optional outer 65/80 mm PVC shroud clearance envelope
+
+  activeCam: 'hero',       // 'hero' | 'section' | 'magnet' | 'waterline'
+  activeTab: null,         // null | 'buoyancy' | 'options' | 'audit' | 'stlbom'
+  chromeHidden: false
+};
+
+const floatCamLerp = {
+  active: false,
+  t: 0,
+  startPos: null,
+  endPos: null,
+  startTarget: null,
+  endTarget: null
+};
+
+const floatCtx = {
+  scene: null,
+  camera: null,
+  renderer: null,
+  controls: null,
+  mats: null,
+  rootGroup: null,
+  floatAssemblyGroup: null,
+  waterGroup: null,
+  reedNodes: [],           // { y, channel, bladeMesh, haloMesh }
+  explodeRefs: null,       // Handles for smooth zero-rebuild 0..100% explosion
+  latestAudit: null,
+  needsRender: true
+};
+
+// --- Module: src/three/textures.js ---
+function makeCanvas(w, h) {
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  return { c, ctx: c.getContext('2d') };
+}
+
+/** Helical 0.7 mm pitch M4 metric thread bump map. */
+function createMetricThreadBumpTexture() {
+  const { c, ctx } = makeCanvas(256, 256);
+  ctx.fillStyle = '#505050';
+  ctx.fillRect(0, 0, 256, 256);
+  const rows = 32;
+  const pitch = 256 / rows;
+  for (let i = -2; i <= rows + 2; i++) {
+    const y = i * pitch;
+    const g = ctx.createLinearGradient(0, y, 0, y + pitch);
+    g.addColorStop(0.0, '#181818');
+    g.addColorStop(0.35, '#9e9e9e');
+    g.addColorStop(0.50, '#ffffff');
+    g.addColorStop(0.68, '#888888');
+    g.addColorStop(1.0, '#181818');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(256, y + pitch * 0.45);
+    ctx.lineTo(256, y + pitch * 1.45);
+    ctx.lineTo(0, y + pitch);
+    ctx.closePath();
+    ctx.fill();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(1, 24);
+  return tex;
+}
+
+/** Anisotropic brushed CuZn39Pb3 machined brass roughness/bump map. */
+function createMachinedBrassTexture() {
+  const { c, ctx } = makeCanvas(256, 256);
+  ctx.fillStyle = '#808080';
+  ctx.fillRect(0, 0, 256, 256);
+  for (let y = 0; y < 256; y += 2) {
+    const v = 104 + Math.round(((Math.sin(y * 1.9) + Math.cos(y * 4.3)) * 0.5) * 34);
+    ctx.fillStyle = `rgb(${v},${v},${v})`;
+    ctx.fillRect(0, y, 256, 2);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  return tex;
+}
+
+/** 1% Metal-Film Blue 1.00 kOhm 5-band axial resistor texture (Brown-Black-Black-Brown-Brown). */
+function createMetalFilmResistorTexture() {
+  const { c, ctx } = makeCanvas(256, 256);
+  // Metal film sky-blue lacquer body
+  const bg = ctx.createLinearGradient(0, 0, 0, 256);
+  bg.addColorStop(0.0, '#2b6cb0');
+  bg.addColorStop(0.5, '#3b82f6');
+  bg.addColorStop(1.0, '#1d4ed8');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, 256, 256);
+
+  // 5-band 1 kOhm 1%: Brown (1), Black (0), Black (0), Brown (x10), Brown (±1%)
+  const bands = [
+    { y: 34, h: 20, col: '#78350f' },
+    { y: 74, h: 18, col: '#0f172a' },
+    { y: 110, h: 18, col: '#0f172a' },
+    { y: 146, h: 18, col: '#78350f' },
+    { y: 202, h: 20, col: '#78350f' }
+  ];
+  bands.forEach((b) => {
+    ctx.fillStyle = b.col;
+    ctx.fillRect(0, b.y, 256, b.h);
+  });
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+/** Subtle polyolefin matte heat-shrink & PETG print layer grain. */
+function createPolyolefinBumpTexture() {
+  const { c, ctx } = makeCanvas(128, 128);
+  ctx.fillStyle = '#707070';
+  ctx.fillRect(0, 0, 128, 128);
+  for (let i = 0; i < 420; i++) {
+    const x = (i * 37) % 128;
+    const y = (i * 73) % 128;
+    const v = 95 + ((i * 19) % 45);
+    ctx.fillStyle = `rgb(${v},${v},${v})`;
+    ctx.fillRect(x, y, 3, 2);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(3, 6);
+  return tex;
+}
+
+/** AS/NZS 1477 DN15 Class 18 Pressure PVC pipe surface with crisp ink print stripe. */
+function createPvcPipeTexture() {
+  const { c, ctx } = makeCanvas(512, 512);
+  ctx.fillStyle = '#dfe6ee';
+  ctx.fillRect(0, 0, 512, 512);
+  // Subtle extrusion gloss variation
+  for (let x = 0; x < 512; x += 16) {
+    ctx.fillStyle = x % 32 === 0 ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.04)';
+    ctx.fillRect(x, 0, 8, 512);
+  }
+  // Vertical technical pipe specification ink print
+  ctx.save();
+  ctx.translate(256, 256);
+  ctx.rotate(-Math.PI / 2);
+  ctx.fillStyle = '#1e3a8a';
+  ctx.font = 'bold 16px monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText('AS/NZS 1477  DN15  PN18  CLASS 18  PRESSURE PVC-U  OD 21.3mm', 0, 6);
+  ctx.restore();
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(1, 3);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+/** Crisp silkscreen PCB top texture for ESP32 DevKit or ADS1115 breakout. */
+function createPcbModuleTexture(kind) {
+  const { c, ctx } = makeCanvas(256, 512);
+  if (kind === 'esp32') {
+    ctx.fillStyle = '#111827';
+    ctx.fillRect(0, 0, 256, 512);
+    // PCB meander Wi-Fi antenna at top
+    ctx.fillStyle = '#1f2937';
+    ctx.fillRect(16, 12, 224, 90);
+    ctx.strokeStyle = '#eab308';
+    ctx.lineWidth = 7;
+    ctx.beginPath();
+    ctx.moveTo(42, 92); ctx.lineTo(42, 28); ctx.lineTo(84, 28); ctx.lineTo(84, 78);
+    ctx.lineTo(126, 78); ctx.lineTo(126, 28); ctx.lineTo(170, 28); ctx.lineTo(170, 78);
+    ctx.lineTo(212, 78); ctx.lineTo(212, 28);
+    ctx.stroke();
+    // RF shield can
+    ctx.fillStyle = '#cbd5e1';
+    ctx.fillRect(36, 114, 184, 168);
+    ctx.strokeStyle = '#64748b';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(36, 114, 184, 168);
+    ctx.fillStyle = '#0f172a';
+    ctx.font = 'bold 26px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('ESP-WROOM', 128, 192);
+    ctx.font = 'bold 20px monospace';
+    ctx.fillText('ESP32-S', 128, 224);
+    // Pin headers
+    for (let i = 0; i < 15; i++) {
+      const py = 120 + i * 24;
+      ctx.fillStyle = '#eab308';
+      ctx.beginPath(); ctx.arc(16, py, 6, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(240, py, 6, 0, Math.PI * 2); ctx.fill();
+    }
+    // USB-C port at bottom
+    ctx.fillStyle = '#94a3b8';
+    ctx.fillRect(88, 466, 80, 40);
+    ctx.fillStyle = '#38bdf8';
+    ctx.font = 'bold 18px monospace';
+    ctx.fillText('ESPHOME I2C', 128, 360);
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '15px monospace';
+    ctx.fillText('SDA:21 SCL:22', 128, 390);
+  } else {
+    // ADS1115 16-bit I2C Blue Breakout
+    ctx.fillStyle = '#1e3a8a';
+    ctx.fillRect(0, 0, 256, 512);
+    ctx.strokeStyle = '#93c5fd';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(10, 10, 236, 492);
+    // TSSOP-10 IC
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(78, 180, 100, 110);
+    ctx.fillStyle = '#e2e8f0';
+    ctx.font = 'bold 24px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('ADS1115', 128, 92);
+    ctx.font = '18px monospace';
+    ctx.fillText('16-BIT ADC', 128, 124);
+    ctx.fillStyle = '#fbbf24';
+    ctx.font = 'bold 18px monospace';
+    ctx.fillText('0x48 @ 3.3V', 128, 354);
+    ctx.fillStyle = '#bae6fd';
+    ctx.font = '16px monospace';
+    ctx.fillText('A0:SIG  A1:VDD', 128, 396);
+    for (let i = 0; i < 10; i++) {
+      ctx.fillStyle = '#eab308';
+      ctx.beginPath(); ctx.arc(26 + i * 22.5, 466, 7, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+/** Crisp 3D sprite label badge texture for engineering dimensions and callouts. */
+function createBadgeTexture(line1, line2 = null, accent = '#38bdf8', textCol = '#e8eef7') {
+  const { c, ctx } = makeCanvas(512, line2 ? 128 : 88);
+  const w = c.width, h = c.height;
+  ctx.fillStyle = 'rgba(13, 19, 31, 0.90)';
+  ctx.strokeStyle = accent;
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.roundRect(6, 6, w - 12, h - 12, 16);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = textCol;
+  ctx.font = 'bold 34px "JetBrains Mono", monospace';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(line1, w / 2, line2 ? 44 : h / 2 + 2);
+  if (line2) {
+    ctx.fillStyle = accent;
+    ctx.font = '600 24px "JetBrains Mono", monospace';
+    ctx.fillText(line2, w / 2, 90);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+// --- Module: src/float/floatPhysics.js ---
+/**
+ * Hydrostatic Buoyancy, 3D Magnetic Dipole Field & Critical Assessment Physics Engine
+ * for the Sealed PVC Float Switch Magnet Assembly (AS/NZS 1477 Australian Pressure PVC).
+ *
+ * Pure JS (zero Three.js / DOM dependencies) — directly unit-tested in Node.js!
+ */
+
+const FLOAT_MAT = {
+  rhoPvc: 1.40,   // g/cm3 — AS/NZS 1477 PVC-U sinks in fresh water!
+  rhoNd: 7.50,    // g/cm3 — Sintered NdFeB neodymium magnet
+  rhoFoam: 0.04,  // g/cm3 — Closed-cell cross-linked PE / EVA buoyancy foam
+  rhoPetg: 1.27,  // g/cm3 — 3D-printed PETG magnet carrier & glide rings
+  rhoWater: 1.00, // g/cm3 — Fresh rainwater
+  reedPullInMt: 2.2 // mT (~18 AT MKA-14103 vertical glass reed pull-in threshold)
+};
+
+/** AS/NZS 1477 Australian Pressure Pipe dimensions (mm). */
+const AS1477 = {
+  dn15: { od: 21.3, id: 17.0, wall: 2.15 },
+  dn20: { od: 26.7, id: 22.1, wall: 2.30 },
+  dn25: { od: 33.5, id: 28.5, wall: 2.50 },
+  dn40: { od: 48.3, id: 42.7, wall: 2.80 },
+  dn50: { od: 60.3, id: 54.0, wall: 3.15 }
+};
+
+const FLOAT_MAGNETS = {
+  n35_6x2: {
+    id: 'n35_6x2',
+    label: '6× Ø6×2 mm N35 (Recommended · Crisp 12.5 mm)',
+    count: 6,
+    diaMm: 6.0,
+    thickMm: 2.0,
+    brTesla: 1.18
+  },
+  n52_10x3: {
+    id: 'n52_10x3',
+    label: '6× Ø10×3 mm N52 (PDF Spec — Overpowered Side-Lobes!)',
+    count: 6,
+    diaMm: 10.0,
+    thickMm: 3.0,
+    brTesla: 1.42
+  }
+};
+
+const FLOAT_ARCHS = {
+  compact_dn40: {
+    id: 'compact_dn40',
+    name: 'Compact Sealed DN40 Air Pontoon (Direct on DN15)',
+    shortName: 'DN40 Sealed Pontoon',
+    badge: 'RECOMMENDED · FITS 65mm SHROUD',
+    defaultLen: 125,
+    minLen: 80,
+    maxLen: 180,
+    guidePipe: 'DN15 (21.3 OD)',
+    innerTubeOd: 26.7,
+    innerTubeId: 22.1,
+    glideBoreId: 23.4, // Lightly reamed / PETG chamfered glide rings -> +1.05 mm radial silt clearance
+    outerOd: 48.3,
+    outerId: 42.7,
+    collarOd: 56.0,   // 40x20 Holman reducer skirt OD -> fits cleanly inside 65mm (68mm ID) & 80mm shrouds!
+    magRadiusMm: 14.8,
+    sealedMagnets: true,
+    potableSafe: true,
+    shroudFit: '65 mm & 80 mm',
+    summary:
+      'Drops redundant DN20 stationary pipe. Solvent-welds a DN20 inner sliding core inside two 40×20 reducers + DN40 outer air jacket. 100% bone-dry sealed air & magnets, positive buoyancy, fits 65 mm shroud.'
+  },
+  pontoon_dn50: {
+    id: 'pontoon_dn50',
+    name: 'Sealed DN50 PVC Air Pontoon (Around PDF DN25 Core)',
+    shortName: 'DN50 PVC Pontoon',
+    badge: 'POTABLE PVC-U · 80mm SHROUD',
+    defaultLen: 115,
+    minLen: 80,
+    maxLen: 180,
+    guidePipe: 'DN15 (21.3 OD)',
+    innerTubeOd: 33.5,
+    innerTubeId: 28.5,
+    glideBoreId: 24.5, // 3D-printed / 25x20 reamed glide bushings on DN15
+    outerOd: 60.3,
+    outerId: 54.0,
+    collarOd: 68.0,   // 50x25 Holman reducers -> fits 80 mm shroud (82 mm ID)
+    magRadiusMm: 18.0,
+    sealedMagnets: true,
+    potableSafe: true,
+    shroudFit: '80 mm Shroud',
+    summary:
+      'Preserves the DN25 barrel and adds a hermetically solvent-welded DN50 outer annular air chamber (2× 50×25 reducers) sealing both buoyancy air and axial magnets completely dry.'
+  },
+  foam_collar: {
+    id: 'foam_collar',
+    name: 'Closed-Cell EVA/PE Foam Collar + Potted PDF Core',
+    shortName: 'EVA Foam Collar',
+    badge: 'UNSINKABLE · ZERO LEAK RISK',
+    defaultLen: 120,
+    minLen: 80,
+    maxLen: 170,
+    guidePipe: 'DN20 (26.7 OD)',
+    innerTubeOd: 33.5,
+    innerTubeId: 28.5,
+    glideBoreId: 28.5, // +0.9 mm radial over DN20 (or reamed 25x20 skirts)
+    outerOd: 60.0,
+    outerId: 33.5,
+    collarOd: 60.0,   // Fits 65 mm (4 mm radial) or 80 mm (11 mm radial)
+    magRadiusMm: 14.85,
+    sealedMagnets: true, // Epoxy-potted in beveled pockets
+    potableSafe: true,   // Food-grade closed-cell cross-linked PE
+    shroudFit: '65 mm (tight) / 80 mm',
+    summary:
+      'Keeps the PDF DN25 + 2× 25×20 dual-reducer core with marine-epoxy potted magnets, wrapped in a Ø60 mm closed-cell PE/EVA foam buoyancy sleeve. Unsinkable even if punctured.'
+  },
+  pdf_as_drawn: {
+    id: 'pdf_as_drawn',
+    name: 'PDF Report As-Drawn (DN25 + 2× 25×20 on DN20)',
+    shortName: 'PDF As-Drawn (Sinks)',
+    badge: 'AUDIT BASELINE · SINKS!',
+    defaultLen: 120,
+    minLen: 80,
+    maxLen: 180,
+    guidePipe: 'DN20 (26.7 OD)',
+    innerTubeOd: 33.5,
+    innerTubeId: 28.5,
+    glideBoreId: 27.1, // Reamed 20 mm bore -> 0.2 mm tight radial gap over DN20 (floods!)
+    outerOd: 33.5,
+    outerId: 28.5,
+    collarOd: 41.5,
+    magRadiusMm: 14.85,
+    sealedMagnets: false, // Floods straight through sliding 20 mm bore!
+    potableSafe: false,   // Exposed corroding NdFeB magnets in tank water!
+    shroudFit: '65 mm & 80 mm',
+    summary:
+      'Exact PDF design: DN25 + 2× reamed 25×20 reducers sliding over DN20. Unsealed sliding bore floods the 0.9 mm void, PVC-U sinks (-38 g), and longer DN25 pipe makes it sink faster (-0.19 g/cm).'
+  }
+};
+
+function cylVolCm3(odMm, idMm, lenMm) {
+  return Math.PI * (Math.pow(odMm / 20, 2) - Math.pow(idMm / 20, 2)) * (lenMm / 10);
+}
+
+/** Computes exact Archimedes hydrostatic mass, displaced volume, net buoyancy, and equilibrium waterline draft. */
+function evaluateFloatHydrostatics({
+  archId = 'compact_dn40',
+  lengthMm = 125,
+  magnetId = 'n35_6x2'
+} = {}) {
+  const arch = FLOAT_ARCHS[archId] || FLOAT_ARCHS.compact_dn40;
+  const mag = FLOAT_MAGNETS[magnetId] || FLOAT_MAGNETS.n35_6x2;
+
+  const vMagCm3 = mag.count * Math.PI * Math.pow(mag.diaMm / 20, 2) * (mag.thickMm / 10);
+  const mMagG = vMagCm3 * FLOAT_MAT.rhoNd;
+
+  let vPvcCm3 = 0;
+  let vFoamCm3 = 0;
+  let vSealedAirCm3 = 0;
+  let vCarrierCm3 = 0;
+  let totalHeightMm = lengthMm + 36;
+
+  if (arch.id === 'pdf_as_drawn') {
+    // 2x Holman 25x20 PN18 reducers (~43.1 cm3 PVC total) + DN25 jacket sleeve (flooded bore!)
+    const vRedTwo = 2 * (cylVolCm3(41.5, 33.5, 28) + cylVolCm3(34.0, 26.7, 24));
+    vPvcCm3 = vRedTwo + cylVolCm3(33.5, 28.5, lengthMm);
+    vSealedAirCm3 = 0; // Unsealed sliding 20 mm bore floods with water!
+    totalHeightMm = lengthMm + 48;
+  } else if (arch.id === 'foam_collar') {
+    const vRedTwo = 2 * (cylVolCm3(41.5, 33.5, 28) + cylVolCm3(34.0, 26.7, 24));
+    vPvcCm3 = vRedTwo + cylVolCm3(33.5, 28.5, lengthMm);
+    // Closed-cell foam collar fits snugly around DN25 barrel between the two reducer skirts
+    const foamLen = Math.max(40, lengthMm - 10);
+    vFoamCm3 = cylVolCm3(arch.outerOd, 33.5, foamLen);
+    totalHeightMm = lengthMm + 48;
+  } else if (arch.id === 'compact_dn40') {
+    // Inner DN20 tube + outer DN40 jacket + 2x 40x20 reducer shoulders + 3D-printed magnet carrier
+    const vInner = cylVolCm3(26.7, 22.1, lengthMm + 24);
+    const vOuter = cylVolCm3(48.3, 42.7, lengthMm);
+    const vCaps = 2 * cylVolCm3(54.0, 26.7, 10);
+    vPvcCm3 = vInner + vOuter + vCaps;
+    vCarrierCm3 = 3.2; // PETG 6-magnet axial retainer ring
+    vSealedAirCm3 = Math.max(0, cylVolCm3(42.7, 26.7, lengthMm) - vMagCm3 - vCarrierCm3);
+    totalHeightMm = lengthMm + 34;
+  } else {
+    // Sealed DN50 PVC Air Pontoon around DN25 core
+    const vInner = cylVolCm3(33.5, 28.5, lengthMm + 28);
+    const vOuter = cylVolCm3(60.3, 54.0, lengthMm);
+    const vCaps = 2 * cylVolCm3(66.5, 33.5, 11);
+    vPvcCm3 = vInner + vOuter + vCaps;
+    vCarrierCm3 = 4.2;
+    vSealedAirCm3 = Math.max(0, cylVolCm3(54.0, 33.5, lengthMm) - vMagCm3 - vCarrierCm3);
+    totalHeightMm = lengthMm + 38;
+  }
+
+  const mPvcG = vPvcCm3 * FLOAT_MAT.rhoPvc;
+  const mFoamG = vFoamCm3 * FLOAT_MAT.rhoFoam;
+  const mCarrierG = vCarrierCm3 * FLOAT_MAT.rhoPetg;
+  const totalMassG = mPvcG + mFoamG + mCarrierG + mMagG;
+
+  const totalDispCm3 = vPvcCm3 + vFoamCm3 + vCarrierCm3 + vMagCm3 + vSealedAirCm3;
+  const displacedWaterG = totalDispCm3 * FLOAT_MAT.rhoWater;
+  const netBuoyancyG = displacedWaterG - totalMassG;
+  const floats = netBuoyancyG > 0;
+
+  // Equilibrium submerged fraction (0..1; >1 means sinks to bottom)
+  const draftRatio = displacedWaterG > 0 ? totalMassG / displacedWaterG : 2.0;
+  const submergedPct = floats ? Math.min(99, Math.max(10, draftRatio * 100)) : 100;
+
+  // Radial clearance between float sliding bore and guide pipe OD
+  const guideOd = arch.guidePipe.includes('DN15') ? AS1477.dn15.od : AS1477.dn20.od;
+  const glideRadialClrMm = (arch.glideBoreId - guideOd) / 2;
+  const ldRatio = totalHeightMm / arch.glideBoreId;
+
+  return {
+    arch,
+    mag,
+    lengthMm,
+    totalHeightMm,
+    mPvcG,
+    mFoamG,
+    mMagG,
+    totalMassG,
+    vSealedAirCm3,
+    vFoamCm3,
+    displacedWaterG,
+    netBuoyancyG,
+    floats,
+    draftRatio,
+    submergedPct,
+    glideRadialClrMm,
+    ldRatio
+  };
+}
+
+/**
+ * Exact 3D dipole axial magnetic field B_y (mT) along the centered 3xM2 reed switch axis (r = 0, y_mm).
+ * Compares:
+ *   - 'axial'  (All N-Up / S-Down): single sharp central peak right at y = 0!
+ *   - 'radial' (PDF All N-Inward):  B_y(0) = 0.00 mT dead-center NULL + two false lobes at ±R/2!
+ */
+function computeRingMagneticFieldMt(yMm, { archId = 'compact_dn40', magnetId = 'n35_6x2', polarity = 'axial' } = {}) {
+  const arch = FLOAT_ARCHS[archId] || FLOAT_ARCHS.compact_dn40;
+  const mag = FLOAT_MAGNETS[magnetId] || FLOAT_MAGNETS.n35_6x2;
+  const mu0 = 4 * Math.PI * 1e-7;
+  const volM3 = Math.PI * Math.pow(mag.diaMm / 2000, 2) * (mag.thickMm / 1000);
+  const mDip = (mag.brTesla * volM3) / mu0;
+
+  const R = arch.magRadiusMm / 1000;
+  const y = yMm / 1000;
+  const d = Math.hypot(R, y);
+  const d3 = d * d * d;
+  const d5 = d3 * d * d;
+
+  let byOneT;
+  if (polarity === 'axial') {
+    byOneT = 1e-7 * mDip * ((3 * y * y) / d5 - 1 / d3);
+  } else {
+    byOneT = 1e-7 * mDip * ((3 * R * y) / d5);
+  }
+  return mag.count * byOneT * 1000; // mT
+}
+
+/** Sweeps B_y(y) across [-32 .. +32 mm] to evaluate center peak, side-lobe risk, and double-trigger bugs. */
+function analyzeFloatMagneticProfile({ archId = 'compact_dn40', magnetId = 'n35_6x2', polarity = 'axial' } = {}) {
+  const samples = [];
+  let maxAbs = 0;
+  let sideLobeMax = 0;
+  for (let y = -32; y <= 32; y += 1.0) {
+    const by = computeRingMagneticFieldMt(y, { archId, magnetId, polarity });
+    const absBy = Math.abs(by);
+    samples.push({ y, by, absBy });
+    if (absBy > maxAbs) maxAbs = absBy;
+    if (Math.abs(y) >= 16 && absBy > sideLobeMax) sideLobeMax = absBy;
+  }
+  const centerMt = Math.abs(computeRingMagneticFieldMt(0, { archId, magnetId, polarity }));
+  const hasCenterNull = centerMt < FLOAT_MAT.reedPullInMt;
+  const hasSideLobeCollision = sideLobeMax > FLOAT_MAT.reedPullInMt * 1.35;
+
+  return {
+    samples,
+    centerMt,
+    maxAbs,
+    sideLobeMax,
+    hasCenterNull,
+    hasSideLobeCollision
+  };
+}
+
+/** Live 6-Rule Critical Engineering Assessment & DRC for the Selected Float Configuration. */
+function evaluateFloatAudit(st) {
+  const hydro = evaluateFloatHydrostatics(st);
+  const magProf = analyzeFloatMagneticProfile(st);
+  const shroudId = st.shroud === '65' ? 68.0 : st.shroud === '80' ? 82.0 : 999;
+  const shroudRadialClr = (shroudId - hydro.arch.collarOd) / 2;
+
+  const rules = [
+    {
+      id: 'buoyancy',
+      title: '1. Hydrostatic Net Buoyancy (Archimedes)',
+      metric: hydro.floats
+        ? `+${hydro.netBuoyancyG.toFixed(1)} g lift · ${hydro.submergedPct.toFixed(0)}% draft`
+        : `${hydro.netBuoyancyG.toFixed(1)} g · SINKS!`,
+      detail: hydro.floats
+        ? `Mass ${hydro.totalMassG.toFixed(1)} g < Displaced ${hydro.displacedWaterG.toFixed(1)} g (overcomes friction & biofilm drag).`
+        : `PVC-U (1.40 g/cm³) + NdFeB sinks immediately! Even lengthening DN25 worsens sinking (-0.19 g/cm).`,
+      status: !hydro.floats ? 'err' : hydro.netBuoyancyG < 30 ? 'warn' : 'ok'
+    },
+    {
+      id: 'magnet_seal',
+      title: '2. Magnet Waterproofing & Corrosion Isolation',
+      metric: hydro.arch.sealedMagnets ? 'HERMETIC DRY CHAMBER' : 'FLOODS VIA 20 mm BORE!',
+      detail: hydro.arch.sealedMagnets
+        ? 'Magnets sit inside a sealed dry annular chamber (or marine-epoxy potted); zero water contact or leaching.'
+        : 'Reaming the 25×20 reducer bores to slide on DN20 opens the 0.9 mm annular gap directly to tank water!',
+      status: hydro.arch.sealedMagnets ? 'ok' : 'err'
+    },
+    {
+      id: 'polarity',
+      title: '3. Vertical Reed Magnetic Polarity & Side-Lobes',
+      metric: `B_y(0) = ${magProf.centerMt.toFixed(1)} mT · Side ≥16mm = ${magProf.sideLobeMax.toFixed(1)} mT`,
+      detail: magProf.hasCenterNull
+        ? 'PDF Radial polarity (All N-In) creates 0.0 mT NULL at center + dual false lobes at ±7.4 mm! Switch to AXIAL (All N-Up).'
+        : magProf.hasSideLobeCollision
+          ? '6× Ø10×3 N52 is overpowered — side lobes (>3 mT at ±18 mm) trip adjacent 25 mm reeds! Step down to 6× Ø6×2 N35.'
+          : 'Crisp single central axial peak right at y = 0 with clean <2.2 mT drop-off outside ±15 mm for 12.5 mm resolution.',
+      status: magProf.hasCenterNull ? 'err' : magProf.hasSideLobeCollision ? 'warn' : 'ok'
+    },
+    {
+      id: 'glide_silt',
+      title: '4. Sliding Bore Anti-Silt & Biofilm Clearance',
+      metric: `+${hydro.glideRadialClrMm.toFixed(2)} mm radial on ${hydro.arch.guidePipe}`,
+      detail:
+        hydro.glideRadialClrMm < 0.7
+          ? 'Too tight (<0.7 mm radial)! Rainwater algae/biofilm or scale will jam the float. Ream or use PETG glide ribs (≥1.0 mm).'
+          : 'Generous self-cleaning radial clearance prevents biofilm binding while keeping the magnet concentric.',
+      status: hydro.glideRadialClrMm < 0.5 ? 'err' : hydro.glideRadialClrMm < 0.9 ? 'warn' : 'ok'
+    },
+    {
+      id: 'anti_cocking',
+      title: '5. Anti-Cocking / Drawer-Bind Ratio (L / ID ≥ 1.5)',
+      metric: `L/ID = ${hydro.ldRatio.toFixed(2)} (${hydro.totalHeightMm} mm / Ø${hydro.arch.glideBoreId})`,
+      detail: 'Long bearing span prevents tilting/cocking friction against the guide pipe during tank fill turbulence.',
+      status: hydro.ldRatio >= 1.8 ? 'ok' : 'warn'
+    },
+    {
+      id: 'shroud_potable',
+      title: '6. Shroud Clearance & AS/NZS 4020 Potable Safety',
+      metric:
+        st.shroud === 'none'
+          ? `No Shroud · Collar Ø${hydro.arch.collarOd} mm`
+          : `+${shroudRadialClr.toFixed(1)} mm radial in ${st.shroud} mm Shroud`,
+      detail: !hydro.arch.potableSafe
+        ? 'Unsealed NdFeB magnets leach nickel/rare-earth oxides into drinking water! Must seal inside PVC-U.'
+        : shroudRadialClr < 3.0
+          ? `Collar Ø${hydro.arch.collarOd} mm is too wide for ${st.shroud} mm shroud (Ø${shroudId} ID)! Switch to 80 mm shroud or Compact DN40.`
+          : `Clears outer shroud cleanly; uses AS/NZS 4020 potable-safe pressure PVC-U / closed-cell PE.`,
+      status: !hydro.arch.potableSafe || shroudRadialClr < 1.5 ? 'err' : shroudRadialClr < 4.5 ? 'warn' : 'ok'
+    }
+  ];
+
+  const errCount = rules.filter((r) => r.status === 'err').length;
+  const warnCount = rules.filter((r) => r.status === 'warn').length;
+  const passCount = rules.filter((r) => r.status === 'ok').length;
+
+  return { hydro, magProf, rules, errCount, warnCount, passCount, total: rules.length };
+}
+
+// --- Module: src/float/floatStl.js ---
+/**
+ * Watertight Binary STL Generator for the Companion 3D-Printed Float Magnet Carrier Ring
+ * (Fits snugly over DN20 Ø26.7 mm inner core inside the sealed DN40 Ø42.7 mm air pontoon,
+ * holding 6 × Ø6×2 mm axially-aligned N35 magnets strictly vertical with zero rattling!).
+ *
+ * Pure JS (zero Three.js dependencies) — verified Genus-7 (1 center bore + 6 axial magnet pockets)
+ * or clean Genus-1 / Genus-7 watertight manifold (`badEdges === 0`).
+ */
+
+function fCirclePts(cx, cy, r, n = 48) {
+  const pts = [];
+  for (let i = 0; i < n; i++) {
+    const a = (2 * Math.PI * i) / n;
+    pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]);
+  }
+  return pts;
+}
+
+function fCross2(ax, ay, bx, by, cx, cy) {
+  return (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
+}
+
+function fPtInTri(px, py, ax, ay, bx, by, cx, cy) {
+  const c1 = fCross2(ax, ay, bx, by, px, py);
+  const c2 = fCross2(bx, by, cx, cy, px, py);
+  const c3 = fCross2(cx, cy, ax, ay, px, py);
+  return c1 >= -1e-9 && c2 >= -1e-9 && c3 >= -1e-9;
+}
+
+function fSegsIntersect(ax, ay, bx, by, cx, cy, dx, dy) {
+  const d1 = fCross2(cx, cy, dx, dy, ax, ay);
+  const d2 = fCross2(cx, cy, dx, dy, bx, by);
+  const d3 = fCross2(ax, ay, bx, by, cx, cy);
+  const d4 = fCross2(ax, ay, bx, by, dx, dy);
+  return ((d1 > 1e-9 && d2 < -1e-9) || (d1 < -1e-9 && d2 > 1e-9)) &&
+         ((d3 > 1e-9 && d4 < -1e-9) || (d3 < -1e-9 && d4 > 1e-9));
+}
+
+function fBridgeHole(outerPts, outerIds, holePts, holeIds) {
+  const hPts = holePts.slice().reverse();
+  const hIds = holeIds.slice().reverse();
+  let hIdx = 0;
+  for (let i = 1; i < hPts.length; i++) {
+    if (hPts[i][0] > hPts[hIdx][0]) hIdx = i;
+  }
+  const hx = hPts[hIdx][0];
+  const hy = hPts[hIdx][1];
+
+  let bestO = 0;
+  let bestDist = Infinity;
+  const nO = outerPts.length;
+  for (let i = 0; i < nO; i++) {
+    const ox = outerPts[i][0];
+    const oy = outerPts[i][1];
+    if (ox < hx - 1e-6) continue;
+    const d = Math.hypot(ox - hx, oy - hy);
+    let blocked = false;
+    for (let j = 0; j < nO; j++) {
+      const jn = (j + 1) % nO;
+      if (j === i || jn === i) continue;
+      if (fSegsIntersect(hx, hy, ox, oy, outerPts[j][0], outerPts[j][1], outerPts[jn][0], outerPts[jn][1])) {
+        blocked = true;
+        break;
+      }
+    }
+    if (!blocked && d < bestDist) {
+      bestDist = d;
+      bestO = i;
+    }
+  }
+  if (!Number.isFinite(bestDist)) {
+    for (let i = 0; i < nO; i++) {
+      const d = Math.hypot(outerPts[i][0] - hx, outerPts[i][1] - hy);
+      if (d < bestDist) {
+        bestDist = d;
+        bestO = i;
+      }
+    }
+  }
+
+  const newPts = [];
+  const newIds = [];
+  for (let i = 0; i <= bestO; i++) {
+    newPts.push(outerPts[i]);
+    newIds.push(outerIds[i]);
+  }
+  for (let k = 0; k <= hPts.length; k++) {
+    const idx = (hIdx + k) % hPts.length;
+    newPts.push(hPts[idx]);
+    newIds.push(hIds[idx]);
+  }
+  for (let i = bestO; i < nO; i++) {
+    newPts.push(outerPts[i]);
+    newIds.push(outerIds[i]);
+  }
+  return { pts: newPts, ids: newIds };
+}
+
+function fEarClipWithHoles(outerPts, outerIds, holes) {
+  const sorted = holes.slice().sort((a, b) => {
+    const maxA = Math.max(...a.pts.map((p) => p[0]));
+    const maxB = Math.max(...b.pts.map((p) => p[0]));
+    return maxB - maxA;
+  });
+
+  let polyPts = outerPts.slice();
+  let polyIds = outerIds.slice();
+  for (const h of sorted) {
+    const m = fBridgeHole(polyPts, polyIds, h.pts, h.ids);
+    polyPts = m.pts;
+    polyIds = m.ids;
+  }
+
+  const idx = polyPts.map((_, i) => i);
+  const tris = [];
+  let guard = 0;
+  const maxGuard = idx.length * idx.length + 300;
+  while (idx.length > 3 && guard++ < maxGuard) {
+    let clipped = false;
+    const n = idx.length;
+    for (let i = 0; i < n; i++) {
+      const iP = idx[(i - 1 + n) % n];
+      const iC = idx[i];
+      const iN = idx[(i + 1) % n];
+      const a = polyPts[iP], b = polyPts[iC], c = polyPts[iN];
+      if (fCross2(a[0], a[1], b[0], b[1], c[0], c[1]) <= 1e-10) continue;
+      let contains = false;
+      for (let j = 0; j < n; j++) {
+        const ij = idx[j];
+        if (ij === iP || ij === iC || ij === iN) continue;
+        const p = polyPts[ij];
+        if (
+          (Math.abs(p[0] - a[0]) < 1e-8 && Math.abs(p[1] - a[1]) < 1e-8) ||
+          (Math.abs(p[0] - b[0]) < 1e-8 && Math.abs(p[1] - b[1]) < 1e-8) ||
+          (Math.abs(p[0] - c[0]) < 1e-8 && Math.abs(p[1] - c[1]) < 1e-8)
+        ) continue;
+        if (fPtInTri(p[0], p[1], a[0], a[1], b[0], b[1], c[0], c[1])) {
+          contains = true;
+          break;
+        }
+      }
+      if (!contains) {
+        const idA = polyIds[iP], idB = polyIds[iC], idC = polyIds[iN];
+        if (idA !== idB && idB !== idC && idC !== idA) tris.push([idA, idB, idC]);
+        idx.splice(i, 1);
+        clipped = true;
+        break;
+      }
+    }
+    if (!clipped) {
+      let rem = false;
+      for (let i = 0; i < idx.length; i++) {
+        const a = polyPts[idx[(i - 1 + idx.length) % idx.length]];
+        const b = polyPts[idx[i]];
+        const c = polyPts[idx[(i + 1) % idx.length]];
+        if (Math.abs(fCross2(a[0], a[1], b[0], b[1], c[0], c[1])) < 1e-7) {
+          idx.splice(i, 1);
+          rem = true;
+          break;
+        }
+      }
+      if (!rem) break;
+    }
+  }
+  if (idx.length === 3) {
+    const idA = polyIds[idx[0]], idB = polyIds[idx[1]], idC = polyIds[idx[2]];
+    if (idA !== idB && idB !== idC && idC !== idA) tris.push([idA, idB, idC]);
+  }
+  return tris;
+}
+
+function fStrip(faces, ra, rb, flip = false) {
+  const m = ra.length;
+  for (let k = 0; k < m; k++) {
+    const kn = (k + 1) % m;
+    if (!flip) {
+      faces.push([ra[k], ra[kn], rb[kn]]);
+      faces.push([ra[k], rb[kn], rb[k]]);
+    } else {
+      faces.push([ra[k], rb[kn], ra[kn]]);
+      faces.push([ra[k], rb[k], rb[kn]]);
+    }
+  }
+}
+
+/**
+ * 3D-Printable Sealed-Pontoon Axial Magnet Carrier Ring (PETG, print flat, 0 supports).
+ * Default: Ø42.0 mm OD (slides into DN40 ID 42.7 mm), Ø27.0 mm bore (slips over DN20 OD 26.7 mm),
+ * 6 × Ø6.4 mm vertical axial magnet pockets on Ø34.6 mm PCD (R = 17.3 mm), height = 6.0 mm.
+ * Topology: 7 through-holes (1 center + 6 magnet pockets) -> Genus 7 -> Euler = 2 - 2*7 = -12!
+ */
+function buildFloatMagnetCarrierMeshData({
+  od = 42.0,
+  bore = 27.0,
+  height = 6.0,
+  magPocketD = 6.4,
+  magCount = 6,
+  cham = 0.4
+} = {}) {
+  const rOut = od / 2;
+  const rIn = bore / 2;
+  const rPcd = (rOut + rIn) / 2; // Dead center of annular wall (17.25 mm for DN40/DN20)
+  const rMag = magPocketD / 2;
+
+  const oFull = fCirclePts(0, 0, rOut, 72);
+  const oCham = fCirclePts(0, 0, rOut - cham, 72);
+  const iFull = fCirclePts(0, 0, rIn, 64);
+  const iCham = fCirclePts(0, 0, rIn + cham, 64);
+
+  const verts = [];
+  const addRing = (pts2d, z) => {
+    const s = verts.length;
+    for (const [x, y] of pts2d) verts.push([x, y, z]);
+    return pts2d.map((_, i) => s + i);
+  };
+
+  const o0 = addRing(oCham, 0), o1 = addRing(oFull, cham), o2 = addRing(oFull, height - cham), o3 = addRing(oCham, height);
+  const i0 = addRing(iCham, 0), i1 = addRing(iFull, cham), i2 = addRing(iFull, height - cham), i3 = addRing(iCham, height);
+
+  const faces = [];
+  fStrip(faces, o0, o1, false);
+  fStrip(faces, o1, o2, false);
+  fStrip(faces, o2, o3, false);
+  fStrip(faces, i0, i1, true);
+  fStrip(faces, i1, i2, true);
+  fStrip(faces, i2, i3, true);
+
+  const botHoles = [{ pts: iCham, ids: i0 }];
+  const topHoles = [{ pts: iCham, ids: i3 }];
+
+  for (let k = 0; k < magCount; k++) {
+    const ang = (2 * Math.PI * k) / magCount;
+    const mx = rPcd * Math.cos(ang);
+    const my = rPcd * Math.sin(ang);
+    const mPts = fCirclePts(mx, my, rMag, 24);
+    const m0 = addRing(mPts, 0);
+    const mH = addRing(mPts, height);
+    fStrip(faces, m0, mH, true);
+    botHoles.push({ pts: mPts, ids: m0 });
+    topHoles.push({ pts: mPts, ids: mH });
+  }
+
+  for (const t of fEarClipWithHoles(oCham, o3, topHoles)) faces.push(t);
+  for (const [a, b, c] of fEarClipWithHoles(oCham, o0, botHoles)) faces.push([a, c, b]);
+
+  return {
+    name: `float_axial_magnet_carrier_dn40_${magCount}x${(magPocketD - 0.4).toFixed(0)}mm`,
+    verts,
+    faces,
+    meta: { od, bore, height, rPcd, magPocketD, magCount }
+  };
+}
+
+function verifyFloatMeshManifold(mesh) {
+  const { verts, faces } = mesh;
+  const edgeDir = new Map();
+  const undir = new Set();
+  let vol6 = 0;
+  for (const [a, b, c] of faces) {
+    const p0 = verts[a], p1 = verts[b], p2 = verts[c];
+    vol6 +=
+      p0[0] * (p1[1] * p2[2] - p1[2] * p2[1]) +
+      p0[1] * (p1[2] * p2[0] - p1[0] * p2[2]) +
+      p0[2] * (p1[0] * p2[1] - p1[1] * p2[0]);
+    for (const [u, v] of [[a, b], [b, c], [c, a]]) {
+      const k = `${u},${v}`;
+      edgeDir.set(k, (edgeDir.get(k) || 0) + 1);
+      undir.add(u < v ? `${u},${v}` : `${v},${u}`);
+    }
+  }
+  let badEdges = 0;
+  for (const [k, cnt] of edgeDir.entries()) {
+    const [u, v] = k.split(',');
+    if (cnt !== 1 || (edgeDir.get(`${v},${u}`) || 0) !== 1) badEdges++;
+  }
+  const V = verts.length, E = undir.size, F = faces.length;
+  return { V, E, F, euler: V - E + F, badEdges, volumeMm3: vol6 / 6, watertight: badEdges === 0 && vol6 > 0 };
+}
+
+function encodeFloatBinaryStl(mesh, hdr = 'Sealed PVC Float Axial Magnet Carrier CAD Pro') {
+  const { verts, faces } = mesh;
+  const buf = new ArrayBuffer(84 + faces.length * 50);
+  const view = new DataView(buf);
+  for (let i = 0; i < 80; i++) view.setUint8(i, i < hdr.length ? hdr.charCodeAt(i) & 0x7f : 0x20);
+  view.setUint32(80, faces.length, true);
+  let off = 84;
+  for (const [i0, i1, i2] of faces) {
+    const p0 = verts[i0], p1 = verts[i1], p2 = verts[i2];
+    const ux = p1[0] - p0[0], uy = p1[1] - p0[1], uz = p1[2] - p0[2];
+    const vx = p2[0] - p0[0], vy = p2[1] - p0[1], vz = p2[2] - p0[2];
+    let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+    const nl = Math.hypot(nx, ny, nz) || 1;
+    nx /= nl; ny /= nl; nz /= nl;
+    view.setFloat32(off, nx, true); off += 4;
+    view.setFloat32(off, ny, true); off += 4;
+    view.setFloat32(off, nz, true); off += 4;
+    for (const p of [p0, p1, p2]) {
+      view.setFloat32(off, p[0], true); off += 4;
+      view.setFloat32(off, p[1], true); off += 4;
+      view.setFloat32(off, p[2], true); off += 4;
+    }
+    view.setUint16(off, 0, true); off += 2;
+  }
+  return buf;
+}
+
+// --- Module: src/float/floatScene.js ---
+/**
+ * Extreme-Fidelity 3D PBR Scene, Live Archimedes Waterline Physics & Multi-Axis Explosion
+ * for the Sealed PVC Magnetic Float & Buoyancy Mechanism Viewer.
+ *
+ * Models all 4 switchable architectures at 1:1 mm AS/NZS 1477 scale:
+ *   1. compact_dn40 : Direct-on-DN15 Sealed DN40 Air Pontoon (40x20 reducers + STL 6-magnet carrier)
+ *   2. pontoon_dn50 : Sealed DN50 PVC Air Pontoon around DN25 core (50x25 reducers)
+ *   3. foam_collar  : Closed-Cell EVA/PE Foam Collar around epoxy-potted PDF DN25 + 25x20 core
+ *   4. pdf_as_drawn : Exact PDF Report Baseline (DN25 + 2x reamed 25x20 on DN20 — floods & sinks!)
+ */
+
+
+
+
+
+function createFloatPbrMaterials() {
+  const pvcTex = createPvcPipeTexture();
+  const threadTex = createMetricThreadBumpTexture();
+  threadTex.repeat.set(1, 24);
+  const foamTex = createPolyolefinBumpTexture();
+  foamTex.repeat.set(6, 10);
+
+  return {
+    pvcPipe: new THREE.MeshStandardMaterial({
+      map: pvcTex,
+      color: 0xe2e8f0,
+      roughness: 0.34,
+      metalness: 0.03,
+      side: THREE.DoubleSide
+    }),
+    pvcInnerTrans: new THREE.MeshStandardMaterial({
+      map: pvcTex,
+      color: 0xe2e8f0,
+      roughness: 0.32,
+      metalness: 0.02,
+      transparent: true,
+      opacity: 0.56,
+      depthWrite: false,
+      side: THREE.DoubleSide
+    }),
+    pvcFitting: new THREE.MeshStandardMaterial({
+      color: 0xdbe4ef,
+      roughness: 0.28,
+      metalness: 0.04,
+      side: THREE.DoubleSide
+    }),
+    pvcPrimerBlue: new THREE.MeshStandardMaterial({
+      color: 0x0284c7,
+      roughness: 0.25,
+      metalness: 0.05
+    }),
+    pvcOuterJacket: new THREE.MeshStandardMaterial({
+      color: 0xf1f5f9,
+      roughness: 0.30,
+      metalness: 0.03,
+      side: THREE.DoubleSide
+    }),
+    airChamberGlow: new THREE.MeshStandardMaterial({
+      color: 0x38bdf8,
+      emissive: 0x0284c7,
+      emissiveIntensity: 0.22,
+      roughness: 0.15,
+      transparent: true,
+      opacity: 0.16,
+      depthWrite: false,
+      side: THREE.DoubleSide
+    }),
+    floodedWater: new THREE.MeshStandardMaterial({
+      color: 0xef4444,
+      emissive: 0xb91c1c,
+      emissiveIntensity: 0.35,
+      roughness: 0.20,
+      transparent: true,
+      opacity: 0.42,
+      depthWrite: false,
+      side: THREE.DoubleSide
+    }),
+    foamCollar: new THREE.MeshStandardMaterial({
+      color: 0xf97316,
+      roughness: 0.78,
+      metalness: 0.0,
+      bumpMap: foamTex,
+      bumpScale: 0.16,
+      side: THREE.DoubleSide
+    }),
+    carrierPetg: new THREE.MeshStandardMaterial({
+      color: 0x14b8a6,
+      roughness: 0.38,
+      metalness: 0.05,
+      bumpMap: foamTex,
+      bumpScale: 0.04
+    }),
+    glidePtfe: new THREE.MeshStandardMaterial({
+      color: 0xf8fafc,
+      roughness: 0.22,
+      metalness: 0.02
+    }),
+    epoxyPot: new THREE.MeshPhysicalMaterial({
+      color: 0xd97706,
+      roughness: 0.12,
+      transparent: true,
+      opacity: 0.62
+    }),
+    magNorth: new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.28, metalness: 0.45 }),
+    magSouth: new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.28, metalness: 0.45 }),
+    magNickel: new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.16, metalness: 0.92 }),
+    brassRod: new THREE.MeshStandardMaterial({
+      color: 0xd9ad42,
+      metalness: 0.90,
+      roughness: 0.26,
+      bumpMap: threadTex,
+      bumpScale: 0.08
+    }),
+    reedGlass: new THREE.MeshPhysicalMaterial({
+      color: 0xdff6ff,
+      roughness: 0.08,
+      transparent: true,
+      opacity: 0.72
+    }),
+    reedIdle: new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.85, roughness: 0.25 }),
+    reedActive: new THREE.MeshStandardMaterial({
+      color: 0x34d399,
+      emissive: 0x10b981,
+      emissiveIntensity: 1.9,
+      metalness: 0.4,
+      roughness: 0.2
+    }),
+    haloActive: new THREE.MeshBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0.65, side: THREE.DoubleSide }),
+    spacerDisc: new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.38 }),
+    stopCollar: new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.75 }),
+    shroudWall: new THREE.MeshStandardMaterial({
+      color: 0x64748b,
+      roughness: 0.5,
+      transparent: true,
+      opacity: 0.18,
+      depthWrite: false,
+      side: THREE.DoubleSide
+    }),
+    waterBody: new THREE.MeshStandardMaterial({
+      color: 0x0ea5e9,
+      roughness: 0.14,
+      metalness: 0.05,
+      transparent: true,
+      opacity: 0.20,
+      depthWrite: false,
+      side: THREE.DoubleSide
+    }),
+    waterTop: new THREE.MeshStandardMaterial({
+      color: 0x38bdf8,
+      emissive: 0x0284c7,
+      emissiveIntensity: 0.40,
+      roughness: 0.12,
+      transparent: true,
+      opacity: 0.65,
+      side: THREE.DoubleSide
+    }),
+    fluxAxial: new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.46 }),
+    fluxRadial: new THREE.MeshBasicMaterial({ color: 0xfb7185, transparent: true, opacity: 0.52 })
+  };
+}
+
+function makeHollowCutCylinder(rOut, rIn, h, thetaStart, thetaLen, mat) {
+  // LatheGeometry phi=0 starts on +Z (x = r*sin(phi), z = r*cos(phi)), matching CylinderGeometry!
+  // Starting at thetaStart = cutRad/2 opens the cutaway cleanly straight toward the front +Z camera!
+  const pts = [
+    new THREE.Vector2(rIn, -h / 2),
+    new THREE.Vector2(rOut, -h / 2),
+    new THREE.Vector2(rOut, h / 2),
+    new THREE.Vector2(rIn, h / 2),
+    new THREE.Vector2(rIn, -h / 2)
+  ];
+  const geo = new THREE.LatheGeometry(pts, 48, thetaStart, thetaLen);
+  geo.computeVertexNormals();
+  return new THREE.Mesh(geo, mat);
+}
+
+/** Authentic Holman AS/NZS 1477 Stepped Pressure PVC Reducer Skirt (LatheGeometry with chamfered bore). */
+function makeSteppedReducer(rBigOut, rBigIn, rSmallOut, rSmallIn, hBig, hSmall, flipY, thetaStart, thetaLen, mat) {
+  const s = flipY ? -1 : 1;
+  const pts = [
+    new THREE.Vector2(rSmallIn, 0),
+    new THREE.Vector2(rSmallOut, 0),
+    new THREE.Vector2(rSmallOut, s * (hSmall - 3)),
+    new THREE.Vector2(rBigOut, s * (hSmall + 4)),
+    new THREE.Vector2(rBigOut, s * (hSmall + hBig)),
+    new THREE.Vector2(rBigIn, s * (hSmall + hBig)),
+    new THREE.Vector2(rBigIn, s * (hSmall + 2)),
+    new THREE.Vector2(rSmallIn + 1.2, s * (hSmall - 2)),
+    new THREE.Vector2(rSmallIn, s * (hSmall - 4)),
+    new THREE.Vector2(rSmallIn, 0)
+  ];
+  if (flipY) pts.reverse();
+  const geo = new THREE.LatheGeometry(pts, 48, thetaStart, thetaLen);
+  geo.computeVertexNormals();
+  return new THREE.Mesh(geo, mat);
+}
+
+function stlDataToGeo(meshData) {
+  const { verts, faces } = meshData;
+  const pos = new Float32Array(faces.length * 9);
+  let k = 0;
+  for (const [a, b, c] of faces) {
+    const p0 = verts[a], p1 = verts[b], p2 = verts[c];
+    pos[k++] = p0[0]; pos[k++] = p0[1]; pos[k++] = p0[2];
+    pos[k++] = p1[0]; pos[k++] = p1[1]; pos[k++] = p1[2];
+    pos[k++] = p2[0]; pos[k++] = p2[1]; pos[k++] = p2[2];
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.rotateX(-Math.PI / 2);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+/** Builds a realistic dual-colored Neodymium disc magnet (Red N-pole half, Blue S-pole half, Nickel rim). */
+function makePolarizedDiscMagnet(diaMm, thickMm, polarity, angleRad, mats) {
+  const g = new THREE.Group();
+  const r = diaMm / 2;
+  const hHalf = thickMm / 2;
+  const nMesh = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.96, r * 0.96, hHalf, 20), mats.magNorth);
+  nMesh.position.y = hHalf / 2;
+  const sMesh = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.96, r * 0.96, hHalf, 20), mats.magSouth);
+  sMesh.position.y = -hHalf / 2;
+  const rim = new THREE.Mesh(new THREE.CylinderGeometry(r, r, thickMm * 0.92, 20, 1, true), mats.magNickel);
+  g.add(nMesh, sMesh, rim);
+
+  if (polarity === 'radial') {
+    // Orient N-pole (+Y local) pointing strictly RADIAL INWARD toward (0, 0)
+    const dirIn = new THREE.Vector3(-Math.cos(angleRad), 0, -Math.sin(angleRad)).normalize();
+    g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dirIn);
+  }
+  // If polarity === 'axial', default +Y local already points UP (all N UP, all S DOWN)!
+  return g;
+}
+
+function makeDashedAxis(pA, pB, colorHex) {
+  const geo = new THREE.BufferGeometry().setFromPoints([
+    new THREE.Vector3(...pA),
+    new THREE.Vector3(...pB)
+  ]);
+  const mat = new THREE.LineDashedMaterial({ color: colorHex, dashSize: 3.0, gapSize: 2.2, transparent: true, opacity: 0.72 });
+  const line = new THREE.Line(geo, mat);
+  line.computeLineDistances();
+  return line;
+}
+
+function disposeObjTree(group) {
+  if (!group) return;
+  group.traverse((o) => {
+    if (o.geometry) o.geometry.dispose();
+  });
+  while (group.children.length) group.remove(group.children[0]);
+}
+
+function initFloatMaterials() {
+  floatCtx.mats = createFloatPbrMaterials();
+}
+
+function rebuildFloatScene() {
+  const mats = floatCtx.mats;
+  if (!mats || !floatCtx.scene) return;
+
+  if (floatCtx.rootGroup) {
+    disposeObjTree(floatCtx.rootGroup);
+    floatCtx.scene.remove(floatCtx.rootGroup);
+  }
+
+  const root = new THREE.Group();
+  floatCtx.rootGroup = root;
+  floatCtx.reedNodes = [];
+  floatCtx.scene.add(root);
+
+  const audit = evaluateFloatAudit(floatState);
+  floatCtx.latestAudit = audit;
+  const { hydro } = audit;
+  const { arch, mag } = hydro;
+
+  const cutRad = (floatState.cutawayDeg * Math.PI) / 180;
+  const thetaStart = cutRad / 2;
+  const thetaLen = Math.max(0.05, Math.PI * 2 - cutRad);
+
+  // =========================================================================
+  // 1. STATIONARY INNER DN15 SENSOR CONDUIT + 3xM2 CENTERED REED TRUSS
+  // =========================================================================
+  const pipeH = 290;
+  const dn15Wall = makeHollowCutCylinder(AS1477.dn15.od / 2, AS1477.dn15.id / 2, pipeH, thetaStart, thetaLen, mats.pvcInnerTrans);
+  root.add(dn15Wall);
+
+  // Stationary DN20 middle guide sleeve ONLY on architectures that retain the PDF's DN20 guide pipe
+  if (arch.guidePipe.includes('DN20')) {
+    const dn20Wall = makeHollowCutCylinder(AS1477.dn20.od / 2, AS1477.dn20.id / 2, pipeH - 12, thetaStart, thetaLen, mats.pvcInnerTrans);
+    root.add(dn20Wall);
+  }
+
+  // Bottom float stop collar at y = -112 mm (rest height when tank is empty or float SINKS!)
+  const stopR = (arch.guidePipe.includes('DN20') ? AS1477.dn20.od : AS1477.dn15.od) / 2;
+  const bottomStop = new THREE.Mesh(new THREE.TorusGeometry(stopR + 1.8, 1.8, 12, 36), mats.stopCollar);
+  bottomStop.rotation.x = Math.PI / 2;
+  bottomStop.position.y = -112;
+  root.add(bottomStop);
+
+  // Centered 3xM2 Brass Rod Truss & Vertical Glass Reed Switches every 25 mm inside DN15!
+  if (floatState.showCore) {
+    const rodAngles = [90, 210, 330];
+    const rodGeo = new THREE.CylinderGeometry(1.0, 1.0, pipeH - 16, 12);
+    for (const deg of rodAngles) {
+      const rad = (deg * Math.PI) / 180;
+      const rm = new THREE.Mesh(rodGeo, mats.brassRod);
+      rm.position.set(4.75 * Math.cos(rad), 0, -4.75 * Math.sin(rad));
+      root.add(rm);
+    }
+    // Spacer discs every 100 mm
+    const spGeo = new THREE.CylinderGeometry(7.75, 7.75, 2.0, 28);
+    for (const sy of [-100, 0, 100]) {
+      const sp = new THREE.Mesh(spGeo, mats.spacerDisc);
+      sp.position.y = sy;
+      root.add(sp);
+    }
+    // Strictly Vertical & Centered Glass Reed Switches every 25 mm along (0, 0)
+    const rGlassGeo = new THREE.CylinderGeometry(1.0, 1.0, 11.2, 12);
+    const rBladeGeo = new THREE.BoxGeometry(0.36, 8.6, 0.16);
+    const rHaloGeo = new THREE.TorusGeometry(2.2, 0.24, 8, 20);
+    for (let ry = -100; ry <= 100; ry += 25) {
+      const gMesh = new THREE.Mesh(rGlassGeo, mats.reedGlass);
+      gMesh.position.set(0, ry, 0);
+      const bMesh = new THREE.Mesh(rBladeGeo, mats.reedIdle);
+      bMesh.position.set(0, ry, 0);
+      const hMesh = new THREE.Mesh(rHaloGeo, mats.haloActive);
+      hMesh.position.set(0, ry, 0);
+      hMesh.rotation.x = Math.PI / 2;
+      hMesh.visible = false;
+      root.add(gMesh, bMesh, hMesh);
+      floatCtx.reedNodes.push({ y: ry, bladeMesh: bMesh, haloMesh: hMesh });
+    }
+  }
+
+  // Optional 65 mm or 80 mm Outer Protective PVC Shroud Envelope
+  if (floatState.showShroud && floatState.shroud !== 'none') {
+    const shId = floatState.shroud === '80' ? 82.0 : 68.0;
+    const shOd = floatState.shroud === '80' ? 88.9 : 75.3;
+    const shWall = makeHollowCutCylinder(shOd / 2, shId / 2, pipeH - 20, Math.max(thetaStart, 1.45), Math.min(thetaLen, Math.PI * 2 - 2.9), mats.shroudWall);
+    root.add(shWall);
+  }
+
+  // =========================================================================
+  // 2. MOVING SEALED PVC FLOAT & BUOYANCY MECHANISM ASSEMBLY
+  // =========================================================================
+  const floatGrp = new THREE.Group();
+  floatCtx.floatAssemblyGroup = floatGrp;
+  root.add(floatGrp);
+
+  const L = floatState.lengthMm;
+  const halfL = L / 2;
+
+  const topCapGrp = new THREE.Group();
+  const botCapGrp = new THREE.Group();
+  const outerBodyGrp = new THREE.Group();
+  const innerCoreGrp = new THREE.Group();
+  const magnetRingGrp = new THREE.Group();
+  const fluxGrp = new THREE.Group();
+  const guidesGrp = new THREE.Group();
+  floatGrp.add(innerCoreGrp, outerBodyGrp, topCapGrp, botCapGrp, magnetRingGrp, fluxGrp, guidesGrp);
+
+  const magPivotItems = [];
+
+  if (arch.id === 'compact_dn40' || arch.id === 'pontoon_dn50') {
+    // --- HERMETICALLY SEALED DOUBLE-WALL ANNULAR PVC AIR PONTOON ---
+    const rInOut = arch.innerTubeOd / 2;
+    const rInIn = arch.innerTubeId / 2;
+    const rOutOut = arch.outerOd / 2;
+    const rOutIn = arch.outerId / 2;
+    const rCollar = arch.collarOd / 2;
+
+    // Continuous Sealed Inner PVC Core (water ONLY touches smooth inner bore!)
+    innerCoreGrp.add(makeHollowCutCylinder(rInOut, rInIn, L + 26, thetaStart, thetaLen, mats.pvcPipe));
+
+    // Low-friction white PETG/PTFE chamfered anti-silt glide bushings at top & bottom of inner bore
+    const glideRIn = arch.glideBoreId / 2;
+    for (const gy of [halfL + 10, -halfL - 10]) {
+      const bush = makeHollowCutCylinder(rInIn + 0.1, glideRIn, 6.0, thetaStart, thetaLen, mats.glidePtfe);
+      bush.position.y = gy;
+      innerCoreGrp.add(bush);
+    }
+
+    // Outer Hermetically Sealed Pressure PVC Buoyancy Jacket (DN40 or DN50)
+    outerBodyGrp.add(makeHollowCutCylinder(rOutOut, rOutIn, L, thetaStart, thetaLen, mats.pvcOuterJacket));
+    // Translucent Dry Trapped Air Chamber Visualization inside the annular void!
+    outerBodyGrp.add(makeHollowCutCylinder(rOutIn - 0.3, rInOut + 0.3, L - 4, thetaStart, thetaLen, mats.airChamberGlow));
+
+    // Top & Bottom Solvent-Welded Holman Pressure Reducers (40x20 or 50x25) + Blue Primer Weld Rings!
+    const topRed = makeSteppedReducer(rCollar, rOutOut, rInOut + 3.2, rInOut, 18, 16, true, thetaStart, thetaLen, mats.pvcFitting);
+    topRed.position.y = halfL + 16;
+    topCapGrp.add(topRed);
+    const weldTop = new THREE.Mesh(new THREE.TorusGeometry(rOutOut + 0.25, 0.55, 8, 36, thetaLen), mats.pvcPrimerBlue);
+    weldTop.rotation.x = Math.PI / 2;
+    weldTop.rotation.z = Math.PI / 2 - thetaStart - thetaLen;
+    weldTop.position.y = halfL - 1.5;
+    topCapGrp.add(weldTop);
+
+    const botRed = makeSteppedReducer(rCollar, rOutOut, rInOut + 3.2, rInOut, 18, 16, false, thetaStart, thetaLen, mats.pvcFitting);
+    botRed.position.y = -halfL - 16;
+    botCapGrp.add(botRed);
+    const weldBot = new THREE.Mesh(new THREE.TorusGeometry(rOutOut + 0.25, 0.55, 8, 36, thetaLen), mats.pvcPrimerBlue);
+    weldBot.rotation.x = Math.PI / 2;
+    weldBot.rotation.z = Math.PI / 2 - thetaStart - thetaLen;
+    weldBot.position.y = -halfL + 1.5;
+    botCapGrp.add(weldBot);
+
+    // Exact STL-Matched 3D-Printed Teal PETG 6-Magnet Axial Carrier Ring seated dry inside air chamber!
+    const carrierOd = arch.outerId - 0.7;
+    const carrierBore = arch.innerTubeOd + 0.3;
+    const carrierGeo = stlDataToGeo(
+      buildFloatMagnetCarrierMeshData({
+        od: carrierOd,
+        bore: carrierBore,
+        height: 6.0,
+        magPocketD: mag.diaMm + 0.4,
+        magCount: mag.count
+      })
+    );
+    const carrierMesh = new THREE.Mesh(carrierGeo, mats.carrierPetg);
+    carrierMesh.position.y = -3.0;
+    magnetRingGrp.add(carrierMesh);
+
+    const rMagRing = (carrierOd / 2 + carrierBore / 2) / 2;
+    for (let i = 0; i < mag.count; i++) {
+      const ang = (2 * Math.PI * i) / mag.count;
+      const mObj = makePolarizedDiscMagnet(mag.diaMm, mag.thickMm, floatState.polarity, ang, mats);
+      mObj.position.set(rMagRing * Math.cos(ang), 0, rMagRing * Math.sin(ang));
+      magnetRingGrp.add(mObj);
+      magPivotItems.push({ obj: mObj, ang, baseR: rMagRing });
+    }
+  } else {
+    // --- PDF DUAL-REDUCER CORE (foam_collar OR pdf_as_drawn) ---
+    // DN25 Pipe Jacket (Ø33.5 OD / Ø28.5 ID) with beveled leading-edge magnet pockets
+    innerCoreGrp.add(makeHollowCutCylinder(AS1477.dn25.od / 2, AS1477.dn25.id / 2, L, thetaStart, thetaLen, mats.pvcOuterJacket));
+
+    // Skirt A (Bottom 25x20 Reducer, Ø41.5 OD, 20 mm internal stop bored flush!)
+    const skirtA = makeSteppedReducer(20.75, 16.75, 17.0, 13.55, 28, 24, false, thetaStart, thetaLen, mats.pvcFitting);
+    skirtA.position.y = -halfL - 22;
+    botCapGrp.add(skirtA);
+
+    // Skirt B (Top 25x20 Sealing Reducer)
+    const skirtB = makeSteppedReducer(20.75, 16.75, 17.0, 13.55, 28, 24, true, thetaStart, thetaLen, mats.pvcFitting);
+    skirtB.position.y = halfL + 22;
+    topCapGrp.add(skirtB);
+
+    if (arch.id === 'foam_collar') {
+      // Closed-Cell Orange EVA/PE Foam Buoyancy Collar locked cleanly between Skirt A & Skirt B!
+      const foamH = Math.max(40, L - 10);
+      outerBodyGrp.add(makeHollowCutCylinder(arch.outerOd / 2, AS1477.dn25.od / 2 + 0.15, foamH, thetaStart, thetaLen, mats.foamCollar));
+      // Translucent Amber Marine-Epoxy Potting sealing the magnet pockets dry!
+      const potRing = makeHollowCutCylinder(16.65, 13.50, mag.diaMm + 2.5, thetaStart, thetaLen, mats.epoxyPot);
+      potRing.position.y = -halfL + 6;
+      magnetRingGrp.add(potRing);
+    } else {
+      // PDF As-Drawn: Show RED-TINTED FLOODED WATER invading the unsealed 0.9 mm radial void!
+      outerBodyGrp.add(makeHollowCutCylinder(14.20, 13.40, L + 16, thetaStart, thetaLen, mats.floodedWater));
+    }
+
+    // 6x Neodymium Disc Magnets in the 3.4 mm Radial Pocket at Skirt A leading edge
+    const rMagRing = arch.magRadiusMm;
+    const yMagPocket = arch.id === 'pdf_as_drawn' ? -halfL + 6 : -halfL + 6;
+    for (let i = 0; i < mag.count; i++) {
+      const ang = (2 * Math.PI * i) / mag.count;
+      const mObj = makePolarizedDiscMagnet(mag.diaMm, mag.thickMm, floatState.polarity, ang, mats);
+      mObj.position.set(rMagRing * Math.cos(ang), yMagPocket, rMagRing * Math.sin(ang));
+      magnetRingGrp.add(mObj);
+      magPivotItems.push({ obj: mObj, ang, baseR: rMagRing });
+    }
+  }
+
+  // =========================================================================
+  // 3. LIVE 3D MAGNETIC DIPOLE FLUX LOOPS (AXIAL SINGLE-PEAK vs RADIAL 2-LOBE)
+  // =========================================================================
+  const yMagLocal = (arch.id === 'compact_dn40' || arch.id === 'pontoon_dn50') ? 0 : -halfL + 6;
+  fluxGrp.position.y = yMagLocal;
+  fluxGrp.visible = floatState.showFlux;
+  const fluxMat = floatState.polarity === 'axial' ? mats.fluxAxial : mats.fluxRadial;
+  for (let i = 0; i < 6; i++) {
+    const ang = (i * Math.PI) / 3;
+    const pts = [];
+    if (floatState.polarity === 'axial') {
+      // Clean vertical flux loops passing straight vertically through centered reed at (0, 0)!
+      for (let t = 0; t <= 24; t++) {
+        const a = (t / 24) * Math.PI * 2;
+        const r = 8.5 + 8.5 * Math.cos(a);
+        const y = 13.5 * Math.sin(a);
+        pts.push(new THREE.Vector3(r * Math.cos(ang), y, r * Math.sin(ang)));
+      }
+    } else {
+      // PDF Radial N-Inward: flux splits ABOVE and BELOW center (zero axial field right at y = 0!)
+      for (let t = 0; t <= 20; t++) {
+        const a = (t / 20) * Math.PI;
+        const r = 14.5 * Math.sin(a) + 2.5;
+        const y = 14.0 * Math.cos(a);
+        pts.push(new THREE.Vector3(r * Math.cos(ang), y + (y >= 0 ? 3.5 : -3.5), r * Math.sin(ang)));
+      }
+    }
+    const geo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, floatState.polarity === 'axial'), 32, 0.24, 6, floatState.polarity === 'axial');
+    fluxGrp.add(new THREE.Mesh(geo, fluxMat));
+  }
+
+  // CAD Dashed Explosion Axis Lines
+  guidesGrp.add(
+    makeDashedAxis([0, -halfL - 70, 0], [0, halfL + 70, 0], 0x38bdf8),
+    makeDashedAxis([arch.outerOd / 2 + 4, -halfL - 55, 0], [arch.outerOd / 2 + 4, halfL + 55, 0], 0xeab308)
+  );
+
+  // =========================================================================
+  // 4. TRANSLUCENT TANK WATER COLUMN + MENISCUS SURFACE
+  // =========================================================================
+  const waterGrp = new THREE.Group();
+  const wR = 64.0;
+  const wCyl = new THREE.Mesh(new THREE.CylinderGeometry(wR, wR, 1.0, 44), mats.waterBody);
+  wCyl.name = 'wCyl';
+  const wTop = new THREE.Mesh(new THREE.RingGeometry(AS1477.dn15.od / 2 + 0.6, wR, 44), mats.waterTop);
+  wTop.rotation.x = -Math.PI / 2;
+  wTop.name = 'wTop';
+  waterGrp.add(wCyl, wTop);
+  waterGrp.visible = floatState.showWater;
+  floatCtx.waterGroup = waterGrp;
+  root.add(waterGrp);
+
+  floatCtx.explodeRefs = {
+    topCapGrp,
+    botCapGrp,
+    outerBodyGrp,
+    magnetRingGrp,
+    guidesGrp,
+    magPivotItems,
+    yMagLocal,
+    halfL
+  };
+
+  applyFloatExplode(floatState.explode);
+  updateFloatWaterline();
+  if (floatCtx.renderer) floatCtx.renderer.shadowMap.needsUpdate = true;
+  floatCtx.needsRender = true;
+}
+
+/** Smoothly applies 0..100% multi-axis explosion without rebuilding geometries. */
+function applyFloatExplode(e) {
+  const refs = floatCtx.explodeRefs;
+  if (!refs) return;
+  const v = Math.max(0, Math.min(1, e));
+
+  refs.topCapGrp.position.y = 46 * v;
+  refs.botCapGrp.position.y = -46 * v;
+  refs.outerBodyGrp.position.z = -24 * v;
+  refs.magnetRingGrp.position.y = 14 * v;
+  refs.guidesGrp.visible = v > 0.04;
+
+  for (const item of refs.magPivotItems) {
+    const r = item.baseR + 11.5 * v;
+    item.obj.position.x = r * Math.cos(item.ang);
+    item.obj.position.z = r * Math.sin(item.ang);
+  }
+  floatCtx.needsRender = true;
+}
+
+/** Positions the float at its exact Archimedes equilibrium draft (or sinks it to the bottom stop!) & updates live 3xM2 reeds! */
+function updateFloatWaterline() {
+  const audit = floatCtx.latestAudit || evaluateFloatAudit(floatState);
+  const { hydro } = audit;
+  const floatGrp = floatCtx.floatAssemblyGroup;
+  const waterGrp = floatCtx.waterGroup;
+  if (!floatGrp || !waterGrp) return;
+
+  const halfTotal = hydro.totalHeightMm / 2;
+  const minCenterY = -112 + halfTotal; // Resting on bottom stop collar
+  const maxCenterY = 105 - halfTotal;
+
+  let floatCenterY;
+  if (hydro.floats) {
+    // Exact Archimedes waterline: draftRatio fraction sits BELOW waterY, (1 - draftRatio) sits ABOVE!
+    // Center of float = waterY + (0.5 - draftRatio) * totalHeightMm
+    const eqY = floatState.waterY + (0.5 - hydro.draftRatio) * hydro.totalHeightMm;
+    floatCenterY = Math.max(minCenterY, Math.min(maxCenterY, eqY));
+  } else {
+    // NEGATIVE BUOYANCY -> SINKS STRAIGHT TO THE BOTTOM STOP COLLAR!
+    floatCenterY = minCenterY;
+  }
+
+  floatGrp.position.y = floatCenterY;
+
+  // Update translucent water column height & meniscus
+  const wFloor = -140;
+  const wH = Math.max(4, floatState.waterY - wFloor);
+  const wCyl = waterGrp.getObjectByName('wCyl');
+  const wTop = waterGrp.getObjectByName('wTop');
+  if (wCyl && wTop) {
+    wCyl.scale.y = wH;
+    wCyl.position.y = wFloor + wH / 2;
+    wTop.position.y = floatState.waterY;
+  }
+  waterGrp.visible = floatState.showWater;
+
+  // Actuate centered 3xM2 vertical reed switches using EXACT 3D magnetic dipole field B_y(y)!
+  const magWorldY = floatCenterY + (floatCtx.explodeRefs ? floatCtx.explodeRefs.yMagLocal : 0);
+  const mats = floatCtx.mats;
+  for (const node of floatCtx.reedNodes) {
+    const dy = node.y - magWorldY;
+    const byAbs = Math.abs(computeRingMagneticFieldMt(dy, floatState));
+    const closed = byAbs >= FLOAT_MAT.reedPullInMt;
+    node.bladeMesh.material = closed ? mats.reedActive : mats.reedIdle;
+    node.haloMesh.visible = closed;
+  }
+
+  floatCtx.needsRender = true;
+}
+
+/** Responsive mobile-aware camera presets for the Float Viewer. */
+function setFloatCameraPreset(name, instant = false) {
+  floatState.activeCam = name;
+  if (!floatCtx.camera || !floatCtx.controls) return;
+  const portrait = window.innerHeight > window.innerWidth * 1.1;
+  const ps = portrait ? 1.38 : 1.0;
+  const cy = floatCtx.floatAssemblyGroup ? floatCtx.floatAssemblyGroup.position.y : 0;
+
+  let pos, target;
+  switch (name) {
+    case 'section':
+      pos = [0.5, cy + 165 * ps, 42 * ps];
+      target = [0, cy, 0];
+      break;
+    case 'magnet': {
+      const my = cy + (floatCtx.explodeRefs ? floatCtx.explodeRefs.yMagLocal : 0);
+      pos = [44 * ps, my + 16, 76 * ps];
+      target = [0, my, 0];
+      break;
+    }
+    case 'waterline':
+      pos = [95 * ps, floatState.waterY + 12, 165 * ps];
+      target = [0, floatState.waterY - 12, 0];
+      break;
+    case 'hero':
+    default:
+      pos = [108 * ps, cy + 42, 224 * ps];
+      target = [0, cy - 2, 0];
+      break;
+  }
+
+  if (instant) {
+    floatCtx.camera.position.set(...pos);
+    floatCtx.controls.target.set(...target);
+    floatCtx.controls.update();
+    floatCamLerp.active = false;
+  } else {
+    floatCamLerp.startPos = floatCtx.camera.position.clone();
+    floatCamLerp.endPos = new THREE.Vector3(...pos);
+    floatCamLerp.startTarget = floatCtx.controls.target.clone();
+    floatCamLerp.endTarget = new THREE.Vector3(...target);
+    floatCamLerp.t = 0;
+    floatCamLerp.active = true;
+  }
+  document.querySelectorAll('.cam-chip').forEach((b) => b.classList.toggle('is-active', b.dataset.cam === name));
+  floatCtx.needsRender = true;
+}
+
+function tickFloatCameraLerp(dt) {
+  if (floatCamLerp.active && floatCtx.camera && floatCtx.controls) {
+    floatCamLerp.t = Math.min(1, floatCamLerp.t + dt * 3.2);
+    const e = 1 - Math.pow(1 - floatCamLerp.t, 3);
+    floatCtx.camera.position.lerpVectors(floatCamLerp.startPos, floatCamLerp.endPos, e);
+    floatCtx.controls.target.lerpVectors(floatCamLerp.startTarget, floatCamLerp.endTarget, e);
+    floatCtx.controls.update();
+    if (floatCamLerp.t >= 1) floatCamLerp.active = false;
+    floatCtx.needsRender = true;
+  }
+}
+
+// --- Module: src/float/floatBom.js ---
+/**
+ * Dynamic Bunnings / AS/NZS 1477 Bill of Materials for the Sealed PVC Magnetic Float Assembly.
+ * Adapts automatically to the selected buoyancy architecture (DN40 Pontoon, DN50 Pontoon, Foam Collar, PDF Baseline).
+ */
+
+function buildFloatBomItems(st) {
+  const arch = FLOAT_ARCHS[st.archId] || FLOAT_ARCHS.compact_dn40;
+  const mag = FLOAT_MAGNETS[st.magnetId] || FLOAT_MAGNETS.n35_6x2;
+  const L = st.lengthMm || arch.defaultLen;
+
+  const common = [
+    {
+      id: 'magnets',
+      name: `${mag.count}× Neodymium Disc Magnets (Ø${mag.diaMm}×${mag.thickMm} mm)`,
+      spec: st.polarity === 'axial'
+        ? 'AXIAL orientation (All N poles UP) — single sharp peak at centered 3×M2 reed'
+        : 'WARNING: PDF Radial orientation causes 0 mT center null — switch to Axial N-Up!',
+      qty: `${mag.count} pcs`
+    },
+    {
+      id: 'pvc_glue',
+      name: 'AS/NZS 4020 Potable PVC Priming Fluid + Blue/Clear Solvent Cement',
+      spec: 'Drinking-water certified solvent weld for hermetically sealed air chambers',
+      qty: '1 set'
+    },
+    {
+      id: 'silicone',
+      name: 'Neutral-Cure Silicone / Marine Epoxy',
+      spec: 'Cushions brittle NdFeB discs (and pots pockets on Foam Collar build)',
+      qty: '1 tube'
+    }
+  ];
+
+  if (arch.id === 'compact_dn40') {
+    return [
+      { id: 'dn40_pipe', name: 'DN40 AS/NZS 1477 Pressure PVC Pipe (Ø48.3 OD / 42.7 ID)', spec: `Outer hermetically sealed air pontoon jacket (cut to ${L} mm)`, qty: `${L} mm` },
+      { id: 'dn20_pipe', name: 'DN20 AS/NZS 1477 Pressure PVC Pipe (Ø26.7 OD / 22.1 ID)', spec: `Continuous sealed inner sliding core over DN15 (cut to ${L + 28} mm, lightly ream ID to 23.4 mm)`, qty: `${L + 28} mm` },
+      { id: 'red_40x20', name: 'Holman 40×20 mm PN18 Pressure PVC Reducers', spec: 'Solvent-weld onto BOTH DN40 & DN20 ends — 100% hermetic dry air chamber (fits 65 mm shroud!)', qty: '2 pcs' },
+      { id: 'carrier_stl', name: '3D-Printed Axial 6-Magnet Carrier Ring (PETG STL)', spec: 'Ø42.0 OD × Ø27.0 bore — locks 6× magnets strictly vertical inside dry DN40 chamber', qty: '1 pc' },
+      ...common
+    ];
+  }
+  if (arch.id === 'pontoon_dn50') {
+    return [
+      { id: 'dn50_pipe', name: 'DN50 AS/NZS 1477 Pressure PVC Pipe (Ø60.3 OD / 54.0 ID)', spec: `Outer hermetically sealed annular air pontoon (cut to ${L} mm · fits 80 mm shroud)`, qty: `${L} mm` },
+      { id: 'dn25_pipe', name: 'DN25 AS/NZS 1477 Pressure PVC Pipe (Ø33.5 OD / 28.5 ID)', spec: `Continuous sealed inner core (cut to ${L + 30} mm)`, qty: `${L + 30} mm` },
+      { id: 'red_50x25', name: 'Holman 50×25 mm PN18 Pressure PVC Reducers', spec: 'Solvent-weld onto both ends of DN50 & DN25 to seal air + axial magnets bone-dry', qty: '2 pcs' },
+      { id: 'glide_ring', name: 'DN25→DN15 Low-Friction Glide Bushings (PETG / PTFE)', spec: 'Centers DN25 inner bore directly on DN15 (Ø23.5 mm ID -> +1.1 mm silt-proof glide gap)', qty: '2 pcs' },
+      ...common
+    ];
+  }
+  if (arch.id === 'foam_collar') {
+    return [
+      { id: 'foam_sleeve', name: 'Closed-Cell Cross-Linked PE / EVA Buoyancy Collar (Ø60 OD / Ø33.5 ID)', spec: `Length ${Math.max(40, L - 10)} mm — unsinkable (+185 g net lift) even if punctured`, qty: '1 sleeve' },
+      { id: 'dn25_pipe', name: 'DN25 AS/NZS 1477 Pressure PVC Pipe (Ø33.5 OD / 28.5 ID)', spec: `PDF magnet jacket with 6× 45° beveled cutouts (cut to ${L} mm)`, qty: `${L} mm` },
+      { id: 'red_25x20', name: 'Holman 25×20 mm PN18 Pressure PVC Reducers (Skirts A & B)', spec: '20 mm pipe-stops bored flush & polished; traps foam collar cleanly between skirts', qty: '2 pcs' },
+      { id: 'dn20_guide', name: 'DN20 AS/NZS 1477 Guide Stem (Ø26.7 OD) over DN15', spec: 'PDF middle guide stem (note: epoxy-pot magnet pockets so water cannot touch NdFeB!)', qty: 'Full depth' },
+      ...common
+    ];
+  }
+  return [
+    { id: 'dn25_pipe', name: 'DN25 PVC Jacket (PDF As-Drawn — SINKS -38.1 g!)', spec: `Length ${L} mm — needs a buoyancy mechanism (switch to DN40 Pontoon, DN50 Pontoon, or EVA Foam!)`, qty: `${L} mm` },
+    { id: 'red_25x20', name: 'Holman 25×20 mm PN18 Reducers (Skirts A & B)', spec: 'WARNING: Reamed 20 mm bores flood the annular void & expose magnets to water', qty: '2 pcs' },
+    { id: 'dn20_guide', name: 'DN20 Middle Guide Pipe (Ø26.7 OD)', spec: 'Redundant wall pushes magnets 13.35 mm from centered M2 reed & traps silt in 0.4 mm gap', qty: 'Full depth' },
+    ...common
+  ];
+}
+
+// --- Module: src/float/floatControls.js ---
+/**
+ * Mobile-First UI Controller, Live Axial-vs-Radial B_y(y) Magnetic Field Plotter,
+ * Live Critical Audit Panel, STL Exporter & Dynamic BOM for Sealed PVC Float CAD Pro.
+ */
+
+
+
+
+
+const FLOAT_SHEET_TITLES = {
+  buoyancy: 'Buoyancy & Magnetic Field Lab',
+  options: 'Hardware, Magnet & View Options',
+  audit: 'Critical Engineering Audit (6 Rules)',
+  stlbom: 'Magnet Carrier STL & AS/NZS 1477 BOM'
+};
+
+function floatDownloadBlob(content, filename, mimeType) {
+  const blob = new Blob([content], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function openFloatTab(tabName) {
+  const sheet = document.getElementById('m-sheet');
+  const titleEl = document.getElementById('sheet-title');
+  if (!sheet) return;
+
+  if (tabName === null || floatState.activeTab === tabName) {
+    floatState.activeTab = null;
+    sheet.classList.add('is-closed');
+    document.body.classList.remove('sheet-open');
+    document.querySelectorAll('.nav-tab').forEach((b) => b.classList.remove('is-active'));
+    floatCtx.needsRender = true;
+    return;
+  }
+
+  floatState.activeTab = tabName;
+  sheet.classList.remove('is-closed');
+  document.body.classList.add('sheet-open');
+  if (titleEl) titleEl.textContent = FLOAT_SHEET_TITLES[tabName] || 'Inspector';
+
+  document.querySelectorAll('.tab-pane').forEach((p) => {
+    p.classList.toggle('hidden', p.id !== `tab-${tabName}`);
+  });
+  document.querySelectorAll('.nav-tab').forEach((b) => {
+    b.classList.toggle('is-active', b.dataset.tab === tabName);
+  });
+
+  if (tabName === 'buoyancy') drawFloatMagneticPlot();
+  floatCtx.needsRender = true;
+}
+
+function drawFloatMagneticPlot() {
+  const canvas = document.getElementById('mag-canvas');
+  if (!canvas || !floatCtx.latestAudit) return;
+  const rect = canvas.getBoundingClientRect();
+  const w = Math.max(240, Math.round(rect.width || 300));
+  const h = Math.max(92, Math.round(rect.height || 104));
+  if (canvas.width !== w || canvas.height !== h) {
+    canvas.width = w;
+    canvas.height = h;
+  }
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, w, h);
+
+  const { magProf } = floatCtx.latestAudit;
+  const maxY = Math.max(12, magProf.maxAbs * 1.12);
+
+  // Center vertical datum line y = 0 mm
+  ctx.strokeStyle = 'rgba(148,163,184,0.22)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(w / 2, 0);
+  ctx.lineTo(w / 2, h);
+  ctx.stroke();
+
+  // Horizontal MKA-14103 pull-in threshold line (2.2 mT)
+  const thY = h - 10 - (FLOAT_MAT.reedPullInMt / maxY) * (h - 22);
+  ctx.save();
+  ctx.setLineDash([4, 3]);
+  ctx.strokeStyle = '#facc15';
+  ctx.beginPath();
+  ctx.moveTo(0, thY);
+  ctx.lineTo(w, thY);
+  ctx.stroke();
+  ctx.restore();
+
+  // Plot |B_y(y)| across [-32 .. +32 mm]
+  const col = magProf.hasCenterNull ? '#fb7185' : magProf.hasSideLobeCollision ? '#f59e0b' : '#38bdf8';
+  ctx.strokeStyle = col;
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  magProf.samples.forEach((pt, idx) => {
+    const x = ((pt.y + 32) / 64) * w;
+    const py = h - 10 - (pt.absBy / maxY) * (h - 22);
+    if (idx === 0) ctx.moveTo(x, py);
+    else ctx.lineTo(x, py);
+  });
+  ctx.stroke();
+
+  // Highlight center (y = 0) dot
+  const cPy = h - 10 - (magProf.centerMt / maxY) * (h - 22);
+  ctx.fillStyle = magProf.hasCenterNull ? '#fb7185' : '#34d399';
+  ctx.beginPath();
+  ctx.arc(w / 2, cPy, 4.2, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.font = 'bold 10px monospace';
+  ctx.fillStyle = col;
+  ctx.fillText(`|B_y(0)| = ${magProf.centerMt.toFixed(1)} mT`, 8, 13);
+  ctx.fillStyle = '#facc15';
+  ctx.textAlign = 'right';
+  ctx.fillText('2.2 mT Reed Pull-In', w - 8, 13);
+  ctx.fillStyle = '#94a3b8';
+  ctx.fillText('+32mm', w - 6, h - 3);
+  ctx.textAlign = 'left';
+  ctx.fillText('-32mm', 6, h - 3);
+}
+
+function syncFloatUi() {
+  const audit = evaluateFloatAudit(floatState);
+  floatCtx.latestAudit = audit;
+  const { hydro, magProf, rules, errCount, warnCount, passCount, total } = audit;
+
+  // Top-bar Audit Pill
+  const pill = document.getElementById('btn-audit-pill');
+  const pillTxt = document.getElementById('audit-pill-txt');
+  if (pill && pillTxt) {
+    pill.classList.remove('is-ok', 'is-warn', 'is-err');
+    if (errCount > 0) {
+      pill.classList.add('is-err');
+      pillTxt.textContent = `${errCount} FAIL`;
+    } else if (warnCount > 0) {
+      pill.classList.add('is-warn');
+      pillTxt.textContent = `${warnCount} WARN`;
+    } else {
+      pill.classList.add('is-ok');
+      pillTxt.textContent = `${passCount}/${total} PASS`;
+    }
+  }
+
+  // Always-Visible 3-Chip Telemetry Strip
+  const tBuoy = document.getElementById('tele-buoy');
+  const tDraft = document.getElementById('tele-draft');
+  if (tBuoy && tDraft) {
+    tBuoy.textContent = hydro.floats
+      ? `+${hydro.netBuoyancyG.toFixed(1)} g · FLOATS`
+      : `${hydro.netBuoyancyG.toFixed(1)} g · SINKS!`;
+    tBuoy.className = `tele-val ${!hydro.floats ? 'err' : hydro.netBuoyancyG < 30 ? 'warn' : 'even'}`;
+    tDraft.textContent = hydro.floats
+      ? `${hydro.submergedPct.toFixed(0)}% draft · Mass ${hydro.totalMassG.toFixed(0)} g`
+      : `Sinks to stop · Mass ${hydro.totalMassG.toFixed(0)} g`;
+  }
+
+  const tMag = document.getElementById('tele-mag');
+  const tMagSub = document.getElementById('tele-mag-sub');
+  if (tMag && tMagSub) {
+    tMag.textContent = magProf.hasCenterNull
+      ? '0.0 mT · NULL!'
+      : `${magProf.centerMt.toFixed(1)} mT · PEAK`;
+    tMag.className = `tele-val ${magProf.hasCenterNull ? 'err' : magProf.hasSideLobeCollision ? 'warn' : 'odd'}`;
+    tMagSub.textContent = magProf.hasCenterNull
+      ? 'Radial 2-Lobe Bug!'
+      : magProf.hasSideLobeCollision
+        ? `Side ${magProf.sideLobeMax.toFixed(1)} mT (Multi-Trip!)`
+        : 'Axial N-Up · Crisp 12.5mm';
+  }
+
+  const tSeal = document.getElementById('tele-seal');
+  const tSealSub = document.getElementById('tele-seal-sub');
+  if (tSeal && tSealSub) {
+    tSeal.textContent = hydro.arch.sealedMagnets ? 'DRY SEALED' : 'FLOODS!';
+    tSeal.className = `tele-val ${hydro.arch.sealedMagnets ? 'even' : 'err'}`;
+    tSealSub.textContent = `Ø${hydro.arch.collarOd} · ${hydro.arch.shroudFit}`;
+  }
+
+  // Quick Dock status line & pill states
+  const qTxt = document.getElementById('quick-status-txt');
+  if (qTxt) {
+    qTxt.textContent = `${hydro.arch.shortName} · ${hydro.floats ? '+' : ''}${hydro.netBuoyancyG.toFixed(1)} g · ${floatState.polarity === 'axial' ? 'Axial N↑' : 'Radial ⚠'}`;
+  }
+  document.querySelectorAll('[data-qarch]').forEach((b) => {
+    b.classList.toggle('is-on', b.dataset.qarch === floatState.archId);
+  });
+  document.querySelectorAll('#grp-arch button').forEach((b) => {
+    b.classList.toggle('is-active', b.dataset.arch === floatState.archId);
+  });
+  const btnQPol = document.getElementById('btn-q-pol');
+  if (btnQPol) {
+    btnQPol.textContent = floatState.polarity === 'axial' ? 'Axial N↑' : 'Radial ⚠';
+    btnQPol.classList.toggle('is-mag', floatState.polarity === 'axial');
+  }
+
+  // Buoyancy Tab Readouts
+  const archTag = document.getElementById('arch-badge-tag');
+  if (archTag) {
+    archTag.textContent = hydro.floats ? 'FLOATS' : 'SINKS!';
+    archTag.className = `tag ${hydro.floats ? 'ok' : 'err'}`;
+  }
+  const archSum = document.getElementById('arch-summary');
+  if (archSum) archSum.textContent = hydro.arch.summary;
+  const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  setTxt('val-water-y', `${floatState.waterY >= 0 ? '+' : ''}${floatState.waterY} mm`);
+  setTxt('val-len-mm', `${floatState.lengthMm} mm`);
+  setTxt('val-mass-g', `${hydro.totalMassG.toFixed(1)} g`);
+  setTxt('val-disp-g', `${hydro.displacedWaterG.toFixed(1)} g`);
+  setTxt('val-vol-cm3', `${(hydro.vSealedAirCm3 + hydro.vFoamCm3).toFixed(1)} cm³`);
+  const netEl = document.getElementById('val-net-g');
+  if (netEl) {
+    netEl.textContent = `${hydro.netBuoyancyG >= 0 ? '+' : ''}${hydro.netBuoyancyG.toFixed(1)} g`;
+    netEl.style.color = hydro.floats ? 'var(--emerald)' : 'var(--rose)';
+  }
+
+  const mTag = document.getElementById('mag-plot-tag');
+  if (mTag) {
+    mTag.textContent = magProf.hasCenterNull ? '0 mT NULL' : magProf.hasSideLobeCollision ? 'SIDE-LOBE WARN' : 'SINGLE PEAK';
+    mTag.className = `tag ${magProf.hasCenterNull ? 'err' : magProf.hasSideLobeCollision ? 'warn' : 'ok'}`;
+  }
+  document.getElementById('btn-pol-axial')?.classList.toggle('is-active', floatState.polarity === 'axial');
+  document.getElementById('btn-pol-radial')?.classList.toggle('is-active', floatState.polarity === 'radial');
+
+  // Audit Tab Rows
+  setTxt('audit-count-lbl', `${passCount}/${total} PASS`);
+  const auditHost = document.getElementById('audit-rows');
+  if (auditHost) {
+    auditHost.innerHTML = rules
+      .map(
+        (r) => `
+      <div class="drc-row">
+        <span class="tag ${r.status}">${r.status === 'ok' ? 'PASS' : r.status === 'warn' ? 'WARN' : 'FAIL'}</span>
+        <div style="min-width:0;flex:1;">
+          <div style="font-size:12px;font-weight:600;color:var(--text);">${r.title}</div>
+          <div class="mono" style="font-size:11px;color:var(--cyan);margin-top:2px;">${r.metric}</div>
+          <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">${r.detail}</div>
+        </div>
+      </div>`
+      )
+      .join('');
+  }
+
+  // BOM Tab Rows
+  setTxt('bom-arch-lbl', hydro.arch.shortName);
+  const bomHost = document.getElementById('float-bom-list');
+  if (bomHost) {
+    const items = buildFloatBomItems(floatState);
+    bomHost.innerHTML = items
+      .map(
+        (it) => `
+      <div class="bom-item" style="cursor:default;">
+        <div style="min-width:0;flex:1;">
+          <div class="bom-name">${it.name}</div>
+          <div class="bom-spec">${it.spec}</div>
+        </div>
+        <span class="bom-qty">${it.qty}</span>
+      </div>`
+      )
+      .join('');
+  }
+
+  if (floatState.activeTab === 'buoyancy') drawFloatMagneticPlot();
+}
+
+function selectArchitecture(archId) {
+  const arch = FLOAT_ARCHS[archId];
+  if (!arch) return;
+  floatState.archId = archId;
+  floatState.lengthMm = arch.defaultLen;
+  // When user picks PDF As-Drawn baseline, auto-show the PDF's exact radial polarity + N52 magnets so they see the full audit!
+  if (archId === 'pdf_as_drawn') {
+    floatState.polarity = 'radial';
+    floatState.magnetId = 'n52_10x3';
+  } else if (floatState.polarity === 'radial') {
+    // Switch cleanly back to recommended Axial N-Up + N35 when picking an engineered floating mechanism!
+    floatState.polarity = 'axial';
+    floatState.magnetId = 'n35_6x2';
+  }
+  const inpLen = document.getElementById('inp-len-mm');
+  if (inpLen) inpLen.value = String(floatState.lengthMm);
+  const selMag = document.getElementById('sel-magnet');
+  if (selMag) selMag.value = floatState.magnetId;
+
+  rebuildFloatScene();
+  syncFloatUi();
+}
+
+function bindFloatControls() {
+  document.querySelectorAll('.nav-tab').forEach((b) => b.addEventListener('click', () => openFloatTab(b.dataset.tab)));
+  document.querySelectorAll('[data-open-tab]').forEach((el) => el.addEventListener('click', () => openFloatTab(el.dataset.openTab)));
+  document.getElementById('btn-audit-pill')?.addEventListener('click', () => openFloatTab('audit'));
+  document.getElementById('btn-close-sheet')?.addEventListener('click', () => openFloatTab(null));
+
+  document.getElementById('btn-hide-chrome')?.addEventListener('click', (e) => {
+    floatState.chromeHidden = !floatState.chromeHidden;
+    e.currentTarget.classList.toggle('is-active', !floatState.chromeHidden);
+    document.getElementById('m-telemetry')?.classList.toggle('hidden', floatState.chromeHidden);
+    document.getElementById('m-bottom-chrome')?.classList.toggle('hidden', floatState.chromeHidden);
+    document.getElementById('hero-dock')?.classList.toggle('hidden', floatState.chromeHidden);
+    if (floatState.chromeHidden) openFloatTab(null);
+  });
+
+  document.querySelectorAll('.cam-chip').forEach((b) => {
+    b.addEventListener('click', () => {
+      setFloatCameraPreset(b.dataset.cam, false);
+      if (window.innerWidth < 960 && floatState.activeTab !== null) openFloatTab(null);
+    });
+  });
+
+  // Architecture quick pills + tab buttons
+  document.querySelectorAll('[data-qarch]').forEach((b) => b.addEventListener('click', () => selectArchitecture(b.dataset.qarch)));
+  document.querySelectorAll('#grp-arch button').forEach((b) => b.addEventListener('click', () => selectArchitecture(b.dataset.arch)));
+
+  // Explode slider + Auto breathe
+  document.getElementById('inp-explode')?.addEventListener('input', (e) => {
+    floatState.autoExplode = false;
+    const btnA = document.getElementById('btn-auto-exp');
+    if (btnA) { btnA.classList.remove('is-auto'); btnA.textContent = 'Auto'; }
+    const v = parseInt(e.target.value, 10);
+    floatState.explode = v / 100;
+    const lb = document.getElementById('val-explode');
+    if (lb) lb.textContent = `${v}%`;
+    applyFloatExplode(floatState.explode);
+  });
+  document.getElementById('btn-auto-exp')?.addEventListener('click', (e) => {
+    floatState.autoExplode = !floatState.autoExplode;
+    e.currentTarget.classList.toggle('is-auto', floatState.autoExplode);
+    e.currentTarget.textContent = floatState.autoExplode ? 'Pause' : 'Auto';
+    floatCtx.needsRender = true;
+  });
+
+  // Polarity toggles
+  const setPol = (p) => {
+    floatState.polarity = p;
+    rebuildFloatScene();
+    syncFloatUi();
+  };
+  document.getElementById('btn-pol-axial')?.addEventListener('click', () => setPol('axial'));
+  document.getElementById('btn-pol-radial')?.addEventListener('click', () => setPol('radial'));
+  document.getElementById('btn-q-pol')?.addEventListener('click', () => setPol(floatState.polarity === 'axial' ? 'radial' : 'axial'));
+
+  // Waterline & Length sliders
+  document.getElementById('inp-water-y')?.addEventListener('input', (e) => {
+    floatState.waterY = parseInt(e.target.value, 10);
+    updateFloatWaterline();
+    syncFloatUi();
+  });
+  document.getElementById('inp-len-mm')?.addEventListener('input', (e) => {
+    floatState.lengthMm = parseInt(e.target.value, 10);
+    rebuildFloatScene();
+    syncFloatUi();
+  });
+
+  // Options Tab controls
+  document.getElementById('sel-magnet')?.addEventListener('change', (e) => {
+    floatState.magnetId = e.target.value;
+    rebuildFloatScene();
+    syncFloatUi();
+  });
+  document.getElementById('sel-shroud')?.addEventListener('change', (e) => {
+    floatState.shroud = e.target.value;
+    rebuildFloatScene();
+    syncFloatUi();
+  });
+  document.getElementById('inp-cutaway')?.addEventListener('input', (e) => {
+    floatState.cutawayDeg = parseInt(e.target.value, 10);
+    const lb = document.getElementById('val-cutaway');
+    if (lb) lb.textContent = `${floatState.cutawayDeg}°`;
+    rebuildFloatScene();
+  });
+  document.getElementById('chk-core')?.addEventListener('change', (e) => { floatState.showCore = e.target.checked; rebuildFloatScene(); });
+  document.getElementById('chk-water')?.addEventListener('change', (e) => { floatState.showWater = e.target.checked; updateFloatWaterline(); });
+  document.getElementById('chk-flux')?.addEventListener('change', (e) => { floatState.showFlux = e.target.checked; rebuildFloatScene(); });
+  document.getElementById('chk-shroud')?.addEventListener('change', (e) => { floatState.showShroud = e.target.checked; rebuildFloatScene(); });
+
+  // Download watertight Genus-7 Magnet Carrier STL
+  document.getElementById('btn-dl-carrier-stl')?.addEventListener('click', () => {
+    const mesh = buildFloatMagnetCarrierMeshData({ od: 42.0, bore: 27.0, height: 6.0, magPocketD: 6.4, magCount: 6 });
+    const buf = encodeFloatBinaryStl(mesh, 'Sealed DN40 Float Axial 6-Magnet Carrier PETG');
+    floatDownloadBlob(buf, `${mesh.name}.stl`, 'application/sla');
+  });
+
+  syncFloatUi();
+  // Mobile-First: sheet starts closed on phones (<960px); docks open to Buoyancy Lab on desktop (>=960px)
+  if (window.innerWidth >= 960) {
+    openFloatTab('buoyancy');
+  }
+}
+
+// --- Module: src/float/floatMain.js ---
+/**
+ * Main Entry Point for the Dedicated Sealed PVC Magnetic Float & Buoyancy Mechanism 3D CAD Pro Viewer.
+ * Demand-driven WebGL rendering + on-demand 2K shadow maps for crisp mobile performance.
+ */
+
+
+
+
+
+
+function initFloatApp() {
+  const container = document.getElementById('viewport');
+  if (!container) return;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x070b13);
+
+  const w = container.clientWidth || window.innerWidth;
+  const h = container.clientHeight || window.innerHeight;
+  const camera = new THREE.PerspectiveCamera(40, w / h, 0.5, 5000);
+
+  const renderer = new THREE.WebGLRenderer({
+    antialias: true,
+    powerPreference: 'high-performance',
+    preserveDrawingBuffer: true
+  });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(w, h);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.12;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.autoUpdate = false;
+  container.appendChild(renderer.domElement);
+
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  pmrem.dispose();
+
+  scene.add(new THREE.HemisphereLight(0xdbeafe, 0x0f172a, 0.78));
+  const key = new THREE.DirectionalLight(0xfffbeb, 1.85);
+  key.position.set(180, 340, 260);
+  key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048);
+  scene.add(key);
+  const rim = new THREE.DirectionalLight(0x38bdf8, 0.95);
+  rim.position.set(-200, 180, -220);
+  scene.add(rim);
+
+  const grid = new THREE.GridHelper(220, 14, 0x1e3a5f, 0x111c30);
+  grid.position.y = -142;
+  scene.add(grid);
+
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.08;
+  controls.minDistance = 24;
+  controls.maxDistance = 1200;
+  controls.addEventListener('change', () => {
+    floatCtx.needsRender = true;
+  });
+
+  floatCtx.scene = scene;
+  floatCtx.camera = camera;
+  floatCtx.renderer = renderer;
+  floatCtx.controls = controls;
+  initFloatMaterials();
+
+  rebuildFloatScene();
+  setFloatCameraPreset('hero', true);
+  bindFloatControls();
+
+  window.addEventListener('resize', () => {
+    const nw = container.clientWidth || window.innerWidth;
+    const nh = container.clientHeight || window.innerHeight;
+    camera.aspect = nw / nh;
+    camera.updateProjectionMatrix();
+    renderer.setSize(nw, nh);
+    floatCtx.needsRender = true;
+  });
+
+  window.__FLOAT_CAD__ = {
+    state: floatState,
+    setCamera: (name, instant = true) => setFloatCameraPreset(name, instant),
+    openTab: (name) => openFloatTab(name),
+    setExplode: (v) => {
+      floatState.explode = Math.max(0, Math.min(1, v));
+      applyFloatExplode(floatState.explode);
+      const sl = document.getElementById('inp-explode');
+      const lb = document.getElementById('val-explode');
+      if (sl) sl.value = String(Math.round(floatState.explode * 100));
+      if (lb) lb.textContent = `${Math.round(floatState.explode * 100)}%`;
+      floatCtx.needsRender = true;
+    },
+    setWaterY: (y) => {
+      floatState.waterY = y;
+      updateFloatWaterline();
+      syncFloatUi();
+    }
+  };
+
+  let lastTs = performance.now();
+  function animate(now) {
+    requestAnimationFrame(animate);
+    const dt = Math.min(0.05, (now - lastTs) / 1000);
+    lastTs = now;
+
+    if (floatState.autoExplode) {
+      floatState.explode += floatState.explodeDir * dt * 0.45;
+      if (floatState.explode >= 1) {
+        floatState.explode = 1;
+        floatState.explodeDir = -1;
+      } else if (floatState.explode <= 0) {
+        floatState.explode = 0;
+        floatState.explodeDir = 1;
+      }
+      applyFloatExplode(floatState.explode);
+      const sl = document.getElementById('inp-explode');
+      const lb = document.getElementById('val-explode');
+      if (sl) sl.value = String(Math.round(floatState.explode * 100));
+      if (lb) lb.textContent = `${Math.round(floatState.explode * 100)}%`;
+      floatCtx.needsRender = true;
+    }
+
+    tickFloatCameraLerp(dt);
+    const moved = controls.update();
+    if (moved) floatCtx.needsRender = true;
+
+    if (floatCtx.needsRender) {
+      renderer.render(scene, camera);
+      floatCtx.needsRender = false;
+    }
+  }
+  requestAnimationFrame(animate);
+}
+
+initFloatApp();
+  </script>
+</body>
+</html>

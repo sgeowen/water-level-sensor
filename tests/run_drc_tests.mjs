@@ -33,6 +33,19 @@ import {
   encodeM2BinaryStl
 } from '../src/m2/m2StlExporter.js';
 
+// Option C: Sealed PVC Float & Buoyancy Mechanism Studio
+import {
+  evaluateFloatHydrostatics,
+  analyzeFloatMagneticProfile,
+  evaluateFloatAudit
+} from '../src/float/floatPhysics.js';
+import {
+  buildFloatMagnetCarrierMeshData,
+  verifyFloatMeshManifold,
+  encodeFloatBinaryStl
+} from '../src/float/floatStl.js';
+import { buildFloatBomItems } from '../src/float/floatBom.js';
+
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 
@@ -217,8 +230,56 @@ test('M2 In-Browser Watertight Genus-3 STLs: Spacer Disc & Top Epoxy Collar (Eul
   assert.equal(encodeM2BinaryStl(collar).byteLength, 84 + collar.faces.length * 50);
 });
 
-test('Bundle Integrity: BOTH water-sensor-cad.html AND m2-truss-cad.html pass ES module syntax checks', () => {
-  for (const fn of ['water-sensor-cad.html', 'm2-truss-cad.html']) {
+// ===========================================================================
+// PART C — Sealed PVC Magnetic Float & Buoyancy Mechanism Studio
+// ===========================================================================
+test('Float Hydrostatics & Audit: PDF baseline sinks (-38 g) & fails; DN40, DN50 & EVA Foam float with 6/6 PASS', () => {
+  const pdf = evaluateFloatAudit({ archId: 'pdf_as_drawn', lengthMm: 120, magnetId: 'n52_10x3', polarity: 'radial', shroud: '65' });
+  assert.equal(pdf.hydro.floats, false);
+  assert.ok(pdf.hydro.netBuoyancyG < -30, `PDF should sink (~-38g), got ${pdf.hydro.netBuoyancyG}`);
+  assert.ok(pdf.errCount >= 3, `PDF should flag >=3 critical failures, got ${pdf.errCount}`);
+
+  const dn40 = evaluateFloatAudit({ archId: 'compact_dn40', lengthMm: 125, magnetId: 'n35_6x2', polarity: 'axial', shroud: '65' });
+  assert.equal(dn40.hydro.floats, true);
+  assert.ok(dn40.hydro.netBuoyancyG > 50, `DN40 lift=${dn40.hydro.netBuoyancyG}`);
+  assert.equal(dn40.errCount, 0, JSON.stringify(dn40.rules));
+  assert.equal(dn40.warnCount, 0, JSON.stringify(dn40.rules));
+
+  const dn50 = evaluateFloatHydrostatics({ archId: 'pontoon_dn50', lengthMm: 115, magnetId: 'n35_6x2' });
+  assert.equal(dn50.floats, true);
+  assert.ok(dn50.netBuoyancyG > 50);
+
+  const foam = evaluateFloatHydrostatics({ archId: 'foam_collar', lengthMm: 120, magnetId: 'n35_6x2' });
+  assert.equal(foam.floats, true);
+  assert.ok(foam.netBuoyancyG > 140);
+  assert.ok(buildFloatBomItems({ archId: 'compact_dn40', lengthMm: 125, magnetId: 'n35_6x2', polarity: 'axial' }).length >= 6);
+});
+
+test('Float Magnetic Dipole Physics: PDF Radial has 0 mT center null; Axial N35 has crisp single peak & clean side-lobes', () => {
+  const rad = analyzeFloatMagneticProfile({ archId: 'pdf_as_drawn', magnetId: 'n52_10x3', polarity: 'radial' });
+  assert.ok(rad.centerMt < 0.01, `Radial center B_y must be 0, got ${rad.centerMt}`);
+  assert.equal(rad.hasCenterNull, true);
+
+  const axN52 = analyzeFloatMagneticProfile({ archId: 'compact_dn40', magnetId: 'n52_10x3', polarity: 'axial' });
+  assert.equal(axN52.hasSideLobeCollision, true, 'N52 10x3 side lobes should flag multi-trip warning');
+
+  const axN35 = analyzeFloatMagneticProfile({ archId: 'compact_dn40', magnetId: 'n35_6x2', polarity: 'axial' });
+  assert.equal(axN35.hasCenterNull, false);
+  assert.equal(axN35.hasSideLobeCollision, false);
+  assert.ok(axN35.centerMt > 7.5 && axN35.centerMt < 14.0, `Expected crisp ~9.7 mT peak, got ${axN35.centerMt}`);
+});
+
+test('Float Watertight Genus-7 STL: Axial 6-Magnet Carrier Ring (Euler = -12, badEdges === 0)', () => {
+  const carrier = buildFloatMagnetCarrierMeshData({ od: 42.0, bore: 27.0, height: 6.0, magPocketD: 6.4, magCount: 6 });
+  const stats = verifyFloatMeshManifold(carrier);
+  assert.equal(stats.badEdges, 0, `carrier badEdges=${stats.badEdges}`);
+  assert.equal(stats.euler, -12, `carrier Euler=${stats.euler} != -12`);
+  assert.ok(stats.volumeMm3 > 2500 && stats.volumeMm3 < 4500, `carrier vol=${stats.volumeMm3}`);
+  assert.equal(encodeFloatBinaryStl(carrier).byteLength, 84 + carrier.faces.length * 50);
+});
+
+test('Bundle Integrity: ALL 3 apps (water-sensor-cad.html, m2-truss-cad.html, float-cad.html) pass ES module syntax checks', () => {
+  for (const fn of ['water-sensor-cad.html', 'm2-truss-cad.html', 'float-cad.html']) {
     const bundlePath = path.join(ROOT, fn);
     assert.ok(fs.existsSync(bundlePath), `${fn} missing`);
     const html = fs.readFileSync(bundlePath, 'utf8');
@@ -230,4 +291,4 @@ test('Bundle Integrity: BOTH water-sensor-cad.html AND m2-truss-cad.html pass ES
   }
 });
 
-console.log(`\nAll ${passed}/${passed} Node.js DRC, Simulator, STL & Bundle checks PASSED!`);
+console.log(`\nAll ${passed}/${passed} Node.js DRC, Simulator, Float Physics, STL & Bundle checks PASSED!`);

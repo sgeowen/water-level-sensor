@@ -1,0 +1,677 @@
+/**
+ * Extreme-Fidelity 3D PBR Scene, Live Archimedes Waterline Physics & Multi-Axis Explosion
+ * for the Sealed PVC Magnetic Float & Buoyancy Mechanism Viewer.
+ *
+ * Models all 4 switchable architectures at 1:1 mm AS/NZS 1477 scale:
+ *   1. compact_dn40 : Direct-on-DN15 Sealed DN40 Air Pontoon (40x20 reducers + STL 6-magnet carrier)
+ *   2. pontoon_dn50 : Sealed DN50 PVC Air Pontoon around DN25 core (50x25 reducers)
+ *   3. foam_collar  : Closed-Cell EVA/PE Foam Collar around epoxy-potted PDF DN25 + 25x20 core
+ *   4. pdf_as_drawn : Exact PDF Report Baseline (DN25 + 2x reamed 25x20 on DN20 — floods & sinks!)
+ */
+import * as THREE from 'three';
+import { createMetricThreadBumpTexture, createPolyolefinBumpTexture, createPvcPipeTexture } from '../three/textures.js';
+import {
+  AS1477,
+  FLOAT_MAT,
+  evaluateFloatAudit,
+  computeRingMagneticFieldMt
+} from './floatPhysics.js';
+import { buildFloatMagnetCarrierMeshData } from './floatStl.js';
+import { floatState, floatCtx, floatCamLerp } from './floatState.js';
+
+function createFloatPbrMaterials() {
+  const pvcTex = createPvcPipeTexture();
+  const threadTex = createMetricThreadBumpTexture();
+  threadTex.repeat.set(1, 24);
+  const foamTex = createPolyolefinBumpTexture();
+  foamTex.repeat.set(6, 10);
+
+  return {
+    pvcPipe: new THREE.MeshStandardMaterial({
+      map: pvcTex,
+      color: 0xe2e8f0,
+      roughness: 0.34,
+      metalness: 0.03,
+      side: THREE.DoubleSide
+    }),
+    pvcInnerTrans: new THREE.MeshStandardMaterial({
+      map: pvcTex,
+      color: 0xe2e8f0,
+      roughness: 0.32,
+      metalness: 0.02,
+      transparent: true,
+      opacity: 0.56,
+      depthWrite: false,
+      side: THREE.DoubleSide
+    }),
+    pvcFitting: new THREE.MeshStandardMaterial({
+      color: 0xdbe4ef,
+      roughness: 0.28,
+      metalness: 0.04,
+      side: THREE.DoubleSide
+    }),
+    pvcPrimerBlue: new THREE.MeshStandardMaterial({
+      color: 0x0284c7,
+      roughness: 0.25,
+      metalness: 0.05
+    }),
+    pvcOuterJacket: new THREE.MeshStandardMaterial({
+      color: 0xf1f5f9,
+      roughness: 0.30,
+      metalness: 0.03,
+      side: THREE.DoubleSide
+    }),
+    airChamberGlow: new THREE.MeshStandardMaterial({
+      color: 0x38bdf8,
+      emissive: 0x0284c7,
+      emissiveIntensity: 0.22,
+      roughness: 0.15,
+      transparent: true,
+      opacity: 0.16,
+      depthWrite: false,
+      side: THREE.DoubleSide
+    }),
+    floodedWater: new THREE.MeshStandardMaterial({
+      color: 0xef4444,
+      emissive: 0xb91c1c,
+      emissiveIntensity: 0.35,
+      roughness: 0.20,
+      transparent: true,
+      opacity: 0.42,
+      depthWrite: false,
+      side: THREE.DoubleSide
+    }),
+    foamCollar: new THREE.MeshStandardMaterial({
+      color: 0xf97316,
+      roughness: 0.78,
+      metalness: 0.0,
+      bumpMap: foamTex,
+      bumpScale: 0.16,
+      side: THREE.DoubleSide
+    }),
+    carrierPetg: new THREE.MeshStandardMaterial({
+      color: 0x14b8a6,
+      roughness: 0.38,
+      metalness: 0.05,
+      bumpMap: foamTex,
+      bumpScale: 0.04
+    }),
+    glidePtfe: new THREE.MeshStandardMaterial({
+      color: 0xf8fafc,
+      roughness: 0.22,
+      metalness: 0.02
+    }),
+    epoxyPot: new THREE.MeshPhysicalMaterial({
+      color: 0xd97706,
+      roughness: 0.12,
+      transparent: true,
+      opacity: 0.62
+    }),
+    magNorth: new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.28, metalness: 0.45 }),
+    magSouth: new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.28, metalness: 0.45 }),
+    magNickel: new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.16, metalness: 0.92 }),
+    brassRod: new THREE.MeshStandardMaterial({
+      color: 0xd9ad42,
+      metalness: 0.90,
+      roughness: 0.26,
+      bumpMap: threadTex,
+      bumpScale: 0.08
+    }),
+    reedGlass: new THREE.MeshPhysicalMaterial({
+      color: 0xdff6ff,
+      roughness: 0.08,
+      transparent: true,
+      opacity: 0.72
+    }),
+    reedIdle: new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.85, roughness: 0.25 }),
+    reedActive: new THREE.MeshStandardMaterial({
+      color: 0x34d399,
+      emissive: 0x10b981,
+      emissiveIntensity: 1.9,
+      metalness: 0.4,
+      roughness: 0.2
+    }),
+    haloActive: new THREE.MeshBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0.65, side: THREE.DoubleSide }),
+    spacerDisc: new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.38 }),
+    stopCollar: new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.75 }),
+    shroudWall: new THREE.MeshStandardMaterial({
+      color: 0x64748b,
+      roughness: 0.5,
+      transparent: true,
+      opacity: 0.18,
+      depthWrite: false,
+      side: THREE.DoubleSide
+    }),
+    waterBody: new THREE.MeshStandardMaterial({
+      color: 0x0ea5e9,
+      roughness: 0.14,
+      metalness: 0.05,
+      transparent: true,
+      opacity: 0.20,
+      depthWrite: false,
+      side: THREE.DoubleSide
+    }),
+    waterTop: new THREE.MeshStandardMaterial({
+      color: 0x38bdf8,
+      emissive: 0x0284c7,
+      emissiveIntensity: 0.40,
+      roughness: 0.12,
+      transparent: true,
+      opacity: 0.65,
+      side: THREE.DoubleSide
+    }),
+    fluxAxial: new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.46 }),
+    fluxRadial: new THREE.MeshBasicMaterial({ color: 0xfb7185, transparent: true, opacity: 0.52 })
+  };
+}
+
+function makeHollowCutCylinder(rOut, rIn, h, thetaStart, thetaLen, mat) {
+  // LatheGeometry phi=0 starts on +Z (x = r*sin(phi), z = r*cos(phi)), matching CylinderGeometry!
+  // Starting at thetaStart = cutRad/2 opens the cutaway cleanly straight toward the front +Z camera!
+  const pts = [
+    new THREE.Vector2(rIn, -h / 2),
+    new THREE.Vector2(rOut, -h / 2),
+    new THREE.Vector2(rOut, h / 2),
+    new THREE.Vector2(rIn, h / 2),
+    new THREE.Vector2(rIn, -h / 2)
+  ];
+  const geo = new THREE.LatheGeometry(pts, 48, thetaStart, thetaLen);
+  geo.computeVertexNormals();
+  return new THREE.Mesh(geo, mat);
+}
+
+/** Authentic Holman AS/NZS 1477 Stepped Pressure PVC Reducer Skirt (LatheGeometry with chamfered bore). */
+function makeSteppedReducer(rBigOut, rBigIn, rSmallOut, rSmallIn, hBig, hSmall, flipY, thetaStart, thetaLen, mat) {
+  const s = flipY ? -1 : 1;
+  const pts = [
+    new THREE.Vector2(rSmallIn, 0),
+    new THREE.Vector2(rSmallOut, 0),
+    new THREE.Vector2(rSmallOut, s * (hSmall - 3)),
+    new THREE.Vector2(rBigOut, s * (hSmall + 4)),
+    new THREE.Vector2(rBigOut, s * (hSmall + hBig)),
+    new THREE.Vector2(rBigIn, s * (hSmall + hBig)),
+    new THREE.Vector2(rBigIn, s * (hSmall + 2)),
+    new THREE.Vector2(rSmallIn + 1.2, s * (hSmall - 2)),
+    new THREE.Vector2(rSmallIn, s * (hSmall - 4)),
+    new THREE.Vector2(rSmallIn, 0)
+  ];
+  if (flipY) pts.reverse();
+  const geo = new THREE.LatheGeometry(pts, 48, thetaStart, thetaLen);
+  geo.computeVertexNormals();
+  return new THREE.Mesh(geo, mat);
+}
+
+function stlDataToGeo(meshData) {
+  const { verts, faces } = meshData;
+  const pos = new Float32Array(faces.length * 9);
+  let k = 0;
+  for (const [a, b, c] of faces) {
+    const p0 = verts[a], p1 = verts[b], p2 = verts[c];
+    pos[k++] = p0[0]; pos[k++] = p0[1]; pos[k++] = p0[2];
+    pos[k++] = p1[0]; pos[k++] = p1[1]; pos[k++] = p1[2];
+    pos[k++] = p2[0]; pos[k++] = p2[1]; pos[k++] = p2[2];
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.rotateX(-Math.PI / 2);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+/** Builds a realistic dual-colored Neodymium disc magnet (Red N-pole half, Blue S-pole half, Nickel rim). */
+function makePolarizedDiscMagnet(diaMm, thickMm, polarity, angleRad, mats) {
+  const g = new THREE.Group();
+  const r = diaMm / 2;
+  const hHalf = thickMm / 2;
+  const nMesh = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.96, r * 0.96, hHalf, 20), mats.magNorth);
+  nMesh.position.y = hHalf / 2;
+  const sMesh = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.96, r * 0.96, hHalf, 20), mats.magSouth);
+  sMesh.position.y = -hHalf / 2;
+  const rim = new THREE.Mesh(new THREE.CylinderGeometry(r, r, thickMm * 0.92, 20, 1, true), mats.magNickel);
+  g.add(nMesh, sMesh, rim);
+
+  if (polarity === 'radial') {
+    // Orient N-pole (+Y local) pointing strictly RADIAL INWARD toward (0, 0)
+    const dirIn = new THREE.Vector3(-Math.cos(angleRad), 0, -Math.sin(angleRad)).normalize();
+    g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dirIn);
+  }
+  // If polarity === 'axial', default +Y local already points UP (all N UP, all S DOWN)!
+  return g;
+}
+
+function makeDashedAxis(pA, pB, colorHex) {
+  const geo = new THREE.BufferGeometry().setFromPoints([
+    new THREE.Vector3(...pA),
+    new THREE.Vector3(...pB)
+  ]);
+  const mat = new THREE.LineDashedMaterial({ color: colorHex, dashSize: 3.0, gapSize: 2.2, transparent: true, opacity: 0.72 });
+  const line = new THREE.Line(geo, mat);
+  line.computeLineDistances();
+  return line;
+}
+
+function disposeObjTree(group) {
+  if (!group) return;
+  group.traverse((o) => {
+    if (o.geometry) o.geometry.dispose();
+  });
+  while (group.children.length) group.remove(group.children[0]);
+}
+
+export function initFloatMaterials() {
+  floatCtx.mats = createFloatPbrMaterials();
+}
+
+export function rebuildFloatScene() {
+  const mats = floatCtx.mats;
+  if (!mats || !floatCtx.scene) return;
+
+  if (floatCtx.rootGroup) {
+    disposeObjTree(floatCtx.rootGroup);
+    floatCtx.scene.remove(floatCtx.rootGroup);
+  }
+
+  const root = new THREE.Group();
+  floatCtx.rootGroup = root;
+  floatCtx.reedNodes = [];
+  floatCtx.scene.add(root);
+
+  const audit = evaluateFloatAudit(floatState);
+  floatCtx.latestAudit = audit;
+  const { hydro } = audit;
+  const { arch, mag } = hydro;
+
+  const cutRad = (floatState.cutawayDeg * Math.PI) / 180;
+  const thetaStart = cutRad / 2;
+  const thetaLen = Math.max(0.05, Math.PI * 2 - cutRad);
+
+  // =========================================================================
+  // 1. STATIONARY INNER DN15 SENSOR CONDUIT + 3xM2 CENTERED REED TRUSS
+  // =========================================================================
+  const pipeH = 290;
+  const dn15Wall = makeHollowCutCylinder(AS1477.dn15.od / 2, AS1477.dn15.id / 2, pipeH, thetaStart, thetaLen, mats.pvcInnerTrans);
+  root.add(dn15Wall);
+
+  // Stationary DN20 middle guide sleeve ONLY on architectures that retain the PDF's DN20 guide pipe
+  if (arch.guidePipe.includes('DN20')) {
+    const dn20Wall = makeHollowCutCylinder(AS1477.dn20.od / 2, AS1477.dn20.id / 2, pipeH - 12, thetaStart, thetaLen, mats.pvcInnerTrans);
+    root.add(dn20Wall);
+  }
+
+  // Bottom float stop collar at y = -112 mm (rest height when tank is empty or float SINKS!)
+  const stopR = (arch.guidePipe.includes('DN20') ? AS1477.dn20.od : AS1477.dn15.od) / 2;
+  const bottomStop = new THREE.Mesh(new THREE.TorusGeometry(stopR + 1.8, 1.8, 12, 36), mats.stopCollar);
+  bottomStop.rotation.x = Math.PI / 2;
+  bottomStop.position.y = -112;
+  root.add(bottomStop);
+
+  // Centered 3xM2 Brass Rod Truss & Vertical Glass Reed Switches every 25 mm inside DN15!
+  if (floatState.showCore) {
+    const rodAngles = [90, 210, 330];
+    const rodGeo = new THREE.CylinderGeometry(1.0, 1.0, pipeH - 16, 12);
+    for (const deg of rodAngles) {
+      const rad = (deg * Math.PI) / 180;
+      const rm = new THREE.Mesh(rodGeo, mats.brassRod);
+      rm.position.set(4.75 * Math.cos(rad), 0, -4.75 * Math.sin(rad));
+      root.add(rm);
+    }
+    // Spacer discs every 100 mm
+    const spGeo = new THREE.CylinderGeometry(7.75, 7.75, 2.0, 28);
+    for (const sy of [-100, 0, 100]) {
+      const sp = new THREE.Mesh(spGeo, mats.spacerDisc);
+      sp.position.y = sy;
+      root.add(sp);
+    }
+    // Strictly Vertical & Centered Glass Reed Switches every 25 mm along (0, 0)
+    const rGlassGeo = new THREE.CylinderGeometry(1.0, 1.0, 11.2, 12);
+    const rBladeGeo = new THREE.BoxGeometry(0.36, 8.6, 0.16);
+    const rHaloGeo = new THREE.TorusGeometry(2.2, 0.24, 8, 20);
+    for (let ry = -100; ry <= 100; ry += 25) {
+      const gMesh = new THREE.Mesh(rGlassGeo, mats.reedGlass);
+      gMesh.position.set(0, ry, 0);
+      const bMesh = new THREE.Mesh(rBladeGeo, mats.reedIdle);
+      bMesh.position.set(0, ry, 0);
+      const hMesh = new THREE.Mesh(rHaloGeo, mats.haloActive);
+      hMesh.position.set(0, ry, 0);
+      hMesh.rotation.x = Math.PI / 2;
+      hMesh.visible = false;
+      root.add(gMesh, bMesh, hMesh);
+      floatCtx.reedNodes.push({ y: ry, bladeMesh: bMesh, haloMesh: hMesh });
+    }
+  }
+
+  // Optional 65 mm or 80 mm Outer Protective PVC Shroud Envelope
+  if (floatState.showShroud && floatState.shroud !== 'none') {
+    const shId = floatState.shroud === '80' ? 82.0 : 68.0;
+    const shOd = floatState.shroud === '80' ? 88.9 : 75.3;
+    const shWall = makeHollowCutCylinder(shOd / 2, shId / 2, pipeH - 20, Math.max(thetaStart, 1.45), Math.min(thetaLen, Math.PI * 2 - 2.9), mats.shroudWall);
+    root.add(shWall);
+  }
+
+  // =========================================================================
+  // 2. MOVING SEALED PVC FLOAT & BUOYANCY MECHANISM ASSEMBLY
+  // =========================================================================
+  const floatGrp = new THREE.Group();
+  floatCtx.floatAssemblyGroup = floatGrp;
+  root.add(floatGrp);
+
+  const L = floatState.lengthMm;
+  const halfL = L / 2;
+
+  const topCapGrp = new THREE.Group();
+  const botCapGrp = new THREE.Group();
+  const outerBodyGrp = new THREE.Group();
+  const innerCoreGrp = new THREE.Group();
+  const magnetRingGrp = new THREE.Group();
+  const fluxGrp = new THREE.Group();
+  const guidesGrp = new THREE.Group();
+  floatGrp.add(innerCoreGrp, outerBodyGrp, topCapGrp, botCapGrp, magnetRingGrp, fluxGrp, guidesGrp);
+
+  const magPivotItems = [];
+
+  if (arch.id === 'compact_dn40' || arch.id === 'pontoon_dn50') {
+    // --- HERMETICALLY SEALED DOUBLE-WALL ANNULAR PVC AIR PONTOON ---
+    const rInOut = arch.innerTubeOd / 2;
+    const rInIn = arch.innerTubeId / 2;
+    const rOutOut = arch.outerOd / 2;
+    const rOutIn = arch.outerId / 2;
+    const rCollar = arch.collarOd / 2;
+
+    // Continuous Sealed Inner PVC Core (water ONLY touches smooth inner bore!)
+    innerCoreGrp.add(makeHollowCutCylinder(rInOut, rInIn, L + 26, thetaStart, thetaLen, mats.pvcPipe));
+
+    // Low-friction white PETG/PTFE chamfered anti-silt glide bushings at top & bottom of inner bore
+    const glideRIn = arch.glideBoreId / 2;
+    for (const gy of [halfL + 10, -halfL - 10]) {
+      const bush = makeHollowCutCylinder(rInIn + 0.1, glideRIn, 6.0, thetaStart, thetaLen, mats.glidePtfe);
+      bush.position.y = gy;
+      innerCoreGrp.add(bush);
+    }
+
+    // Outer Hermetically Sealed Pressure PVC Buoyancy Jacket (DN40 or DN50)
+    outerBodyGrp.add(makeHollowCutCylinder(rOutOut, rOutIn, L, thetaStart, thetaLen, mats.pvcOuterJacket));
+    // Translucent Dry Trapped Air Chamber Visualization inside the annular void!
+    outerBodyGrp.add(makeHollowCutCylinder(rOutIn - 0.3, rInOut + 0.3, L - 4, thetaStart, thetaLen, mats.airChamberGlow));
+
+    // Top & Bottom Solvent-Welded Holman Pressure Reducers (40x20 or 50x25) + Blue Primer Weld Rings!
+    const topRed = makeSteppedReducer(rCollar, rOutOut, rInOut + 3.2, rInOut, 18, 16, true, thetaStart, thetaLen, mats.pvcFitting);
+    topRed.position.y = halfL + 16;
+    topCapGrp.add(topRed);
+    const weldTop = new THREE.Mesh(new THREE.TorusGeometry(rOutOut + 0.25, 0.55, 8, 36, thetaLen), mats.pvcPrimerBlue);
+    weldTop.rotation.x = Math.PI / 2;
+    weldTop.rotation.z = Math.PI / 2 - thetaStart - thetaLen;
+    weldTop.position.y = halfL - 1.5;
+    topCapGrp.add(weldTop);
+
+    const botRed = makeSteppedReducer(rCollar, rOutOut, rInOut + 3.2, rInOut, 18, 16, false, thetaStart, thetaLen, mats.pvcFitting);
+    botRed.position.y = -halfL - 16;
+    botCapGrp.add(botRed);
+    const weldBot = new THREE.Mesh(new THREE.TorusGeometry(rOutOut + 0.25, 0.55, 8, 36, thetaLen), mats.pvcPrimerBlue);
+    weldBot.rotation.x = Math.PI / 2;
+    weldBot.rotation.z = Math.PI / 2 - thetaStart - thetaLen;
+    weldBot.position.y = -halfL + 1.5;
+    botCapGrp.add(weldBot);
+
+    // Exact STL-Matched 3D-Printed Teal PETG 6-Magnet Axial Carrier Ring seated dry inside air chamber!
+    const carrierOd = arch.outerId - 0.7;
+    const carrierBore = arch.innerTubeOd + 0.3;
+    const carrierGeo = stlDataToGeo(
+      buildFloatMagnetCarrierMeshData({
+        od: carrierOd,
+        bore: carrierBore,
+        height: 6.0,
+        magPocketD: mag.diaMm + 0.4,
+        magCount: mag.count
+      })
+    );
+    const carrierMesh = new THREE.Mesh(carrierGeo, mats.carrierPetg);
+    carrierMesh.position.y = -3.0;
+    magnetRingGrp.add(carrierMesh);
+
+    const rMagRing = (carrierOd / 2 + carrierBore / 2) / 2;
+    for (let i = 0; i < mag.count; i++) {
+      const ang = (2 * Math.PI * i) / mag.count;
+      const mObj = makePolarizedDiscMagnet(mag.diaMm, mag.thickMm, floatState.polarity, ang, mats);
+      mObj.position.set(rMagRing * Math.cos(ang), 0, rMagRing * Math.sin(ang));
+      magnetRingGrp.add(mObj);
+      magPivotItems.push({ obj: mObj, ang, baseR: rMagRing });
+    }
+  } else {
+    // --- PDF DUAL-REDUCER CORE (foam_collar OR pdf_as_drawn) ---
+    // DN25 Pipe Jacket (Ø33.5 OD / Ø28.5 ID) with beveled leading-edge magnet pockets
+    innerCoreGrp.add(makeHollowCutCylinder(AS1477.dn25.od / 2, AS1477.dn25.id / 2, L, thetaStart, thetaLen, mats.pvcOuterJacket));
+
+    // Skirt A (Bottom 25x20 Reducer, Ø41.5 OD, 20 mm internal stop bored flush!)
+    const skirtA = makeSteppedReducer(20.75, 16.75, 17.0, 13.55, 28, 24, false, thetaStart, thetaLen, mats.pvcFitting);
+    skirtA.position.y = -halfL - 22;
+    botCapGrp.add(skirtA);
+
+    // Skirt B (Top 25x20 Sealing Reducer)
+    const skirtB = makeSteppedReducer(20.75, 16.75, 17.0, 13.55, 28, 24, true, thetaStart, thetaLen, mats.pvcFitting);
+    skirtB.position.y = halfL + 22;
+    topCapGrp.add(skirtB);
+
+    if (arch.id === 'foam_collar') {
+      // Closed-Cell Orange EVA/PE Foam Buoyancy Collar locked cleanly between Skirt A & Skirt B!
+      const foamH = Math.max(40, L - 10);
+      outerBodyGrp.add(makeHollowCutCylinder(arch.outerOd / 2, AS1477.dn25.od / 2 + 0.15, foamH, thetaStart, thetaLen, mats.foamCollar));
+      // Translucent Amber Marine-Epoxy Potting sealing the magnet pockets dry!
+      const potRing = makeHollowCutCylinder(16.65, 13.50, mag.diaMm + 2.5, thetaStart, thetaLen, mats.epoxyPot);
+      potRing.position.y = -halfL + 6;
+      magnetRingGrp.add(potRing);
+    } else {
+      // PDF As-Drawn: Show RED-TINTED FLOODED WATER invading the unsealed 0.9 mm radial void!
+      outerBodyGrp.add(makeHollowCutCylinder(14.20, 13.40, L + 16, thetaStart, thetaLen, mats.floodedWater));
+    }
+
+    // 6x Neodymium Disc Magnets in the 3.4 mm Radial Pocket at Skirt A leading edge
+    const rMagRing = arch.magRadiusMm;
+    const yMagPocket = arch.id === 'pdf_as_drawn' ? -halfL + 6 : -halfL + 6;
+    for (let i = 0; i < mag.count; i++) {
+      const ang = (2 * Math.PI * i) / mag.count;
+      const mObj = makePolarizedDiscMagnet(mag.diaMm, mag.thickMm, floatState.polarity, ang, mats);
+      mObj.position.set(rMagRing * Math.cos(ang), yMagPocket, rMagRing * Math.sin(ang));
+      magnetRingGrp.add(mObj);
+      magPivotItems.push({ obj: mObj, ang, baseR: rMagRing });
+    }
+  }
+
+  // =========================================================================
+  // 3. LIVE 3D MAGNETIC DIPOLE FLUX LOOPS (AXIAL SINGLE-PEAK vs RADIAL 2-LOBE)
+  // =========================================================================
+  const yMagLocal = (arch.id === 'compact_dn40' || arch.id === 'pontoon_dn50') ? 0 : -halfL + 6;
+  fluxGrp.position.y = yMagLocal;
+  fluxGrp.visible = floatState.showFlux;
+  const fluxMat = floatState.polarity === 'axial' ? mats.fluxAxial : mats.fluxRadial;
+  for (let i = 0; i < 6; i++) {
+    const ang = (i * Math.PI) / 3;
+    const pts = [];
+    if (floatState.polarity === 'axial') {
+      // Clean vertical flux loops passing straight vertically through centered reed at (0, 0)!
+      for (let t = 0; t <= 24; t++) {
+        const a = (t / 24) * Math.PI * 2;
+        const r = 8.5 + 8.5 * Math.cos(a);
+        const y = 13.5 * Math.sin(a);
+        pts.push(new THREE.Vector3(r * Math.cos(ang), y, r * Math.sin(ang)));
+      }
+    } else {
+      // PDF Radial N-Inward: flux splits ABOVE and BELOW center (zero axial field right at y = 0!)
+      for (let t = 0; t <= 20; t++) {
+        const a = (t / 20) * Math.PI;
+        const r = 14.5 * Math.sin(a) + 2.5;
+        const y = 14.0 * Math.cos(a);
+        pts.push(new THREE.Vector3(r * Math.cos(ang), y + (y >= 0 ? 3.5 : -3.5), r * Math.sin(ang)));
+      }
+    }
+    const geo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, floatState.polarity === 'axial'), 32, 0.24, 6, floatState.polarity === 'axial');
+    fluxGrp.add(new THREE.Mesh(geo, fluxMat));
+  }
+
+  // CAD Dashed Explosion Axis Lines
+  guidesGrp.add(
+    makeDashedAxis([0, -halfL - 70, 0], [0, halfL + 70, 0], 0x38bdf8),
+    makeDashedAxis([arch.outerOd / 2 + 4, -halfL - 55, 0], [arch.outerOd / 2 + 4, halfL + 55, 0], 0xeab308)
+  );
+
+  // =========================================================================
+  // 4. TRANSLUCENT TANK WATER COLUMN + MENISCUS SURFACE
+  // =========================================================================
+  const waterGrp = new THREE.Group();
+  const wR = 64.0;
+  const wCyl = new THREE.Mesh(new THREE.CylinderGeometry(wR, wR, 1.0, 44), mats.waterBody);
+  wCyl.name = 'wCyl';
+  const wTop = new THREE.Mesh(new THREE.RingGeometry(AS1477.dn15.od / 2 + 0.6, wR, 44), mats.waterTop);
+  wTop.rotation.x = -Math.PI / 2;
+  wTop.name = 'wTop';
+  waterGrp.add(wCyl, wTop);
+  waterGrp.visible = floatState.showWater;
+  floatCtx.waterGroup = waterGrp;
+  root.add(waterGrp);
+
+  floatCtx.explodeRefs = {
+    topCapGrp,
+    botCapGrp,
+    outerBodyGrp,
+    magnetRingGrp,
+    guidesGrp,
+    magPivotItems,
+    yMagLocal,
+    halfL
+  };
+
+  applyFloatExplode(floatState.explode);
+  updateFloatWaterline();
+  if (floatCtx.renderer) floatCtx.renderer.shadowMap.needsUpdate = true;
+  floatCtx.needsRender = true;
+}
+
+/** Smoothly applies 0..100% multi-axis explosion without rebuilding geometries. */
+export function applyFloatExplode(e) {
+  const refs = floatCtx.explodeRefs;
+  if (!refs) return;
+  const v = Math.max(0, Math.min(1, e));
+
+  refs.topCapGrp.position.y = 46 * v;
+  refs.botCapGrp.position.y = -46 * v;
+  refs.outerBodyGrp.position.z = -24 * v;
+  refs.magnetRingGrp.position.y = 14 * v;
+  refs.guidesGrp.visible = v > 0.04;
+
+  for (const item of refs.magPivotItems) {
+    const r = item.baseR + 11.5 * v;
+    item.obj.position.x = r * Math.cos(item.ang);
+    item.obj.position.z = r * Math.sin(item.ang);
+  }
+  floatCtx.needsRender = true;
+}
+
+/** Positions the float at its exact Archimedes equilibrium draft (or sinks it to the bottom stop!) & updates live 3xM2 reeds! */
+export function updateFloatWaterline() {
+  const audit = floatCtx.latestAudit || evaluateFloatAudit(floatState);
+  const { hydro } = audit;
+  const floatGrp = floatCtx.floatAssemblyGroup;
+  const waterGrp = floatCtx.waterGroup;
+  if (!floatGrp || !waterGrp) return;
+
+  const halfTotal = hydro.totalHeightMm / 2;
+  const minCenterY = -112 + halfTotal; // Resting on bottom stop collar
+  const maxCenterY = 105 - halfTotal;
+
+  let floatCenterY;
+  if (hydro.floats) {
+    // Exact Archimedes waterline: draftRatio fraction sits BELOW waterY, (1 - draftRatio) sits ABOVE!
+    // Center of float = waterY + (0.5 - draftRatio) * totalHeightMm
+    const eqY = floatState.waterY + (0.5 - hydro.draftRatio) * hydro.totalHeightMm;
+    floatCenterY = Math.max(minCenterY, Math.min(maxCenterY, eqY));
+  } else {
+    // NEGATIVE BUOYANCY -> SINKS STRAIGHT TO THE BOTTOM STOP COLLAR!
+    floatCenterY = minCenterY;
+  }
+
+  floatGrp.position.y = floatCenterY;
+
+  // Update translucent water column height & meniscus
+  const wFloor = -140;
+  const wH = Math.max(4, floatState.waterY - wFloor);
+  const wCyl = waterGrp.getObjectByName('wCyl');
+  const wTop = waterGrp.getObjectByName('wTop');
+  if (wCyl && wTop) {
+    wCyl.scale.y = wH;
+    wCyl.position.y = wFloor + wH / 2;
+    wTop.position.y = floatState.waterY;
+  }
+  waterGrp.visible = floatState.showWater;
+
+  // Actuate centered 3xM2 vertical reed switches using EXACT 3D magnetic dipole field B_y(y)!
+  const magWorldY = floatCenterY + (floatCtx.explodeRefs ? floatCtx.explodeRefs.yMagLocal : 0);
+  const mats = floatCtx.mats;
+  for (const node of floatCtx.reedNodes) {
+    const dy = node.y - magWorldY;
+    const byAbs = Math.abs(computeRingMagneticFieldMt(dy, floatState));
+    const closed = byAbs >= FLOAT_MAT.reedPullInMt;
+    node.bladeMesh.material = closed ? mats.reedActive : mats.reedIdle;
+    node.haloMesh.visible = closed;
+  }
+
+  floatCtx.needsRender = true;
+}
+
+/** Responsive mobile-aware camera presets for the Float Viewer. */
+export function setFloatCameraPreset(name, instant = false) {
+  floatState.activeCam = name;
+  if (!floatCtx.camera || !floatCtx.controls) return;
+  const portrait = window.innerHeight > window.innerWidth * 1.1;
+  const ps = portrait ? 1.38 : 1.0;
+  const cy = floatCtx.floatAssemblyGroup ? floatCtx.floatAssemblyGroup.position.y : 0;
+
+  let pos, target;
+  switch (name) {
+    case 'section':
+      pos = [0.5, cy + 165 * ps, 42 * ps];
+      target = [0, cy, 0];
+      break;
+    case 'magnet': {
+      const my = cy + (floatCtx.explodeRefs ? floatCtx.explodeRefs.yMagLocal : 0);
+      pos = [44 * ps, my + 16, 76 * ps];
+      target = [0, my, 0];
+      break;
+    }
+    case 'waterline':
+      pos = [95 * ps, floatState.waterY + 12, 165 * ps];
+      target = [0, floatState.waterY - 12, 0];
+      break;
+    case 'hero':
+    default:
+      pos = [108 * ps, cy + 42, 224 * ps];
+      target = [0, cy - 2, 0];
+      break;
+  }
+
+  if (instant) {
+    floatCtx.camera.position.set(...pos);
+    floatCtx.controls.target.set(...target);
+    floatCtx.controls.update();
+    floatCamLerp.active = false;
+  } else {
+    floatCamLerp.startPos = floatCtx.camera.position.clone();
+    floatCamLerp.endPos = new THREE.Vector3(...pos);
+    floatCamLerp.startTarget = floatCtx.controls.target.clone();
+    floatCamLerp.endTarget = new THREE.Vector3(...target);
+    floatCamLerp.t = 0;
+    floatCamLerp.active = true;
+  }
+  document.querySelectorAll('.cam-chip').forEach((b) => b.classList.toggle('is-active', b.dataset.cam === name));
+  floatCtx.needsRender = true;
+}
+
+export function tickFloatCameraLerp(dt) {
+  if (floatCamLerp.active && floatCtx.camera && floatCtx.controls) {
+    floatCamLerp.t = Math.min(1, floatCamLerp.t + dt * 3.2);
+    const e = 1 - Math.pow(1 - floatCamLerp.t, 3);
+    floatCtx.camera.position.lerpVectors(floatCamLerp.startPos, floatCamLerp.endPos, e);
+    floatCtx.controls.target.lerpVectors(floatCamLerp.startTarget, floatCamLerp.endTarget, e);
+    floatCtx.controls.update();
+    if (floatCamLerp.t >= 1) floatCamLerp.active = false;
+    floatCtx.needsRender = true;
+  }
+}

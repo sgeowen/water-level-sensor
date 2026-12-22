@@ -1,12 +1,13 @@
 # Brass Rod Water Level Sensor — Mobile-First 3D CAD Pro
 
-Two complete, zero-PCB, non-magnetic brass-rod water tank level sensor architectures bundled as self-contained interactive Three.js WebGL 3D CAD apps — designed **mobile-first** with full touch UX, interactive simulators, spatial & electrical DRC analyzers, 4-sheet 2D engineering drawings/DXF studios, dynamic BOM trackers, and **7 verified watertight 3D-printable STLs**.
+Three self-contained interactive Three.js WebGL 3D CAD apps for zero-PCB, non-magnetic brass-rod water tank level sensing — designed **mobile-first** with full touch UX, interactive simulators, spatial/hydrostatic/magnetic DRC analyzers, 4-sheet 2D engineering drawings/DXF studios, dynamic BOM trackers, and **verified watertight 3D-printable STLs**:
 
 - **[Open Mobile-First Architecture Launcher (`index.html`)](https://sgeowen.github.io/water-level-sensor/)**
-- **[Option 1 (Latest · Mobile-First v3): `3 × M2 (250 mm)` Interlaced Triangular Truss (`m2-truss-cad.html`)](https://sgeowen.github.io/water-level-sensor/m2-truss-cad.html)**
+- **[Sealed PVC Magnetic Float & Buoyancy CAD Pro (`float-cad.html`)](https://sgeowen.github.io/water-level-sensor/float-cad.html)** — Dedicated float buoyancy & magnetic physics studio (Archimedes balance, 3D Biot-Savart `B_y(y)` plotter, Critical Engineering Audit, 4 switchable float mechanisms, explosion view, and Genus-7 PETG 6-magnet carrier STL)
+- **[Option 1 (Latest · Mobile-First v3): `3 × M2 (250 mm)` Interlaced Triangular Truss (`m2-truss-cad.html`)](https://sgeowen.github.io/water-level-sensor/m2-truss-cad.html)** — includes **[★ Single-Reed Exploded Hero Macro](https://sgeowen.github.io/water-level-sensor/m2-truss-cad.html?mode=hero)**
 - **[Option 2 (Preserved · v2.1): `M4 (500 mm)` Single-Rod 3-Tank System (`water-sensor-cad.html`)](https://sgeowen.github.io/water-level-sensor/water-sensor-cad.html)**
 
-Both single-file apps work directly on **GitHub Pages** and via local double-click (`file://`) with zero server or `npm install` required. All geometry uses strict metric scale (`1 Three.js unit = 1 mm`).
+All three single-file apps work directly on **GitHub Pages** and via local double-click (`file://`) with zero server or `npm install` required. All geometry uses strict metric scale (`1 Three.js unit = 1 mm`).
 
 ---
 
@@ -59,10 +60,10 @@ Both single-file apps work directly on **GitHub Pages** and via local double-cli
 Zero third-party packages — runs on built-in Node.js 22+ and Python 3.12 stdlib:
 
 ```bash
-# Regenerate all 7 STLs + 5 SVGs, bundle BOTH CAD apps, and run full DRC/sim/parity tests
+# Regenerate all 7 STLs + 5 SVGs, bundle ALL 3 CAD apps, and run full DRC/sim/float/parity tests
 npm test
 
-# Rebuild single-file CAD bundles (m2-truss-cad.html & water-sensor-cad.html)
+# Rebuild single-file CAD bundles (water-sensor-cad.html, m2-truss-cad.html & float-cad.html)
 npm run build
 ```
 
@@ -71,21 +72,23 @@ npm run build
 ## Project Structure
 
 ```text
-├── index.html                          # Mobile-first dual-option launcher (GitHub Pages root)
-├── m2-truss-cad.html                   # Built 3×M2 Interlaced Truss Mobile-First 3D CAD Pro (v3)
+├── index.html                          # Mobile-first multi-option launcher (GitHub Pages root)
+├── float-cad.html                      # Built Sealed PVC Magnetic Float & Buoyancy CAD Pro
+├── m2-truss-cad.html                   # Built 3×M2 Interlaced Truss Mobile-First 3D CAD Pro (v3 + Hero)
 ├── water-sensor-cad.html               # Built M4 Single-Rod 3-Tank 3D CAD Pro (v2.1)
 ├── SPEC_M2_TRUSS.md                    # Complete 3×M2 specification, E24 LUT & 5 pre-build checks
 ├── SPEC.md                             # Complete M4 v2 3-tank specification & consolidated BOM
-├── scripts/build.mjs                   # Zero-dependency bundler building both self-contained HTML apps
+├── scripts/build.mjs                   # Zero-dependency bundler building all 3 self-contained HTML apps
 ├── styles/
-│   ├── m2-mobile.css                   # Mobile-first full-bleed + bottom-sheet CSS (v3)
+│   ├── m2-mobile.css                   # Mobile-first full-bleed + bottom-sheet CSS (v3 + Float Studio)
 │   └── cad.css                         # Desktop/tablet dark industrial CAD CSS (v2.1)
 ├── src/
-│   ├── m2/                             # 3×M2 Truss ES modules (constants, state, STL, PBR, scene, camera, sim, DRC, drawings, BOM, controls, main)
+│   ├── float/                          # Sealed PVC Float & Buoyancy ES modules (physics, STL, BOM, scene, controls, main)
+│   ├── m2/                             # 3×M2 Truss & Single-Reed Hero ES modules (constants, state, STL, PBR, scene, hero, camera, sim, DRC, drawings, BOM, controls, main)
 │   └── {main,template.html,config,state,three,scene,analysis,simulation,drawings,bom,ui}/  # M4 v2.1 ES modules
 ├── openscad/                           # Parametric OpenSCAD models for both M2 truss & M4 assemblies
 ├── exports/                            # All 7 verified watertight binary STLs, 5 SVGs & tolerance_audit.json
 ├── esphome/                            # Shared ESPHome package + 3 per-tank YAML configs
 ├── generate_cad_assets.py              # Pure Python stdlib STL/SVG generator & manifold verifier
-└── tests/                              # Automated Node.js DRC/sim/bundle tests & Python STL/ESPHome checks
+└── tests/                              # Automated Node.js DRC/sim/float/bundle tests & Python STL/ESPHome checks
 ```

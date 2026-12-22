@@ -28,4 +28,4 @@ jobs:
 
       - name: Check that committed bundles and exports/ are up to date
         run: |
-          git diff --exit-code -- water-sensor-cad.html m2-truss-cad.html exports/tolerance_audit.json exports/*.svg
+          git diff --exit-code -- water-sensor-cad.html m2-truss-cad.html float-cad.html exports/tolerance_audit.json exports/*.svg

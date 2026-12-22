@@ -1,0 +1,145 @@
+/**
+ * Main Entry Point for the Dedicated Sealed PVC Magnetic Float & Buoyancy Mechanism 3D CAD Pro Viewer.
+ * Demand-driven WebGL rendering + on-demand 2K shadow maps for crisp mobile performance.
+ */
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { floatState, floatCtx } from './floatState.js';
+import {
+  initFloatMaterials,
+  rebuildFloatScene,
+  applyFloatExplode,
+  updateFloatWaterline,
+  setFloatCameraPreset,
+  tickFloatCameraLerp
+} from './floatScene.js';
+import { bindFloatControls, openFloatTab, syncFloatUi } from './floatControls.js';
+
+function initFloatApp() {
+  const container = document.getElementById('viewport');
+  if (!container) return;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x070b13);
+
+  const w = container.clientWidth || window.innerWidth;
+  const h = container.clientHeight || window.innerHeight;
+  const camera = new THREE.PerspectiveCamera(40, w / h, 0.5, 5000);
+
+  const renderer = new THREE.WebGLRenderer({
+    antialias: true,
+    powerPreference: 'high-performance',
+    preserveDrawingBuffer: true
+  });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(w, h);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.12;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.autoUpdate = false;
+  container.appendChild(renderer.domElement);
+
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  pmrem.dispose();
+
+  scene.add(new THREE.HemisphereLight(0xdbeafe, 0x0f172a, 0.78));
+  const key = new THREE.DirectionalLight(0xfffbeb, 1.85);
+  key.position.set(180, 340, 260);
+  key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048);
+  scene.add(key);
+  const rim = new THREE.DirectionalLight(0x38bdf8, 0.95);
+  rim.position.set(-200, 180, -220);
+  scene.add(rim);
+
+  const grid = new THREE.GridHelper(220, 14, 0x1e3a5f, 0x111c30);
+  grid.position.y = -142;
+  scene.add(grid);
+
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.08;
+  controls.minDistance = 24;
+  controls.maxDistance = 1200;
+  controls.addEventListener('change', () => {
+    floatCtx.needsRender = true;
+  });
+
+  floatCtx.scene = scene;
+  floatCtx.camera = camera;
+  floatCtx.renderer = renderer;
+  floatCtx.controls = controls;
+  initFloatMaterials();
+
+  rebuildFloatScene();
+  setFloatCameraPreset('hero', true);
+  bindFloatControls();
+
+  window.addEventListener('resize', () => {
+    const nw = container.clientWidth || window.innerWidth;
+    const nh = container.clientHeight || window.innerHeight;
+    camera.aspect = nw / nh;
+    camera.updateProjectionMatrix();
+    renderer.setSize(nw, nh);
+    floatCtx.needsRender = true;
+  });
+
+  window.__FLOAT_CAD__ = {
+    state: floatState,
+    setCamera: (name, instant = true) => setFloatCameraPreset(name, instant),
+    openTab: (name) => openFloatTab(name),
+    setExplode: (v) => {
+      floatState.explode = Math.max(0, Math.min(1, v));
+      applyFloatExplode(floatState.explode);
+      const sl = document.getElementById('inp-explode');
+      const lb = document.getElementById('val-explode');
+      if (sl) sl.value = String(Math.round(floatState.explode * 100));
+      if (lb) lb.textContent = `${Math.round(floatState.explode * 100)}%`;
+      floatCtx.needsRender = true;
+    },
+    setWaterY: (y) => {
+      floatState.waterY = y;
+      updateFloatWaterline();
+      syncFloatUi();
+    }
+  };
+
+  let lastTs = performance.now();
+  function animate(now) {
+    requestAnimationFrame(animate);
+    const dt = Math.min(0.05, (now - lastTs) / 1000);
+    lastTs = now;
+
+    if (floatState.autoExplode) {
+      floatState.explode += floatState.explodeDir * dt * 0.45;
+      if (floatState.explode >= 1) {
+        floatState.explode = 1;
+        floatState.explodeDir = -1;
+      } else if (floatState.explode <= 0) {
+        floatState.explode = 0;
+        floatState.explodeDir = 1;
+      }
+      applyFloatExplode(floatState.explode);
+      const sl = document.getElementById('inp-explode');
+      const lb = document.getElementById('val-explode');
+      if (sl) sl.value = String(Math.round(floatState.explode * 100));
+      if (lb) lb.textContent = `${Math.round(floatState.explode * 100)}%`;
+      floatCtx.needsRender = true;
+    }
+
+    tickFloatCameraLerp(dt);
+    const moved = controls.update();
+    if (moved) floatCtx.needsRender = true;
+
+    if (floatCtx.needsRender) {
+      renderer.render(scene, camera);
+      floatCtx.needsRender = false;
+    }
+  }
+  requestAnimationFrame(animate);
+}
+
+initFloatApp();
