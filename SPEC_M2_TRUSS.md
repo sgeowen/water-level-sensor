@@ -28,12 +28,12 @@ Interlacing **ODD** (`Rod 2 → A0`) and **EVEN** (`Rod 3 → A1`) channels onto
 | **Top-Cap Anchor (STL)** | `40 mm` M2 top stub + `Ø24 × 14 mm` Epoxy Collar + `15 mm` marine-epoxy plug | Rigid top-only anchor via 3 × M2 ring lugs & double lock nuts inside `85 × 58 mm` IP65 box. |
 | **Bottom Thermal Float** | Unbolted silicone/closed-cell foam pad (`8 mm`) + 1–2 Silica Gel packs | Accommodates ~`1.2 mm/m` PVC-vs-brass summer expansion without bowing the M2 rods. |
 
-### Assembly Workflow (Clamp First, Solder Center)
+### Assembly Workflow (Centered Vertical Stack · Clamp First, Solder Center)
 
 1. **Degrease & Pre-Nut:** Wipe M2 brass rods and washers with IPA. Zip M2 brass hex nuts (`4.0 mm` AF) to pitch using a cordless drill with a rubber sanding drum mandrel.
-2. **Rod 1 (GND):** Form a flat 180° U-hook on one lead of each glass reed switch (gripping between glass and bend) and clamp flat: `Nut → Ø5.0 Washer → U-Hook → Ø5.0 Washer → Nut` (`4.35 mm` stack).
-3. **Rod 2 (ODD) & Rod 3 (EVEN):** Clamp the 5 odd E24 resistors on Rod 2 and 5 even E24 resistors on Rod 3 per `250 mm` module using the same washer sandwich.
-4. **Assemble Truss & Solder Center:** Slide all three rods through the `Ø15.5 mm` PETG spacer discs so the angled free leads of each `[Reed Switch + Resistor]` pair overlap in open air between the rods. Apply a 1-second center solder tack and trim tails flush.
+2. **Rod 1 (GND — Lower Y Clamps):** Form a flat 180° U-hook on the bottom lead of each glass reed switch and clamp at the **lower Y position (`y_node - 8.2 mm`)**: `Nut → Ø5.0 Washer → U-Hook → Ø5.0 Washer → Nut`, with the reed standing **strictly vertical and centered on `(0, 0)`** (`+1.25 mm` radial air gap to all three washers).
+3. **Rod 2 (ODD) & Rod 3 (EVEN — Higher Y Clamps):** Clamp the top lead of the 5 odd E24 resistors on Rod 2 and 5 even E24 resistors on Rod 3 at the **higher Y position (`y_node + 9.0 mm`, `+17.2 mm` above the reed clamp nuts)** so each resistor hangs **strictly vertical and centered on `(0, 0)`** coaxially above its reed switch (`+1.10 mm` radial air gap).
+4. **Assemble Truss & Solder Center:** Slide all three rods through the `Ø15.5 mm` PETG spacer discs so each vertical reed top lead and vertical resistor bottom lead meet cleanly along the center axis `(0, 0)`. Apply a 1-second open-air center solder tack and trim tails flush.
 5. **Lock & Bench Test:** Dab nail polish or Loctite 222 on the outside face of each outer nut. Slide the ring float over Module 1 inside scrap 15 mm PVC to verify crisp ODD/EVEN overlap before building Modules 2–4.
 
 ---

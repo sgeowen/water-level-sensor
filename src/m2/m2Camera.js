@@ -19,12 +19,13 @@ export function getM2CameraPreset(name) {
 
   switch (name) {
     case 'node': {
-      // Macro view centered cleanly on Node 9 (212.5 mm ODD) + Node 10 (237.5 mm EVEN):
-      // showcases Nut->Washer->U-hook->Washer->Nut clamps, glass reed, E24 resistor & open-air center solder tack
-      const y = 216.0;
+      // Macro view centered cleanly on Node 9 (212.5 mm ODD):
+      // showcases vertical centered glass reed, center solder tack, vertical centered E24 resistor,
+      // lower Rod 1 (GND) clamp nuts (-8.2 mm) & higher Rod 2 (ODD) clamp nuts (+9.0 mm)
+      const y = 213.5;
       return {
-        pos: [-24 * pScale, y + 7, 40 * pScale],
-        target: [-1, y + 2, 0]
+        pos: [10 * pScale, y + 4, 42 * pScale],
+        target: [0, y, 0]
       };
     }
     case 'coupler': {

@@ -67,23 +67,36 @@ module m2_clamp_stack(x, y, z) {
 module interlaced_node(z_pos, is_even = false) {
     gnd = rod_xy[0];
     bus = is_even ? rod_xy[2] : rod_xy[1];
-    mid = [(gnd[0] + bus[0]) / 2, (gnd[1] + bus[1]) / 2];
 
-    m2_clamp_stack(gnd[0], gnd[1], z_pos);
-    m2_clamp_stack(bus[0], bus[1], z_pos);
+    z_reed_nut = z_pos - 8.2;  // Lower clamp nuts on Rod 1 (GND)
+    z_res_nut  = z_pos + 9.0;  // Higher clamp nuts (+17.2 mm) on Rod 2 (ODD) or Rod 3 (EVEN)
 
-    // Glass reed switch leaning from Rod 1 (GND) toward open-air center joint
+    m2_clamp_stack(gnd[0], gnd[1], z_reed_nut);
+    m2_clamp_stack(bus[0], bus[1], z_res_nut);
+
+    // Strictly vertical & centered glass reed switch on centerline (0, 0)
     color(c_glass)
-        translate([gnd[0] * 0.72 + mid[0] * 0.28, gnd[1] * 0.72 + mid[1] * 0.28, z_pos])
-            cylinder(h = 14.0, d = 2.0, center = true);
-    // E24 axial resistor clamped on Rod 2 (ODD) or Rod 3 (EVEN)
-    color(is_even ? c_res_e : c_res_o)
-        translate([bus[0] * 0.72 + mid[0] * 0.28, bus[1] * 0.72 + mid[1] * 0.28, z_pos])
-            cylinder(h = 6.5, d = 2.3, center = true);
-    // Open-air center solder tack bead between Rod 1 and Rod 2/3
+        translate([0, 0, z_pos - 1.8])
+            cylinder(h = 11.2, d = 2.0, center = true);
+    // Open-air center solder tack on centerline (0, 0)
     color([0.82, 0.85, 0.90])
-        translate([mid[0], mid[1], z_pos + 3.2])
+        translate([0, 0, z_pos + 4.3])
             sphere(d = 1.6);
+    // Strictly vertical & centered E24 axial resistor coaxially above reed on (0, 0)
+    color(is_even ? c_res_e : c_res_o)
+        translate([0, 0, z_pos + 7.2])
+            cylinder(h = 4.8, d = 2.3, center = true);
+    // Radial tinned leads: Rod 1 (lower) -> center reed & center resistor -> Rod 2/3 (higher)
+    color([0.78, 0.80, 0.84]) {
+        hull() {
+            translate([gnd[0], gnd[1], z_reed_nut]) sphere(d = 0.5);
+            translate([0, 0, z_reed_nut]) sphere(d = 0.5);
+        }
+        hull() {
+            translate([0, 0, z_pos + 9.6]) sphere(d = 0.5);
+            translate([bus[0], bus[1], z_res_nut]) sphere(d = 0.5);
+        }
+    }
 }
 
 module pipe_cutaway(od, id, h, z0 = 0) {

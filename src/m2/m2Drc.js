@@ -65,9 +65,9 @@ export function computeM2Drc(st) {
     },
     {
       id: 'air_gaps',
-      title: 'Inter-Rod Electrical Air Gaps (No Heat-Shrink)',
-      metric: `W↔W ${gapWasherToWasher.toFixed(2)} mm · W↔Rod ${gapWasherToRod.toFixed(2)} mm`,
-      detail: `C-to-C ${c2c.toFixed(2)} mm · Standoff gap ${gapCouplerToCoupler.toFixed(2)} mm → zero short risk.`,
+      title: 'Centered Core & Inter-Rod Air Gaps (No Heat-Shrink)',
+      metric: `Core +1.10 mm · W↔W ${gapWasherToWasher.toFixed(2)} mm · W↔Rod ${gapWasherToRod.toFixed(2)} mm`,
+      detail: `Ø4.50 mm central core gives +1.25 mm reed & +1.10 mm resistor radial air gap to all 3 washers; Res nuts +17.2 mm higher Y.`,
       status: gapWasherToWasher >= 2.5 ? 'ok' : 'warn',
       cam: 'section',
       focusY: 125
@@ -83,9 +83,9 @@ export function computeM2Drc(st) {
     },
     {
       id: 'standoff_axial',
-      title: '250 mm Standoff & Disc vs Node 10 Axial Clr',
-      metric: `Clamp→Disc +${axialJointClr.toFixed(2)} mm (${cLen} mm standoff)`,
-      detail: `Node 10 clamp ends at 239.7 mm; spacer sits at ${discBotFace.toFixed(1)} mm. Angle reed ~25° toward center joint.`,
+      title: '250 mm Standoff & Disc Axial Clearance',
+      metric: `Joint Gap +${axialJointClr.toFixed(2)} mm (${cLen} mm standoff)`,
+      detail: `Centered vertical stack clears 125 mm mid-spacer & 250 mm standoff spacer discs (${discBotFace.toFixed(1)} mm) with staggered Y clamps.`,
       status: axialJointClr < 1.5 ? 'err' : axialJointClr < 2.5 ? 'warn' : 'ok',
       cam: 'coupler',
       focusY: 250

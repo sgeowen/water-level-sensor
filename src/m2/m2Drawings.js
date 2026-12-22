@@ -113,7 +113,7 @@ export function buildM2Sheet1Svg(st) {
   );
 }
 
-/** Sheet 2: Macro Cross-Section (9.5 mm PCD) & y = 250 mm Standoff Joint Elevation */
+/** Sheet 2: Macro Cross-Section (9.5 mm PCD, Centered Core) & Vertical Coaxial Elevation */
 export function buildM2Sheet2Svg(st) {
   const sc = 4.6;
   const cx = 78;
@@ -140,76 +140,90 @@ export function buildM2Sheet2Svg(st) {
     )
     .join('');
 
-  const mOddX = (rods[0].x + rods[1].x) / 2;
-  const mOddY = (rods[0].y + rods[1].y) / 2;
-  const mEvnX = (rods[0].x + rods[2].x) / 2;
-  const mEvnY = (rods[0].y + rods[2].y) / 2;
-
   const body = `
-    <!-- LEFT: Cross-Section inside 15 mm PVC -->
-    <text x="78" y="30" font-family="Arial,sans-serif" font-size="3.4" font-weight="bold" text-anchor="middle" fill="#0f172a">CROSS-SECTION (9.5 mm PCD · 8.23 mm C-to-C)</text>
+    <!-- LEFT: Cross-Section inside 15 mm PVC (Centered Coaxial Reed & Resistor at cx, cy) -->
+    <text x="78" y="30" font-family="Arial,sans-serif" font-size="3.4" font-weight="bold" text-anchor="middle" fill="#0f172a">CROSS-SECTION (CENTERED REED &amp; RES @ 0,0)</text>
     <circle cx="${cx}" cy="${cy}" r="${(M2.innerPipeR * sc).toFixed(1)}" fill="#e2e8f0" stroke="#64748b" stroke-width="0.45"/>
     <circle cx="${cx}" cy="${cy}" r="${(pipeInnerR * sc).toFixed(1)}" fill="#f8fafc" stroke="#0f172a" stroke-width="0.55"/>
     <circle cx="${cx}" cy="${cy}" r="${((st.discOd / 2) * sc).toFixed(1)}" fill="none" stroke="#0284c7" stroke-width="0.35" stroke-dasharray="2,1"/>
     <circle cx="${cx}" cy="${cy}" r="${(rPcd * sc).toFixed(1)}" fill="none" stroke="#94a3b8" stroke-width="0.28" stroke-dasharray="1.4,1"/>
-    <polygon points="${triPts}" fill="none" stroke="#64748b" stroke-width="0.3"/>
+    <polygon points="${triPts}" fill="none" stroke="#cbd5e1" stroke-width="0.25"/>
+    <!-- Clear Ø4.50 mm central bore circle between Ø5.0 mm washers -->
+    <circle cx="${cx}" cy="${cy}" r="${(2.25 * sc).toFixed(1)}" fill="#e0f2fe" fill-opacity="0.35" stroke="#0284c7" stroke-width="0.28" stroke-dasharray="1.1,0.8"/>
     ${rodSvg}
-    <line x1="${rods[0].x.toFixed(1)}" y1="${rods[0].y.toFixed(1)}" x2="${rods[1].x.toFixed(1)}" y2="${rods[1].y.toFixed(1)}" stroke="#2563eb" stroke-width="0.7" stroke-dasharray="1.4,0.9"/>
-    <line x1="${rods[0].x.toFixed(1)}" y1="${rods[0].y.toFixed(1)}" x2="${rods[2].x.toFixed(1)}" y2="${rods[2].y.toFixed(1)}" stroke="#059669" stroke-width="0.7" stroke-dasharray="1.4,0.9"/>
-    <circle cx="${mOddX.toFixed(1)}" cy="${mOddY.toFixed(1)}" r="2.2" fill="#38bdf8" stroke="#0f172a" stroke-width="0.35"/>
-    <circle cx="${mEvnX.toFixed(1)}" cy="${mEvnY.toFixed(1)}" r="2.2" fill="#34d399" stroke="#0f172a" stroke-width="0.35"/>
+    <!-- Radial leads from center (cx, cy) to Rod 1 (lower Y), Rod 2 & Rod 3 (higher Y) -->
+    <line x1="${cx}" y1="${cy}" x2="${rods[0].x.toFixed(1)}" y2="${rods[0].y.toFixed(1)}" stroke="#334155" stroke-width="0.8"/>
+    <line x1="${cx}" y1="${cy}" x2="${rods[1].x.toFixed(1)}" y2="${rods[1].y.toFixed(1)}" stroke="#2563eb" stroke-width="0.7" stroke-dasharray="1.5,0.8"/>
+    <line x1="${cx}" y1="${cy}" x2="${rods[2].x.toFixed(1)}" y2="${rods[2].y.toFixed(1)}" stroke="#059669" stroke-width="0.7" stroke-dasharray="1.5,0.8"/>
+    <!-- Centered Ø2.3 Resistor & Ø2.0 Reed coaxial circles -->
+    <circle cx="${cx}" cy="${cy}" r="${(1.15 * sc).toFixed(1)}" fill="#38bdf8" fill-opacity="0.72" stroke="#0369a1" stroke-width="0.4"/>
+    <circle cx="${cx}" cy="${cy}" r="${(1.0 * sc).toFixed(1)}" fill="#e0f2fe" stroke="#0f172a" stroke-width="0.32"/>
 
-    <text x="${rods[0].x.toFixed(1)}" y="${(rods[0].y - 14).toFixed(1)}" font-family="monospace" font-size="2.6" text-anchor="middle" font-weight="bold" fill="#0f172a">Rod 1 (GND)</text>
-    <text x="${(rods[1].x - 8).toFixed(1)}" y="${(rods[1].y + 17).toFixed(1)}" font-family="monospace" font-size="2.6" text-anchor="middle" font-weight="bold" fill="#2563eb">Rod 2 (ODD A0)</text>
-    <text x="${(rods[2].x + 8).toFixed(1)}" y="${(rods[2].y + 17).toFixed(1)}" font-family="monospace" font-size="2.6" text-anchor="middle" font-weight="bold" fill="#059669">Rod 3 (EVEN A1)</text>
-    <text x="78" y="172" font-family="monospace" font-size="2.5" text-anchor="middle" fill="#0284c7" font-weight="bold">Max Washer Env: Ø14.50 mm · Pipe Clr: ${(st.pipeId - 14.5).toFixed(2)} mm</text>
-    <text x="78" y="178" font-family="monospace" font-size="2.4" text-anchor="middle" fill="#334155">Washer↔Washer: 3.23 mm · Washer↔Rod: 4.73 mm · Cyan/Green = Open-Air Solder</text>
+    <text x="${rods[0].x.toFixed(1)}" y="${(rods[0].y - 14).toFixed(1)}" font-family="monospace" font-size="2.6" text-anchor="middle" font-weight="bold" fill="#0f172a">Rod 1 (GND · Lower Nuts)</text>
+    <text x="${(rods[1].x - 8).toFixed(1)}" y="${(rods[1].y + 17).toFixed(1)}" font-family="monospace" font-size="2.5" text-anchor="middle" font-weight="bold" fill="#2563eb">Rod 2 (ODD · Higher Y)</text>
+    <text x="${(rods[2].x + 8).toFixed(1)}" y="${(rods[2].y + 17).toFixed(1)}" font-family="monospace" font-size="2.5" text-anchor="middle" font-weight="bold" fill="#059669">Rod 3 (EVEN · Higher Y)</text>
+    <text x="78" y="172" font-family="monospace" font-size="2.5" text-anchor="middle" fill="#0284c7" font-weight="bold">Central Core: Ø4.50 mm Clear · +1.10 mm Radial Gap to All 3 Washers</text>
+    <text x="78" y="178" font-family="monospace" font-size="2.4" text-anchor="middle" fill="#334155">Washer Env Ø14.50 mm · Pipe Clr ${(st.pipeId - 14.5).toFixed(2)} mm · W↔W Air Gap 3.23 mm</text>
 
-    <!-- RIGHT: y = 250 mm Standoff & Clamp Macro Elevation -->
+    <!-- RIGHT: Vertical Coaxial Stack & y = 250 mm Standoff Elevation -->
     <line x1="152" y1="22" x2="152" y2="196" stroke="#cbd5e1" stroke-width="0.35"/>
-    <text x="222" y="30" font-family="Arial,sans-serif" font-size="3.4" font-weight="bold" text-anchor="middle" fill="#0f172a">y = 250 mm STANDOFF &amp; CLAMP ELEVATION</text>
+    <text x="222" y="30" font-family="Arial,sans-serif" font-size="3.4" font-weight="bold" text-anchor="middle" fill="#0f172a">CENTERED VERTICAL STACK &amp; STAGGERED Y NUTS</text>
 
-    <!-- Vertical M2 rods -->
-    <rect x="192" y="42" width="4" height="142" fill="#e5c158" stroke="#854d0e" stroke-width="0.3"/>
-    <rect x="242" y="42" width="4" height="142" fill="#e5c158" stroke="#854d0e" stroke-width="0.3"/>
+    <!-- Vertical M2 rods (Left: Rod 1 GND, Right: Rod 2/3 ODD/EVEN) -->
+    <rect x="188" y="40" width="4" height="142" fill="#e5c158" stroke="#854d0e" stroke-width="0.3"/>
+    <rect x="246" y="40" width="4" height="142" fill="#e5c158" stroke="#854d0e" stroke-width="0.3"/>
+    <text x="190" y="37" font-family="monospace" font-size="2.2" text-anchor="middle" fill="#334155" font-weight="bold">Rod 1 GND</text>
+    <text x="248" y="37" font-family="monospace" font-size="2.2" text-anchor="middle" fill="#2563eb" font-weight="bold">Rod 2/3 CH</text>
 
-    <!-- 3x Standoff at y=250 (center y=108) -->
-    <rect x="190" y="96" width="8" height="24" fill="#d97706" stroke="#78350f" stroke-width="0.4"/>
-    <rect x="240" y="96" width="8" height="24" fill="#d97706" stroke="#78350f" stroke-width="0.4"/>
-    <line x1="186" y1="108" x2="254" y2="108" stroke="#dc2626" stroke-width="0.3" stroke-dasharray="2,1"/>
-    <text x="257" y="109" font-family="monospace" font-size="2.5" fill="#dc2626" font-weight="bold">y = 250.0 mm</text>
+    <!-- 250 mm Standoffs + Abutting Spacer Discs at Top -->
+    <rect x="186" y="48" width="8" height="18" fill="#d97706" stroke="#78350f" stroke-width="0.4"/>
+    <rect x="244" y="48" width="8" height="18" fill="#d97706" stroke="#78350f" stroke-width="0.4"/>
+    <rect x="174" y="43.5" width="90" height="4.5" fill="#0ea5e9" fill-opacity="0.75" stroke="#0369a1" stroke-width="0.35"/>
+    <rect x="174" y="66" width="90" height="4.5" fill="#0ea5e9" fill-opacity="0.75" stroke="#0369a1" stroke-width="0.35"/>
+    <text x="266" y="58" font-family="monospace" font-size="2.3" fill="#dc2626" font-weight="bold">y = 250 mm</text>
 
-    <!-- Upper & Lower Ø15.5 Spacer Discs directly abutting standoffs -->
-    <rect x="176" y="91" width="86" height="5" fill="#0ea5e9" fill-opacity="0.75" stroke="#0369a1" stroke-width="0.35"/>
-    <rect x="176" y="120" width="86" height="5" fill="#0ea5e9" fill-opacity="0.75" stroke="#0369a1" stroke-width="0.35"/>
-    <text x="266" y="94.5" font-family="monospace" font-size="2.2" fill="#0369a1">Spacer 2.0 mm</text>
-    <text x="266" y="123.5" font-family="monospace" font-size="2.2" fill="#0369a1">Spacer 2.0 mm</text>
+    <!-- Centerline (0, 0) dashed axis -->
+    <line x1="219" y1="74" x2="219" y2="176" stroke="#94a3b8" stroke-width="0.28" stroke-dasharray="1.6,1.1"/>
 
-    <!-- Node 10 Clamp Stack at y=237.5 (below joint, y=148) -->
-    <rect x="189" y="142" width="10" height="3.2" fill="#eab308" stroke="#78350f" stroke-width="0.3"/>
-    <rect x="187.5" y="145.4" width="13" height="1.2" fill="#fde047" stroke="#854d0e" stroke-width="0.25"/>
-    <rect x="188.5" y="146.8" width="11" height="1.6" fill="#cbd5e1" stroke="#334155" stroke-width="0.25"/>
-    <rect x="187.5" y="148.6" width="13" height="1.2" fill="#fde047" stroke="#854d0e" stroke-width="0.25"/>
-    <rect x="189" y="150.0" width="10" height="3.2" fill="#eab308" stroke="#78350f" stroke-width="0.3"/>
+    <!-- HIGHER Y Clamp Nuts on Rod 2/3 (Resistor Connection, y_svg = 92) -->
+    <rect x="243" y="86.5" width="10" height="3.2" fill="#eab308" stroke="#78350f" stroke-width="0.3"/>
+    <rect x="241.5" y="89.9" width="13" height="1.2" fill="#fde047" stroke="#854d0e" stroke-width="0.25"/>
+    <rect x="242.5" y="91.3" width="11" height="1.6" fill="#cbd5e1" stroke="#334155" stroke-width="0.25"/>
+    <rect x="241.5" y="93.1" width="13" height="1.2" fill="#fde047" stroke="#854d0e" stroke-width="0.25"/>
+    <rect x="243" y="94.5" width="10" height="3.2" fill="#eab308" stroke="#78350f" stroke-width="0.3"/>
+    <text x="258" y="93" font-family="monospace" font-size="2.2" fill="#2563eb" font-weight="bold">Res Nuts (+9.0)</text>
 
-    <rect x="239" y="142" width="10" height="3.2" fill="#eab308" stroke="#78350f" stroke-width="0.3"/>
-    <rect x="237.5" y="145.4" width="13" height="1.2" fill="#fde047" stroke="#854d0e" stroke-width="0.25"/>
-    <rect x="238.5" y="146.8" width="11" height="1.6" fill="#cbd5e1" stroke="#334155" stroke-width="0.25"/>
-    <rect x="237.5" y="148.6" width="13" height="1.2" fill="#fde047" stroke="#854d0e" stroke-width="0.25"/>
-    <rect x="239" y="150.0" width="10" height="3.2" fill="#eab308" stroke="#78350f" stroke-width="0.3"/>
+    <!-- Centered Vertical E24 Resistor on centerline x = 219 -->
+    <path d="M 219,88 L 219,84 Q 219,82 222,84 L 242,92" fill="none" stroke="#475569" stroke-width="0.9"/>
+    <rect x="215.2" y="88" width="7.6" height="19" rx="1.5" fill="#2563eb" stroke="#1e3a8a" stroke-width="0.4"/>
+    <line x1="215.2" y1="93" x2="222.8" y2="93" stroke="#38bdf8" stroke-width="1.2"/>
+    <line x1="215.2" y1="99" x2="222.8" y2="99" stroke="#0f172a" stroke-width="1.1"/>
+    <line x1="215.2" y1="103" x2="222.8" y2="103" stroke="#b45309" stroke-width="1.1"/>
 
-    <!-- Angled Reed Switch + Open-Air Solder Joint + E24 Resistor -->
-    <line x1="199" y1="147.6" x2="218" y2="136" stroke="#0284c7" stroke-width="2.6" stroke-linecap="round"/>
-    <line x1="218" y1="136" x2="239" y2="147.6" stroke="#059669" stroke-width="2.6" stroke-linecap="round"/>
-    <circle cx="218" cy="136" r="2.6" fill="#e2e8f0" stroke="#0f172a" stroke-width="0.4"/>
+    <!-- Centered Open-Air Solder Tack on centerline x = 219 -->
+    <line x1="219" y1="107" x2="219" y2="117" stroke="#475569" stroke-width="0.9"/>
+    <circle cx="219" cy="112" r="2.6" fill="#e2e8f0" stroke="#0f172a" stroke-width="0.4"/>
+    <text x="225" y="113" font-family="monospace" font-size="2.1" fill="#0f172a" font-weight="bold">Solder Tack</text>
 
-    <text x="219" y="166" font-family="monospace" font-size="2.4" text-anchor="middle" font-weight="bold" fill="#0f172a">Nut(1.6)→Washer(0.3)→U-Hook→Washer→Nut = 4.35 mm</text>
-    <text x="219" y="173" font-family="monospace" font-size="2.3" text-anchor="middle" fill="#0284c7">Open-Air 1-sec Center Solder Tack (between Rod 1 &amp; Rod 2/3)</text>
-    <text x="219" y="180" font-family="monospace" font-size="2.3" text-anchor="middle" fill="#475569">Axial gap Clamp→Spacer: +${(250 - st.couplerLen / 2 - 2 - (237.5 + 2.175)).toFixed(2)} mm (${st.couplerLen} mm standoff)</text>
+    <!-- Centered Vertical Glass Reed Switch on centerline x = 219 -->
+    <rect x="215.8" y="117" width="6.4" height="38" rx="2.5" fill="#e0f2fe" fill-opacity="0.85" stroke="#0284c7" stroke-width="0.45"/>
+    <line x1="219" y1="122" x2="219" y2="150" stroke="#334155" stroke-width="0.9"/>
+    <path d="M 219,155 L 219,161 L 196,161" fill="none" stroke="#475569" stroke-width="0.9"/>
+
+    <!-- LOWER Y Clamp Nuts on Rod 1 GND (Reed Switch Connection, y_svg = 161) -->
+    <rect x="185" y="155.5" width="10" height="3.2" fill="#eab308" stroke="#78350f" stroke-width="0.3"/>
+    <rect x="183.5" y="158.9" width="13" height="1.2" fill="#fde047" stroke="#854d0e" stroke-width="0.25"/>
+    <rect x="184.5" y="160.3" width="11" height="1.6" fill="#cbd5e1" stroke="#334155" stroke-width="0.25"/>
+    <rect x="183.5" y="162.1" width="13" height="1.2" fill="#fde047" stroke="#854d0e" stroke-width="0.25"/>
+    <rect x="185" y="163.5" width="10" height="3.2" fill="#eab308" stroke="#78350f" stroke-width="0.3"/>
+    <text x="155" y="162" font-family="monospace" font-size="2.2" fill="#334155" font-weight="bold">Reed Nuts (-8.2)</text>
+
+    <text x="219" y="180" font-family="monospace" font-size="2.4" text-anchor="middle" font-weight="bold" fill="#0f172a">Reed &amp; Resistor Strictly Vertical @ (0,0) · Res Nuts +17.2 mm Higher Y</text>
+    <text x="219" y="187" font-family="monospace" font-size="2.3" text-anchor="middle" fill="#0284c7">100% Concentric Magnetic Coupling · Zero Washer Contact (+1.10 mm Air Gap)</text>
   `;
   return svgFrame(
-    `SHEET 2 OF 4 — CROSS-SECTION & y=250 mm STANDOFF MACRO`,
-    `Equilateral 9.5 mm PCD · Zero Heat-Shrink Air Gaps · Nut-Washer-U-Hook Clamp Stack`,
+    `SHEET 2 OF 4 — CENTERED VERTICAL STACK, CROSS-SECTION & y=250 STANDOFF`,
+    `Coaxial Reed + E24 Resistor on (0,0) · Higher-Y Resistor Nuts vs Lower-Y GND Reed Nuts`,
     body
   );
 }

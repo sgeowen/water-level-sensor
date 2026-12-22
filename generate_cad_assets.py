@@ -1130,31 +1130,33 @@ def write_m2_section_svg(path):
 <svg xmlns="http://www.w3.org/2000/svg" width="204mm" height="88mm" viewBox="0 0 204 88">
   <rect width="204" height="88" fill="#ffffff"/>
   <rect x="2" y="2" width="200" height="84" fill="none" stroke="#94a3b8" stroke-width="0.3"/>
-  <text x="102" y="8" font-size="3.1" text-anchor="middle" font-weight="bold" fill="#0f172a">3 × M2 INTERLACED TRIANGULAR TRUSS — CROSS-SECTION (Ø21.3 OD / Ø17.0 ID PVC)</text>
+  <text x="102" y="8" font-size="3.1" text-anchor="middle" font-weight="bold" fill="#0f172a">3 × M2 TRIANGULAR TRUSS — CENTERED VERTICAL REED &amp; RESISTOR SECTION (Ø17.0 ID PVC)</text>
   <circle cx="{cx}" cy="{cy}" r="{10.65*sc:.2f}" fill="#e2e8f0" stroke="#64748b" stroke-width="0.4"/>
   <circle cx="{cx}" cy="{cy}" r="{8.50*sc:.2f}" fill="#f8fafc" stroke="#0f172a" stroke-width="0.5"/>
   <circle cx="{cx}" cy="{cy}" r="{8.25*sc:.2f}" fill="none" stroke="#dc2626" stroke-width="0.25" stroke-dasharray="1.4,0.9"/>
   <circle cx="{cx}" cy="{cy}" r="{7.75*sc:.2f}" fill="none" stroke="#0284c7" stroke-width="0.3" stroke-dasharray="1.8,1"/>
   <circle cx="{cx}" cy="{cy}" r="{r_pcd*sc:.2f}" fill="none" stroke="#64748b" stroke-width="0.22" stroke-dasharray="1,1"/>
-  <polygon points="{tri_poly}" fill="none" stroke="#94a3b8" stroke-width="0.25"/>
+  <polygon points="{tri_poly}" fill="none" stroke="#cbd5e1" stroke-width="0.22"/>
+  <circle cx="{cx}" cy="{cy}" r="{2.25*sc:.2f}" fill="#e0f2fe" fill-opacity="0.35" stroke="#0284c7" stroke-width="0.25" stroke-dasharray="1.0,0.7"/>
   {"".join(rod_elems)}
-  <line x1="{pts[0][0]:.2f}" y1="{pts[0][1]:.2f}" x2="{pts[1][0]:.2f}" y2="{pts[1][1]:.2f}" stroke="#2563eb" stroke-width="0.6" stroke-dasharray="1.2,0.8"/>
-  <line x1="{pts[0][0]:.2f}" y1="{pts[0][1]:.2f}" x2="{pts[2][0]:.2f}" y2="{pts[2][1]:.2f}" stroke="#059669" stroke-width="0.6" stroke-dasharray="1.2,0.8"/>
-  <circle cx="{m_odd[0]:.2f}" cy="{m_odd[1]:.2f}" r="1.4" fill="#38bdf8" stroke="#0f172a" stroke-width="0.3"/>
-  <circle cx="{m_evn[0]:.2f}" cy="{m_evn[1]:.2f}" r="1.4" fill="#34d399" stroke="#0f172a" stroke-width="0.3"/>
+  <line x1="{cx}" y1="{cy}" x2="{pts[0][0]:.2f}" y2="{pts[0][1]:.2f}" stroke="#334155" stroke-width="0.65"/>
+  <line x1="{cx}" y1="{cy}" x2="{pts[1][0]:.2f}" y2="{pts[1][1]:.2f}" stroke="#2563eb" stroke-width="0.55" stroke-dasharray="1.2,0.8"/>
+  <line x1="{cx}" y1="{cy}" x2="{pts[2][0]:.2f}" y2="{pts[2][1]:.2f}" stroke="#059669" stroke-width="0.55" stroke-dasharray="1.2,0.8"/>
+  <circle cx="{cx}" cy="{cy}" r="{1.15*sc:.2f}" fill="#38bdf8" fill-opacity="0.72" stroke="#0369a1" stroke-width="0.35"/>
+  <circle cx="{cx}" cy="{cy}" r="{1.0*sc:.2f}" fill="#e0f2fe" stroke="#0f172a" stroke-width="0.3"/>
   <text x="12" y="24" font-size="2.3" font-weight="bold" fill="#0f172a">KEY CLEARANCES</text>
   <text x="12" y="30" font-size="2.0" fill="#334155">• 9.50 mm PCD (8.23 mm C-to-C)</text>
-  <text x="12" y="35" font-size="2.0" fill="#334155">• Max Washer Envelope: 14.50 mm</text>
-  <text x="12" y="40" font-size="2.0" fill="#16a34a">• Pipe Clr: 2.50 mm (17.0 ID) / 2.00 mm (16.5)</text>
-  <text x="12" y="45" font-size="2.0" fill="#0284c7">• Washer-to-Rod Gap: 4.73 mm</text>
-  <text x="12" y="50" font-size="2.0" fill="#0284c7">• Washer-to-Washer Gap: 3.23 mm</text>
-  <text x="12" y="55" font-size="2.0" fill="#d97706">• Zero heat-shrink required!</text>
+  <text x="12" y="35" font-size="2.0" fill="#334155">• Clear Central Core: Ø4.50 mm</text>
+  <text x="12" y="40" font-size="2.0" fill="#0284c7">• Centered Reed/Res Gap: +1.10..1.25 mm</text>
+  <text x="12" y="45" font-size="2.0" fill="#16a34a">• Pipe Clr: 2.50 mm (17.0 ID) / 2.00 (16.5)</text>
+  <text x="12" y="50" font-size="2.0" fill="#0284c7">• Washer↔Washer Gap: 3.23 mm</text>
+  <text x="12" y="55" font-size="2.0" fill="#d97706">• Res Nuts +17.2 mm Higher Y than Reed</text>
   <text x="148" y="24" font-size="2.3" font-weight="bold" fill="#0f172a">LEGEND</text>
-  <text x="148" y="30" font-size="2.0" fill="#334155">• Top: Rod 1 (Shared GND)</text>
-  <text x="148" y="35" font-size="2.0" fill="#2563eb">• Bot-Left: Rod 2 (ODD → A0)</text>
-  <text x="148" y="40" font-size="2.0" fill="#059669">• Bot-Right: Rod 3 (EVEN → A1)</text>
-  <text x="148" y="45" font-size="2.0" fill="#b45309">• Gold: Ø5.0 mm M2 Washers</text>
-  <text x="148" y="50" font-size="2.0" fill="#0284c7">• Blue Dashed: Ø15.5 Spacer</text>
+  <text x="148" y="30" font-size="2.0" fill="#334155">• Top: Rod 1 (GND · Lower Nuts)</text>
+  <text x="148" y="35" font-size="2.0" fill="#2563eb">• Bot-Left: Rod 2 (ODD · Higher Y)</text>
+  <text x="148" y="40" font-size="2.0" fill="#059669">• Bot-Right: Rod 3 (EVEN · Higher Y)</text>
+  <text x="148" y="45" font-size="2.0" fill="#0369a1">• Center (0,0): Vertical Reed + Res</text>
+  <text x="148" y="50" font-size="2.0" fill="#b45309">• Gold: Ø5.0 mm M2 Washers</text>
   <text x="148" y="55" font-size="2.0" fill="#dc2626">• Red Dashed: Ø16.5 Min ID</text>
 </svg>
 """

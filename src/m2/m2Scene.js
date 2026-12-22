@@ -138,11 +138,12 @@ export function rebuildM2Scene() {
     uHook: new THREE.TorusGeometry(1.55, 0.28, 8, 16, Math.PI * 1.25),
     standoff: new THREE.CylinderGeometry(M2.couplerR, M2.couplerR, cLen, 20),
     standoffSeam: new THREE.CylinderGeometry(M2.couplerR + 0.04, M2.couplerR + 0.04, 0.25, 20),
-    reedGlass: new THREE.CylinderGeometry(M2.reedR || 1.0, M2.reedR || 1.0, 11.2, 12),
-    reedBlade: new THREE.BoxGeometry(0.32, 8.6, 0.14),
-    resBody: new THREE.CylinderGeometry(M2.resD / 2, M2.resD / 2, M2.resLen, 12),
-    solderBlob: new THREE.SphereGeometry(0.85, 12, 10),
-    halo: new THREE.TorusGeometry(2.0, 0.22, 8, 20),
+    reedGlass: new THREE.CylinderGeometry(M2.reedD / 2, M2.reedD / 2, 11.2, 16),
+    reedEndCap: new THREE.CylinderGeometry(0.65, 0.65, 0.5, 12),
+    reedBlade: new THREE.BoxGeometry(0.34, 8.6, 0.16),
+    resBody: new THREE.CylinderGeometry(M2.resD / 2, M2.resD / 2, 4.8, 16),
+    solderBlob: new THREE.SphereGeometry(0.82, 12, 10),
+    halo: new THREE.TorusGeometry(1.85, 0.20, 8, 20),
     spacerDisc: stlDataToThreeGeometry(
       buildM2SpacerDiscMeshData({ od: m2State.discOd, bore: m2State.discBore, pcd: M2.pcd, thick: M2.spacerThick })
     ),
@@ -151,7 +152,7 @@ export function rebuildM2Scene() {
     )
   };
   sharedGeos.uHook.rotateX(Math.PI / 2);
-  sharedGeos.solderBlob.scale(1.0, 1.45, 1.0);
+  sharedGeos.solderBlob.scale(1.0, 1.35, 1.0);
 
   // =========================================================================
   // 1. MODULAR 250 mm TRIANGULAR TRUSS SEGMENTS (3 x M2 RODS + NODES + SPACERS)
@@ -188,6 +189,11 @@ export function rebuildM2Scene() {
     }
 
     // 10 Nodes per 250 mm module (12.5, 37.5 ... 237.5 mm)
+    // Strictly vertical & centered coaxial layout on (x = 0, z = 0):
+    //   - Lower clamp nuts on Rod 1 (GND) connect bottom lead of centered vertical reed switch
+    //   - Open-air center solder tack joins top reed lead to bottom resistor lead on centerline (0, 0)
+    //   - Centered vertical E24 axial resistor rises coaxially above reed switch
+    //   - Higher Y-axis clamp nuts (+17.2 mm) on Rod 2 (ODD) or Rod 3 (EVEN) connect top resistor lead
     for (let n = 0; n < M2.nodesPerMod; n++) {
       const localY = M2.firstNodeY + n * M2.nodePitch;
       const worldY = yBase + localY;
@@ -198,114 +204,91 @@ export function rebuildM2Scene() {
       const pGnd = rodsXZ[0];
       const pCh = isOdd ? rodsXZ[1] : rodsXZ[2];
 
-      // Vector along triangle face from GND -> ODD/EVEN + outward normal toward PVC wall
-      const midX = (pGnd.x + pCh.x) / 2;
-      const midZ = (pGnd.z + pCh.z) / 2;
-      const midR = Math.hypot(midX, midZ) || 1;
-      const nx = midX / midR;
-      const nz = midZ / midR;
+      // Small end-cell clearance shift adjacent to 250 mm standoff + abutting 2 mm spacer discs
+      const halfJoint = cLen / 2 + M2.spacerThick; // 7.0 mm @ 10 mm coupler, 6.0 mm @ 8 mm
+      let yShift = 0;
+      if (m > 0 && n === 0) yShift = Math.max(0, halfJoint - 1.6);
+      if (m < mods - 1 && n === M2.nodesPerMod - 1) yShift = -Math.max(0, halfJoint - 1.0);
+      const yCell = localY + yShift;
 
-      // Clamp 1 on Rod 1 (GND) & Clamp 2 on Rod 2 (ODD) or Rod 3 (EVEN)
-      const angleFromGnd = Math.atan2(-(pCh.z - pGnd.z), pCh.x - pGnd.x);
-      const angleFromCh = Math.atan2(-(pGnd.z - pCh.z), pGnd.x - pCh.x);
-      addClampAssembly(modGroup, pGnd.x, localY, pGnd.z, angleFromGnd, mats, sharedGeos);
-      addClampAssembly(modGroup, pCh.x, localY, pCh.z, angleFromCh, mats, sharedGeos);
+      const yReedNut = yCell - 8.2;    // Lower clamp nuts on Rod 1 (GND)
+      const yReedBot = yCell - 7.4;    // Bottom of centered vertical reed glass
+      const yReedTop = yCell + 3.8;    // Top of centered vertical reed glass (11.2 mm glass + caps)
+      const yReedMid = (yReedBot + yReedTop) / 2;
+      const ySolder = yCell + 4.3;     // Open-air center solder tack on (0, 0)
+      const yResBot = yCell + 4.8;     // Bottom of centered vertical E24 resistor
+      const yResTop = yCell + 9.6;     // Top of centered vertical E24 resistor (4.8 mm body)
+      const yResMid = (yResBot + yResTop) / 2;
+      const yResNut = yCell + 9.0;     // Higher Y-axis clamp nuts (+17.2 mm) on Rod 2 / Rod 3
 
-      // Open-air center solder joint between Rod 1 and Rod 2/3
-      const solderPt = [midX + 0.55 * nx, localY + 4.4, midZ + 0.55 * nz];
-      const solderMesh = new THREE.Mesh(sharedGeos.solderBlob, mats.solderTin);
-      solderMesh.position.set(solderPt[0], solderPt[1], solderPt[2]);
-      modGroup.add(solderMesh);
+      // Clamp 1 (LOWER Y) on Rod 1 (GND) pointing radially inward toward center (0, 0)
+      const angleToCenterFromGnd = Math.atan2(pGnd.z, -pGnd.x);
+      addClampAssembly(modGroup, pGnd.x, yReedNut, pGnd.z, angleToCenterFromGnd, mats, sharedGeos);
 
-      // MKA-14103 Glass Reed Switch angled along GND -> center solder joint (outer face near PVC wall)
-      const reedBot = [
-        pGnd.x * 0.62 + pCh.x * 0.38 + 1.55 * nx,
-        localY - 6.0,
-        pGnd.z * 0.62 + pCh.z * 0.38 + 1.55 * nz
-      ];
-      const reedTop = [
-        pGnd.x * 0.42 + pCh.x * 0.58 + 1.25 * nx,
-        localY + 4.0,
-        pGnd.z * 0.42 + pCh.z * 0.58 + 1.25 * nz
-      ];
-      const reedDir = new THREE.Vector3(
-        reedTop[0] - reedBot[0],
-        reedTop[1] - reedBot[1],
-        reedTop[2] - reedBot[2]
-      );
-      const reedMid = [
-        (reedBot[0] + reedTop[0]) / 2,
-        (reedBot[1] + reedTop[1]) / 2,
-        (reedBot[2] + reedTop[2]) / 2
-      ];
-      const reedQuat = new THREE.Quaternion().setFromUnitVectors(
-        new THREE.Vector3(0, 1, 0),
-        reedDir.clone().normalize()
-      );
+      // Clamp 2 (HIGHER Y) on Rod 2 (ODD) or Rod 3 (EVEN) pointing radially inward toward center (0, 0)
+      const angleToCenterFromCh = Math.atan2(pCh.z, -pCh.x);
+      addClampAssembly(modGroup, pCh.x, yResNut, pCh.z, angleToCenterFromCh, mats, sharedGeos);
 
+      // Strictly Vertical & Centered Glass Reed Switch on (x = 0, z = 0)
       const glassMesh = new THREE.Mesh(sharedGeos.reedGlass, mats.reedGlass);
-      glassMesh.position.set(reedMid[0], reedMid[1], reedMid[2]);
-      glassMesh.quaternion.copy(reedQuat);
+      glassMesh.position.set(0, yReedMid, 0);
+
+      const capBot = new THREE.Mesh(sharedGeos.reedEndCap, mats.tinnedLead);
+      capBot.position.set(0, yReedBot - 0.15, 0);
+      const capTop = new THREE.Mesh(sharedGeos.reedEndCap, mats.tinnedLead);
+      capTop.position.set(0, yReedTop + 0.15, 0);
 
       const bladeMesh = new THREE.Mesh(sharedGeos.reedBlade, mats.reedBladeIdle);
-      bladeMesh.position.copy(glassMesh.position);
-      bladeMesh.quaternion.copy(reedQuat);
+      bladeMesh.position.set(0, yReedMid, 0);
 
       const haloMesh = new THREE.Mesh(sharedGeos.halo, isOdd ? mats.haloOdd : mats.haloEven);
-      haloMesh.position.copy(glassMesh.position);
+      haloMesh.position.set(0, yReedMid, 0);
       haloMesh.rotation.x = Math.PI / 2;
       haloMesh.visible = false;
 
-      modGroup.add(glassMesh, bladeMesh, haloMesh);
+      modGroup.add(glassMesh, capBot, capTop, bladeMesh, haloMesh);
       m2Ctx.reedNodes.push({ channel, k, y: worldY, bladeMesh, haloMesh });
 
-      // Tinned leads: GND U-hook -> reedBot, and reedTop -> open-air center solder joint
-      modGroup.add(
-        makeWireTube(
-          [
-            [pGnd.x + 1.2 * (pCh.x - pGnd.x) / 8.23, localY, pGnd.z + 1.2 * (pCh.z - pGnd.z) / 8.23],
-            [pGnd.x * 0.72 + pCh.x * 0.28 + 1.5 * nx, localY - 3.0, pGnd.z * 0.72 + pCh.z * 0.28 + 1.5 * nz],
-            reedBot
-          ],
-          0.22,
-          mats.tinnedLead,
-          10
-        )
-      );
-      modGroup.add(makeCylinderBetween(reedTop, solderPt, 0.22, mats.tinnedLead, 8));
+      // Strictly Centered Open-Air Solder Tack on (x = 0, z = 0)
+      const solderMesh = new THREE.Mesh(sharedGeos.solderBlob, mats.solderTin);
+      solderMesh.position.set(0, ySolder, 0);
+      modGroup.add(solderMesh);
 
-      // 1/4W E24 Axial Resistor bridging open-air solder joint -> Rod 2 (ODD) or Rod 3 (EVEN) U-hook
-      const resTop = [
-        solderPt[0] * 0.85 + pCh.x * 0.15,
-        localY + 3.8,
-        solderPt[2] * 0.85 + pCh.z * 0.15
-      ];
-      const resBot = [
-        pGnd.x * 0.16 + pCh.x * 0.84 + 0.35 * nx,
-        localY - 0.6,
-        pGnd.z * 0.16 + pCh.z * 0.84 + 0.35 * nz
-      ];
-      const resDir = new THREE.Vector3(resTop[0] - resBot[0], resTop[1] - resBot[1], resTop[2] - resBot[2]);
+      // Strictly Vertical & Centered 1/4W E24 Axial Resistor coaxially above reed on (x = 0, z = 0)
       const resMesh = new THREE.Mesh(sharedGeos.resBody, isOdd ? mats.resOdd : mats.resEven);
-      resMesh.position.set(
-        (resTop[0] + resBot[0]) / 2,
-        (resTop[1] + resBot[1]) / 2,
-        (resTop[2] + resBot[2]) / 2
-      );
-      resMesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), resDir.normalize());
+      resMesh.position.set(0, yResMid, 0);
       modGroup.add(resMesh);
 
-      // Resistor leads into open-air solder tack and into Rod 2/3 washer sandwich
-      modGroup.add(makeCylinderBetween(solderPt, resTop, 0.22, mats.tinnedLead, 8));
+      // Bottom tinned lead: Rod 1 (GND) lower clamp -> horizontal radial to (0, 0) -> 90 deg up into reed
       modGroup.add(
         makeWireTube(
           [
-            resBot,
-            [pCh.x - 1.1 * (pCh.x - pGnd.x) / 8.23, localY, pCh.z - 1.1 * (pCh.z - pGnd.z) / 8.23]
+            [pGnd.x * 0.72, yReedNut, pGnd.z * 0.72],
+            [0, yReedNut, pGnd.z * 0.30],
+            [0, yReedNut, 0],
+            [0, yReedBot, 0]
           ],
-          0.22,
+          0.24,
           mats.tinnedLead,
-          6
+          12
+        )
+      );
+
+      // Coaxial vertical center stem through open-air solder tack (reed top -> resistor bottom)
+      modGroup.add(makeCylinderBetween([0, yReedTop, 0], [0, yResBot, 0], 0.24, mats.tinnedLead, 8));
+
+      // Top tinned lead: vertical resistor top -> crisp radial bend out to higher Rod 2 / Rod 3 clamp nuts
+      modGroup.add(
+        makeWireTube(
+          [
+            [0, yResTop, 0],
+            [0, yResTop + 0.55, 0],
+            [pCh.x * 0.32, yResTop + 0.35, pCh.z * 0.32],
+            [pCh.x * 0.72, yResNut, pCh.z * 0.72]
+          ],
+          0.24,
+          mats.tinnedLead,
+          12
         )
       );
     }
@@ -655,11 +638,11 @@ export function rebuildM2Scene() {
       68
     ),
     makeBadgeSprite(
-      'OPEN-AIR SOLDER TACK',
-      'Nut→Washer→U-Hook→Washer→Nut',
+      'CENTERED VERTICAL STACK',
+      'Reed + Res @ (0,0) · Res Nuts +17mm Y',
       '#34d399',
-      [44, 237.5, 12],
-      64
+      [44, 212.5, 12],
+      66
     ),
     makeBadgeSprite(
       'TOP-CAP EPOXY + 100nF',
