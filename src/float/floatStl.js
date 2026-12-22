@@ -272,6 +272,7 @@ export function getFloatCarrierSpecs({
   magThick = 2.0,
   magCount = 6,
   ringCount = 1,
+  ringSepMm = null,
   cham = 0.2
 } = {}) {
   const rOut = od / 2;
@@ -285,12 +286,13 @@ export function getFloatCarrierSpecs({
   const radialMagWall = (radialWall - magPocketD) / 2;
   const plungerD = Math.max(3.6, magPocketD - 1.10);
 
-  // Vertical stack-up (mm) — supports 1-ring OR 2 vertically stacked horizontal decks (one above the other!)
-  const stackThick = ringCount === 2 ? magThick * 2 + 1.0 : magThick;
+  // Vertical stack-up (mm) — supports 1-ring OR 2 vertically stacked horizontal decks (tight 3 mm or Helmholtz 9-12 mm!)
+  const effSep = ringCount === 2 ? Math.max(magThick + 1.0, ringSepMm != null ? Number(ringSepMm) : magThick + 1.0) : 0;
+  const stackThick = ringCount === 2 ? effSep + magThick : magThick;
   const zFloorSeal = 1.00;                    // Solid sealed bottom floor entombing snap barbs!
   const zCavernTop = 2.60;                    // Entombed permanent catch shelf height
   const zMagFloor = 2.40;                     // Blind magnet seat floor
-  const zDeck = Math.max(4.60, zMagFloor + stackThick + 0.20); // 4.60 mm (1-ring) or 7.60 mm (2-ring stacked!)
+  const zDeck = Math.max(4.60, zMagFloor + stackThick + 0.20); // 4.60 mm (1-ring) or 7.60..16.60 mm (2-ring stacked!)
   const zTurretTop = zDeck + 2.80;            // Base raised castle-turret battlements
   const zBridgeBot = zDeck + 0.20;            // Lid downward interlock crown lug bottom
   const zRoofBot = zTurretTop + 0.20;         // Lid underside roof datum

@@ -26,21 +26,35 @@ export const AS1477 = {
 export const FLOAT_MAGNETS = {
   n35_6x2: {
     id: 'n35_6x2',
-    label: '6× Ø6×2 mm N35 (Recommended · Crisp 12.5 mm)',
+    label: 'Ø6×2 mm N35 (Recommended · 10–15 AT Best)',
     count: 6,
     diaMm: 6.0,
     thickMm: 2.0,
     brTesla: 1.18
   },
+  n52_6x2: {
+    id: 'n52_6x2',
+    label: 'Ø6×2 mm N52 (High-Force · 15–20 AT Best)',
+    count: 6,
+    diaMm: 6.0,
+    thickMm: 2.0,
+    brTesla: 1.42
+  },
   n52_10x3: {
     id: 'n52_10x3',
-    label: '6× Ø10×3 mm N52 (PDF Spec — Overpowered Side-Lobes!)',
+    label: 'Ø10×3 mm N52 (PDF Spec — Side-Lobe Multi-Trip!)',
     count: 6,
     diaMm: 10.0,
     thickMm: 3.0,
     brTesla: 1.42
   }
 };
+
+export const REED_AT_PRESETS = [
+  { id: 'at10_15', label: '10–15 AT (1.5 mT)', short: '10–15 AT', pullInMt: 1.5, dropOutRatio: 0.75, bladeMm: 10.0 },
+  { id: 'at15_20', label: '15–20 AT (2.2 mT)', short: '15–20 AT', pullInMt: 2.2, dropOutRatio: 0.75, bladeMm: 10.0 },
+  { id: 'at20_25', label: '20–25 AT (2.8 mT)', short: '20–25 AT', pullInMt: 2.8, dropOutRatio: 0.75, bladeMm: 10.0 }
+];
 
 export const FLOAT_ARCHS = {
   compact_dn40: {
@@ -249,7 +263,8 @@ export function getFloatMagnetArray(st = {}) {
     polarity = 'axial',
     ringCount = 1,
     magsPerRing = 6,
-    magOrient = 'horiz'
+    magOrient = 'horiz',
+    horizRingSepMm = 3.0
   } = st;
 
   const arch = FLOAT_ARCHS[archId] || FLOAT_ARCHS.compact_dn40;
@@ -334,18 +349,20 @@ export function getFloatMagnetArray(st = {}) {
       summary = `Symmetric Halbach Hybrid (${magsPerRing}×3=${magsPerRing * 3} mags · Vert+Horiz Focus!)`;
     }
   } else {
-    // Horizontal Flat (0° Axial N-Up) — 1 Ring or 2 Vertically Stacked Tight-Deck Rings (y = ±1.5 mm)
+    // Horizontal Flat (0° Axial N-Up) — 1 Ring or 2 Vertically Stacked Rings (3 mm tight deck .. 12 mm Helmholtz flat-top!)
     if (ringCount === 1) {
       rings = [
         { id: 'f1', y0Mm: 0, radiusMm: rFlat, alphaDeg: 0, count: magsPerRing, phaseDeg: 0, label: 'Single Horizontal Ring (N↑)' }
       ];
       summary = `1-Ring Horizontal Flat × ${magsPerRing} (All N-Up @ R=${rFlat} mm)`;
     } else {
+      const sep = Math.max(mag.thickMm + 0.5, Math.min(16.0, Number(horizRingSepMm) || 3.0));
+      const halfSep = +(sep / 2).toFixed(2);
       rings = [
-        { id: 'f_bot', y0Mm: -1.5, radiusMm: rFlat, alphaDeg: 0, count: magsPerRing, phaseDeg: 0, label: 'Lower Horizontal Deck (N↑)' },
-        { id: 'f_top', y0Mm: +1.5, radiusMm: rFlat, alphaDeg: 0, count: magsPerRing, phaseDeg: stagger, label: 'Upper Horizontal Deck (N↑)' }
+        { id: 'f_bot', y0Mm: -halfSep, radiusMm: rFlat, alphaDeg: 0, count: magsPerRing, phaseDeg: 0, label: 'Lower Horizontal Deck (N↑)' },
+        { id: 'f_top', y0Mm: +halfSep, radiusMm: rFlat, alphaDeg: 0, count: magsPerRing, phaseDeg: stagger, label: 'Upper Horizontal Deck (N↑)' }
       ];
-      summary = `2-Ring Horizontal Stacked (${magsPerRing}+${magsPerRing}=${magsPerRing * 2}, Δy=3.0 mm · Cleanest 4.8× SNR)`;
+      summary = `2-Ring Horizontal Stacked (${magsPerRing}+${magsPerRing}=${magsPerRing * 2}, Δy=${sep.toFixed(1)} mm${sep >= 8 ? ' · Helmholtz Wide-Band' : ' · Tight Deck'})`;
     }
   }
 
@@ -353,19 +370,10 @@ export function getFloatMagnetArray(st = {}) {
   return { arch, mag, mode: magOrient, rings, totalMagnets, summary };
 }
 
-/**
- * Exact 3D tilted-dipole axial magnetic field B_y (mT) along the centered 3xM2 reed switch axis (r = 0, y_mm).
- * Superposes all vertically stacked rings at arbitrary tilt angles (0° Horiz, 45° Conical, 90° Vert Push-Pull, Halbach).
- */
-export function computeRingMagneticFieldMt(yMm, st = {}) {
-  const arr = getFloatMagnetArray(st);
-  const { mag, rings } = arr;
-  const mu0 = 4 * Math.PI * 1e-7;
-  const volM3 = Math.PI * Math.pow(mag.diaMm / 2000, 2) * (mag.thickMm / 1000);
-  const mDip = (mag.brTesla * volM3) / mu0;
-
+function evalArrayFieldFast(yMm, rings, mDip) {
   let totalT = 0;
-  for (const ring of rings) {
+  for (let i = 0; i < rings.length; i++) {
+    const ring = rings[i];
     const R = ring.radiusMm / 1000;
     const dy = (yMm - ring.y0Mm) / 1000;
     const d = Math.hypot(R, dy);
@@ -381,29 +389,89 @@ export function computeRingMagneticFieldMt(yMm, st = {}) {
   return totalT * 1000; // mT
 }
 
+function getArrayDipoleMoment(mag) {
+  const mu0 = 4 * Math.PI * 1e-7;
+  const volM3 = Math.PI * Math.pow(mag.diaMm / 2000, 2) * (mag.thickMm / 1000);
+  return (mag.brTesla * volM3) / mu0;
+}
+
+/**
+ * Exact 3D tilted-dipole axial magnetic field B_y (mT) along the centered 3xM2 reed switch axis (r = 0, y_mm).
+ * Superposes all vertically stacked rings at arbitrary tilt angles (0° Horiz, 45° Conical, 90° Vert Push-Pull, Halbach).
+ */
+export function computeRingMagneticFieldMt(yMm, st = {}) {
+  const arr = getFloatMagnetArray(st);
+  return evalArrayFieldFast(yMm, arr.rings, getArrayDipoleMoment(arr.mag));
+}
+
+// 5-point Gauss-Legendre nodes & weights on [-1, 1] (exact up to degree 9 polynomials!)
+const GL5_X = [-0.906179845938664, -0.5384693101056831, 0, 0.5384693101056831, 0.906179845938664];
+const GL5_W = [0.2369268850561891, 0.4786286704993665, 0.5688888888888889, 0.4786286704993665, 0.2369268850561891];
+
+function evalEffectiveReedFast(dyMm, rings, mDip, halfBladeMm) {
+  let acc = 0;
+  for (let i = 0; i < 5; i++) {
+    acc += GL5_W[i] * evalArrayFieldFast(dyMm + halfBladeMm * GL5_X[i], rings, mDip);
+  }
+  return acc * 0.5;
+}
+
+/**
+ * Signed effective axial field B_eff(dy) averaged across a finite-length glass reed switch's
+ * ferromagnetic blade overlap (default 10.0 mm for MKA-14103 14 mm glass capsule).
+ */
+export function computeEffectiveReedFieldMt(dyMm, st = {}, bladeMm = 10.0) {
+  const arr = getFloatMagnetArray(st);
+  return evalEffectiveReedFast(dyMm, arr.rings, getArrayDipoleMoment(arr.mag), bladeMm / 2);
+}
+
 /** Sweeps B_y(y) across [-32 .. +32 mm] to evaluate center peak, mT/magnet efficiency, SNR & side-lobe risk. */
 export function analyzeFloatMagneticProfile(st = {}) {
   const arr = getFloatMagnetArray(st);
+  const mDip = getArrayDipoleMoment(arr.mag);
+  const pullInMt = Number(st.reedPullInMt) || FLOAT_MAT.reedPullInMt;
+
   const samples = [];
   let maxAbs = 0;
   let peakY = 0;
-  let sideLobeMax = 0;
   for (let y = -32; y <= 32; y += 1.0) {
-    const by = computeRingMagneticFieldMt(y, st);
+    const by = evalArrayFieldFast(y, arr.rings, mDip);
     const absBy = Math.abs(by);
     samples.push({ y, by, absBy });
     if (absBy > maxAbs) {
       maxAbs = absBy;
       peakY = y;
     }
-    if (Math.abs(y) >= 16 && absBy > sideLobeMax) sideLobeMax = absBy;
   }
-  const centerMt = Math.abs(computeRingMagneticFieldMt(0, st));
+
+  const centerSigned = evalArrayFieldFast(0, arr.rings, mDip);
+  const centerMt = Math.abs(centerSigned);
+  const centerSign = Math.sign(centerSigned);
+
+  // Measure true outer opposite-sign side-lobe peak up to ±40 mm (accurate for both tight & Helmholtz wide-band rings)
+  let sideLobeMax = 0;
+  if (centerMt < pullInMt * 0.5) {
+    sideLobeMax = maxAbs;
+  } else {
+    for (const dir of [-1, 1]) {
+      let crossedZero = false;
+      for (let d = 1; d <= 40; d += 0.5) {
+        const y = dir * d;
+        const by = evalArrayFieldFast(y, arr.rings, mDip);
+        if (by * centerSign <= 0) crossedZero = true;
+        if (crossedZero && Math.abs(by) > sideLobeMax) {
+          sideLobeMax = Math.abs(by);
+        }
+      }
+    }
+  }
+
   const mtPerMagnet = arr.totalMagnets > 0 ? centerMt / arr.totalMagnets : 0;
   const snr = centerMt / Math.max(0.05, sideLobeMax);
-  const isAsymmetric = Math.abs(peakY) >= 2.0 && centerMt >= FLOAT_MAT.reedPullInMt;
-  const hasCenterNull = centerMt < FLOAT_MAT.reedPullInMt;
-  const hasSideLobeCollision = sideLobeMax > FLOAT_MAT.reedPullInMt * 1.35;
+  const oppPeakAbs = Math.abs(evalArrayFieldFast(-peakY, arr.rings, mDip));
+  const isAsymmetric = Math.abs(peakY) >= 2.0 && centerMt >= pullInMt && Math.abs(maxAbs - oppPeakAbs) > 0.35;
+  const hasCenterNull = centerMt < pullInMt;
+  const hasSideLobeCollision = sideLobeMax > pullInMt * 1.35;
 
   return {
     samples,
@@ -422,10 +490,245 @@ export function analyzeFloatMagneticProfile(st = {}) {
   };
 }
 
-/** Live 6-Rule Critical Engineering Assessment & DRC for the Selected Float Configuration. */
+/** Internal ultra-fast LUT-based rising-float hysteresis sweep for a given pullInMt threshold. */
+function runSweepFromLut(effAbsLut, lutMin, lutStep, reedPitchMm, pullInMt, dropOutRatio, includeTimeline = false) {
+  const nLut = effAbsLut.length;
+  const dropOutMt = pullInMt * dropOutRatio;
+
+  // As float rises (yf increases), dy = y_reed - yf DECREASES from +60 mm down to -60 mm!
+  const risingClosed = new Uint8Array(nLut);
+  let closed = false;
+  let triggersPerReed = 0;
+  let closedSamples = 0;
+  for (let i = nLut - 1; i >= 0; i--) {
+    const b = effAbsLut[i];
+    if (!closed && b >= pullInMt) {
+      closed = true;
+      triggersPerReed++;
+    } else if (closed && b < dropOutMt) {
+      closed = false;
+    }
+    risingClosed[i] = closed ? 1 : 0;
+    if (closed) closedSamples++;
+  }
+
+  const activeWindowMm = +(closedSamples * lutStep).toFixed(2);
+
+  // Evaluate steady-state periodic column over 1 exact pitch [0, P) at 0.25 mm resolution
+  const nCycle = Math.max(16, Math.round(reedPitchMm / lutStep));
+  const maxK = Math.ceil(60 / reedPitchMm) + 2;
+  let c0 = 0, c1 = 0, c2 = 0, c3 = 0;
+
+  const evalCountAt = (yf) => {
+    let cnt = 0;
+    const kCenter = Math.round(yf / reedPitchMm);
+    for (let k = kCenter - maxK; k <= kCenter + maxK; k++) {
+      const dy = k * reedPitchMm - yf;
+      const idx = Math.round((dy - lutMin) / lutStep);
+      if (idx >= 0 && idx < nLut && risingClosed[idx]) cnt++;
+    }
+    return cnt;
+  };
+
+  for (let s = 0; s < nCycle; s++) {
+    const yf = (s / nCycle) * reedPitchMm;
+    const cnt = evalCountAt(yf);
+    if (cnt === 0) c0++;
+    else if (cnt === 1) c1++;
+    else if (cnt === 2) c2++;
+    else c3++;
+  }
+
+  const pct0 = +((c0 / nCycle) * 100).toFixed(1);
+  const pct1 = +((c1 / nCycle) * 100).toFixed(1);
+  const pct2 = +((c2 / nCycle) * 100).toFixed(1);
+  const pct3 = +((c3 / nCycle) * 100).toFixed(1);
+  const passStrict = triggersPerReed === 1 && pct0 === 0 && pct3 === 0 && pct1 > 0;
+
+  let timeline = null;
+  if (includeTimeline) {
+    timeline = [];
+    const totalSpan = reedPitchMm * 3;
+    const steps = 180;
+    for (let i = 0; i <= steps; i++) {
+      const yf = (i / steps) * totalSpan;
+      timeline.push({ yf: +yf.toFixed(2), count: evalCountAt(yf) });
+    }
+  }
+
+  return { triggersPerReed, activeWindowMm, dropOutMt, pct0, pct1, pct2, pct3, passStrict, timeline };
+}
+
+/**
+ * Full Rising-Float Reed Column Simulator (Finite 10 mm Reed Blade + 75% Drop-Out Hysteresis + ±15% AT Batch Tolerance).
+ * Evaluates all 4 user switching requirements:
+ *   1. Each individual reed switch triggers ONLY ONCE as the float rises (zero side-lobe double/triple trips)
+ *   2. Zero dead zones (0% travel with 0 switches closed)
+ *   3. Alternating interlaced 1-switch & 2-switch bands (doubles accuracy to P/2)
+ *   4. Zero 3+ switch parallel-resistor collisions
+ */
+export function simulateReedColumnSweep(st = {}) {
+  const reedPitchMm = Math.max(8.0, Math.min(35.0, Number(st.reedPitchMm) || 16.0));
+  const reedPullInMt = Math.max(0.5, Math.min(6.0, Number(st.reedPullInMt) || 1.5));
+  const dropOutRatio = Number(st.dropOutRatio) || 0.75;
+  const bladeMm = Number(st.bladeMm) || 10.0;
+
+  const arr = getFloatMagnetArray(st);
+  const mDip = getArrayDipoleMoment(arr.mag);
+  const halfBlade = bladeMm / 2;
+
+  // Build 1D precomputed finite-blade effective field LUT across [-60 .. +60 mm] at 0.25 mm step (<0.3 ms!)
+  const lutMin = -60;
+  const lutMax = 60;
+  const lutStep = 0.25;
+  const nLut = Math.round((lutMax - lutMin) / lutStep) + 1;
+  const effSignedLut = new Float32Array(nLut);
+  const effAbsLut = new Float32Array(nLut);
+  let peakEffMt = 0;
+
+  for (let i = 0; i < nLut; i++) {
+    const dy = lutMin + i * lutStep;
+    const v = evalEffectiveReedFast(dy, arr.rings, mDip, halfBlade);
+    effSignedLut[i] = v;
+    const av = Math.abs(v);
+    effAbsLut[i] = av;
+    if (av > peakEffMt) peakEffMt = av;
+  }
+
+  const midIdx = Math.round((0 - lutMin) / lutStep);
+  const centerSigned = effSignedLut[midIdx];
+  const centerEffMt = Math.abs(centerSigned);
+  const centerSign = Math.sign(centerSigned);
+
+  // Measure true finite-blade reverse-polarity side-lobe peak
+  let sideLobeEffMt = 0;
+  if (centerEffMt < reedPullInMt * 0.5) {
+    sideLobeEffMt = peakEffMt;
+  } else {
+    for (const dir of [-1, 1]) {
+      let crossed = false;
+      for (let step = 1; step <= midIdx; step++) {
+        const idx = midIdx + dir * step;
+        if (idx < 0 || idx >= nLut) break;
+        const v = effSignedLut[idx];
+        if (v * centerSign <= 0) crossed = true;
+        if (crossed && Math.abs(v) > sideLobeEffMt) sideLobeEffMt = Math.abs(v);
+      }
+    }
+  }
+
+  const sideLobeMargin = +(reedPullInMt / Math.max(0.01, sideLobeEffMt)).toFixed(2);
+
+  // Nominal rising sweep + ±15% reed AT batch scatter corners!
+  const nom = runSweepFromLut(effAbsLut, lutMin, lutStep, reedPitchMm, reedPullInMt, dropOutRatio, true);
+  const lo = runSweepFromLut(effAbsLut, lutMin, lutStep, reedPitchMm, reedPullInMt * 0.85, dropOutRatio, false);
+  const hi = runSweepFromLut(effAbsLut, lutMin, lutStep, reedPitchMm, reedPullInMt * 1.15, dropOutRatio, false);
+
+  const robustPass = nom.passStrict && lo.passStrict && hi.passStrict;
+  const effectiveResMm =
+    nom.passStrict && nom.pct2 > 0 ? +(reedPitchMm / 2).toFixed(2) : nom.passStrict ? +reedPitchMm.toFixed(2) : null;
+  const fitsCoaxial14mm = reedPitchMm >= 15.5;
+
+  // Golden Ratio target: W_act = 1.50 * P -> 50% 1-switch / 50% 2-switch (maximum ±25% tolerance margin!)
+  const goldenPitchMm = nom.triggersPerReed === 1 && nom.activeWindowMm > 0
+    ? +(Math.round((nom.activeWindowMm / 1.5) * 2) / 2).toFixed(1)
+    : null;
+  const safePitchRange = nom.triggersPerReed === 1 && nom.activeWindowMm > 0
+    ? {
+        minMm: +(Math.ceil((nom.activeWindowMm / 1.95) * 2) / 2).toFixed(1),
+        maxMm: +(Math.floor((nom.activeWindowMm * 0.96) * 2) / 2).toFixed(1)
+      }
+    : null;
+
+  let verdict = 'PASS_ROBUST';
+  let verdictLabel = 'PASS · ±15% AT ROBUST';
+  let verdictDetail = `Clean 1× trigger, 0% dead-zones, ${nom.pct1.toFixed(0)}% 1-sw / ${nom.pct2.toFixed(0)}% 2-sw interlaced (${effectiveResMm} mm res) across ±15% reed AT scatter.`;
+
+  if (nom.triggersPerReed === 0) {
+    verdict = 'FAIL_NO_TRIGGER';
+    verdictLabel = 'FAIL · NO TRIGGER';
+    verdictDetail = `Effective blade field (${peakEffMt.toFixed(2)} mT) never reaches ${reedPullInMt.toFixed(1)} mT pull-in!`;
+  } else if (nom.triggersPerReed > 1) {
+    verdict = 'FAIL_MULTI_TRIGGER';
+    verdictLabel = `FAIL · ${nom.triggersPerReed}× FALSE RE-TRIP`;
+    verdictDetail = `Each reed triggers ${nom.triggersPerReed}× per float pass! Side-lobe (${sideLobeEffMt.toFixed(2)} mT) exceeds ${reedPullInMt.toFixed(1)} mT pull-in.`;
+  } else if (nom.pct0 > 0) {
+    verdict = 'FAIL_DEAD_ZONE';
+    verdictLabel = `FAIL · ${nom.pct0.toFixed(0)}% DEAD ZONE`;
+    verdictDetail = `Active window (${nom.activeWindowMm.toFixed(1)} mm) is narrower than ${reedPitchMm.toFixed(1)} mm reed pitch — reduce pitch ≤ ${safePitchRange ? safePitchRange.maxMm : 15} mm or widen rings.`;
+  } else if (nom.pct3 > 0) {
+    verdict = 'FAIL_TRIPLE_COLLISION';
+    verdictLabel = `FAIL · ${nom.pct3.toFixed(0)}% 3-SW COLLISION`;
+    verdictDetail = `Active window (${nom.activeWindowMm.toFixed(1)} mm) spans 3+ reeds at ${reedPitchMm.toFixed(1)} mm pitch (causes same-channel parallel resistor collision). Increase pitch ≥ ${safePitchRange ? safePitchRange.minMm : 14} mm.`;
+  } else if (!robustPass) {
+    verdict = 'PASS_TIGHT';
+    verdictLabel = 'WARN · TIGHT AT MARGIN';
+    const failReason = lo.triggersPerReed > 1
+      ? `sensitive -15% reed false-trips ${lo.triggersPerReed}× on side-lobe`
+      : hi.pct0 > 0
+        ? `stiff +15% reed opens ${hi.pct0.toFixed(0)}% dead-zone`
+        : `sensitive -15% reed hits ${lo.pct3.toFixed(0)}% 3-sw overlap`;
+    verdictDetail = `Nominal passes (${nom.pct1.toFixed(0)}% 1-sw / ${nom.pct2.toFixed(0)}% 2-sw), but ${failReason}.`;
+  } else if (nom.pct2 === 0) {
+    verdict = 'PASS_TIGHT';
+    verdictLabel = 'OK · 1-SW ONLY (NO 2× RES)';
+    verdictDetail = `0% dead-zones & 1× trip, but 0% 2-switch overlap — shorten pitch toward ${goldenPitchMm} mm for P/2 interlaced accuracy.`;
+  }
+
+  return {
+    reedPitchMm,
+    reedPullInMt,
+    dropOutMt: nom.dropOutMt,
+    bladeMm,
+    triggersPerReed: nom.triggersPerReed,
+    activeWindowMm: nom.activeWindowMm,
+    centerEffMt: +centerEffMt.toFixed(2),
+    peakEffMt: +peakEffMt.toFixed(2),
+    sideLobeEffMt: +sideLobeEffMt.toFixed(2),
+    sideLobeMargin,
+    pct0: nom.pct0,
+    pct1: nom.pct1,
+    pct2: nom.pct2,
+    pct3: nom.pct3,
+    effectiveResMm,
+    fitsCoaxial14mm,
+    goldenPitchMm,
+    safePitchRange,
+    toleranceCheck: {
+      loPass: lo.passStrict,
+      nomPass: nom.passStrict,
+      hiPass: hi.passStrict,
+      robustPass,
+      loTrig: lo.triggersPerReed,
+      hiTrig: hi.triggersPerReed,
+      loPct0: lo.pct0,
+      hiPct0: hi.pct0,
+      loPct3: lo.pct3,
+      hiPct3: hi.pct3
+    },
+    verdict,
+    verdictLabel,
+    verdictDetail,
+    timeline: nom.timeline
+  };
+}
+
+/** Finds the exact Golden-Ratio reed pitch (nearest 0.5 mm) closest to 50% 1-sw / 50% 2-sw for the active magnet setup. */
+export function findOptimalReedPitch(st = {}) {
+  const probe = simulateReedColumnSweep(st);
+  if (probe.triggersPerReed !== 1 || probe.activeWindowMm <= 4) {
+    return { optimalPitchMm: st.reedPitchMm || 16.0, found: false, sweep: probe };
+  }
+  const target = Math.max(10.0, Math.min(28.0, Math.round((probe.activeWindowMm / 1.5) * 2) / 2));
+  const best = simulateReedColumnSweep({ ...st, reedPitchMm: target });
+  return { optimalPitchMm: target, found: best.pct0 === 0 && best.pct3 === 0, sweep: best };
+}
+
+/** Live 7-Rule Critical Engineering Assessment & DRC for the Selected Float + Reed Column Configuration. */
 export function evaluateFloatAudit(st) {
   const hydro = evaluateFloatHydrostatics(st);
   const magProf = analyzeFloatMagneticProfile(st);
+  const reedSweep = simulateReedColumnSweep(st);
   const shroudId = st.shroud === '65' ? 68.0 : st.shroud === '80' ? 82.0 : 999;
   const shroudRadialClr = (shroudId - hydro.arch.collarOd) / 2;
 
@@ -459,8 +762,8 @@ export function evaluateFloatAudit(st) {
         : magProf.isAsymmetric
           ? `Asymmetric 1-ring tilt shifts peak to y = ${magProf.peakY} mm! Add Ring 2 (mirrored) to center the peak and suppress side-lobes.`
           : magProf.hasSideLobeCollision
-            ? `Side-lobes (${magProf.sideLobeMax.toFixed(1)} mT ≥16 mm) can trip adjacent 25 mm reeds! Reduce to 3/ring or step down to Ø6×2 N35.`
-            : `${magProf.arraySummary} — clean single peak right at y = 0 with safe side-lobes (${magProf.sideLobeMax.toFixed(1)} mT).`,
+            ? `Side-lobes (${magProf.sideLobeMax.toFixed(1)} mT) can false-trip reeds! Use Horizontal Axial 0° or step down magnet strength.`
+            : `${magProf.arraySummary} — clean central lobe with safe side-lobes (${magProf.sideLobeMax.toFixed(1)} mT).`,
       status: magProf.hasCenterNull ? 'err' : magProf.hasSideLobeCollision || magProf.isAsymmetric ? 'warn' : 'ok'
     },
     {
@@ -493,6 +796,18 @@ export function evaluateFloatAudit(st) {
           ? `Collar Ø${hydro.arch.collarOd} mm is too wide for ${st.shroud} mm shroud (Ø${shroudId} ID)! Switch to 80 mm shroud or Compact DN40.`
           : `Clears outer shroud cleanly; uses AS/NZS 4020 potable-safe pressure PVC-U / closed-cell PE.`,
       status: !hydro.arch.potableSafe || shroudRadialClr < 1.5 ? 'err' : shroudRadialClr < 4.5 ? 'warn' : 'ok'
+    },
+    {
+      id: 'reed_sweep',
+      title: '7. Rising-Float Reed Sweep (1× Trip · 0% Dead · Interlaced 1↔2)',
+      metric: `Pitch ${reedSweep.reedPitchMm.toFixed(1)} mm @ ${reedSweep.reedPullInMt.toFixed(1)} mT · ${reedSweep.triggersPerReed}× trip · 0:${reedSweep.pct0.toFixed(0)}% 1:${reedSweep.pct1.toFixed(0)}% 2:${reedSweep.pct2.toFixed(0)}% 3+:${reedSweep.pct3.toFixed(0)}%`,
+      detail: reedSweep.verdictDetail,
+      status:
+        reedSweep.verdict === 'PASS_ROBUST'
+          ? 'ok'
+          : reedSweep.verdict === 'PASS_TIGHT'
+            ? 'warn'
+            : 'err'
     }
   ];
 
@@ -500,5 +815,5 @@ export function evaluateFloatAudit(st) {
   const warnCount = rules.filter((r) => r.status === 'warn').length;
   const passCount = rules.filter((r) => r.status === 'ok').length;
 
-  return { hydro, magProf, rules, errCount, warnCount, passCount, total: rules.length };
+  return { hydro, magProf, reedSweep, rules, errCount, warnCount, passCount, total: rules.length };
 }

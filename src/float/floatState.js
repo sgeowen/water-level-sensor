@@ -5,11 +5,14 @@
 export const floatState = {
   archId: 'compact_dn40',  // 'compact_dn40' | 'pontoon_dn50' | 'foam_collar' | 'pdf_as_drawn'
   lengthMm: 125,           // 80..180 mm pontoon / jacket length
-  magnetId: 'n35_6x2',     // 'n35_6x2' | 'n52_10x3'
+  magnetId: 'n35_6x2',     // 'n35_6x2' | 'n52_6x2' | 'n52_10x3'
   polarity: 'axial',       // 'axial' (All N-Up) | 'radial' (PDF All N-In — legacy PDF audit toggle)
   ringCount: 2,            // 1 | 2 (vertically stacked one ring ABOVE the other!)
   magsPerRing: 3,          // 3 | 6 magnets per ring (insert as needed; 2x3 staggered 60 deg)
   magOrient: 'horiz',      // 'horiz' (0° Flat) | 'vert' (90° Push-Pull) | 'angle45' (45° Conical) | 'halbach' (Vert+Horiz)
+  horizRingSepMm: 12.0,    // 3.0..14.0 mm center-to-center vertical spacing for 2-ring Horizontal (12 mm = Helmholtz wide-band)
+  reedPitchMm: 16.0,       // 10.0..30.0 mm vertical interspacing between centered reed switches inside DN15
+  reedPullInMt: 1.5,       // 1.5 mT (10-15 AT) | 2.2 mT (15-20 AT) | 2.8 mT (20-25 AT)
   shroud: '65',            // '65' | '80' | 'none'
 
   waterY: 15,              // Tank water level (-75 .. +75 mm)
@@ -26,7 +29,7 @@ export const floatState = {
   xrayLid: false,          // Translucent X-Ray Part B Lid / Outer Sleeve to inspect snap engagement
 
   activeCam: 'hero',       // 'hero' | 'carrier' | 'waterline' | 'magnet' | 'section'
-  activeTab: null,         // null | 'buoyancy' | 'options' | 'audit' | 'stlbom'
+  activeTab: null,         // null | 'buoyancy' | 'reedsim' | 'options' | 'audit' | 'stlbom'
   chromeHidden: false
 };
 

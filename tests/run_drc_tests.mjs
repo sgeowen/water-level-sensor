@@ -37,6 +37,8 @@ import {
 import {
   evaluateFloatHydrostatics,
   analyzeFloatMagneticProfile,
+  simulateReedColumnSweep,
+  findOptimalReedPitch,
   evaluateFloatAudit
 } from '../src/float/floatPhysics.js';
 import {
@@ -351,6 +353,79 @@ test('Float 2 Print Designs (Horizontal Clamshell + Vertical 2-Ring Push-Pull): 
     const p = path.join(ROOT, 'exports', fn);
     assert.ok(fs.existsSync(p) && fs.statSync(p).size > 200000, `${fn} missing or too small`);
   }
+
+  // Verify Helmholtz Wide-Band (ringSepMm = 12 mm) horizontal 2-ring STL also remains strictly watertight Genus-1!
+  const helmOpts = { od: 42.2, bore: 27.0, magDia: 6.0, magThick: 2.0, magCount: 6, ringCount: 2, ringSepMm: 12.0 };
+  for (const m of [buildFloatCarrierBaseMeshData(helmOpts), buildFloatCarrierLidMeshData({ ...helmOpts, printOriented: true })]) {
+    const s = verifyFloatMeshManifold(m);
+    assert.equal(s.badEdges, 0, `Helmholtz ${m.name} badEdges=${s.badEdges}`);
+    assert.equal(s.euler, 0, `Helmholtz ${m.name} Euler=${s.euler}`);
+    assert.equal(s.watertight, true);
+  }
+});
+
+test('Float Rising-Sweep Reed Simulator: 25 mm DN40 dead-zone fail, Vert 3× false re-trip fail, & 3 ±15% AT Robust Winners PASS', () => {
+  // 1. 25 mm pitch in DN40 MUST flag a dead-zone failure (pct0 > 0)
+  const fail25 = simulateReedColumnSweep({
+    archId: 'compact_dn40', magnetId: 'n35_6x2', ringCount: 2, magsPerRing: 3,
+    magOrient: 'horiz', horizRingSepMm: 12.0, reedPitchMm: 25.0, reedPullInMt: 1.5
+  });
+  assert.equal(fail25.triggersPerReed, 1);
+  assert.ok(fail25.pct0 > 0, `25 mm in DN40 should have dead zones, got pct0=${fail25.pct0}`);
+  assert.equal(fail25.verdict, 'FAIL_DEAD_ZONE');
+
+  // 2. Vertical 2-Ring Push-Pull on 10-15 AT (1.5 mT) MUST flag 3x false side-lobe re-trigger!
+  const failVert = simulateReedColumnSweep({
+    archId: 'compact_dn40', magnetId: 'n35_6x2', ringCount: 2, magsPerRing: 3,
+    magOrient: 'vert', reedPitchMm: 16.0, reedPullInMt: 1.5
+  });
+  assert.equal(failVert.triggersPerReed, 3, `Vert 2R×3 @ 1.5 mT should false-trip 3x, got ${failVert.triggersPerReed}`);
+  assert.equal(failVert.verdict, 'FAIL_MULTI_TRIGGER');
+
+  // 3. Winner #1: DN40 + 2R×3 Horiz N35 (Helmholtz Δy=12 mm) + 10-15 AT (1.5 mT) @ 16.0 mm coaxial pitch!
+  const w1 = simulateReedColumnSweep({
+    archId: 'compact_dn40', magnetId: 'n35_6x2', ringCount: 2, magsPerRing: 3,
+    magOrient: 'horiz', horizRingSepMm: 12.0, reedPitchMm: 16.0, reedPullInMt: 1.5
+  });
+  assert.equal(w1.triggersPerReed, 1);
+  assert.equal(w1.pct0, 0);
+  assert.equal(w1.pct3, 0);
+  assert.ok(w1.pct1 >= 40 && w1.pct2 >= 35, `Winner #1 should be near 50/50 Golden Ratio, got ${w1.pct1}/${w1.pct2}`);
+  assert.equal(w1.toleranceCheck.robustPass, true, `Winner #1 must pass ±15% AT corners: ${JSON.stringify(w1.toleranceCheck)}`);
+  assert.equal(w1.verdict, 'PASS_ROBUST');
+  assert.equal(w1.effectiveResMm, 8.0);
+  assert.equal(w1.fitsCoaxial14mm, true);
+
+  // 4. Winner #2: DN40 + 2R×3 Horiz N52 (Δy=10 mm) + Std 15-20 AT (2.2 mT) @ 16.0 mm coaxial pitch!
+  const w2 = simulateReedColumnSweep({
+    archId: 'compact_dn40', magnetId: 'n52_6x2', ringCount: 2, magsPerRing: 3,
+    magOrient: 'horiz', horizRingSepMm: 10.0, reedPitchMm: 16.0, reedPullInMt: 2.2
+  });
+  assert.equal(w2.triggersPerReed, 1);
+  assert.equal(w2.pct0, 0);
+  assert.equal(w2.pct3, 0);
+  assert.equal(w2.toleranceCheck.robustPass, true, `Winner #2 must pass ±15% AT corners: ${JSON.stringify(w2.toleranceCheck)}`);
+  assert.equal(w2.verdict, 'PASS_ROBUST');
+
+  // 5. Winner #3: DN50 + 2R×6 Horiz N35 (Δy=11 mm) + Std 15-20 AT (2.2 mT) @ 20.0 mm wide pitch!
+  const w3 = simulateReedColumnSweep({
+    archId: 'pontoon_dn50', magnetId: 'n35_6x2', ringCount: 2, magsPerRing: 6,
+    magOrient: 'horiz', horizRingSepMm: 11.0, reedPitchMm: 20.0, reedPullInMt: 2.2
+  });
+  assert.equal(w3.triggersPerReed, 1);
+  assert.equal(w3.pct0, 0);
+  assert.equal(w3.pct3, 0);
+  assert.equal(w3.toleranceCheck.robustPass, true, `Winner #3 must pass ±15% AT corners: ${JSON.stringify(w3.toleranceCheck)}`);
+  assert.equal(w3.verdict, 'PASS_ROBUST');
+  assert.equal(w3.effectiveResMm, 10.0);
+
+  // 6. Auto-Find Best Pitch finds Golden-Ratio pitch (~15.5-16 mm) for Winner #1
+  const opt = findOptimalReedPitch({
+    archId: 'compact_dn40', magnetId: 'n35_6x2', ringCount: 2, magsPerRing: 3,
+    magOrient: 'horiz', horizRingSepMm: 12.0, reedPitchMm: 25.0, reedPullInMt: 1.5
+  });
+  assert.equal(opt.found, true);
+  assert.ok(opt.optimalPitchMm >= 14.5 && opt.optimalPitchMm <= 16.5, `opt=${opt.optimalPitchMm}`);
 });
 
 test('Bundle Integrity: ALL 3 apps (water-sensor-cad.html, m2-truss-cad.html, float-cad.html) pass ES module syntax checks', () => {

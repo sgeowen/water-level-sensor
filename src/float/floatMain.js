@@ -14,7 +14,8 @@ import {
   setFloatCameraPreset,
   tickFloatCameraLerp
 } from './floatScene.js';
-import { bindFloatControls, openFloatTab, syncFloatUi } from './floatControls.js';
+import { bindFloatControls, openFloatTab, syncFloatUi, applyWinnerPreset } from './floatControls.js';
+import { simulateReedColumnSweep } from './floatPhysics.js';
 
 function initFloatApp() {
   const container = document.getElementById('viewport');
@@ -82,6 +83,22 @@ function initFloatApp() {
     const o = params.get('orient');
     if (['horiz', 'vert', 'angle45', 'halbach'].includes(o)) floatState.magOrient = o;
   }
+  if (params.has('pitch')) {
+    const p = parseFloat(params.get('pitch'));
+    if (Number.isFinite(p)) floatState.reedPitchMm = Math.max(10, Math.min(30, p));
+  }
+  if (params.has('at')) {
+    const at = parseFloat(params.get('at'));
+    if (Number.isFinite(at)) floatState.reedPullInMt = Math.max(0.8, Math.min(4.0, at));
+  }
+  if (params.has('sep')) {
+    const sep = parseFloat(params.get('sep'));
+    if (Number.isFinite(sep)) floatState.horizRingSepMm = Math.max(3, Math.min(14, sep));
+  }
+  if (params.has('mag')) {
+    const m = params.get('mag');
+    if (['n35_6x2', 'n52_6x2', 'n52_10x3'].includes(m)) floatState.magnetId = m;
+  }
   if (startCarrier) {
     floatState.carrierSolo = true;
     floatState.explode = params.has('explode') ? Math.max(0, Math.min(1, parseFloat(params.get('explode')) || 0)) : 0.65;
@@ -112,19 +129,35 @@ function initFloatApp() {
     state: floatState,
     setCamera: (name, instant = true) => setFloatCameraPreset(name, instant),
     openTab: (name) => openFloatTab(name),
+    applyWinnerPreset: (id) => applyWinnerPreset(id),
+    getSweepReport: () => simulateReedColumnSweep(floatState),
     setXrayLid: (on) => {
       floatState.xrayLid = Boolean(on);
       rebuildFloatScene();
       syncFloatUi();
     },
-    setCarrierConfig: ({ ringCount, magsPerRing, magOrient } = {}) => {
+    setCarrierConfig: ({ ringCount, magsPerRing, magOrient, horizRingSepMm } = {}) => {
       if (ringCount === 1 || ringCount === 2) floatState.ringCount = ringCount;
       if (magsPerRing === 3 || magsPerRing === 6) floatState.magsPerRing = magsPerRing;
       if (['horiz', 'vert', 'angle45', 'halbach'].includes(magOrient)) floatState.magOrient = magOrient;
+      if (Number.isFinite(horizRingSepMm)) floatState.horizRingSepMm = Math.max(3, Math.min(14, horizRingSepMm));
       floatState.polarity = 'axial';
       rebuildFloatScene();
       if (floatState.carrierSolo) setFloatCameraPreset('carrier', true);
       syncFloatUi();
+    },
+    setReedSim: ({ reedPitchMm, reedPullInMt, horizRingSepMm, magnetId, archId, ringCount, magsPerRing, magOrient } = {}) => {
+      if (archId) floatState.archId = archId;
+      if (magnetId) floatState.magnetId = magnetId;
+      if (ringCount === 1 || ringCount === 2) floatState.ringCount = ringCount;
+      if (magsPerRing === 3 || magsPerRing === 6) floatState.magsPerRing = magsPerRing;
+      if (['horiz', 'vert', 'angle45', 'halbach'].includes(magOrient)) floatState.magOrient = magOrient;
+      if (Number.isFinite(reedPitchMm)) floatState.reedPitchMm = Math.max(10, Math.min(30, reedPitchMm));
+      if (Number.isFinite(reedPullInMt)) floatState.reedPullInMt = Math.max(0.8, Math.min(4.0, reedPullInMt));
+      if (Number.isFinite(horizRingSepMm)) floatState.horizRingSepMm = Math.max(3, Math.min(14, horizRingSepMm));
+      rebuildFloatScene();
+      syncFloatUi();
+      return simulateReedColumnSweep(floatState);
     },
     setExplode: (v) => {
       floatState.explode = Math.max(0, Math.min(1, v));

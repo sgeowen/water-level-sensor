@@ -15,7 +15,8 @@ import {
   FLOAT_MAT,
   getFloatMagnetArray,
   evaluateFloatAudit,
-  computeRingMagneticFieldMt
+  computeRingMagneticFieldMt,
+  computeEffectiveReedFieldMt
 } from './floatPhysics.js';
 import {
   buildFloatCarrierBaseMeshData,
@@ -354,28 +355,40 @@ export function rebuildFloatScene() {
       rm.position.set(4.75 * Math.cos(rad), 0, -4.75 * Math.sin(rad));
       stationaryGrp.add(rm);
     }
-    // Spacer discs every 100 mm
+    // Spacer discs cleanly positioned at exact half-pitch midpoints so they NEVER collide with a glass reed!
+    const pitch = Math.max(8.0, Math.min(35.0, floatState.reedPitchMm || 16.0));
     const spGeo = new THREE.CylinderGeometry(7.75, 7.75, 2.0, 28);
-    for (const sy of [-100, 0, 100]) {
+    const spIdx = Math.max(2, Math.round(92 / pitch));
+    for (const sy of [-(spIdx + 0.5) * pitch, -0.5 * pitch, (spIdx - 0.5) * pitch]) {
       const sp = new THREE.Mesh(spGeo, mats.spacerDisc);
       sp.position.y = sy;
       stationaryGrp.add(sp);
     }
-    // Strictly Vertical & Centered Glass Reed Switches every 25 mm along (0, 0)
-    const rGlassGeo = new THREE.CylinderGeometry(1.0, 1.0, 11.2, 12);
-    const rBladeGeo = new THREE.BoxGeometry(0.36, 8.6, 0.16);
+    // Strictly Vertical & Centered Glass Reed Switches at configurable reedPitchMm along (0, 0)
+    const glassLen = pitch < 14.5 ? 9.6 : 11.4; // MKA-10110 (10 mm) visual fit for tight <14.5 mm pitch vs MKA-14103 (14 mm)
+    const rGlassGeo = new THREE.CylinderGeometry(1.0, 1.0, glassLen, 12);
+    const rBladeGeo = new THREE.BoxGeometry(0.36, glassLen * 0.76, 0.16);
     const rHaloGeo = new THREE.TorusGeometry(2.2, 0.24, 8, 20);
-    for (let ry = -100; ry <= 100; ry += 25) {
+    const oddBandMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+    const evenBandMat = new THREE.MeshBasicMaterial({ color: 0x34d399 });
+    const rBandGeo = new THREE.CylinderGeometry(1.06, 1.06, 0.9, 12);
+    const maxIdx = Math.floor(110 / pitch);
+    for (let idx = -maxIdx; idx <= maxIdx; idx++) {
+      const ry = +(idx * pitch).toFixed(2);
+      const isEven = (Math.abs(idx) % 2) === 1;
+      const rx = pitch < 14.5 ? (isEven ? 0.95 : -0.95) : 0;
       const gMesh = new THREE.Mesh(rGlassGeo, mats.reedGlass);
-      gMesh.position.set(0, ry, 0);
+      gMesh.position.set(rx, ry, 0);
       const bMesh = new THREE.Mesh(rBladeGeo, mats.reedIdle);
-      bMesh.position.set(0, ry, 0);
+      bMesh.position.set(rx, ry, 0);
+      const cBand = new THREE.Mesh(rBandGeo, isEven ? evenBandMat : oddBandMat);
+      cBand.position.set(rx, ry + glassLen / 2 - 0.5, 0);
       const hMesh = new THREE.Mesh(rHaloGeo, mats.haloActive);
-      hMesh.position.set(0, ry, 0);
+      hMesh.position.set(rx, ry, 0);
       hMesh.rotation.x = Math.PI / 2;
       hMesh.visible = false;
-      stationaryGrp.add(gMesh, bMesh, hMesh);
-      floatCtx.reedNodes.push({ y: ry, bladeMesh: bMesh, haloMesh: hMesh });
+      stationaryGrp.add(gMesh, bMesh, cBand, hMesh);
+      floatCtx.reedNodes.push({ y: ry, channel: isEven ? 'EVEN' : 'ODD', bladeMesh: bMesh, haloMesh: hMesh });
     }
   }
 
@@ -625,7 +638,8 @@ export function rebuildFloatScene() {
       }
     } else {
       // PRINT DESIGN 1: Horizontal Flat 1-Ring OR Vertically Stacked 2-Ring Castle-Crown Snap-Lock Clamshell!
-      const carrierOpts = { od, bore, magDia: mag.diaMm, magThick: mag.thickMm, magCount: 6, ringCount: rCnt };
+      const sepMm = rCnt === 2 ? Math.max(mag.thickMm + 0.5, floatState.horizRingSepMm || 3.0) : null;
+      const carrierOpts = { od, bore, magDia: mag.diaMm, magThick: mag.thickMm, magCount: 6, ringCount: rCnt, ringSepMm: sepMm };
       const sp = getFloatCarrierSpecs(carrierOpts);
       yBaseOffset = -(sp.zMagFloor + sp.stackThick / 2);
 
@@ -660,7 +674,35 @@ export function rebuildFloatScene() {
             ringCount: magArr.rings.length,
             mode: 'horiz_stack'
           });
-          carrierGuidesGrp.add(makeDashedAxis([mx, -18, mz], [mx, 32, mz], rIdx === 0 ? 0x38bdf8 : 0x34d399));
+          carrierGuidesGrp.add(makeDashedAxis([mx, yBaseOffset - 8, mz], [mx, yBaseOffset + sp.zRoofTop + 20, mz], rIdx === 0 ? 0x38bdf8 : 0x34d399));
+        }
+      }
+
+      // In Helmholtz Wide-Band 2-Ring mode (Δy > magThick + 1 mm), show printable white PETG spacer slugs supporting the upper ring!
+      if (rCnt === 2 && sepMm && sepMm > mag.thickMm + 1.1 && magArr.rings.length === 2) {
+        const topRing = magArr.rings[1];
+        const isStaggered3 = topRing.count === 3;
+        const spacerH = Math.max(0.8, isStaggered3 ? sepMm - 0.15 : sepMm - mag.thickMm - 0.15);
+        const spacerY = isStaggered3 ? -mag.thickMm / 2 : 0;
+        const spacerGeo = new THREE.CylinderGeometry(mag.diaMm * 0.44, mag.diaMm * 0.44, spacerH, 18);
+        const stepDeg = 360 / topRing.count;
+        for (let i = 0; i < topRing.count; i++) {
+          const deg = topRing.phaseDeg + i * stepDeg;
+          const ang = (deg * Math.PI) / 180;
+          const sx = sp.rPcd * Math.cos(ang);
+          const sz = -sp.rPcd * Math.sin(ang);
+          const sMesh = new THREE.Mesh(spacerGeo, mats.glidePtfe);
+          sMesh.position.set(sx, spacerY, sz);
+          magnetRingGrp.add(sMesh);
+          magPivotItems.push({
+            obj: sMesh,
+            ang,
+            baseR: sp.rPcd,
+            baseY: spacerY,
+            ringIdx: 0,
+            ringCount: 1,
+            mode: 'horiz_stack'
+          });
         }
       }
 
@@ -669,7 +711,7 @@ export function rebuildFloatScene() {
         const angS = (degSnap * Math.PI) / 180;
         const sx = sp.rPcd * Math.cos(angS);
         const sz = -sp.rPcd * Math.sin(angS);
-        carrierGuidesGrp.add(makeDashedAxis([sx, -18, sz], [sx, 34, sz], 0xf59e0b));
+        carrierGuidesGrp.add(makeDashedAxis([sx, yBaseOffset - 8, sz], [sx, yBaseOffset + sp.zRoofTop + 22, sz], 0xf59e0b));
       }
     }
 
@@ -902,14 +944,19 @@ export function updateFloatWaterline() {
   waterGrp.visible = floatState.showWater;
 
   const magWorldY = floatCenterY + (floatCtx.explodeRefs ? floatCtx.explodeRefs.yMagLocal : 0);
+  const pullInMt = Number(floatState.reedPullInMt) || FLOAT_MAT.reedPullInMt;
   const mats = floatCtx.mats;
+  let closedCount = 0;
   for (const node of floatCtx.reedNodes) {
     const dy = node.y - magWorldY;
-    const byAbs = Math.abs(computeRingMagneticFieldMt(dy, floatState));
-    const closed = byAbs >= FLOAT_MAT.reedPullInMt;
+    const byEffAbs = Math.abs(computeEffectiveReedFieldMt(dy, floatState, 10.0));
+    const closed = byEffAbs >= pullInMt;
     node.bladeMesh.material = closed ? mats.reedActive : mats.reedIdle;
     node.haloMesh.visible = closed;
+    if (closed) closedCount++;
   }
+  floatCtx.activeReedCount = closedCount;
+  floatCtx.magWorldY = magWorldY;
 
   floatCtx.needsRender = true;
 }

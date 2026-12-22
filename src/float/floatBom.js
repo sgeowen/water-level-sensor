@@ -10,12 +10,23 @@ export function buildFloatBomItems(st) {
   const arr = getFloatMagnetArray(st);
   const L = st.lengthMm || arch.defaultLen;
 
+  const pitchMm = Number(st.reedPitchMm) || 16.0;
+  const pullIn = Number(st.reedPullInMt) || 1.5;
+  const atLabel = pullIn <= 1.7 ? '10–15 AT (1.5 mT)' : pullIn <= 2.4 ? '15–20 AT (2.2 mT)' : '20–25 AT (2.8 mT)';
+  const reedModel = pitchMm >= 15.5 ? 'MKA-14103 (14 mm glass, coaxial)' : 'MKA-10110 (10 mm mini glass)';
+
   const common = [
     {
       id: 'magnets',
       name: `${arr.totalMagnets}× Neodymium Disc Magnets (Ø${mag.diaMm}×${mag.thickMm} mm)`,
-      spec: arr.summary,
+      spec: `${mag.label} · ${arr.summary}`,
       qty: `${arr.totalMagnets} pcs`
+    },
+    {
+      id: 'reeds_column',
+      name: `Glass Reed Switches — ${reedModel} (${atLabel})`,
+      spec: `Spaced at ${pitchMm.toFixed(1)} mm pitch inside DN15 (${(pitchMm / 2).toFixed(1)} mm interlaced res · ~${Math.round(1000 / pitchMm)} reeds/m)`,
+      qty: `${Math.round(1000 / pitchMm)}/m`
     },
     {
       id: 'pvc_glue',
