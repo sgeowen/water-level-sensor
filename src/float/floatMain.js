@@ -81,11 +81,11 @@ function initFloatApp() {
   if (params.has('mpr')) floatState.magsPerRing = parseInt(params.get('mpr'), 10) === 6 ? 6 : 3;
   if (params.has('orient')) {
     const o = params.get('orient');
-    if (['horiz', 'vert', 'angle45', 'halbach'].includes(o)) floatState.magOrient = o;
+    if (['horiz', 'vert', 'angle45', 'halbach', 'tapered'].includes(o)) floatState.magOrient = o;
   }
   if (params.has('pitch')) {
     const p = parseFloat(params.get('pitch'));
-    if (Number.isFinite(p)) floatState.reedPitchMm = Math.max(10, Math.min(30, p));
+    if (Number.isFinite(p)) floatState.reedPitchMm = Math.max(10, Math.min(60, p));
   }
   if (params.has('at')) {
     const at = parseFloat(params.get('at'));
@@ -139,20 +139,27 @@ function initFloatApp() {
     setCarrierConfig: ({ ringCount, magsPerRing, magOrient, horizRingSepMm } = {}) => {
       if (ringCount === 1 || ringCount === 2) floatState.ringCount = ringCount;
       if (magsPerRing === 3 || magsPerRing === 6) floatState.magsPerRing = magsPerRing;
-      if (['horiz', 'vert', 'angle45', 'halbach'].includes(magOrient)) floatState.magOrient = magOrient;
+      if (['horiz', 'vert', 'angle45', 'halbach', 'tapered'].includes(magOrient)) {
+        floatState.magOrient = magOrient;
+        if (magOrient === 'tapered' && floatState.lengthMm < 175) floatState.lengthMm = 180;
+      }
       if (Number.isFinite(horizRingSepMm)) floatState.horizRingSepMm = Math.max(3, Math.min(14, horizRingSepMm));
       floatState.polarity = 'axial';
       rebuildFloatScene();
       if (floatState.carrierSolo) setFloatCameraPreset('carrier', true);
       syncFloatUi();
     },
-    setReedSim: ({ reedPitchMm, reedPullInMt, horizRingSepMm, magnetId, archId, ringCount, magsPerRing, magOrient } = {}) => {
+    setReedSim: ({ reedPitchMm, reedPullInMt, horizRingSepMm, magnetId, archId, ringCount, magsPerRing, magOrient, lengthMm } = {}) => {
       if (archId) floatState.archId = archId;
       if (magnetId) floatState.magnetId = magnetId;
       if (ringCount === 1 || ringCount === 2) floatState.ringCount = ringCount;
       if (magsPerRing === 3 || magsPerRing === 6) floatState.magsPerRing = magsPerRing;
-      if (['horiz', 'vert', 'angle45', 'halbach'].includes(magOrient)) floatState.magOrient = magOrient;
-      if (Number.isFinite(reedPitchMm)) floatState.reedPitchMm = Math.max(10, Math.min(30, reedPitchMm));
+      if (['horiz', 'vert', 'angle45', 'halbach', 'tapered'].includes(magOrient)) {
+        floatState.magOrient = magOrient;
+        if (magOrient === 'tapered' && !Number.isFinite(lengthMm) && floatState.lengthMm < 175) floatState.lengthMm = 180;
+      }
+      if (Number.isFinite(lengthMm)) floatState.lengthMm = Math.max(80, Math.min(200, lengthMm));
+      if (Number.isFinite(reedPitchMm)) floatState.reedPitchMm = Math.max(10, Math.min(60, reedPitchMm));
       if (Number.isFinite(reedPullInMt)) floatState.reedPullInMt = Math.max(0.8, Math.min(4.0, reedPullInMt));
       if (Number.isFinite(horizRingSepMm)) floatState.horizRingSepMm = Math.max(3, Math.min(14, horizRingSepMm));
       rebuildFloatScene();

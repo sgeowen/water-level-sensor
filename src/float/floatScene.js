@@ -328,7 +328,7 @@ export function rebuildFloatScene() {
   stationaryGrp.visible = !solo;
   root.add(stationaryGrp);
 
-  const pipeH = 290;
+  const pipeH = 340;
   const dn15Wall = makeHollowCutCylinder(AS1477.dn15.od / 2, AS1477.dn15.id / 2, pipeH, thetaStart, thetaLen, mats.pvcInnerTrans);
   stationaryGrp.add(dn15Wall);
 
@@ -338,14 +338,14 @@ export function rebuildFloatScene() {
     stationaryGrp.add(dn20Wall);
   }
 
-  // Bottom float stop collar at y = -112 mm (rest height when tank is empty or float SINKS!)
+  // Bottom float stop collar at y = -138 mm (rest height when tank is empty or float SINKS!)
   const stopR = (arch.guidePipe.includes('DN20') ? AS1477.dn20.od : AS1477.dn15.od) / 2;
   const bottomStop = new THREE.Mesh(new THREE.TorusGeometry(stopR + 1.8, 1.8, 12, 36), mats.stopCollar);
   bottomStop.rotation.x = Math.PI / 2;
-  bottomStop.position.y = -112;
+  bottomStop.position.y = -138;
   stationaryGrp.add(bottomStop);
 
-  // Centered 3xM2 Brass Rod Truss & Vertical Glass Reed Switches every 25 mm inside DN15!
+  // Centered 3xM2 Brass Rod Truss & Vertical Glass Reed Switches at configurable reedPitchMm inside DN15!
   if (floatState.showCore) {
     const rodAngles = [90, 210, 330];
     const rodGeo = new THREE.CylinderGeometry(1.0, 1.0, pipeH - 16, 12);
@@ -356,10 +356,11 @@ export function rebuildFloatScene() {
       stationaryGrp.add(rm);
     }
     // Spacer discs cleanly positioned at exact half-pitch midpoints so they NEVER collide with a glass reed!
-    const pitch = Math.max(8.0, Math.min(35.0, floatState.reedPitchMm || 16.0));
+    const pitch = Math.max(8.0, Math.min(65.0, floatState.reedPitchMm || 16.0));
     const spGeo = new THREE.CylinderGeometry(7.75, 7.75, 2.0, 28);
-    const spIdx = Math.max(2, Math.round(92 / pitch));
+    const spIdx = Math.max(2, Math.round(105 / pitch));
     for (const sy of [-(spIdx + 0.5) * pitch, -0.5 * pitch, (spIdx - 0.5) * pitch]) {
+      if (Math.abs(sy) > 152) continue;
       const sp = new THREE.Mesh(spGeo, mats.spacerDisc);
       sp.position.y = sy;
       stationaryGrp.add(sp);
@@ -372,7 +373,7 @@ export function rebuildFloatScene() {
     const oddBandMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
     const evenBandMat = new THREE.MeshBasicMaterial({ color: 0x34d399 });
     const rBandGeo = new THREE.CylinderGeometry(1.06, 1.06, 0.9, 12);
-    const maxIdx = Math.floor(110 / pitch);
+    const maxIdx = Math.floor(145 / pitch);
     for (let idx = -maxIdx; idx <= maxIdx; idx++) {
       const ry = +(idx * pitch).toFixed(2);
       const isEven = (Math.abs(idx) % 2) === 1;
@@ -636,6 +637,89 @@ export function rebuildFloatScene() {
           carrierGuidesGrp.add(makeDashedAxis([mx, -16, mz], [mx, 18, mz], 0x38bdf8));
         }
       }
+    } else if (orient === 'tapered') {
+      // TALL 9-DECK GAUSSIAN-TAPERED PETG SPINE CARRIER (Engineered for 50.0 mm Reed Pitch!)
+      const rIn = bore / 2;
+      const rOut = od / 2;
+      const spanH = magArr.rings.length > 1
+        ? magArr.rings[magArr.rings.length - 1].y0Mm - magArr.rings[0].y0Mm
+        : 120;
+      const spineH = spanH + 12.0;
+
+      const spineGrp = new THREE.Group();
+      // Thin inner PETG centering sleeve hugging the DN20/DN25 inner tube
+      spineGrp.add(makeHollowCutCylinder(rIn + 1.35, rIn, spineH, 0, Math.PI * 2, mats.carrierPetg));
+      // 3 Structural vertical rib pillars at 30°, 150°, 270° (clear of staggered 0/60° magnet pockets!)
+      const ribRad = (rOut - rIn) - 1.2;
+      const ribGeo = new THREE.BoxGeometry(ribRad, spineH, 2.6);
+      for (const degRib of [30, 150, 270]) {
+        const angR = (degRib * Math.PI) / 180;
+        const rMid = rIn + 0.8 + ribRad / 2;
+        const rib = new THREE.Mesh(ribGeo, mats.carrierPetg);
+        rib.position.set(rMid * Math.cos(angR), 0, -rMid * Math.sin(angR));
+        rib.rotation.y = angR;
+        spineGrp.add(rib);
+        carrierGuidesGrp.add(makeDashedAxis([rMid * Math.cos(angR), -spineH / 2 - 6, -rMid * Math.sin(angR)], [rMid * Math.cos(angR), spineH / 2 + 28, -rMid * Math.sin(angR)], 0xf59e0b));
+      }
+      // 9 Thin Horizontal Deck Shelves + Bottom Base Collar
+      const botFlange = makeHollowCutCylinder(rOut, rIn, 3.0, 0, Math.PI * 2, mats.carrierPetg);
+      botFlange.position.y = -spineH / 2 + 1.5;
+      spineGrp.add(botFlange);
+      for (const ring of magArr.rings) {
+        const shelf = makeHollowCutCylinder(rOut - 0.3, rIn + 1.2, 1.3, 0, Math.PI * 2, mats.carrierPetg);
+        shelf.position.y = ring.y0Mm - (ring.thickMm || 2) / 2 - 0.65;
+        spineGrp.add(shelf);
+      }
+
+      // Amber Top Snap-Lock Retaining Collar (locks all 9 decks into the pontoon!)
+      const capGrp = new THREE.Group();
+      const topCapRing = makeHollowCutCylinder(rOut, rIn, 4.2, 0, Math.PI * 2, lidMat);
+      topCapRing.position.y = spineH / 2 + 2.1;
+      capGrp.add(topCapRing);
+      const lugGeo = new THREE.BoxGeometry(ribRad + 0.4, 7.5, 4.2);
+      for (const degRib of [30, 150, 270]) {
+        const angR = (degRib * Math.PI) / 180;
+        const rMid = rIn + 0.8 + ribRad / 2;
+        const lug = new THREE.Mesh(lugGeo, lidMat);
+        lug.position.set(rMid * Math.cos(angR), spineH / 2 - 2.0, -rMid * Math.sin(angR));
+        lug.rotation.y = angR;
+        capGrp.add(lug);
+      }
+
+      yBaseOffset = 0;
+      carrierBaseMesh = spineGrp;
+      carrierLidMesh = capGrp;
+      magnetRingGrp.add(carrierBaseMesh, carrierLidMesh);
+
+      // Render all 27 graduated-thickness N↑ discs [1, 2, 4, 5, 5, 5, 4, 2, 1] mm!
+      for (const ring of magArr.rings) {
+        const dMm = ring.diaMm ?? mag.diaMm;
+        const tMm = ring.thickMm ?? mag.thickMm;
+        const stepDeg = 360 / ring.count;
+        for (let i = 0; i < ring.count; i++) {
+          const deg = ring.phaseDeg + i * stepDeg;
+          const ang = (deg * Math.PI) / 180;
+          const mx = ring.radiusMm * Math.cos(ang);
+          const mz = -ring.radiusMm * Math.sin(ang);
+          const mObj = makeTiltedDiscMagnet(dMm, tMm, ring.alphaDeg, ang, mats);
+          mObj.position.set(mx, ring.y0Mm, mz);
+          magnetRingGrp.add(mObj);
+          magPivotItems.push({
+            obj: mObj,
+            ang,
+            baseR: ring.radiusMm,
+            baseY: ring.y0Mm,
+            mode: 'tapered_radial_out'
+          });
+          carrierGuidesGrp.add(
+            makeDashedAxis(
+              [ring.radiusMm * Math.cos(ang), ring.y0Mm, -ring.radiusMm * Math.sin(ang)],
+              [(ring.radiusMm + 12) * Math.cos(ang), ring.y0Mm, -(ring.radiusMm + 12) * Math.sin(ang)],
+              tMm >= 4 ? 0x34d399 : 0x38bdf8
+            )
+          );
+        }
+      }
     } else {
       // PRINT DESIGN 1: Horizontal Flat 1-Ring OR Vertically Stacked 2-Ring Castle-Crown Snap-Lock Clamshell!
       const sepMm = rCnt === 2 ? Math.max(mag.thickMm + 0.5, floatState.horizRingSepMm || 3.0) : null;
@@ -779,8 +863,9 @@ export function rebuildFloatScene() {
     const pts = [];
     if (!isBrokenNull) {
       // Focused vertical axial flux bridge passing straight down the center reed at (0, 0)!
-      const loopR = floatState.magOrient === 'vert' || floatState.magOrient === 'halbach' ? 7.6 : 8.5;
-      const loopY = floatState.magOrient === 'vert' || floatState.magOrient === 'halbach' ? 11.5 : 13.5;
+      const isTapered = floatState.magOrient === 'tapered';
+      const loopR = isTapered ? 10.5 : floatState.magOrient === 'vert' || floatState.magOrient === 'halbach' ? 7.6 : 8.5;
+      const loopY = isTapered ? 56.0 : floatState.magOrient === 'vert' || floatState.magOrient === 'halbach' ? 11.5 : 13.5;
       for (let t = 0; t <= 24; t++) {
         const a = (t / 24) * Math.PI * 2;
         const r = loopR + loopR * Math.cos(a);
@@ -858,7 +943,17 @@ export function applyFloatExplode(e) {
   refs.carrierGuidesGrp.visible = Boolean(refs.carrierBaseMesh) && v > 0.04;
 
   if (refs.carrierBaseMesh && refs.carrierLidMesh) {
-    if (refs.carrierOrient === 'vert' || refs.carrierOrient === 'halbach') {
+    if (refs.carrierOrient === 'tapered') {
+      // Tall 9-Deck Tapered Spine: Amber top cap lifts UP, 27 graduated discs glide radially OUTWARD!
+      refs.carrierBaseMesh.position.y = 0;
+      refs.carrierLidMesh.position.y = +24 * v;
+      for (const item of refs.magPivotItems) {
+        const r = item.baseR + 10.5 * v;
+        item.obj.position.x = r * Math.cos(item.ang);
+        item.obj.position.z = -r * Math.sin(item.ang);
+        item.obj.position.y = item.baseY;
+      }
+    } else if (refs.carrierOrient === 'vert' || refs.carrierOrient === 'halbach') {
       // Print Design 2: Amber Outer Locking Sleeve lifts UP off the Teal Vertical-Slot Core,
       // while the standing vertical magnets slide cleanly radially OUTWARD from their 2 stacked rings!
       refs.carrierBaseMesh.position.y = refs.yBaseOffset - 5 * v;
@@ -919,8 +1014,8 @@ export function updateFloatWaterline() {
   }
 
   const halfTotal = hydro.totalHeightMm / 2;
-  const minCenterY = -112 + halfTotal;
-  const maxCenterY = 105 - halfTotal;
+  const minCenterY = -138 + halfTotal;
+  const maxCenterY = 135 - halfTotal;
 
   let floatCenterY;
   if (hydro.floats) {
@@ -932,7 +1027,7 @@ export function updateFloatWaterline() {
 
   floatGrp.position.y = floatCenterY;
 
-  const wFloor = -140;
+  const wFloor = -168;
   const wH = Math.max(4, floatState.waterY - wFloor);
   const wCyl = waterGrp.getObjectByName('wCyl');
   const wTop = waterGrp.getObjectByName('wTop');
@@ -983,11 +1078,12 @@ export function setFloatCameraPreset(name, instant = false) {
   let pos, target;
   switch (name) {
     case 'carrier': {
+      const isTower = floatState.magOrient === 'tapered';
       const isTall = floatState.magOrient === 'vert' || floatState.magOrient === 'halbach';
-      const eOff = floatState.explode * (isTall ? 9.0 : 4.5);
-      const cs = (portrait ? 1.56 : 1.06) * (isTall ? 1.44 : 1.0);
-      pos = [38 * cs, 28 * cs + eOff, 54 * cs];
-      target = [0, (isTall ? 3 : 1) + eOff, 0];
+      const eOff = floatState.explode * (isTower ? 6.0 : isTall ? 9.0 : 4.5);
+      const cs = (portrait ? 1.56 : 1.06) * (isTower ? 2.85 : isTall ? 1.44 : 1.0);
+      pos = [38 * cs, (isTower ? 18 : 28) * cs + eOff, 54 * cs];
+      target = [0, (isTower ? 4 : isTall ? 3 : 1) + eOff, 0];
       break;
     }
     case 'section':

@@ -426,6 +426,35 @@ test('Float Rising-Sweep Reed Simulator: 25 mm DN40 dead-zone fail, Vert 3× fal
   });
   assert.equal(opt.found, true);
   assert.ok(opt.optimalPitchMm >= 14.5 && opt.optimalPitchMm <= 16.5, `opt=${opt.optimalPitchMm}`);
+
+  // 7. Tall 9-Deck Tapered Pucks for 50.0 mm Reed Pitch (DN50 & DN40) MUST pass 1x trip, 0% dead, 0% 3+, ±15% AT robust, AND float!
+  const tallDn50 = evaluateFloatAudit({
+    archId: 'pontoon_dn50', lengthMm: 180, magnetId: 'n35_6x2',
+    magOrient: 'tapered', reedPitchMm: 50.0, reedPullInMt: 2.2, shroud: '80'
+  });
+  assert.equal(tallDn50.hydro.floats, true);
+  assert.ok(tallDn50.hydro.netBuoyancyG > 90, `Tall DN50 lift=${tallDn50.hydro.netBuoyancyG}`);
+  assert.equal(tallDn50.reedSweep.triggersPerReed, 1);
+  assert.equal(tallDn50.reedSweep.pct0, 0);
+  assert.equal(tallDn50.reedSweep.pct3, 0);
+  assert.ok(tallDn50.reedSweep.pct2 >= 30, `Tall DN50 2-sw=${tallDn50.reedSweep.pct2}`);
+  assert.equal(tallDn50.reedSweep.effectiveResMm, 25.0);
+  assert.equal(tallDn50.reedSweep.toleranceCheck.robustPass, true);
+  assert.equal(tallDn50.errCount, 0, JSON.stringify(tallDn50.rules));
+
+  const tallDn40 = evaluateFloatAudit({
+    archId: 'compact_dn40', lengthMm: 175, magnetId: 'n35_6x2',
+    magOrient: 'tapered', reedPitchMm: 50.0, reedPullInMt: 2.2, shroud: '65'
+  });
+  assert.equal(tallDn40.hydro.floats, true);
+  assert.ok(tallDn40.hydro.netBuoyancyG > 50, `Tall DN40 lift=${tallDn40.hydro.netBuoyancyG}`);
+  assert.equal(tallDn40.reedSweep.triggersPerReed, 1);
+  assert.equal(tallDn40.reedSweep.pct0, 0);
+  assert.equal(tallDn40.reedSweep.pct3, 0);
+  assert.ok(tallDn40.reedSweep.pct2 >= 20, `Tall DN40 2-sw=${tallDn40.reedSweep.pct2}`);
+  assert.equal(tallDn40.reedSweep.effectiveResMm, 25.0);
+  assert.equal(tallDn40.reedSweep.toleranceCheck.robustPass, true);
+  assert.equal(tallDn40.errCount, 0, JSON.stringify(tallDn40.rules));
 });
 
 test('Bundle Integrity: ALL 3 apps (water-sensor-cad.html, m2-truss-cad.html, float-cad.html) pass ES module syntax checks', () => {

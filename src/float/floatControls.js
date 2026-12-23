@@ -82,6 +82,32 @@ export const REED_WINNER_PRESETS = {
     reedPitchMm: 25.0,
     reedPullInMt: 1.5,
     shroud: '80'
+  },
+  dn50_50mm_tall: {
+    archId: 'pontoon_dn50',
+    lengthMm: 180,
+    magnetId: 'n35_6x2',
+    polarity: 'axial',
+    ringCount: 2,
+    magsPerRing: 3,
+    magOrient: 'tapered',
+    horizRingSepMm: 12.0,
+    reedPitchMm: 50.0,
+    reedPullInMt: 2.2,
+    shroud: '80'
+  },
+  dn40_50mm_tall: {
+    archId: 'compact_dn40',
+    lengthMm: 175,
+    magnetId: 'n35_6x2',
+    polarity: 'axial',
+    ringCount: 2,
+    magsPerRing: 3,
+    magOrient: 'tapered',
+    horizRingSepMm: 12.0,
+    reedPitchMm: 50.0,
+    reedPullInMt: 2.2,
+    shroud: '65'
   }
 };
 
@@ -142,9 +168,10 @@ export function drawFloatMagneticPlot() {
   ctx.clearRect(0, 0, w, h);
 
   const { magProf } = floatCtx.latestAudit;
+  const span = magProf.plotSpan || 32;
   const pullInMt = Number(floatState.reedPullInMt) || FLOAT_MAT.reedPullInMt;
   const dropOutMt = pullInMt * 0.75;
-  const maxY = Math.max(10, magProf.maxAbs * 1.14, pullInMt * 1.6);
+  const maxY = Math.max(6, magProf.maxAbs * 1.18, pullInMt * 1.6);
 
   // Center vertical datum line y = 0 mm
   ctx.strokeStyle = 'rgba(148,163,184,0.22)';
@@ -178,7 +205,7 @@ export function drawFloatMagneticPlot() {
   ctx.lineWidth = 1.2;
   ctx.beginPath();
   magProf.samples.forEach((pt, idx) => {
-    const x = ((pt.y + 32) / 64) * w;
+    const x = ((pt.y + span) / (2 * span)) * w;
     const py = h - 10 - (pt.absBy / maxY) * (h - 22);
     if (idx === 0) ctx.moveTo(x, py);
     else ctx.lineTo(x, py);
@@ -192,7 +219,7 @@ export function drawFloatMagneticPlot() {
   ctx.beginPath();
   magProf.samples.forEach((pt, idx) => {
     const eff = Math.abs(computeEffectiveReedFieldMt(pt.y, floatState, 10.0));
-    const x = ((pt.y + 32) / 64) * w;
+    const x = ((pt.y + span) / (2 * span)) * w;
     const py = h - 10 - (eff / maxY) * (h - 22);
     if (idx === 0) ctx.moveTo(x, py);
     else ctx.lineTo(x, py);
@@ -214,9 +241,9 @@ export function drawFloatMagneticPlot() {
   ctx.textAlign = 'right';
   ctx.fillText(`${pullInMt.toFixed(1)} mT Pull-In`, w - 8, 13);
   ctx.fillStyle = '#94a3b8';
-  ctx.fillText('+32mm', w - 6, h - 3);
+  ctx.fillText(`+${span}mm`, w - 6, h - 3);
   ctx.textAlign = 'left';
-  ctx.fillText('-32mm', 6, h - 3);
+  ctx.fillText(`-${span}mm`, 6, h - 3);
 }
 
 /** Draws the live color-coded Rising-Float Reed Sweep Diagram across 3 full reed pitches! */
@@ -448,11 +475,12 @@ export function syncFloatUi() {
   }
 
   // Quick Dock status line & pill states
-  const orientLabels = { horiz: 'Horiz 0°', vert: 'Vert 90°', angle45: '45° Tilt', halbach: 'Halbach' };
+  const orientLabels = { horiz: 'Horiz 0°', vert: 'Vert 90°', angle45: '45° Tilt', halbach: 'Halbach', tapered: 'Tall 9-Deck' };
   const qTxt = document.getElementById('quick-status-txt');
   if (qTxt) {
     const swShort = sw.verdict === 'PASS_ROBUST' ? `P=${sw.reedPitchMm}mm PASS` : sw.verdictLabel;
-    qTxt.textContent = `${floatState.ringCount}R×${floatState.magsPerRing} ${orientLabels[floatState.magOrient] || 'Horiz'} · ${swShort}`;
+    const prefix = floatState.magOrient === 'tapered' ? '9D×3 Tapered' : `${floatState.ringCount}R×${floatState.magsPerRing} ${orientLabels[floatState.magOrient] || 'Horiz'}`;
+    qTxt.textContent = `${prefix} · ${swShort}`;
   }
   document.querySelectorAll('[data-qarch]').forEach((b) => {
     b.classList.toggle('is-on', b.dataset.qarch === floatState.archId);
@@ -719,7 +747,18 @@ export function bindFloatControls() {
   const updateCarrierOption = ({ ringCount, magsPerRing, magOrient } = {}) => {
     if (ringCount === 1 || ringCount === 2) floatState.ringCount = ringCount;
     if (magsPerRing === 3 || magsPerRing === 6) floatState.magsPerRing = magsPerRing;
-    if (magOrient) floatState.magOrient = magOrient;
+    if (magOrient) {
+      floatState.magOrient = magOrient;
+      if (magOrient === 'tapered') {
+        if (floatState.lengthMm < 175) {
+          floatState.lengthMm = floatState.archId === 'pontoon_dn50' ? 180 : 175;
+          const inpLen = document.getElementById('inp-len-mm');
+          if (inpLen) inpLen.value = String(floatState.lengthMm);
+        }
+        floatState.reedPitchMm = 50.0;
+        floatState.reedPullInMt = 2.2;
+      }
+    }
     if (floatState.archId !== 'compact_dn40' && floatState.archId !== 'pontoon_dn50') {
       floatState.archId = 'compact_dn40';
     }
@@ -750,7 +789,7 @@ export function bindFloatControls() {
 
   // Reed Spacing Simulator Controls (Pitch Slider, Pitch Presets, Best Pitch, AT Selector, Helmholtz Δy, Winner Presets!)
   const setPitch = (mm) => {
-    floatState.reedPitchMm = Math.max(10.0, Math.min(30.0, parseFloat(mm) || 16.0));
+    floatState.reedPitchMm = Math.max(10.0, Math.min(60.0, parseFloat(mm) || 16.0));
     rebuildFloatScene();
     syncFloatUi();
   };

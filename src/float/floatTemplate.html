@@ -94,7 +94,7 @@
           </div>
           <div class="ctrl-field">
             <div class="ctrl-head"><span>Pontoon / Jacket Length</span><strong id="val-len-mm">125 mm</strong></div>
-            <input id="inp-len-mm" type="range" min="80" max="180" step="5" value="125" />
+            <input id="inp-len-mm" type="range" min="80" max="200" step="5" value="125" />
           </div>
 
           <div class="adc-dual">
@@ -139,12 +139,13 @@
             </div>
           </div>
 
-          <div class="ctrl-head" style="margin-top:2px;"><span>Magnet Orientation (Red=N, Blue=S)</span></div>
-          <div class="seg-btns" id="grp-orient" style="grid-template-columns:repeat(4,1fr);">
-            <button type="button" class="seg-btn is-active" data-orient="horiz">Horiz 0°</button>
-            <button type="button" class="seg-btn" data-orient="vert">Vert 90°</button>
-            <button type="button" class="seg-btn" data-orient="angle45">45° Tilt</button>
-            <button type="button" class="seg-btn" data-orient="halbach">Halbach</button>
+          <div class="ctrl-head" style="margin-top:2px;"><span>Magnet Orientation / Tall Puck (Red=N, Blue=S)</span></div>
+          <div class="seg-btns" id="grp-orient" style="grid-template-columns:repeat(5,1fr);">
+            <button type="button" class="seg-btn is-active" data-orient="horiz">Horiz</button>
+            <button type="button" class="seg-btn" data-orient="vert">Vert</button>
+            <button type="button" class="seg-btn" data-orient="angle45">45°</button>
+            <button type="button" class="seg-btn" data-orient="halbach">Halb</button>
+            <button type="button" class="seg-btn" data-orient="tapered">Tall 50</button>
           </div>
           <div id="mag-diag-note" class="mono" style="font-size:10.5px;color:var(--text-muted);line-height:1.4;">
             Dashed yellow = reed pull-in; cyan solid = 10 mm blade effective field.
@@ -196,14 +197,14 @@
               <span>Reed Switch Interspacing (Pitch P)</span>
               <strong id="val-reed-pitch" style="color:var(--cyan)">16.0 mm</strong>
             </div>
-            <input id="inp-reed-pitch" type="range" min="10" max="30" step="0.5" value="16" />
+            <input id="inp-reed-pitch" type="range" min="10" max="60" step="0.5" value="16" />
             <div class="seg-btns" id="grp-pitch-presets" style="grid-template-columns:repeat(6,1fr);margin-top:4px;">
-              <button type="button" class="seg-btn" data-pitch="12.5">12.5</button>
-              <button type="button" class="seg-btn" data-pitch="15">15</button>
               <button type="button" class="seg-btn is-active" data-pitch="16">16</button>
-              <button type="button" class="seg-btn" data-pitch="18">18</button>
               <button type="button" class="seg-btn" data-pitch="20">20</button>
               <button type="button" class="seg-btn" data-pitch="25">25</button>
+              <button type="button" class="seg-btn" data-pitch="35">35</button>
+              <button type="button" class="seg-btn" data-pitch="50">50</button>
+              <button type="button" class="seg-btn" data-pitch="60">60</button>
             </div>
           </div>
 
@@ -245,21 +246,21 @@
             <span class="tag ok">±15% ROBUST</span>
           </div>
           <div style="display:flex;flex-direction:column;gap:5px;">
-            <button type="button" class="seg-btn" data-winner="dn40_10at_16" style="text-align:left;padding:6px 9px;height:auto;">
-              <div style="font-weight:700;color:var(--emerald);font-size:11.5px;">★ #1 Best Overall · DN40 + 2R×3 Horiz N35 (Δy=12mm) + 16 mm</div>
-              <div class="mono" style="font-size:10px;color:var(--text-muted);">6 mags · 10–15 AT · 53% 1-sw / 47% 2-sw · 8.0 mm res · coaxial 14 mm glass</div>
+            <button type="button" class="seg-btn" data-winner="dn50_50mm_tall" style="text-align:left;padding:6px 9px;height:auto;border-color:rgba(52,211,153,0.55);">
+              <div style="font-weight:700;color:var(--emerald);font-size:11.5px;">★ 50 mm Pitch · DN50 Tall 9-Deck Tapered (15–20 AT · 80mm Shroud)</div>
+              <div class="mono" style="font-size:10px;color:var(--text-muted);">27× Ø8 N35 (H=144mm, 33g) · 63/37% 1↔2 · 25 mm res · 20 reeds/m</div>
             </button>
-            <button type="button" class="seg-btn" data-winner="dn40_15at_16_n52" style="text-align:left;padding:6px 9px;height:auto;">
-              <div style="font-weight:700;color:var(--cyan);font-size:11.5px;">#2 Best Std 15–20 AT · DN40 + 2R×3 Horiz N52 (Δy=10mm) + 16 mm</div>
-              <div class="mono" style="font-size:10px;color:var(--text-muted);">6 mags · 15–20 AT · 72% 1-sw / 28% 2-sw · 8.0 mm res · coaxial 14 mm glass</div>
-            </button>
-            <button type="button" class="seg-btn" data-winner="dn50_15at_20" style="text-align:left;padding:6px 9px;height:auto;">
-              <div style="font-weight:700;color:var(--amber);font-size:11.5px;">#3 Fewest Reeds (15–20 AT) · DN50 + 2R×6 Horiz N35 (Δy=11mm) + 20 mm</div>
-              <div class="mono" style="font-size:10px;color:var(--text-muted);">12 mags · 15–20 AT · 84% 1-sw / 16% 2-sw · 10.0 mm res · 50 reeds/m</div>
+            <button type="button" class="seg-btn" data-winner="dn40_50mm_tall" style="text-align:left;padding:6px 9px;height:auto;border-color:rgba(56,189,248,0.5);">
+              <div style="font-weight:700;color:var(--cyan);font-size:11.5px;">★ 50 mm Pitch · DN40 Tall 9-Deck Tapered (15–20 AT · 65mm Shroud)</div>
+              <div class="mono" style="font-size:10px;color:var(--text-muted);">27× Ø6 N35 (H=120mm, 18g) · 75/25% 1↔2 · 25 mm res · 20 reeds/m</div>
             </button>
             <button type="button" class="seg-btn" data-winner="dn50_10at_25" style="text-align:left;padding:6px 9px;height:auto;">
-              <div style="font-weight:700;color:#c084fc;font-size:11.5px;">#4 Keep Original 25 mm Pitch · DN50 + 2R×6 Horiz N35 (Δy=14mm) + 25 mm</div>
-              <div class="mono" style="font-size:10px;color:var(--text-muted);">12 mags · 10–15 AT · 85% 1-sw / 15% 2-sw · 12.5 mm res · 40 reeds/m</div>
+              <div style="font-weight:700;color:#c084fc;font-size:11.5px;">25 mm Pitch · DN50 2R×6 Horiz N35 (Δy=14mm · 10–15 AT)</div>
+              <div class="mono" style="font-size:10px;color:var(--text-muted);">12 mags · 85% 1-sw / 15% 2-sw · 12.5 mm res · 40 reeds/m</div>
+            </button>
+            <button type="button" class="seg-btn" data-winner="dn40_10at_16" style="text-align:left;padding:6px 9px;height:auto;">
+              <div style="font-weight:700;color:var(--amber);font-size:11.5px;">16 mm Compact · DN40 2R×3 Horiz N35 (Δy=12mm · Universal 10–20 AT)</div>
+              <div class="mono" style="font-size:10px;color:var(--text-muted);">6 mags · 53% 1-sw / 47% 2-sw · 8.0 mm res · 63 reeds/m</div>
             </button>
           </div>
           <div class="ctrl-field" style="margin-top:4px;">
@@ -376,7 +377,8 @@
       <button type="button" class="hero-pill is-on" data-qorient="horiz">Horiz</button>
       <button type="button" class="hero-pill" data-qorient="vert">Vert</button>
       <button type="button" class="hero-pill" data-qorient="angle45">45°</button>
-      <button type="button" class="hero-pill" data-qorient="halbach">Halbach</button>
+      <button type="button" class="hero-pill" data-qorient="halbach">Halb</button>
+      <button type="button" class="hero-pill" data-qorient="tapered" style="border-color:rgba(52,211,153,0.45);">Tall 50</button>
     </div>
     <!-- Row 2: Float Mechanism Switcher -->
     <div class="hero-toggles" id="dock-arch-row">

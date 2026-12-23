@@ -64,7 +64,7 @@ export const FLOAT_ARCHS = {
     badge: 'RECOMMENDED · FITS 65mm SHROUD',
     defaultLen: 125,
     minLen: 80,
-    maxLen: 180,
+    maxLen: 200,
     guidePipe: 'DN15 (21.3 OD)',
     innerTubeOd: 26.7,
     innerTubeId: 22.1,
@@ -86,7 +86,7 @@ export const FLOAT_ARCHS = {
     badge: 'POTABLE PVC-U · 80mm SHROUD',
     defaultLen: 115,
     minLen: 80,
-    maxLen: 180,
+    maxLen: 200,
     guidePipe: 'DN15 (21.3 OD)',
     innerTubeOd: 33.5,
     innerTubeId: 28.5,
@@ -161,9 +161,14 @@ export function evaluateFloatHydrostatics(st = {}) {
   const arch = FLOAT_ARCHS[archId] || FLOAT_ARCHS.compact_dn40;
   const mag = FLOAT_MAGNETS[magnetId] || FLOAT_MAGNETS.n35_6x2;
   const arr = getFloatMagnetArray(st);
-  const magTotalCount = arr.totalMagnets;
+  const isTapered = arr.mode === 'tapered';
 
-  const vMagCm3 = magTotalCount * Math.PI * Math.pow(mag.diaMm / 20, 2) * (mag.thickMm / 10);
+  let vMagCm3 = 0;
+  for (const ring of arr.rings) {
+    const dMm = ring.diaMm ?? mag.diaMm;
+    const tMm = ring.thickMm ?? mag.thickMm;
+    vMagCm3 += ring.count * Math.PI * Math.pow(dMm / 20, 2) * (tMm / 10);
+  }
   const mMagG = vMagCm3 * FLOAT_MAT.rhoNd;
 
   let vPvcCm3 = 0;
@@ -191,7 +196,7 @@ export function evaluateFloatHydrostatics(st = {}) {
     const vOuter = cylVolCm3(48.3, 42.7, lengthMm);
     const vCaps = 2 * cylVolCm3(54.0, 26.7, 10);
     vPvcCm3 = vInner + vOuter + vCaps;
-    vCarrierCm3 = 6.46; // 2-part snap-lock PETG clamshell (Part A 3.64 + Part B 2.82 cm³ = 8.2 g)
+    vCarrierCm3 = isTapered ? 13.50 : 6.46; // Tall 9-deck tapered spine (~17.1 g) vs compact clamshell (8.2 g)
     vSealedAirCm3 = Math.max(0, cylVolCm3(42.7, 26.7, lengthMm) - vMagCm3 - vCarrierCm3);
     totalHeightMm = lengthMm + 34;
   } else {
@@ -200,7 +205,7 @@ export function evaluateFloatHydrostatics(st = {}) {
     const vOuter = cylVolCm3(60.3, 54.0, lengthMm);
     const vCaps = 2 * cylVolCm3(66.5, 33.5, 11);
     vPvcCm3 = vInner + vOuter + vCaps;
-    vCarrierCm3 = 10.83; // DN50 2-part snap-lock PETG clamshell (Part A 6.64 + Part B 4.19 cm³ = 13.7 g)
+    vCarrierCm3 = isTapered ? 21.00 : 10.83; // DN50 tall 9-deck tapered spine (~26.7 g) vs compact clamshell (13.7 g)
     vSealedAirCm3 = Math.max(0, cylVolCm3(54.0, 33.5, lengthMm) - vMagCm3 - vCarrierCm3);
     totalHeightMm = lengthMm + 38;
   }
@@ -348,6 +353,32 @@ export function getFloatMagnetArray(st = {}) {
       ];
       summary = `Symmetric Halbach Hybrid (${magsPerRing}×3=${magsPerRing * 3} mags · Vert+Horiz Focus!)`;
     }
+  } else if (magOrient === 'tapered') {
+    // Tall Gaussian-Tapered 9-Deck Axial Puck engineered specifically for 50.0 mm Reed Pitch!
+    // Smooth center-weighted taper [1, 2, 4, 5, 5, 5, 4, 2, 1] mm eliminates uniform-column 3x side-lobe false re-trips!
+    const isDn50 = arch.id === 'pontoon_dn50';
+    const stepY = isDn50 ? 18.0 : 15.0; // H = 144 mm (DN50) or 120 mm (DN40)
+    const diaMm = isDn50 ? 8.0 : 6.0;   // Ø8 N35 in DN50 (33 g) or Ø6 N35 in DN40 (18 g)
+    const brT = 1.18;
+    const thicks = [1, 2, 4, 5, 5, 5, 4, 2, 1];
+    const baseRef = mag.diaMm * mag.diaMm * mag.thickMm * mag.brTesla;
+    rings = thicks.map((tMm, idx) => {
+      const y0Mm = +((idx - 4) * stepY).toFixed(2);
+      return {
+        id: `tap_${idx}`,
+        y0Mm,
+        radiusMm: rFlat,
+        alphaDeg: 0,
+        count: 3,
+        phaseDeg: (idx % 2) * 60,
+        diaMm,
+        thickMm: tMm,
+        brTesla: brT,
+        mDipScale: (diaMm * diaMm * tMm * brT) / baseRef,
+        label: `Deck ${idx + 1} (3× Ø${diaMm}×${tMm} mm N↑)`
+      };
+    });
+    summary = `Tall 9-Deck Tapered Puck (27× Ø${diaMm} N35, H=${(stepY * 8).toFixed(0)} mm, t=[1,2,4,5,5,5,4,2,1] · 50 mm Pitch!)`;
   } else {
     // Horizontal Flat (0° Axial N-Up) — 1 Ring or 2 Vertically Stacked Rings (3 mm tight deck .. 12 mm Helmholtz flat-top!)
     if (ringCount === 1) {
@@ -383,7 +414,8 @@ function evalArrayFieldFast(yMm, rings, mDip) {
     const sa = Math.sin(a);
     const ca = Math.cos(a);
     const mDotR = R * sa + dy * ca;
-    const byOneT = 1e-7 * mDip * ((3 * mDotR * dy) / d5 - ca / d3);
+    const scale = ring.mDipScale ?? 1.0;
+    const byOneT = 1e-7 * (mDip * scale) * ((3 * mDotR * dy) / d5 - ca / d3);
     totalT += ring.count * byOneT;
   }
   return totalT * 1000; // mT
@@ -397,7 +429,7 @@ function getArrayDipoleMoment(mag) {
 
 /**
  * Exact 3D tilted-dipole axial magnetic field B_y (mT) along the centered 3xM2 reed switch axis (r = 0, y_mm).
- * Superposes all vertically stacked rings at arbitrary tilt angles (0° Horiz, 45° Conical, 90° Vert Push-Pull, Halbach).
+ * Superposes all vertically stacked rings at arbitrary tilt angles (0° Horiz, 45° Conical, 90° Vert Push-Pull, Halbach, Tapered).
  */
 export function computeRingMagneticFieldMt(yMm, st = {}) {
   const arr = getFloatMagnetArray(st);
@@ -425,19 +457,22 @@ export function computeEffectiveReedFieldMt(dyMm, st = {}, bladeMm = 10.0) {
   return evalEffectiveReedFast(dyMm, arr.rings, getArrayDipoleMoment(arr.mag), bladeMm / 2);
 }
 
-/** Sweeps B_y(y) across [-32 .. +32 mm] to evaluate center peak, mT/magnet efficiency, SNR & side-lobe risk. */
+/** Sweeps B_y(y) across [-plotSpan .. +plotSpan mm] to evaluate center peak, mT/magnet efficiency, SNR & side-lobe risk. */
 export function analyzeFloatMagneticProfile(st = {}) {
   const arr = getFloatMagnetArray(st);
   const mDip = getArrayDipoleMoment(arr.mag);
   const pullInMt = Number(st.reedPullInMt) || FLOAT_MAT.reedPullInMt;
+  const isTapered = arr.mode === 'tapered';
+  const plotSpan = isTapered ? 120 : 32;
+  const plotStep = isTapered ? 2.5 : 1.0;
 
   const samples = [];
   let maxAbs = 0;
   let peakY = 0;
-  for (let y = -32; y <= 32; y += 1.0) {
+  for (let y = -plotSpan; y <= plotSpan + 1e-6; y += plotStep) {
     const by = evalArrayFieldFast(y, arr.rings, mDip);
     const absBy = Math.abs(by);
-    samples.push({ y, by, absBy });
+    samples.push({ y: +y.toFixed(1), by, absBy });
     if (absBy > maxAbs) {
       maxAbs = absBy;
       peakY = y;
@@ -448,14 +483,15 @@ export function analyzeFloatMagneticProfile(st = {}) {
   const centerMt = Math.abs(centerSigned);
   const centerSign = Math.sign(centerSigned);
 
-  // Measure true outer opposite-sign side-lobe peak up to ±40 mm (accurate for both tight & Helmholtz wide-band rings)
+  // Measure true outer opposite-sign side-lobe peak (up to ±165 mm for tall tapered stacks)
+  const scanMax = isTapered ? 165 : 40;
   let sideLobeMax = 0;
   if (centerMt < pullInMt * 0.5) {
     sideLobeMax = maxAbs;
   } else {
     for (const dir of [-1, 1]) {
       let crossedZero = false;
-      for (let d = 1; d <= 40; d += 0.5) {
+      for (let d = 1; d <= scanMax; d += 0.5) {
         const y = dir * d;
         const by = evalArrayFieldFast(y, arr.rings, mDip);
         if (by * centerSign <= 0) crossedZero = true;
@@ -475,6 +511,7 @@ export function analyzeFloatMagneticProfile(st = {}) {
 
   return {
     samples,
+    plotSpan,
     rings: arr.rings,
     totalMagnets: arr.totalMagnets,
     arraySummary: arr.summary,
@@ -495,7 +532,7 @@ function runSweepFromLut(effAbsLut, lutMin, lutStep, reedPitchMm, pullInMt, drop
   const nLut = effAbsLut.length;
   const dropOutMt = pullInMt * dropOutRatio;
 
-  // As float rises (yf increases), dy = y_reed - yf DECREASES from +60 mm down to -60 mm!
+  // As float rises (yf increases), dy = y_reed - yf DECREASES from +lutMax down to lutMin!
   const risingClosed = new Uint8Array(nLut);
   let closed = false;
   let triggersPerReed = 0;
@@ -516,7 +553,7 @@ function runSweepFromLut(effAbsLut, lutMin, lutStep, reedPitchMm, pullInMt, drop
 
   // Evaluate steady-state periodic column over 1 exact pitch [0, P) at 0.25 mm resolution
   const nCycle = Math.max(16, Math.round(reedPitchMm / lutStep));
-  const maxK = Math.ceil(60 / reedPitchMm) + 2;
+  const maxK = Math.ceil(Math.abs(lutMin) / reedPitchMm) + 2;
   let c0 = 0, c1 = 0, c2 = 0, c3 = 0;
 
   const evalCountAt = (yf) => {
@@ -561,14 +598,10 @@ function runSweepFromLut(effAbsLut, lutMin, lutStep, reedPitchMm, pullInMt, drop
 
 /**
  * Full Rising-Float Reed Column Simulator (Finite 10 mm Reed Blade + 75% Drop-Out Hysteresis + ±15% AT Batch Tolerance).
- * Evaluates all 4 user switching requirements:
- *   1. Each individual reed switch triggers ONLY ONCE as the float rises (zero side-lobe double/triple trips)
- *   2. Zero dead zones (0% travel with 0 switches closed)
- *   3. Alternating interlaced 1-switch & 2-switch bands (doubles accuracy to P/2)
- *   4. Zero 3+ switch parallel-resistor collisions
+ * Evaluates all 4 user switching requirements across 8..65 mm reed spacing (including 50 mm tall tapered pucks!).
  */
 export function simulateReedColumnSweep(st = {}) {
-  const reedPitchMm = Math.max(8.0, Math.min(35.0, Number(st.reedPitchMm) || 16.0));
+  const reedPitchMm = Math.max(8.0, Math.min(65.0, Number(st.reedPitchMm) || 16.0));
   const reedPullInMt = Math.max(0.5, Math.min(6.0, Number(st.reedPullInMt) || 1.5));
   const dropOutRatio = Number(st.dropOutRatio) || 0.75;
   const bladeMm = Number(st.bladeMm) || 10.0;
@@ -577,9 +610,10 @@ export function simulateReedColumnSweep(st = {}) {
   const mDip = getArrayDipoleMoment(arr.mag);
   const halfBlade = bladeMm / 2;
 
-  // Build 1D precomputed finite-blade effective field LUT across [-60 .. +60 mm] at 0.25 mm step (<0.3 ms!)
-  const lutMin = -60;
-  const lutMax = 60;
+  // Build 1D precomputed finite-blade effective field LUT (±180 mm for tall tapered stacks, ±60 mm for compact pucks)
+  const lutHalf = arr.mode === 'tapered' || reedPitchMm > 30 ? 180 : 60;
+  const lutMin = -lutHalf;
+  const lutMax = lutHalf;
   const lutStep = 0.25;
   const nLut = Math.round((lutMax - lutMin) / lutStep) + 1;
   const effSignedLut = new Float32Array(nLut);
@@ -655,7 +689,7 @@ export function simulateReedColumnSweep(st = {}) {
   } else if (nom.pct0 > 0) {
     verdict = 'FAIL_DEAD_ZONE';
     verdictLabel = `FAIL · ${nom.pct0.toFixed(0)}% DEAD ZONE`;
-    verdictDetail = `Active window (${nom.activeWindowMm.toFixed(1)} mm) is narrower than ${reedPitchMm.toFixed(1)} mm reed pitch — reduce pitch ≤ ${safePitchRange ? safePitchRange.maxMm : 15} mm or widen rings.`;
+    verdictDetail = `Active window (${nom.activeWindowMm.toFixed(1)} mm) is narrower than ${reedPitchMm.toFixed(1)} mm reed pitch — reduce pitch ≤ ${safePitchRange ? safePitchRange.maxMm : 15} mm or switch to Tall Tapered 50 mm Puck.`;
   } else if (nom.pct3 > 0) {
     verdict = 'FAIL_TRIPLE_COLLISION';
     verdictLabel = `FAIL · ${nom.pct3.toFixed(0)}% 3-SW COLLISION`;
@@ -719,7 +753,7 @@ export function findOptimalReedPitch(st = {}) {
   if (probe.triggersPerReed !== 1 || probe.activeWindowMm <= 4) {
     return { optimalPitchMm: st.reedPitchMm || 16.0, found: false, sweep: probe };
   }
-  const target = Math.max(10.0, Math.min(28.0, Math.round((probe.activeWindowMm / 1.5) * 2) / 2));
+  const target = Math.max(10.0, Math.min(60.0, Math.round((probe.activeWindowMm / 1.5) * 2) / 2));
   const best = simulateReedColumnSweep({ ...st, reedPitchMm: target });
   return { optimalPitchMm: target, found: best.pct0 === 0 && best.pct3 === 0, sweep: best };
 }

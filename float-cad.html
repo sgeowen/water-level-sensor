@@ -521,7 +521,7 @@ body.sheet-open .cam-rail { display: none; }
           </div>
           <div class="ctrl-field">
             <div class="ctrl-head"><span>Pontoon / Jacket Length</span><strong id="val-len-mm">125 mm</strong></div>
-            <input id="inp-len-mm" type="range" min="80" max="180" step="5" value="125" />
+            <input id="inp-len-mm" type="range" min="80" max="200" step="5" value="125" />
           </div>
 
           <div class="adc-dual">
@@ -566,12 +566,13 @@ body.sheet-open .cam-rail { display: none; }
             </div>
           </div>
 
-          <div class="ctrl-head" style="margin-top:2px;"><span>Magnet Orientation (Red=N, Blue=S)</span></div>
-          <div class="seg-btns" id="grp-orient" style="grid-template-columns:repeat(4,1fr);">
-            <button type="button" class="seg-btn is-active" data-orient="horiz">Horiz 0°</button>
-            <button type="button" class="seg-btn" data-orient="vert">Vert 90°</button>
-            <button type="button" class="seg-btn" data-orient="angle45">45° Tilt</button>
-            <button type="button" class="seg-btn" data-orient="halbach">Halbach</button>
+          <div class="ctrl-head" style="margin-top:2px;"><span>Magnet Orientation / Tall Puck (Red=N, Blue=S)</span></div>
+          <div class="seg-btns" id="grp-orient" style="grid-template-columns:repeat(5,1fr);">
+            <button type="button" class="seg-btn is-active" data-orient="horiz">Horiz</button>
+            <button type="button" class="seg-btn" data-orient="vert">Vert</button>
+            <button type="button" class="seg-btn" data-orient="angle45">45°</button>
+            <button type="button" class="seg-btn" data-orient="halbach">Halb</button>
+            <button type="button" class="seg-btn" data-orient="tapered">Tall 50</button>
           </div>
           <div id="mag-diag-note" class="mono" style="font-size:10.5px;color:var(--text-muted);line-height:1.4;">
             Dashed yellow = reed pull-in; cyan solid = 10 mm blade effective field.
@@ -623,14 +624,14 @@ body.sheet-open .cam-rail { display: none; }
               <span>Reed Switch Interspacing (Pitch P)</span>
               <strong id="val-reed-pitch" style="color:var(--cyan)">16.0 mm</strong>
             </div>
-            <input id="inp-reed-pitch" type="range" min="10" max="30" step="0.5" value="16" />
+            <input id="inp-reed-pitch" type="range" min="10" max="60" step="0.5" value="16" />
             <div class="seg-btns" id="grp-pitch-presets" style="grid-template-columns:repeat(6,1fr);margin-top:4px;">
-              <button type="button" class="seg-btn" data-pitch="12.5">12.5</button>
-              <button type="button" class="seg-btn" data-pitch="15">15</button>
               <button type="button" class="seg-btn is-active" data-pitch="16">16</button>
-              <button type="button" class="seg-btn" data-pitch="18">18</button>
               <button type="button" class="seg-btn" data-pitch="20">20</button>
               <button type="button" class="seg-btn" data-pitch="25">25</button>
+              <button type="button" class="seg-btn" data-pitch="35">35</button>
+              <button type="button" class="seg-btn" data-pitch="50">50</button>
+              <button type="button" class="seg-btn" data-pitch="60">60</button>
             </div>
           </div>
 
@@ -672,21 +673,21 @@ body.sheet-open .cam-rail { display: none; }
             <span class="tag ok">±15% ROBUST</span>
           </div>
           <div style="display:flex;flex-direction:column;gap:5px;">
-            <button type="button" class="seg-btn" data-winner="dn40_10at_16" style="text-align:left;padding:6px 9px;height:auto;">
-              <div style="font-weight:700;color:var(--emerald);font-size:11.5px;">★ #1 Best Overall · DN40 + 2R×3 Horiz N35 (Δy=12mm) + 16 mm</div>
-              <div class="mono" style="font-size:10px;color:var(--text-muted);">6 mags · 10–15 AT · 53% 1-sw / 47% 2-sw · 8.0 mm res · coaxial 14 mm glass</div>
+            <button type="button" class="seg-btn" data-winner="dn50_50mm_tall" style="text-align:left;padding:6px 9px;height:auto;border-color:rgba(52,211,153,0.55);">
+              <div style="font-weight:700;color:var(--emerald);font-size:11.5px;">★ 50 mm Pitch · DN50 Tall 9-Deck Tapered (15–20 AT · 80mm Shroud)</div>
+              <div class="mono" style="font-size:10px;color:var(--text-muted);">27× Ø8 N35 (H=144mm, 33g) · 63/37% 1↔2 · 25 mm res · 20 reeds/m</div>
             </button>
-            <button type="button" class="seg-btn" data-winner="dn40_15at_16_n52" style="text-align:left;padding:6px 9px;height:auto;">
-              <div style="font-weight:700;color:var(--cyan);font-size:11.5px;">#2 Best Std 15–20 AT · DN40 + 2R×3 Horiz N52 (Δy=10mm) + 16 mm</div>
-              <div class="mono" style="font-size:10px;color:var(--text-muted);">6 mags · 15–20 AT · 72% 1-sw / 28% 2-sw · 8.0 mm res · coaxial 14 mm glass</div>
-            </button>
-            <button type="button" class="seg-btn" data-winner="dn50_15at_20" style="text-align:left;padding:6px 9px;height:auto;">
-              <div style="font-weight:700;color:var(--amber);font-size:11.5px;">#3 Fewest Reeds (15–20 AT) · DN50 + 2R×6 Horiz N35 (Δy=11mm) + 20 mm</div>
-              <div class="mono" style="font-size:10px;color:var(--text-muted);">12 mags · 15–20 AT · 84% 1-sw / 16% 2-sw · 10.0 mm res · 50 reeds/m</div>
+            <button type="button" class="seg-btn" data-winner="dn40_50mm_tall" style="text-align:left;padding:6px 9px;height:auto;border-color:rgba(56,189,248,0.5);">
+              <div style="font-weight:700;color:var(--cyan);font-size:11.5px;">★ 50 mm Pitch · DN40 Tall 9-Deck Tapered (15–20 AT · 65mm Shroud)</div>
+              <div class="mono" style="font-size:10px;color:var(--text-muted);">27× Ø6 N35 (H=120mm, 18g) · 75/25% 1↔2 · 25 mm res · 20 reeds/m</div>
             </button>
             <button type="button" class="seg-btn" data-winner="dn50_10at_25" style="text-align:left;padding:6px 9px;height:auto;">
-              <div style="font-weight:700;color:#c084fc;font-size:11.5px;">#4 Keep Original 25 mm Pitch · DN50 + 2R×6 Horiz N35 (Δy=14mm) + 25 mm</div>
-              <div class="mono" style="font-size:10px;color:var(--text-muted);">12 mags · 10–15 AT · 85% 1-sw / 15% 2-sw · 12.5 mm res · 40 reeds/m</div>
+              <div style="font-weight:700;color:#c084fc;font-size:11.5px;">25 mm Pitch · DN50 2R×6 Horiz N35 (Δy=14mm · 10–15 AT)</div>
+              <div class="mono" style="font-size:10px;color:var(--text-muted);">12 mags · 85% 1-sw / 15% 2-sw · 12.5 mm res · 40 reeds/m</div>
+            </button>
+            <button type="button" class="seg-btn" data-winner="dn40_10at_16" style="text-align:left;padding:6px 9px;height:auto;">
+              <div style="font-weight:700;color:var(--amber);font-size:11.5px;">16 mm Compact · DN40 2R×3 Horiz N35 (Δy=12mm · Universal 10–20 AT)</div>
+              <div class="mono" style="font-size:10px;color:var(--text-muted);">6 mags · 53% 1-sw / 47% 2-sw · 8.0 mm res · 63 reeds/m</div>
             </button>
           </div>
           <div class="ctrl-field" style="margin-top:4px;">
@@ -803,7 +804,8 @@ body.sheet-open .cam-rail { display: none; }
       <button type="button" class="hero-pill is-on" data-qorient="horiz">Horiz</button>
       <button type="button" class="hero-pill" data-qorient="vert">Vert</button>
       <button type="button" class="hero-pill" data-qorient="angle45">45°</button>
-      <button type="button" class="hero-pill" data-qorient="halbach">Halbach</button>
+      <button type="button" class="hero-pill" data-qorient="halbach">Halb</button>
+      <button type="button" class="hero-pill" data-qorient="tapered" style="border-color:rgba(52,211,153,0.45);">Tall 50</button>
     </div>
     <!-- Row 2: Float Mechanism Switcher -->
     <div class="hero-toggles" id="dock-arch-row">
@@ -1213,7 +1215,7 @@ const FLOAT_ARCHS = {
     badge: 'RECOMMENDED · FITS 65mm SHROUD',
     defaultLen: 125,
     minLen: 80,
-    maxLen: 180,
+    maxLen: 200,
     guidePipe: 'DN15 (21.3 OD)',
     innerTubeOd: 26.7,
     innerTubeId: 22.1,
@@ -1235,7 +1237,7 @@ const FLOAT_ARCHS = {
     badge: 'POTABLE PVC-U · 80mm SHROUD',
     defaultLen: 115,
     minLen: 80,
-    maxLen: 180,
+    maxLen: 200,
     guidePipe: 'DN15 (21.3 OD)',
     innerTubeOd: 33.5,
     innerTubeId: 28.5,
@@ -1310,9 +1312,14 @@ function evaluateFloatHydrostatics(st = {}) {
   const arch = FLOAT_ARCHS[archId] || FLOAT_ARCHS.compact_dn40;
   const mag = FLOAT_MAGNETS[magnetId] || FLOAT_MAGNETS.n35_6x2;
   const arr = getFloatMagnetArray(st);
-  const magTotalCount = arr.totalMagnets;
+  const isTapered = arr.mode === 'tapered';
 
-  const vMagCm3 = magTotalCount * Math.PI * Math.pow(mag.diaMm / 20, 2) * (mag.thickMm / 10);
+  let vMagCm3 = 0;
+  for (const ring of arr.rings) {
+    const dMm = ring.diaMm ?? mag.diaMm;
+    const tMm = ring.thickMm ?? mag.thickMm;
+    vMagCm3 += ring.count * Math.PI * Math.pow(dMm / 20, 2) * (tMm / 10);
+  }
   const mMagG = vMagCm3 * FLOAT_MAT.rhoNd;
 
   let vPvcCm3 = 0;
@@ -1340,7 +1347,7 @@ function evaluateFloatHydrostatics(st = {}) {
     const vOuter = cylVolCm3(48.3, 42.7, lengthMm);
     const vCaps = 2 * cylVolCm3(54.0, 26.7, 10);
     vPvcCm3 = vInner + vOuter + vCaps;
-    vCarrierCm3 = 6.46; // 2-part snap-lock PETG clamshell (Part A 3.64 + Part B 2.82 cm³ = 8.2 g)
+    vCarrierCm3 = isTapered ? 13.50 : 6.46; // Tall 9-deck tapered spine (~17.1 g) vs compact clamshell (8.2 g)
     vSealedAirCm3 = Math.max(0, cylVolCm3(42.7, 26.7, lengthMm) - vMagCm3 - vCarrierCm3);
     totalHeightMm = lengthMm + 34;
   } else {
@@ -1349,7 +1356,7 @@ function evaluateFloatHydrostatics(st = {}) {
     const vOuter = cylVolCm3(60.3, 54.0, lengthMm);
     const vCaps = 2 * cylVolCm3(66.5, 33.5, 11);
     vPvcCm3 = vInner + vOuter + vCaps;
-    vCarrierCm3 = 10.83; // DN50 2-part snap-lock PETG clamshell (Part A 6.64 + Part B 4.19 cm³ = 13.7 g)
+    vCarrierCm3 = isTapered ? 21.00 : 10.83; // DN50 tall 9-deck tapered spine (~26.7 g) vs compact clamshell (13.7 g)
     vSealedAirCm3 = Math.max(0, cylVolCm3(54.0, 33.5, lengthMm) - vMagCm3 - vCarrierCm3);
     totalHeightMm = lengthMm + 38;
   }
@@ -1497,6 +1504,32 @@ function getFloatMagnetArray(st = {}) {
       ];
       summary = `Symmetric Halbach Hybrid (${magsPerRing}×3=${magsPerRing * 3} mags · Vert+Horiz Focus!)`;
     }
+  } else if (magOrient === 'tapered') {
+    // Tall Gaussian-Tapered 9-Deck Axial Puck engineered specifically for 50.0 mm Reed Pitch!
+    // Smooth center-weighted taper [1, 2, 4, 5, 5, 5, 4, 2, 1] mm eliminates uniform-column 3x side-lobe false re-trips!
+    const isDn50 = arch.id === 'pontoon_dn50';
+    const stepY = isDn50 ? 18.0 : 15.0; // H = 144 mm (DN50) or 120 mm (DN40)
+    const diaMm = isDn50 ? 8.0 : 6.0;   // Ø8 N35 in DN50 (33 g) or Ø6 N35 in DN40 (18 g)
+    const brT = 1.18;
+    const thicks = [1, 2, 4, 5, 5, 5, 4, 2, 1];
+    const baseRef = mag.diaMm * mag.diaMm * mag.thickMm * mag.brTesla;
+    rings = thicks.map((tMm, idx) => {
+      const y0Mm = +((idx - 4) * stepY).toFixed(2);
+      return {
+        id: `tap_${idx}`,
+        y0Mm,
+        radiusMm: rFlat,
+        alphaDeg: 0,
+        count: 3,
+        phaseDeg: (idx % 2) * 60,
+        diaMm,
+        thickMm: tMm,
+        brTesla: brT,
+        mDipScale: (diaMm * diaMm * tMm * brT) / baseRef,
+        label: `Deck ${idx + 1} (3× Ø${diaMm}×${tMm} mm N↑)`
+      };
+    });
+    summary = `Tall 9-Deck Tapered Puck (27× Ø${diaMm} N35, H=${(stepY * 8).toFixed(0)} mm, t=[1,2,4,5,5,5,4,2,1] · 50 mm Pitch!)`;
   } else {
     // Horizontal Flat (0° Axial N-Up) — 1 Ring or 2 Vertically Stacked Rings (3 mm tight deck .. 12 mm Helmholtz flat-top!)
     if (ringCount === 1) {
@@ -1532,7 +1565,8 @@ function evalArrayFieldFast(yMm, rings, mDip) {
     const sa = Math.sin(a);
     const ca = Math.cos(a);
     const mDotR = R * sa + dy * ca;
-    const byOneT = 1e-7 * mDip * ((3 * mDotR * dy) / d5 - ca / d3);
+    const scale = ring.mDipScale ?? 1.0;
+    const byOneT = 1e-7 * (mDip * scale) * ((3 * mDotR * dy) / d5 - ca / d3);
     totalT += ring.count * byOneT;
   }
   return totalT * 1000; // mT
@@ -1546,7 +1580,7 @@ function getArrayDipoleMoment(mag) {
 
 /**
  * Exact 3D tilted-dipole axial magnetic field B_y (mT) along the centered 3xM2 reed switch axis (r = 0, y_mm).
- * Superposes all vertically stacked rings at arbitrary tilt angles (0° Horiz, 45° Conical, 90° Vert Push-Pull, Halbach).
+ * Superposes all vertically stacked rings at arbitrary tilt angles (0° Horiz, 45° Conical, 90° Vert Push-Pull, Halbach, Tapered).
  */
 function computeRingMagneticFieldMt(yMm, st = {}) {
   const arr = getFloatMagnetArray(st);
@@ -1574,19 +1608,22 @@ function computeEffectiveReedFieldMt(dyMm, st = {}, bladeMm = 10.0) {
   return evalEffectiveReedFast(dyMm, arr.rings, getArrayDipoleMoment(arr.mag), bladeMm / 2);
 }
 
-/** Sweeps B_y(y) across [-32 .. +32 mm] to evaluate center peak, mT/magnet efficiency, SNR & side-lobe risk. */
+/** Sweeps B_y(y) across [-plotSpan .. +plotSpan mm] to evaluate center peak, mT/magnet efficiency, SNR & side-lobe risk. */
 function analyzeFloatMagneticProfile(st = {}) {
   const arr = getFloatMagnetArray(st);
   const mDip = getArrayDipoleMoment(arr.mag);
   const pullInMt = Number(st.reedPullInMt) || FLOAT_MAT.reedPullInMt;
+  const isTapered = arr.mode === 'tapered';
+  const plotSpan = isTapered ? 120 : 32;
+  const plotStep = isTapered ? 2.5 : 1.0;
 
   const samples = [];
   let maxAbs = 0;
   let peakY = 0;
-  for (let y = -32; y <= 32; y += 1.0) {
+  for (let y = -plotSpan; y <= plotSpan + 1e-6; y += plotStep) {
     const by = evalArrayFieldFast(y, arr.rings, mDip);
     const absBy = Math.abs(by);
-    samples.push({ y, by, absBy });
+    samples.push({ y: +y.toFixed(1), by, absBy });
     if (absBy > maxAbs) {
       maxAbs = absBy;
       peakY = y;
@@ -1597,14 +1634,15 @@ function analyzeFloatMagneticProfile(st = {}) {
   const centerMt = Math.abs(centerSigned);
   const centerSign = Math.sign(centerSigned);
 
-  // Measure true outer opposite-sign side-lobe peak up to ±40 mm (accurate for both tight & Helmholtz wide-band rings)
+  // Measure true outer opposite-sign side-lobe peak (up to ±165 mm for tall tapered stacks)
+  const scanMax = isTapered ? 165 : 40;
   let sideLobeMax = 0;
   if (centerMt < pullInMt * 0.5) {
     sideLobeMax = maxAbs;
   } else {
     for (const dir of [-1, 1]) {
       let crossedZero = false;
-      for (let d = 1; d <= 40; d += 0.5) {
+      for (let d = 1; d <= scanMax; d += 0.5) {
         const y = dir * d;
         const by = evalArrayFieldFast(y, arr.rings, mDip);
         if (by * centerSign <= 0) crossedZero = true;
@@ -1624,6 +1662,7 @@ function analyzeFloatMagneticProfile(st = {}) {
 
   return {
     samples,
+    plotSpan,
     rings: arr.rings,
     totalMagnets: arr.totalMagnets,
     arraySummary: arr.summary,
@@ -1644,7 +1683,7 @@ function runSweepFromLut(effAbsLut, lutMin, lutStep, reedPitchMm, pullInMt, drop
   const nLut = effAbsLut.length;
   const dropOutMt = pullInMt * dropOutRatio;
 
-  // As float rises (yf increases), dy = y_reed - yf DECREASES from +60 mm down to -60 mm!
+  // As float rises (yf increases), dy = y_reed - yf DECREASES from +lutMax down to lutMin!
   const risingClosed = new Uint8Array(nLut);
   let closed = false;
   let triggersPerReed = 0;
@@ -1665,7 +1704,7 @@ function runSweepFromLut(effAbsLut, lutMin, lutStep, reedPitchMm, pullInMt, drop
 
   // Evaluate steady-state periodic column over 1 exact pitch [0, P) at 0.25 mm resolution
   const nCycle = Math.max(16, Math.round(reedPitchMm / lutStep));
-  const maxK = Math.ceil(60 / reedPitchMm) + 2;
+  const maxK = Math.ceil(Math.abs(lutMin) / reedPitchMm) + 2;
   let c0 = 0, c1 = 0, c2 = 0, c3 = 0;
 
   const evalCountAt = (yf) => {
@@ -1710,14 +1749,10 @@ function runSweepFromLut(effAbsLut, lutMin, lutStep, reedPitchMm, pullInMt, drop
 
 /**
  * Full Rising-Float Reed Column Simulator (Finite 10 mm Reed Blade + 75% Drop-Out Hysteresis + ±15% AT Batch Tolerance).
- * Evaluates all 4 user switching requirements:
- *   1. Each individual reed switch triggers ONLY ONCE as the float rises (zero side-lobe double/triple trips)
- *   2. Zero dead zones (0% travel with 0 switches closed)
- *   3. Alternating interlaced 1-switch & 2-switch bands (doubles accuracy to P/2)
- *   4. Zero 3+ switch parallel-resistor collisions
+ * Evaluates all 4 user switching requirements across 8..65 mm reed spacing (including 50 mm tall tapered pucks!).
  */
 function simulateReedColumnSweep(st = {}) {
-  const reedPitchMm = Math.max(8.0, Math.min(35.0, Number(st.reedPitchMm) || 16.0));
+  const reedPitchMm = Math.max(8.0, Math.min(65.0, Number(st.reedPitchMm) || 16.0));
   const reedPullInMt = Math.max(0.5, Math.min(6.0, Number(st.reedPullInMt) || 1.5));
   const dropOutRatio = Number(st.dropOutRatio) || 0.75;
   const bladeMm = Number(st.bladeMm) || 10.0;
@@ -1726,9 +1761,10 @@ function simulateReedColumnSweep(st = {}) {
   const mDip = getArrayDipoleMoment(arr.mag);
   const halfBlade = bladeMm / 2;
 
-  // Build 1D precomputed finite-blade effective field LUT across [-60 .. +60 mm] at 0.25 mm step (<0.3 ms!)
-  const lutMin = -60;
-  const lutMax = 60;
+  // Build 1D precomputed finite-blade effective field LUT (±180 mm for tall tapered stacks, ±60 mm for compact pucks)
+  const lutHalf = arr.mode === 'tapered' || reedPitchMm > 30 ? 180 : 60;
+  const lutMin = -lutHalf;
+  const lutMax = lutHalf;
   const lutStep = 0.25;
   const nLut = Math.round((lutMax - lutMin) / lutStep) + 1;
   const effSignedLut = new Float32Array(nLut);
@@ -1804,7 +1840,7 @@ function simulateReedColumnSweep(st = {}) {
   } else if (nom.pct0 > 0) {
     verdict = 'FAIL_DEAD_ZONE';
     verdictLabel = `FAIL · ${nom.pct0.toFixed(0)}% DEAD ZONE`;
-    verdictDetail = `Active window (${nom.activeWindowMm.toFixed(1)} mm) is narrower than ${reedPitchMm.toFixed(1)} mm reed pitch — reduce pitch ≤ ${safePitchRange ? safePitchRange.maxMm : 15} mm or widen rings.`;
+    verdictDetail = `Active window (${nom.activeWindowMm.toFixed(1)} mm) is narrower than ${reedPitchMm.toFixed(1)} mm reed pitch — reduce pitch ≤ ${safePitchRange ? safePitchRange.maxMm : 15} mm or switch to Tall Tapered 50 mm Puck.`;
   } else if (nom.pct3 > 0) {
     verdict = 'FAIL_TRIPLE_COLLISION';
     verdictLabel = `FAIL · ${nom.pct3.toFixed(0)}% 3-SW COLLISION`;
@@ -1868,7 +1904,7 @@ function findOptimalReedPitch(st = {}) {
   if (probe.triggersPerReed !== 1 || probe.activeWindowMm <= 4) {
     return { optimalPitchMm: st.reedPitchMm || 16.0, found: false, sweep: probe };
   }
-  const target = Math.max(10.0, Math.min(28.0, Math.round((probe.activeWindowMm / 1.5) * 2) / 2));
+  const target = Math.max(10.0, Math.min(60.0, Math.round((probe.activeWindowMm / 1.5) * 2) / 2));
   const best = simulateReedColumnSweep({ ...st, reedPitchMm: target });
   return { optimalPitchMm: target, found: best.pct0 === 0 && best.pct3 === 0, sweep: best };
 }
@@ -3440,7 +3476,7 @@ function rebuildFloatScene() {
   stationaryGrp.visible = !solo;
   root.add(stationaryGrp);
 
-  const pipeH = 290;
+  const pipeH = 340;
   const dn15Wall = makeHollowCutCylinder(AS1477.dn15.od / 2, AS1477.dn15.id / 2, pipeH, thetaStart, thetaLen, mats.pvcInnerTrans);
   stationaryGrp.add(dn15Wall);
 
@@ -3450,14 +3486,14 @@ function rebuildFloatScene() {
     stationaryGrp.add(dn20Wall);
   }
 
-  // Bottom float stop collar at y = -112 mm (rest height when tank is empty or float SINKS!)
+  // Bottom float stop collar at y = -138 mm (rest height when tank is empty or float SINKS!)
   const stopR = (arch.guidePipe.includes('DN20') ? AS1477.dn20.od : AS1477.dn15.od) / 2;
   const bottomStop = new THREE.Mesh(new THREE.TorusGeometry(stopR + 1.8, 1.8, 12, 36), mats.stopCollar);
   bottomStop.rotation.x = Math.PI / 2;
-  bottomStop.position.y = -112;
+  bottomStop.position.y = -138;
   stationaryGrp.add(bottomStop);
 
-  // Centered 3xM2 Brass Rod Truss & Vertical Glass Reed Switches every 25 mm inside DN15!
+  // Centered 3xM2 Brass Rod Truss & Vertical Glass Reed Switches at configurable reedPitchMm inside DN15!
   if (floatState.showCore) {
     const rodAngles = [90, 210, 330];
     const rodGeo = new THREE.CylinderGeometry(1.0, 1.0, pipeH - 16, 12);
@@ -3468,10 +3504,11 @@ function rebuildFloatScene() {
       stationaryGrp.add(rm);
     }
     // Spacer discs cleanly positioned at exact half-pitch midpoints so they NEVER collide with a glass reed!
-    const pitch = Math.max(8.0, Math.min(35.0, floatState.reedPitchMm || 16.0));
+    const pitch = Math.max(8.0, Math.min(65.0, floatState.reedPitchMm || 16.0));
     const spGeo = new THREE.CylinderGeometry(7.75, 7.75, 2.0, 28);
-    const spIdx = Math.max(2, Math.round(92 / pitch));
+    const spIdx = Math.max(2, Math.round(105 / pitch));
     for (const sy of [-(spIdx + 0.5) * pitch, -0.5 * pitch, (spIdx - 0.5) * pitch]) {
+      if (Math.abs(sy) > 152) continue;
       const sp = new THREE.Mesh(spGeo, mats.spacerDisc);
       sp.position.y = sy;
       stationaryGrp.add(sp);
@@ -3484,7 +3521,7 @@ function rebuildFloatScene() {
     const oddBandMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
     const evenBandMat = new THREE.MeshBasicMaterial({ color: 0x34d399 });
     const rBandGeo = new THREE.CylinderGeometry(1.06, 1.06, 0.9, 12);
-    const maxIdx = Math.floor(110 / pitch);
+    const maxIdx = Math.floor(145 / pitch);
     for (let idx = -maxIdx; idx <= maxIdx; idx++) {
       const ry = +(idx * pitch).toFixed(2);
       const isEven = (Math.abs(idx) % 2) === 1;
@@ -3748,6 +3785,89 @@ function rebuildFloatScene() {
           carrierGuidesGrp.add(makeDashedAxis([mx, -16, mz], [mx, 18, mz], 0x38bdf8));
         }
       }
+    } else if (orient === 'tapered') {
+      // TALL 9-DECK GAUSSIAN-TAPERED PETG SPINE CARRIER (Engineered for 50.0 mm Reed Pitch!)
+      const rIn = bore / 2;
+      const rOut = od / 2;
+      const spanH = magArr.rings.length > 1
+        ? magArr.rings[magArr.rings.length - 1].y0Mm - magArr.rings[0].y0Mm
+        : 120;
+      const spineH = spanH + 12.0;
+
+      const spineGrp = new THREE.Group();
+      // Thin inner PETG centering sleeve hugging the DN20/DN25 inner tube
+      spineGrp.add(makeHollowCutCylinder(rIn + 1.35, rIn, spineH, 0, Math.PI * 2, mats.carrierPetg));
+      // 3 Structural vertical rib pillars at 30°, 150°, 270° (clear of staggered 0/60° magnet pockets!)
+      const ribRad = (rOut - rIn) - 1.2;
+      const ribGeo = new THREE.BoxGeometry(ribRad, spineH, 2.6);
+      for (const degRib of [30, 150, 270]) {
+        const angR = (degRib * Math.PI) / 180;
+        const rMid = rIn + 0.8 + ribRad / 2;
+        const rib = new THREE.Mesh(ribGeo, mats.carrierPetg);
+        rib.position.set(rMid * Math.cos(angR), 0, -rMid * Math.sin(angR));
+        rib.rotation.y = angR;
+        spineGrp.add(rib);
+        carrierGuidesGrp.add(makeDashedAxis([rMid * Math.cos(angR), -spineH / 2 - 6, -rMid * Math.sin(angR)], [rMid * Math.cos(angR), spineH / 2 + 28, -rMid * Math.sin(angR)], 0xf59e0b));
+      }
+      // 9 Thin Horizontal Deck Shelves + Bottom Base Collar
+      const botFlange = makeHollowCutCylinder(rOut, rIn, 3.0, 0, Math.PI * 2, mats.carrierPetg);
+      botFlange.position.y = -spineH / 2 + 1.5;
+      spineGrp.add(botFlange);
+      for (const ring of magArr.rings) {
+        const shelf = makeHollowCutCylinder(rOut - 0.3, rIn + 1.2, 1.3, 0, Math.PI * 2, mats.carrierPetg);
+        shelf.position.y = ring.y0Mm - (ring.thickMm || 2) / 2 - 0.65;
+        spineGrp.add(shelf);
+      }
+
+      // Amber Top Snap-Lock Retaining Collar (locks all 9 decks into the pontoon!)
+      const capGrp = new THREE.Group();
+      const topCapRing = makeHollowCutCylinder(rOut, rIn, 4.2, 0, Math.PI * 2, lidMat);
+      topCapRing.position.y = spineH / 2 + 2.1;
+      capGrp.add(topCapRing);
+      const lugGeo = new THREE.BoxGeometry(ribRad + 0.4, 7.5, 4.2);
+      for (const degRib of [30, 150, 270]) {
+        const angR = (degRib * Math.PI) / 180;
+        const rMid = rIn + 0.8 + ribRad / 2;
+        const lug = new THREE.Mesh(lugGeo, lidMat);
+        lug.position.set(rMid * Math.cos(angR), spineH / 2 - 2.0, -rMid * Math.sin(angR));
+        lug.rotation.y = angR;
+        capGrp.add(lug);
+      }
+
+      yBaseOffset = 0;
+      carrierBaseMesh = spineGrp;
+      carrierLidMesh = capGrp;
+      magnetRingGrp.add(carrierBaseMesh, carrierLidMesh);
+
+      // Render all 27 graduated-thickness N↑ discs [1, 2, 4, 5, 5, 5, 4, 2, 1] mm!
+      for (const ring of magArr.rings) {
+        const dMm = ring.diaMm ?? mag.diaMm;
+        const tMm = ring.thickMm ?? mag.thickMm;
+        const stepDeg = 360 / ring.count;
+        for (let i = 0; i < ring.count; i++) {
+          const deg = ring.phaseDeg + i * stepDeg;
+          const ang = (deg * Math.PI) / 180;
+          const mx = ring.radiusMm * Math.cos(ang);
+          const mz = -ring.radiusMm * Math.sin(ang);
+          const mObj = makeTiltedDiscMagnet(dMm, tMm, ring.alphaDeg, ang, mats);
+          mObj.position.set(mx, ring.y0Mm, mz);
+          magnetRingGrp.add(mObj);
+          magPivotItems.push({
+            obj: mObj,
+            ang,
+            baseR: ring.radiusMm,
+            baseY: ring.y0Mm,
+            mode: 'tapered_radial_out'
+          });
+          carrierGuidesGrp.add(
+            makeDashedAxis(
+              [ring.radiusMm * Math.cos(ang), ring.y0Mm, -ring.radiusMm * Math.sin(ang)],
+              [(ring.radiusMm + 12) * Math.cos(ang), ring.y0Mm, -(ring.radiusMm + 12) * Math.sin(ang)],
+              tMm >= 4 ? 0x34d399 : 0x38bdf8
+            )
+          );
+        }
+      }
     } else {
       // PRINT DESIGN 1: Horizontal Flat 1-Ring OR Vertically Stacked 2-Ring Castle-Crown Snap-Lock Clamshell!
       const sepMm = rCnt === 2 ? Math.max(mag.thickMm + 0.5, floatState.horizRingSepMm || 3.0) : null;
@@ -3891,8 +4011,9 @@ function rebuildFloatScene() {
     const pts = [];
     if (!isBrokenNull) {
       // Focused vertical axial flux bridge passing straight down the center reed at (0, 0)!
-      const loopR = floatState.magOrient === 'vert' || floatState.magOrient === 'halbach' ? 7.6 : 8.5;
-      const loopY = floatState.magOrient === 'vert' || floatState.magOrient === 'halbach' ? 11.5 : 13.5;
+      const isTapered = floatState.magOrient === 'tapered';
+      const loopR = isTapered ? 10.5 : floatState.magOrient === 'vert' || floatState.magOrient === 'halbach' ? 7.6 : 8.5;
+      const loopY = isTapered ? 56.0 : floatState.magOrient === 'vert' || floatState.magOrient === 'halbach' ? 11.5 : 13.5;
       for (let t = 0; t <= 24; t++) {
         const a = (t / 24) * Math.PI * 2;
         const r = loopR + loopR * Math.cos(a);
@@ -3970,7 +4091,17 @@ function applyFloatExplode(e) {
   refs.carrierGuidesGrp.visible = Boolean(refs.carrierBaseMesh) && v > 0.04;
 
   if (refs.carrierBaseMesh && refs.carrierLidMesh) {
-    if (refs.carrierOrient === 'vert' || refs.carrierOrient === 'halbach') {
+    if (refs.carrierOrient === 'tapered') {
+      // Tall 9-Deck Tapered Spine: Amber top cap lifts UP, 27 graduated discs glide radially OUTWARD!
+      refs.carrierBaseMesh.position.y = 0;
+      refs.carrierLidMesh.position.y = +24 * v;
+      for (const item of refs.magPivotItems) {
+        const r = item.baseR + 10.5 * v;
+        item.obj.position.x = r * Math.cos(item.ang);
+        item.obj.position.z = -r * Math.sin(item.ang);
+        item.obj.position.y = item.baseY;
+      }
+    } else if (refs.carrierOrient === 'vert' || refs.carrierOrient === 'halbach') {
       // Print Design 2: Amber Outer Locking Sleeve lifts UP off the Teal Vertical-Slot Core,
       // while the standing vertical magnets slide cleanly radially OUTWARD from their 2 stacked rings!
       refs.carrierBaseMesh.position.y = refs.yBaseOffset - 5 * v;
@@ -4031,8 +4162,8 @@ function updateFloatWaterline() {
   }
 
   const halfTotal = hydro.totalHeightMm / 2;
-  const minCenterY = -112 + halfTotal;
-  const maxCenterY = 105 - halfTotal;
+  const minCenterY = -138 + halfTotal;
+  const maxCenterY = 135 - halfTotal;
 
   let floatCenterY;
   if (hydro.floats) {
@@ -4044,7 +4175,7 @@ function updateFloatWaterline() {
 
   floatGrp.position.y = floatCenterY;
 
-  const wFloor = -140;
+  const wFloor = -168;
   const wH = Math.max(4, floatState.waterY - wFloor);
   const wCyl = waterGrp.getObjectByName('wCyl');
   const wTop = waterGrp.getObjectByName('wTop');
@@ -4095,11 +4226,12 @@ function setFloatCameraPreset(name, instant = false) {
   let pos, target;
   switch (name) {
     case 'carrier': {
+      const isTower = floatState.magOrient === 'tapered';
       const isTall = floatState.magOrient === 'vert' || floatState.magOrient === 'halbach';
-      const eOff = floatState.explode * (isTall ? 9.0 : 4.5);
-      const cs = (portrait ? 1.56 : 1.06) * (isTall ? 1.44 : 1.0);
-      pos = [38 * cs, 28 * cs + eOff, 54 * cs];
-      target = [0, (isTall ? 3 : 1) + eOff, 0];
+      const eOff = floatState.explode * (isTower ? 6.0 : isTall ? 9.0 : 4.5);
+      const cs = (portrait ? 1.56 : 1.06) * (isTower ? 2.85 : isTall ? 1.44 : 1.0);
+      pos = [38 * cs, (isTower ? 18 : 28) * cs + eOff, 54 * cs];
+      target = [0, (isTower ? 4 : isTall ? 3 : 1) + eOff, 0];
       break;
     }
     case 'section':
@@ -4303,6 +4435,32 @@ const REED_WINNER_PRESETS = {
     reedPitchMm: 25.0,
     reedPullInMt: 1.5,
     shroud: '80'
+  },
+  dn50_50mm_tall: {
+    archId: 'pontoon_dn50',
+    lengthMm: 180,
+    magnetId: 'n35_6x2',
+    polarity: 'axial',
+    ringCount: 2,
+    magsPerRing: 3,
+    magOrient: 'tapered',
+    horizRingSepMm: 12.0,
+    reedPitchMm: 50.0,
+    reedPullInMt: 2.2,
+    shroud: '80'
+  },
+  dn40_50mm_tall: {
+    archId: 'compact_dn40',
+    lengthMm: 175,
+    magnetId: 'n35_6x2',
+    polarity: 'axial',
+    ringCount: 2,
+    magsPerRing: 3,
+    magOrient: 'tapered',
+    horizRingSepMm: 12.0,
+    reedPitchMm: 50.0,
+    reedPullInMt: 2.2,
+    shroud: '65'
   }
 };
 
@@ -4363,9 +4521,10 @@ function drawFloatMagneticPlot() {
   ctx.clearRect(0, 0, w, h);
 
   const { magProf } = floatCtx.latestAudit;
+  const span = magProf.plotSpan || 32;
   const pullInMt = Number(floatState.reedPullInMt) || FLOAT_MAT.reedPullInMt;
   const dropOutMt = pullInMt * 0.75;
-  const maxY = Math.max(10, magProf.maxAbs * 1.14, pullInMt * 1.6);
+  const maxY = Math.max(6, magProf.maxAbs * 1.18, pullInMt * 1.6);
 
   // Center vertical datum line y = 0 mm
   ctx.strokeStyle = 'rgba(148,163,184,0.22)';
@@ -4399,7 +4558,7 @@ function drawFloatMagneticPlot() {
   ctx.lineWidth = 1.2;
   ctx.beginPath();
   magProf.samples.forEach((pt, idx) => {
-    const x = ((pt.y + 32) / 64) * w;
+    const x = ((pt.y + span) / (2 * span)) * w;
     const py = h - 10 - (pt.absBy / maxY) * (h - 22);
     if (idx === 0) ctx.moveTo(x, py);
     else ctx.lineTo(x, py);
@@ -4413,7 +4572,7 @@ function drawFloatMagneticPlot() {
   ctx.beginPath();
   magProf.samples.forEach((pt, idx) => {
     const eff = Math.abs(computeEffectiveReedFieldMt(pt.y, floatState, 10.0));
-    const x = ((pt.y + 32) / 64) * w;
+    const x = ((pt.y + span) / (2 * span)) * w;
     const py = h - 10 - (eff / maxY) * (h - 22);
     if (idx === 0) ctx.moveTo(x, py);
     else ctx.lineTo(x, py);
@@ -4435,9 +4594,9 @@ function drawFloatMagneticPlot() {
   ctx.textAlign = 'right';
   ctx.fillText(`${pullInMt.toFixed(1)} mT Pull-In`, w - 8, 13);
   ctx.fillStyle = '#94a3b8';
-  ctx.fillText('+32mm', w - 6, h - 3);
+  ctx.fillText(`+${span}mm`, w - 6, h - 3);
   ctx.textAlign = 'left';
-  ctx.fillText('-32mm', 6, h - 3);
+  ctx.fillText(`-${span}mm`, 6, h - 3);
 }
 
 /** Draws the live color-coded Rising-Float Reed Sweep Diagram across 3 full reed pitches! */
@@ -4669,11 +4828,12 @@ function syncFloatUi() {
   }
 
   // Quick Dock status line & pill states
-  const orientLabels = { horiz: 'Horiz 0°', vert: 'Vert 90°', angle45: '45° Tilt', halbach: 'Halbach' };
+  const orientLabels = { horiz: 'Horiz 0°', vert: 'Vert 90°', angle45: '45° Tilt', halbach: 'Halbach', tapered: 'Tall 9-Deck' };
   const qTxt = document.getElementById('quick-status-txt');
   if (qTxt) {
     const swShort = sw.verdict === 'PASS_ROBUST' ? `P=${sw.reedPitchMm}mm PASS` : sw.verdictLabel;
-    qTxt.textContent = `${floatState.ringCount}R×${floatState.magsPerRing} ${orientLabels[floatState.magOrient] || 'Horiz'} · ${swShort}`;
+    const prefix = floatState.magOrient === 'tapered' ? '9D×3 Tapered' : `${floatState.ringCount}R×${floatState.magsPerRing} ${orientLabels[floatState.magOrient] || 'Horiz'}`;
+    qTxt.textContent = `${prefix} · ${swShort}`;
   }
   document.querySelectorAll('[data-qarch]').forEach((b) => {
     b.classList.toggle('is-on', b.dataset.qarch === floatState.archId);
@@ -4940,7 +5100,18 @@ function bindFloatControls() {
   const updateCarrierOption = ({ ringCount, magsPerRing, magOrient } = {}) => {
     if (ringCount === 1 || ringCount === 2) floatState.ringCount = ringCount;
     if (magsPerRing === 3 || magsPerRing === 6) floatState.magsPerRing = magsPerRing;
-    if (magOrient) floatState.magOrient = magOrient;
+    if (magOrient) {
+      floatState.magOrient = magOrient;
+      if (magOrient === 'tapered') {
+        if (floatState.lengthMm < 175) {
+          floatState.lengthMm = floatState.archId === 'pontoon_dn50' ? 180 : 175;
+          const inpLen = document.getElementById('inp-len-mm');
+          if (inpLen) inpLen.value = String(floatState.lengthMm);
+        }
+        floatState.reedPitchMm = 50.0;
+        floatState.reedPullInMt = 2.2;
+      }
+    }
     if (floatState.archId !== 'compact_dn40' && floatState.archId !== 'pontoon_dn50') {
       floatState.archId = 'compact_dn40';
     }
@@ -4971,7 +5142,7 @@ function bindFloatControls() {
 
   // Reed Spacing Simulator Controls (Pitch Slider, Pitch Presets, Best Pitch, AT Selector, Helmholtz Δy, Winner Presets!)
   const setPitch = (mm) => {
-    floatState.reedPitchMm = Math.max(10.0, Math.min(30.0, parseFloat(mm) || 16.0));
+    floatState.reedPitchMm = Math.max(10.0, Math.min(60.0, parseFloat(mm) || 16.0));
     rebuildFloatScene();
     syncFloatUi();
   };
@@ -5182,11 +5353,11 @@ function initFloatApp() {
   if (params.has('mpr')) floatState.magsPerRing = parseInt(params.get('mpr'), 10) === 6 ? 6 : 3;
   if (params.has('orient')) {
     const o = params.get('orient');
-    if (['horiz', 'vert', 'angle45', 'halbach'].includes(o)) floatState.magOrient = o;
+    if (['horiz', 'vert', 'angle45', 'halbach', 'tapered'].includes(o)) floatState.magOrient = o;
   }
   if (params.has('pitch')) {
     const p = parseFloat(params.get('pitch'));
-    if (Number.isFinite(p)) floatState.reedPitchMm = Math.max(10, Math.min(30, p));
+    if (Number.isFinite(p)) floatState.reedPitchMm = Math.max(10, Math.min(60, p));
   }
   if (params.has('at')) {
     const at = parseFloat(params.get('at'));
@@ -5240,20 +5411,27 @@ function initFloatApp() {
     setCarrierConfig: ({ ringCount, magsPerRing, magOrient, horizRingSepMm } = {}) => {
       if (ringCount === 1 || ringCount === 2) floatState.ringCount = ringCount;
       if (magsPerRing === 3 || magsPerRing === 6) floatState.magsPerRing = magsPerRing;
-      if (['horiz', 'vert', 'angle45', 'halbach'].includes(magOrient)) floatState.magOrient = magOrient;
+      if (['horiz', 'vert', 'angle45', 'halbach', 'tapered'].includes(magOrient)) {
+        floatState.magOrient = magOrient;
+        if (magOrient === 'tapered' && floatState.lengthMm < 175) floatState.lengthMm = 180;
+      }
       if (Number.isFinite(horizRingSepMm)) floatState.horizRingSepMm = Math.max(3, Math.min(14, horizRingSepMm));
       floatState.polarity = 'axial';
       rebuildFloatScene();
       if (floatState.carrierSolo) setFloatCameraPreset('carrier', true);
       syncFloatUi();
     },
-    setReedSim: ({ reedPitchMm, reedPullInMt, horizRingSepMm, magnetId, archId, ringCount, magsPerRing, magOrient } = {}) => {
+    setReedSim: ({ reedPitchMm, reedPullInMt, horizRingSepMm, magnetId, archId, ringCount, magsPerRing, magOrient, lengthMm } = {}) => {
       if (archId) floatState.archId = archId;
       if (magnetId) floatState.magnetId = magnetId;
       if (ringCount === 1 || ringCount === 2) floatState.ringCount = ringCount;
       if (magsPerRing === 3 || magsPerRing === 6) floatState.magsPerRing = magsPerRing;
-      if (['horiz', 'vert', 'angle45', 'halbach'].includes(magOrient)) floatState.magOrient = magOrient;
-      if (Number.isFinite(reedPitchMm)) floatState.reedPitchMm = Math.max(10, Math.min(30, reedPitchMm));
+      if (['horiz', 'vert', 'angle45', 'halbach', 'tapered'].includes(magOrient)) {
+        floatState.magOrient = magOrient;
+        if (magOrient === 'tapered' && !Number.isFinite(lengthMm) && floatState.lengthMm < 175) floatState.lengthMm = 180;
+      }
+      if (Number.isFinite(lengthMm)) floatState.lengthMm = Math.max(80, Math.min(200, lengthMm));
+      if (Number.isFinite(reedPitchMm)) floatState.reedPitchMm = Math.max(10, Math.min(60, reedPitchMm));
       if (Number.isFinite(reedPullInMt)) floatState.reedPullInMt = Math.max(0.8, Math.min(4.0, reedPullInMt));
       if (Number.isFinite(horizRingSepMm)) floatState.horizRingSepMm = Math.max(3, Math.min(14, horizRingSepMm));
       rebuildFloatScene();
