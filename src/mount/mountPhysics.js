@@ -6,7 +6,7 @@
 
 export const MOUNT_PVC = {
   dn15: { od: 21.3, id: 17.0, wall: 2.15, socketOd: 27.2, socketDepth: 20.0, capH: 22.0 },
-  dn25: { od: 33.5, id: 28.5, wall: 2.50, socketOd: 40.5, socketDepth: 22.0, bushLen: 26.0, bushFlangeOd: 36.5 },
+  dn25: { od: 33.5, id: 28.5, wall: 2.50, socketOd: 40.5, socketDepth: 22.0, bushLen: 26.0, bushFlangeOd: 36.5, unionNutOd: 58.0, unionH: 58.0 },
   dn40: { od: 48.3, id: 42.7, wall: 2.80, socketOd: 57.5, unionNutOd: 74.0, unionH: 68.0 },
   dn50: { od: 60.3, id: 54.0, wall: 3.15, socketOd: 70.5, unionNutOd: 90.0, unionH: 76.0 },
   dn65: { od: 75.0, id: 68.0, wall: 3.50 },
@@ -236,7 +236,9 @@ export function buildMountBomItems(st) {
     { name: 'DN25 × DN15 Reducing Bush (Reamed)', qty: '1', spec: 'Flush male spigot; stop chamfered to 21.3 mm', note: 'Sits inside the DN25 pipe so the large pipe runs above & below while DN15 slides freely.' },
     { name: `${redStep} Expanding Socket/Reducer`, qty: '1', spec: 'AS/NZS 1477 pressure PVC', note: `Steps lower DN25 stand up into the ${cav} dry MCU cavity.` },
     { name: `${cav} Pressure PVC Cavity Pipe`, qty: `1× ${st.cavityHeightMm} mm`, spec: `AS/NZS 1477 Class 18 (${MOUNT_PVC[cav.toLowerCase()].id} mm ID)`, note: 'Houses vertical PETG sled (Nano + LiFePO4 + RTC + divider).' },
-    { name: `${cav} PVC Barrel Union / Cleanout Cap`, qty: '1', spec: `Threaded collar union (${MOUNT_PVC[cav.toLowerCase()].unionNutOd} mm nut)`, note: 'Service access to Nano/battery without twisting the 4-core cable.' },
+    { name: `${st.unionSize || 'DN25'} PVC Barrel Union (3-Piece Split)`, qty: '1', spec: `Threaded union above DN15 cap (${MOUNT_PVC[(st.unionSize || 'DN25').toLowerCase()].unionNutOd} mm nut)`, note: 'Unscrews right above the DN15 cap so the entire Piece 3 electronics pod lifts off!' },
+    { name: '3-Pin Inline JST-XH Plug/Socket', qty: '1 pair', spec: '2.54 mm pitch · GND / ODD / EVEN', note: 'Sits inside the barrel union gap so Piece 3 unplugs cleanly from the DN15 probe.' },
+    { name: `${cav} Glued Pressure PVC End Cap`, qty: '1', spec: `Solvent-welded top cap (${MOUNT_PVC[cav.toLowerCase()].socketOd} mm OD)`, note: 'Permanently glued at top of electronics pod; houses PG7/M12 cable gland.' },
     { name: 'DN15 Pressure PVC End Caps', qty: '2', spec: 'Top & bottom sealed probe caps (check OD!)', note: 'Drill 4 mm center hole in top cap; seal 3×M2 wires with epoxy.' },
     { name: fl.label, qty: '1', spec: `${fl.audRange} · ${fl.weldable ? 'Solvent-weldable' : 'Sikaflex/silicone'}`, note: fl.note },
     { name: 'PG7 / M12 Nylon Cable Gland', qty: '1', spec: 'IP68 · 3–6.5 mm 4-core cable', note: 'Top of union cap for +5 V DC, GND, UART TX (3.3 V), RX.' },

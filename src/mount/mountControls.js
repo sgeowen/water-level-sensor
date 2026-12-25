@@ -122,6 +122,7 @@ export function syncMountUi() {
   // Active button highlights
   document.querySelectorAll('[data-cav]').forEach((b) => b.classList.toggle('is-active', b.dataset.cav === mountState.cavitySize));
   document.querySelectorAll('[data-qcav]').forEach((b) => b.classList.toggle('is-on', b.dataset.qcav === mountState.cavitySize));
+  document.querySelectorAll('[data-union]').forEach((b) => b.classList.toggle('is-active', b.dataset.union === mountState.unionSize));
   document.querySelectorAll('[data-flange]').forEach((b) => b.classList.toggle('is-active', b.dataset.flange === mountState.flangeType));
   document.querySelectorAll('[data-qflange]').forEach((b) => b.classList.toggle('is-on', b.dataset.qflange === mountState.flangeType));
   document.querySelectorAll('[data-backup]').forEach((b) => b.classList.toggle('is-active', b.dataset.backup === mountState.backupType));
@@ -185,6 +186,7 @@ export function initMountControls() {
     });
   };
   bindRebuild('[data-cav], [data-qcav]', 'cavitySize', 'cav');
+  bindRebuild('[data-union]', 'unionSize', 'union');
   document.querySelectorAll('[data-qcav]').forEach((b) => {
     b.onclick = () => { mountState.cavitySize = b.dataset.qcav; rebuildMountScene(); syncMountUi(); };
   });

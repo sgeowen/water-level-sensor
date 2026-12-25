@@ -372,9 +372,13 @@ export function rebuildMountScene() {
   }
 
   // -------------------------------------------------------------------------
-  // 3. Continuous DN25 uPVC Pipe (Blue AS/NZS 1477 Stencil) + Flush Reamed Bush
+  // 3. Piece 2: Continuous DN25 Pipe + Flush Reamed Bush + LOWER HALF of Barrel Union
   // -------------------------------------------------------------------------
+  const uSpec = st.unionSize === 'DN40' ? MOUNT_PVC.dn40 : MOUNT_PVC.dn25;
   const yStandTop = yReducerBase + 58;
+  const yUnionBase = yStandTop - 4;
+  const yUnionSplit = yUnionBase + 22;
+
   addStenciledPipe(mountCtx.standGroup, {
     rIn: MOUNT_PVC.dn25.id / 2,
     rOut: MOUNT_PVC.dn25.od / 2,
@@ -403,9 +407,8 @@ export function rebuildMountScene() {
   addWithEdges(mountCtx.standGroup, makeLatheArcGeo(bushProfile, startDeg, spanDeg, 64), fittingMat(0x9fb0c2, 0.25), e);
 
   // Subtle moulded wrench ribs around top flange of bush
-  const ribCount = 8;
-  for (let i = 0; i < ribCount; i++) {
-    const a = (i / ribCount) * Math.PI * 2;
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2;
     const deg = THREE.MathUtils.radToDeg(a);
     if (isCut && ((deg > startDeg + spanDeg) || (deg < startDeg))) continue;
     const rib = new THREE.Mesh(new THREE.BoxGeometry(1.4, 3.6, 2.2), fittingMat(0xb3c0ce));
@@ -426,28 +429,94 @@ export function rebuildMountScene() {
   ));
   addCementFillet(mountCtx.standGroup, rInB + 0.15, yReducerBase + 30.6, startDeg, spanDeg, 0.65);
 
-  // True Tapered DN25 -> DN40/DN50 Expanding Socket Reducer (moulded cone + dual socket bells!)
-  const r25s = MOUNT_PVC.dn25.socketOd / 2;
-  const rCs = cav.socketOd / 2;
-  const expProfile = [
-    [MOUNT_PVC.dn25.od / 2, yReducerTop], [r25s - 0.8, yReducerTop],
-    [r25s, yReducerTop + 1.2], [r25s, yReducerTop + 13.0],
-    [rCs, yReducerTop + 25.0], [rCs, yReducerTop + 33.0],
-    [rCs - 0.9, yReducerTop + 34.4], [cav.id / 2, yReducerTop + 34.4],
-    [cav.id / 2, yReducerTop + 25.0], [MOUNT_PVC.dn25.id / 2, yReducerTop + 13.0],
-    [MOUNT_PVC.dn25.id / 2, yReducerTop], [MOUNT_PVC.dn25.od / 2, yReducerTop]
+  // MID-ASSEMBLY BARREL UNION (Lower half glued to Piece 2, directly above DN15 cap!)
+  const rUIn = uSpec.id / 2;
+  const rUOd = uSpec.od / 2;
+  const rUSock = uSpec.socketOd / 2;
+  const rUFlange = rUSock + 3.0;
+  const uBotProfile = [
+    [MOUNT_PVC.dn25.od / 2, yUnionBase], [rUSock, yUnionBase], [rUSock, yUnionBase + 16],
+    [rUFlange, yUnionBase + 17.5], [rUFlange, yUnionSplit],
+    [rUSock + 0.8, yUnionSplit + 1.2], [rUIn, yUnionSplit + 1.2],
+    [rUIn, yUnionBase + 8], [MOUNT_PVC.dn25.id / 2, yUnionBase], [MOUNT_PVC.dn25.od / 2, yUnionBase]
   ];
-  addWithEdges(mountCtx.cavityGroup, makeLatheArcGeo(expProfile, startDeg, spanDeg, 64), fittingMat(0xc3cdd8), e);
-  addCementFillet(mountCtx.cavityGroup, MOUNT_PVC.dn25.od / 2 + 0.2, yReducerTop, startDeg, spanDeg, 0.9);
-  addCementFillet(mountCtx.cavityGroup, cav.od / 2 + 0.2, yReducerTop + 34.4, startDeg, spanDeg, 1.0);
+  addWithEdges(mountCtx.standGroup, makeLatheArcGeo(uBotProfile, startDeg, spanDeg, 64), fittingMat(0x9aa6b5), e);
+  addCementFillet(mountCtx.standGroup, MOUNT_PVC.dn25.od / 2 + 0.2, yUnionBase, startDeg, spanDeg, 0.9);
+
+  // Visible Buttress Thread Band on lower union spigot (stationary on Piece 2)
+  mountCtx.standGroup.add(new THREE.Mesh(
+    makeLatheArcGeo([
+      [rUIn + 0.8, yUnionBase + 14], [rUSock + 0.4, yUnionBase + 14],
+      [rUSock + 0.4, yUnionSplit + 6], [rUIn + 0.8, yUnionSplit + 6]
+    ], startDeg, spanDeg, 64),
+    threadMat(0x7e8d9f)
+  ));
+
+  // Matte EPDM O-Ring sealing the mid-assembly union split plane
+  const oRing = new THREE.Mesh(new THREE.TorusGeometry(rUOd + 1.2, 2.2, 14, 56), rubberMat);
+  oRing.rotation.x = Math.PI / 2;
+  oRing.position.y = yUnionSplit + 1.4;
+  mountCtx.standGroup.add(oRing);
+
+  // 3-Pin Inline JST-XH Disconnect (Male Plug fixed to Piece 1 / Female Socket attached to Piece 3!)
+  const jstMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.45 });
+  const jstMale = new THREE.Mesh(new THREE.BoxGeometry(9.8, 7.0, 5.8), jstMat);
+  jstMale.position.set(0, yUnionSplit - 2.0, 0);
+  mountCtx.probeGroup.add(jstMale);
+  for (const px of [-2.5, 0, 2.5]) {
+    const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 5.5, 8), ssMat);
+    pin.position.set(px, yUnionSplit + 2.8, 0);
+    mountCtx.probeGroup.add(pin);
+  }
+  const jstFemale = new THREE.Mesh(new THREE.BoxGeometry(10.2, 7.8, 6.2), jstMat);
+  jstFemale.position.set(0, yUnionSplit + 6.0, 0);
+  mountCtx.cavityGroup.add(jstFemale);
 
   // -------------------------------------------------------------------------
-  // 4. Upper DN40 / DN50 Dry Electronics Cavity Pipe (with Blue AS/NZS 1477 Stencil)
+  // 4. Piece 3: 12-Lobed Union Nut + Tapered Expanding Socket + DN40/DN50 Cavity
   // -------------------------------------------------------------------------
+  const nutGrp = new THREE.Group();
+  const rNut = uSpec.unionNutOd / 2;
+  const uNutProfile = [
+    [rUFlange + 0.6, yUnionBase + 13], [rNut - 2.0, yUnionBase + 13],
+    [rNut, yUnionBase + 15.5], [rNut, yUnionSplit + 14],
+    [rNut - 2.0, yUnionSplit + 16.5], [rUSock + 1.2, yUnionSplit + 16.5],
+    [rUSock + 1.2, yUnionSplit + 9], [rUFlange + 0.6, yUnionSplit + 9],
+    [rUFlange + 0.6, yUnionBase + 13]
+  ];
+  addWithEdges(nutGrp, makeLatheArcGeo(uNutProfile, startDeg, spanDeg, 12), fittingMat(0x475569, 0.34), e);
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2;
+    const deg = THREE.MathUtils.radToDeg(a);
+    if (isCut && ((deg > startDeg + spanDeg) || (deg < startDeg))) continue;
+    const grip = new THREE.Mesh(new THREE.BoxGeometry(2.2, 18, 3.2), fittingMat(0x334155, 0.4));
+    grip.position.set((rNut + 0.4) * Math.cos(a), yUnionBase + 25.5, -(rNut + 0.4) * Math.sin(a));
+    grip.rotation.y = a;
+    nutGrp.add(grip);
+  }
+  mountCtx.unionGroup.add(nutGrp);
+  mountCtx.parts.unionNut = nutGrp;
+
+  // Tapered Union -> DN40/DN50 Expanding Socket Reducer (base of removable Piece 3!)
+  const yPodBase = yUnionSplit + 6;
+  const rCs = cav.socketOd / 2;
+  const expProfile = [
+    [rUOd, yPodBase], [rUSock - 0.6, yPodBase],
+    [rUSock, yPodBase + 1.2], [rUSock, yPodBase + 11.0],
+    [rCs, yPodBase + 24.0], [rCs, yPodBase + 32.0],
+    [rCs - 0.9, yPodBase + 33.4], [cav.id / 2, yPodBase + 33.4],
+    [cav.id / 2, yPodBase + 24.0], [rUIn, yPodBase + 11.0],
+    [rUIn, yPodBase], [rUOd, yPodBase]
+  ];
+  addWithEdges(mountCtx.cavityGroup, makeLatheArcGeo(expProfile, startDeg, spanDeg, 64), fittingMat(0xc3cdd8), e);
+  addCementFillet(mountCtx.cavityGroup, cav.od / 2 + 0.2, yPodBase + 33.4, startDeg, spanDeg, 1.0);
+
+  // Upper DN40 / DN50 Dry Electronics Cavity Pipe (with Blue AS/NZS 1477 Stencil)
+  const yCavBot = yPodBase + 33.4;
   addStenciledPipe(mountCtx.cavityGroup, {
     rIn: cav.id / 2,
     rOut: cav.od / 2,
-    y0: yExpandTop,
+    y0: yCavBot,
     len: st.cavityHeightMm,
     startDeg,
     spanDeg,
@@ -459,99 +528,46 @@ export function rebuildMountScene() {
   });
 
   // -------------------------------------------------------------------------
-  // 5. High-Fidelity 3-Part PVC Barrel Union + PG7/M12 Gland + 4-Core Cable
+  // 5. GLUED Domed Pressure PVC Top End Cap + PG7/M12 Gland + 4-Core Cable (on Piece 3)
   // -------------------------------------------------------------------------
-  // Lower socket tailpiece with moulded flange shoulder & buttress threads
-  const rUIn = cav.id / 2;
-  const rUOd = cav.od / 2;
-  const rUSock = cav.socketOd / 2;
-  const rUFlange = rUSock + 3.2;
-  const uBotProfile = [
-    [rUOd, yCavityTop - 4], [rUSock, yCavityTop - 4], [rUSock, yCavityTop + 14],
-    [rUFlange, yCavityTop + 15.5], [rUFlange, yCavityTop + 21],
-    [rUSock + 1.0, yCavityTop + 22.5], [rUIn, yCavityTop + 22.5],
-    [rUIn, yCavityTop - 4], [rUOd, yCavityTop - 4]
-  ];
-  addWithEdges(mountCtx.unionGroup, makeLatheArcGeo(uBotProfile, startDeg, spanDeg, 64), fittingMat(0x9aa6b5), e);
-  addCementFillet(mountCtx.unionGroup, rUOd + 0.2, yCavityTop - 4, startDeg, spanDeg, 1.0);
-
-  // Visible Buttress Thread Band on lower union spigot
-  const threadBand = new THREE.Mesh(
-    makeLatheArcGeo([
-      [rUIn + 1, yCavityTop + 14], [rUSock + 0.4, yCavityTop + 14],
-      [rUSock + 0.4, yCavityTop + 28], [rUIn + 1, yCavityTop + 28]
-    ], startDeg, spanDeg, 64),
-    threadMat(0x7e8d9f)
-  );
-  mountCtx.unionGroup.add(threadBand);
-
-  // Heavy 12-Lobed Threaded Union Nut Collar (rotates & lifts with Unscrew slider!)
-  const nutGrp = new THREE.Group();
-  const rNut = cav.unionNutOd / 2;
-  const uNutProfile = [
-    [rUFlange + 0.6, yCavityTop + 14], [rNut - 2.0, yCavityTop + 14],
-    [rNut, yCavityTop + 16.5], [rNut, yCavityTop + 37.5],
-    [rNut - 2.0, yCavityTop + 40], [rUSock + 1.2, yCavityTop + 40],
-    [rUSock + 1.2, yCavityTop + 32], [rUFlange + 0.6, yCavityTop + 32],
-    [rUFlange + 0.6, yCavityTop + 14]
-  ];
-  addWithEdges(nutGrp, makeLatheArcGeo(uNutProfile, startDeg, spanDeg, 12), fittingMat(0x475569, 0.34), e);
-
-  // Grip ribs along union nut outer wall
-  for (let i = 0; i < 12; i++) {
-    const a = (i / 12) * Math.PI * 2;
-    const deg = THREE.MathUtils.radToDeg(a);
-    if (isCut && ((deg > startDeg + spanDeg) || (deg < startDeg))) continue;
-    const grip = new THREE.Mesh(new THREE.BoxGeometry(2.2, 18, 3.2), fittingMat(0x334155, 0.4));
-    grip.position.set((rNut + 0.4) * Math.cos(a), yCavityTop + 27, -(rNut + 0.4) * Math.sin(a));
-    grip.rotation.y = a;
-    nutGrp.add(grip);
-  }
-
-  // Matte EPDM Union O-Ring
-  const oRing = new THREE.Mesh(new THREE.TorusGeometry(rUOd + 1.4, 2.3, 14, 56), rubberMat);
-  oRing.rotation.x = Math.PI / 2;
-  oRing.position.y = yCavityTop + 23.0;
-  nutGrp.add(oRing);
-
-  // Upper Domed Cap Lid + PG7/M12 Gland Boss STL + Nylon Gland + 4-Core Cable
+  const yTopCap = yCavBot + st.cavityHeightMm;
   const topCapGrp = new THREE.Group();
   const capProfile = [
-    [6.25, yCavityTop + 34], [rUSock, yCavityTop + 34], [rUSock, yCavityTop + 47],
-    [rUSock - 2.0, yCavityTop + 51.5], [19.8, yCavityTop + 53.5], [6.25, yCavityTop + 53.5],
-    [6.25, yCavityTop + 34]
+    [cav.od / 2, yTopCap - 6], [rCs, yTopCap - 6], [rCs, yTopCap + 10],
+    [rCs - 2.2, yTopCap + 16.5], [19.8, yTopCap + 19.5], [6.25, yTopCap + 19.5],
+    [6.25, yTopCap + 11], [cav.id / 2, yTopCap + 11], [cav.id / 2, yTopCap - 6],
+    [cav.od / 2, yTopCap - 6]
   ];
-  addWithEdges(topCapGrp, makeLatheArcGeo(capProfile, startDeg, spanDeg, 64), fittingMat(0x64748b, 0.30), e);
+  addWithEdges(topCapGrp, makeLatheArcGeo(capProfile, startDeg, spanDeg, 64), fittingMat(0x9fb0c2, 0.28), e);
+  addCementFillet(topCapGrp, cav.od / 2 + 0.2, yTopCap - 6, startDeg, spanDeg, 0.95);
 
   const glandBoss = new THREE.Mesh(
     meshDataToGeo(buildGlandBossMeshData()),
     new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.32, metalness: 0.08, bumpMap: tex.fittingBump, bumpScale: 0.14, side: THREE.DoubleSide })
   );
-  glandBoss.position.y = yCavityTop + 53.5;
+  glandBoss.position.y = yTopCap + 19.5;
   topCapGrp.add(glandBoss);
 
   const glandHex = new THREE.Mesh(new THREE.CylinderGeometry(8.6, 8.6, 13, 6), rubberMat);
-  glandHex.position.y = yCavityTop + 70;
+  glandHex.position.y = yTopCap + 36;
   const glandRing = new THREE.Mesh(new THREE.TorusGeometry(7.2, 1.3, 10, 24), rubberMat);
   glandRing.rotation.x = Math.PI / 2;
-  glandRing.position.y = yCavityTop + 77;
+  glandRing.position.y = yTopCap + 43;
   const glandDome = new THREE.Mesh(new THREE.CylinderGeometry(5.2, 7.6, 11, 20), rubberMat);
-  glandDome.position.y = yCavityTop + 82.5;
+  glandDome.position.y = yTopCap + 48.5;
   topCapGrp.add(glandHex, glandRing, glandDome);
 
   const cableCurve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(0, yCavityTop + 88, 0),
-    new THREE.Vector3(0, yCavityTop + 114, 0),
-    new THREE.Vector3(18, yCavityTop + 132, 0),
-    new THREE.Vector3(62, yCavityTop + 134, 0)
+    new THREE.Vector3(0, yTopCap + 54, 0),
+    new THREE.Vector3(0, yTopCap + 78, 0),
+    new THREE.Vector3(18, yTopCap + 96, 0),
+    new THREE.Vector3(62, yTopCap + 98, 0)
   ]);
   topCapGrp.add(new THREE.Mesh(
     new THREE.TubeGeometry(cableCurve, 28, 3.2, 12, false),
     new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.46, bumpMap: tex.rubberBump, bumpScale: 0.08 })
   ));
-
-  mountCtx.unionGroup.add(nutGrp, topCapGrp);
-  mountCtx.parts.unionNut = nutGrp;
+  mountCtx.cavityGroup.add(topCapGrp);
   mountCtx.parts.unionCap = topCapGrp;
 
   // -------------------------------------------------------------------------
@@ -740,15 +756,14 @@ export function rebuildMountScene() {
 export function updateMountKinematics() {
   const e = mountState.explode;
   const u = mountState.unionOpen;
-  if (mountCtx.cavityGroup) mountCtx.cavityGroup.position.y = e * 44;
-  if (mountCtx.elecGroup) mountCtx.elecGroup.position.y = e * 68;
-  if (mountCtx.unionGroup) mountCtx.unionGroup.position.y = e * 96;
+  // Unscrewing the mid barrel union (u: 0..1) rotates the nut and lifts ALL of Piece 3 straight off!
+  const piece3Lift = e * 56 + u * 62;
+  if (mountCtx.cavityGroup) mountCtx.cavityGroup.position.y = piece3Lift;
+  if (mountCtx.elecGroup) mountCtx.elecGroup.position.y = piece3Lift + e * 24;
+  if (mountCtx.unionGroup) mountCtx.unionGroup.position.y = e * 28;
   if (mountCtx.parts.unionNut) {
     mountCtx.parts.unionNut.position.y = u * 18;
     mountCtx.parts.unionNut.rotation.y = u * Math.PI * 2.5;
-  }
-  if (mountCtx.parts.unionCap) {
-    mountCtx.parts.unionCap.position.y = u * 44;
   }
   if (mountCtx.probeGroup) mountCtx.probeGroup.position.y = -e * 38;
   if (mountCtx.shroudGroup) mountCtx.shroudGroup.position.y = -e * 52;
