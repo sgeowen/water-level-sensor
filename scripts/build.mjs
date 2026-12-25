@@ -15,6 +15,13 @@ import {
   verifyTallMeshManifold,
   encodeTallBinaryStl
 } from '../src/float/tallCarrierStl.js';
+import {
+  buildDn25FlangeMeshData,
+  buildGlandBossMeshData,
+  buildMcuSledMeshData,
+  verifyMountMeshManifold,
+  encodeMountBinaryStl
+} from '../src/mount/mountStl.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -122,7 +129,17 @@ bundleApp({
   outputPath: path.join(ROOT, 'float-cad.html')
 });
 
-// 3. Export Verified Watertight 12-Part Tall 9-Deck Build Plate STLs (DN50 & DN40, badEdges = 0)
+// 3. Tank-Top Adjustable Stand, DN40/DN50 Nano MCU Cavity & Barrel Union Studio (v4.1!)
+bundleApp({
+  templatePath: path.join(ROOT, 'src', 'mount', 'mountTemplate.html'),
+  cssPath: path.join(ROOT, 'styles', 'm2-mobile.css'),
+  cssTag: '<link rel="stylesheet" href="./styles/m2-mobile.css" />',
+  entryPath: path.join(ROOT, 'src', 'mount', 'mountMain.js'),
+  scriptTag: '<script type="module" src="./src/mount/mountMain.js"></script>',
+  outputPath: path.join(ROOT, 'mount-cad.html')
+});
+
+// 4. Export Verified Watertight 12-Part Tall 9-Deck Build Plate STLs (DN50 & DN40, badEdges = 0)
 const exportsDir = path.join(ROOT, 'exports');
 fs.mkdirSync(exportsDir, { recursive: true });
 for (const size of ['DN50', 'DN40']) {
@@ -133,6 +150,21 @@ for (const size of ['DN50', 'DN40']) {
   }
   const buf = Buffer.from(encodeTallBinaryStl(plate, `Tall 9-Deck ${size} Full 12-Part Build Plate Hardened PETG Watertight`));
   const fname = `tall9deck_${size.toLowerCase()}_plate.stl`;
+  fs.writeFileSync(path.join(exportsDir, fname), buf);
+  console.log(`Exported ${fname} (${(buf.length / 1024).toFixed(1)} KB · F=${stats.faces} · Euler=${stats.euler} · bad=${stats.badEdges} · ${stats.volumeCm3.toFixed(1)} cm3)`);
+}
+
+// 5. Export Verified Watertight Tank-Top Mount & Nano Cavity STLs (badEdges = 0)
+for (const [fname, mesh] of [
+  ['dn25_roof_flange.stl', buildDn25FlangeMeshData()],
+  ['dn25_cap_gland_boss.stl', buildGlandBossMeshData()],
+  ['mcu_sled_dn50.stl', buildMcuSledMeshData()]
+]) {
+  const stats = verifyMountMeshManifold(mesh);
+  if (stats.badEdges !== 0 || stats.volumeMm3 <= 0) {
+    throw new Error(`${fname} failed manifold check: badEdges=${stats.badEdges}`);
+  }
+  const buf = Buffer.from(encodeMountBinaryStl(mesh, `Water Level Sensor v4.1 ${fname} PETG Watertight`));
   fs.writeFileSync(path.join(exportsDir, fname), buf);
   console.log(`Exported ${fname} (${(buf.length / 1024).toFixed(1)} KB · F=${stats.faces} · Euler=${stats.euler} · bad=${stats.badEdges} · ${stats.volumeCm3.toFixed(1)} cm3)`);
 }

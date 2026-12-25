@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#070b13" />
+  <title>Tank-Top Stand, DN40/DN50 Nano Cavity &amp; Union CAD — v4.1</title>
+  <meta name="description" content="Mobile-first Three.js 3D CAD for the adjustable reamed DN25xDN15 reducer stand, DN40/DN50 Arduino Nano + LiFePO4 backup cavity, PVC barrel union, PG7 cable gland, flange options, and watertight STLs." />
+  <link rel="icon" href="data:," />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.168.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.168.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <link rel="stylesheet" href="./styles/m2-mobile.css" />
+  <style>
+    .drc-item {
+      padding:8px 10px; border-radius:9px; background:rgba(7,11,19,0.62);
+      border:1px solid var(--border); display:flex; flex-direction:column; gap:3px;
+    }
+    .drc-item.is-ok { border-left:3px solid var(--emerald); }
+    .drc-item.is-warn { border-left:3px solid var(--amber); }
+    .drc-item.is-err { border-left:3px solid var(--rose); }
+    .drc-top { display:flex; align-items:center; justify-content:space-between; gap:6px; }
+    .drc-name { font-size:11.5px; font-weight:700; color:var(--text); }
+    .drc-badge {
+      font:700 9.5px/1 'JetBrains Mono',monospace; padding:2px 6px; border-radius:5px;
+      background:rgba(52,211,153,0.16); color:var(--emerald);
+    }
+    .drc-item.is-warn .drc-badge { background:rgba(245,158,11,0.18); color:var(--amber); }
+    .drc-item.is-err .drc-badge { background:rgba(251,113,133,0.22); color:var(--rose); }
+    .drc-metric { font-size:10.5px; color:var(--cyan); }
+    .drc-desc { font-size:10.5px; color:var(--text-muted); line-height:1.38; }
+    .toast-mount {
+      position:fixed; left:50%; bottom:168px; transform:translateX(-50%) translateY(10px);
+      background:rgba(15,23,42,0.95); border:1px solid rgba(56,189,248,0.55); color:#e2e8f0;
+      padding:7px 14px; border-radius:999px; font:600 11.5px/1.2 'JetBrains Mono',monospace;
+      opacity:0; pointer-events:none; transition:0.2s; z-index:99; white-space:nowrap;
+    }
+    .toast-mount.show { opacity:1; transform:translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <main id="viewport" aria-label="Tank-Top Mount &amp; Nano Cavity 3D CAD Viewport"></main>
+
+  <header id="m-topbar" class="m-topbar">
+    <div class="m-brand">
+      <span class="m-swatch" aria-hidden="true" style="background:linear-gradient(180deg,#38bdf8 0%,#eab308 55%,#34d399 100%);"></span>
+      <div class="m-title-wrap">
+        <h1 class="m-title">Tank-Top Stand &amp; MCU Cavity</h1>
+        <p id="hdr-spec-sub" class="m-sub">Reamed DN25×15 · DN50 (54 ID) · Nano + LiFePO₄ · PG7 UART</p>
+      </div>
+    </div>
+    <div class="m-top-actions">
+      <button id="btn-audit-pill" type="button" class="pill-btn is-ok" title="Open 8-Rule DRC">
+        <span class="dot"></span>
+        <span id="audit-pill-txt">8/8 PASS</span>
+      </button>
+      <a href="./m2-truss-cad.html" class="pill-btn" title="3×M2 Truss CAD">3×M2</a>
+      <a href="./float-cad.html" class="pill-btn" title="Tall 9-Deck Float Studio">Float</a>
+      <button id="btn-hide-chrome" type="button" class="pill-btn is-active" title="Toggle HUD">UI</button>
+    </div>
+  </header>
+
+  <section id="m-telemetry" class="m-telemetry" aria-label="Live Mount Telemetry">
+    <div class="tele-chip" data-open-tab="mount">
+      <div class="tele-lbl">Floor Clearance</div>
+      <div id="tele-floor" class="tele-val even">30 mm GAP</div>
+      <div id="tele-floor-sub" class="tele-sub">Slide 35 mm</div>
+    </div>
+    <div class="tele-chip" data-open-tab="drc">
+      <div class="tele-lbl">Cavity Sled Fit</div>
+      <div id="tele-cav" class="tele-val odd">DN50 · +5.1 mm</div>
+      <div id="tele-cav-sub" class="tele-sub">Stack Ø43.7 / 54 ID</div>
+    </div>
+    <div class="tele-chip" data-open-tab="stlbom">
+      <div class="tele-lbl">Roof Flange</div>
+      <div id="tele-flange" class="tele-val brass">PVC Flat</div>
+      <div id="tele-flange-sub" class="tele-sub">$8–$16 AUD</div>
+    </div>
+  </section>
+
+  <aside id="m-sheet" class="m-sheet is-closed" aria-label="Mount &amp; Cavity Inspector">
+    <div class="sheet-handle-bar">
+      <span class="sheet-pill-grip" aria-hidden="true"></span>
+      <h2 id="sheet-title" class="sheet-title">Stand, Cavity &amp; Union Controls</h2>
+      <button id="btn-close-sheet" type="button" class="sheet-close" aria-label="Close panel">&times;</button>
+    </div>
+
+    <div class="sheet-body cad-scroll">
+      <!-- TAB 1: MOUNT, CAVITY & UNION CONTROLS -->
+      <div id="tab-mount" class="tab-pane">
+        <div class="sec-card">
+          <div class="sec-head"><span>Upper MCU Cavity &amp; Backup Cell</span></div>
+          <div class="seg-btns" style="grid-template-columns:1fr 1fr;">
+            <button type="button" class="seg-btn is-active" data-cav="DN50">DN50 (54 ID) ★</button>
+            <button type="button" class="seg-btn" data-cav="DN40">DN40 (42.7 ID)</button>
+          </div>
+          <div class="seg-btns" style="grid-template-columns:repeat(3,1fr);">
+            <button type="button" class="seg-btn is-active" data-backup="lifepo4_18650">18650 LiFePO₄</button>
+            <button type="button" class="seg-btn" data-backup="lifepo4_14500">14500 LiFePO₄</button>
+            <button type="button" class="seg-btn" data-backup="supercap">Supercap 10F</button>
+          </div>
+          <div class="ctrl-field">
+            <div class="ctrl-head"><span>Upper Cavity Cut Length</span><strong id="val-cav-h">150 mm</strong></div>
+            <input id="inp-cav-h" type="range" min="100" max="210" step="5" value="150" />
+          </div>
+          <div class="ctrl-field">
+            <div class="ctrl-head"><span>Unscrew Top Barrel Union</span><strong id="val-union">0%</strong></div>
+            <input id="inp-union" type="range" min="0" max="100" step="1" value="0" />
+          </div>
+        </div>
+
+        <div class="sec-card">
+          <div class="sec-head"><span>Reamed Reducer &amp; DN15 Slide</span></div>
+          <div class="ctrl-field">
+            <div class="ctrl-head"><span>DN15 Slide Depth</span><strong id="val-slide">35 mm (floor 30 mm)</strong></div>
+            <input id="inp-slide" type="range" min="0" max="90" step="1" value="35" />
+          </div>
+          <div class="seg-btns" style="grid-template-columns:1fr 1fr;">
+            <button type="button" class="seg-btn is-active" data-capplace="above_reducer">Cap Above Reducer ★</button>
+            <button type="button" class="seg-btn" data-capplace="inside_dn25">Cap Inside DN25 ⚠</button>
+          </div>
+          <div class="ctrl-field">
+            <div class="ctrl-head"><span>Caliper DN15 Cap OD</span><strong id="val-cap-od">27.0 mm</strong></div>
+            <input id="inp-cap-od" type="range" min="26.0" max="28.4" step="0.1" value="27.0" />
+          </div>
+        </div>
+
+        <div class="sec-card">
+          <div class="sec-head"><span>Tank Roof Flange &amp; Outer Shroud</span></div>
+          <div class="seg-btns" style="grid-template-columns:repeat(3,1fr);">
+            <button type="button" class="seg-btn is-active" data-flange="pvc_flat">PVC Flat ★</button>
+            <button type="button" class="seg-btn" data-flange="pvc_bulkhead">Bulkhead</button>
+            <button type="button" class="seg-btn" data-flange="petg_printed">PETG STL</button>
+          </div>
+          <div class="seg-btns" style="grid-template-columns:repeat(3,1fr);">
+            <button type="button" class="seg-btn is-active" data-shroud="80">DN80 Shroud</button>
+            <button type="button" class="seg-btn" data-shroud="65">DN65 Shroud</button>
+            <button type="button" class="seg-btn" data-shroud="none">No Shroud</button>
+          </div>
+          <div class="seg-btns" style="grid-template-columns:1fr 1fr;">
+            <button type="button" class="seg-btn is-active" data-shmount="suspended">Suspended from Roof</button>
+            <button type="button" class="seg-btn" data-shmount="freestanding">Freestanding on Floor</button>
+          </div>
+          <div class="seg-btns" style="grid-template-columns:repeat(3,1fr);">
+            <button type="button" class="seg-btn is-active" data-clip="half">Half Cut</button>
+            <button type="button" class="seg-btn" data-clip="quarter">90° Cut</button>
+            <button type="button" class="seg-btn" data-clip="off">Full Solid</button>
+          </div>
+          <div class="chk-grid">
+            <label class="chk-item"><input id="chk-elec" type="checkbox" checked />Nano + Battery</label>
+            <label class="chk-item"><input id="chk-float" type="checkbox" checked />Float Preview</label>
+            <label class="chk-item"><input id="chk-shroud" type="checkbox" checked />Outer Shroud</label>
+            <label class="chk-item"><input id="chk-roof" type="checkbox" checked />Tank Roof</label>
+            <label class="chk-item"><input id="chk-edges" type="checkbox" checked />CAD Edges</label>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: 8-RULE FIT, THERMAL & UART DRC -->
+      <div id="tab-drc" class="tab-pane hidden">
+        <div class="sec-card">
+          <div class="sec-head">
+            <span>8-Rule Mount, Cavity &amp; UART DRC</span>
+            <span id="drc-count-lbl" class="mono">8/8 PASS</span>
+          </div>
+          <div id="drc-rows" style="display:flex;flex-direction:column;gap:6px;"></div>
+        </div>
+      </div>
+
+      <!-- TAB 3: WATERTIGHT STLS & AU HARDWARE BOM -->
+      <div id="tab-stlbom" class="tab-pane hidden">
+        <div class="sec-card">
+          <div class="sec-head">
+            <span>Watertight Mount &amp; Sled STLs</span>
+            <span class="tag ok">badEdges = 0</span>
+          </div>
+          <button id="btn-dl-flange" type="button" class="seg-btn primary" style="width:100%;min-height:38px;">⬇ DN25 4-Bolt Roof Flange STL (55.2 cm³)</button>
+          <button id="btn-dl-gland" type="button" class="seg-btn" style="width:100%;min-height:38px;">⬇ PG7 / M12 Gland Boss STL (11.3 cm³)</button>
+          <button id="btn-dl-sled" type="button" class="seg-btn" style="width:100%;min-height:38px;">⬇ DN50 Nano + 18650 Sled STL (12.2 cm³)</button>
+          <div style="font-size:10.5px;color:var(--text-muted);line-height:1.4;">
+            All 3 STLs print flat on z=0 with <strong>0 supports</strong> in PETG/ASA (recommended for AU outdoor UV &amp; heat).
+          </div>
+        </div>
+        <div class="sec-card">
+          <div class="sec-head"><span>AU Bunnings / Reece Hardware BOM</span></div>
+          <div id="mount-bom-list" style="display:flex;flex-direction:column;gap:6px;"></div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <section id="hero-dock" class="hero-dock" aria-label="Quick Explode &amp; Flange Controls">
+    <div class="hero-row-top">
+      <span class="hero-tag" style="color:#38bdf8;">DN25 STAND + NANO CAVITY</span>
+      <span id="quick-status-txt" class="mono hero-band-info">DN50 · LiFePO₄ 18650 · PVC Flat</span>
+    </div>
+    <div class="hero-explode-row">
+      <label class="hero-exp-lbl" for="inp-explode">Explode <strong id="val-explode">0%</strong></label>
+      <input id="inp-explode" type="range" min="0" max="100" step="1" value="0" />
+      <button id="btn-auto-exp" type="button" class="hero-pill">Auto</button>
+    </div>
+    <div class="hero-toggles">
+      <button type="button" class="hero-pill is-on" data-qcav="DN50">DN50 ★</button>
+      <button type="button" class="hero-pill" data-qcav="DN40">DN40</button>
+      <button type="button" class="hero-pill is-on" data-qflange="pvc_flat">PVC Flat</button>
+      <button type="button" class="hero-pill" data-qflange="pvc_bulkhead">Bulkhead</button>
+      <button type="button" class="hero-pill" data-qflange="petg_printed">PETG STL</button>
+    </div>
+  </section>
+
+  <nav id="m-bottom-chrome" class="m-bottom-chrome" aria-label="Camera and Tool Navigation">
+    <div class="cam-rail" role="group" aria-label="Camera Presets">
+      <button class="cam-chip is-active" data-cam="iso">3/4 Iso</button>
+      <button class="cam-chip" data-cam="cavity">Nano Cavity</button>
+      <button class="cam-chip" data-cam="reducer" style="border-color:rgba(245,158,11,0.55);color:#fcd34d;">★ Reducer</button>
+      <button class="cam-chip" data-cam="union">Union/Gland</button>
+      <button class="cam-chip" data-cam="flange">Flange</button>
+      <button class="cam-chip" data-cam="side">Side</button>
+    </div>
+    <div class="m-botnav" role="tablist" style="grid-template-columns:repeat(3,1fr);">
+      <button class="nav-tab" data-tab="mount" role="tab">
+        <svg viewBox="0 0 24 24"><path d="M12 3v18M5 10h14M7 21h10"/></svg>
+        <span>Mount</span>
+      </button>
+      <button class="nav-tab" data-tab="drc" role="tab">
+        <svg viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8.5-8 9-4.5-.5-8-4-8-9V7l8-4z"/><path d="M9 12l2 2 4-4"/></svg>
+        <span>DRC / Fit</span>
+      </button>
+      <button class="nav-tab" data-tab="stlbom" role="tab">
+        <svg viewBox="0 0 24 24"><path d="M12 2l9 5v10l-9 5-9-5V7l9-5z"/><path d="M12 22V12M21 7l-9 5-9-5"/></svg>
+        <span>STL / BOM</span>
+      </button>
+    </div>
+  </nav>
+
+  <div id="toast-mount" class="toast-mount">Exported STL</div>
+
+  <script type="module" src="./src/mount/mountMain.js"></script>
+</body>
+</html>

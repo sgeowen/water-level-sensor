@@ -251,7 +251,7 @@ test('Bundled Mobile-First HTML Apps & Clean Hub: valid syntax, zero dead M4 lin
   assert.ok(!idxHtml.includes('water-sensor-cad.html'), 'index.html still references deleted M4 app');
   assert.ok(idxHtml.includes('m2-truss-cad.html') && idxHtml.includes('float-cad.html'));
 
-  for (const fname of ['m2-truss-cad.html', 'float-cad.html']) {
+  for (const fname of ['m2-truss-cad.html', 'float-cad.html', 'mount-cad.html']) {
     const html = fs.readFileSync(path.join(ROOT, fname), 'utf8');
     assert.ok(html.length > 50000, `${fname} suspiciously small (${html.length} B)`);
     assert.ok(html.includes('three@0.168.0'), `${fname} should pin Three.js 0.168.0`);
@@ -259,4 +259,48 @@ test('Bundled Mobile-First HTML Apps & Clean Hub: valid syntax, zero dead M4 lin
   }
 });
 
-console.log(`\nALL ${passed}/${passed} v4.0 DRC, HYDROSTATIC, RK4 MAGNETIC & MANIFOLD STL TESTS PASSED!`);
+// ===========================================================================
+// PART C — Tank-Top Adjustable Stand, DN40/DN50 Nano Cavity & STLs (v4.1)
+// ===========================================================================
+import { evaluateMountDrc, buildMountBomItems } from '../src/mount/mountPhysics.js';
+import {
+  buildDn25FlangeMeshData,
+  buildGlandBossMeshData,
+  buildMcuSledMeshData,
+  verifyMountMeshManifold,
+  encodeMountBinaryStl
+} from '../src/mount/mountStl.js';
+
+test('Mount Stand & Nano Cavity DRC + 3 Watertight STLs (badEdges === 0)', () => {
+  const dn50 = evaluateMountDrc({
+    cavitySize: 'DN50', flangeType: 'pvc_flat', shroudSize: '80', shroudMount: 'suspended',
+    capPlacement: 'above_reducer', backupType: 'lifepo4_18650', dn15CapOdMm: 27.0,
+    reducerSlideMm: 35, cavityHeightMm: 150
+  });
+  assert.equal(dn50.errCount, 0, JSON.stringify(dn50.rules));
+  assert.equal(dn50.warnCount, 0, JSON.stringify(dn50.rules));
+  assert.equal(dn50.total, 8);
+  assert.ok(buildMountBomItems({ cavitySize: 'DN50', flangeType: 'pvc_flat', backupType: 'lifepo4_18650', cavityHeightMm: 150 }).length >= 10);
+
+  // Tight DN40 + 18650 should correctly flag radial stack interference!
+  const dn40 = evaluateMountDrc({
+    cavitySize: 'DN40', flangeType: 'pvc_flat', shroudSize: '65', shroudMount: 'suspended',
+    capPlacement: 'above_reducer', backupType: 'lifepo4_18650', dn15CapOdMm: 27.0,
+    reducerSlideMm: 35, cavityHeightMm: 150
+  });
+  assert.ok(dn40.errCount >= 1, 'DN40 + 18650 should flag radial fit error');
+
+  for (const [name, mesh, euler] of [
+    ['dn25_roof_flange.stl', buildDn25FlangeMeshData(), -8],
+    ['dn25_cap_gland_boss.stl', buildGlandBossMeshData(), 0],
+    ['mcu_sled_dn50.stl', buildMcuSledMeshData(), -8]
+  ]) {
+    const st = verifyMountMeshManifold(mesh);
+    assert.equal(st.badEdges, 0, `${name} badEdges=${st.badEdges}`);
+    assert.equal(st.euler, euler, `${name} Euler=${st.euler} != ${euler}`);
+    assert.ok(Math.abs(st.minZ) < 1e-4, `${name} not flat on z=0`);
+    assert.equal(encodeMountBinaryStl(mesh).byteLength, 84 + mesh.faces.length * 50);
+  }
+});
+
+console.log(`\nALL ${passed}/${passed} v4.1 DRC, HYDROSTATIC, RK4 MAGNETIC, MOUNT & MANIFOLD STL TESTS PASSED!`);

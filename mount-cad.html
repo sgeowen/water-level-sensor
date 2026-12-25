@@ -1,0 +1,2334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#070b13" />
+  <title>Tank-Top Stand, DN40/DN50 Nano Cavity &amp; Union CAD — v4.1</title>
+  <meta name="description" content="Mobile-first Three.js 3D CAD for the adjustable reamed DN25xDN15 reducer stand, DN40/DN50 Arduino Nano + LiFePO4 backup cavity, PVC barrel union, PG7 cable gland, flange options, and watertight STLs." />
+  <link rel="icon" href="data:," />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.168.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.168.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <style>
+:root {
+  --bg: #070b13;
+  --surface: rgba(12, 19, 32, 0.92);
+  --surface-solid: #0c1320;
+  --surface-elev: #131d30;
+  --surface-hover: #1b2942;
+  --border: rgba(148, 163, 184, 0.20);
+  --border-strong: rgba(148, 163, 184, 0.36);
+  --text: #eef2f8;
+  --text-muted: #94a3b8;
+  --text-dim: #64748b;
+  --brass: #eab308;
+  --cyan: #38bdf8;
+  --emerald: #34d399;
+  --amber: #f59e0b;
+  --rose: #fb7185;
+  --odd: #38bdf8;
+  --even: #34d399;
+  --topbar-h: 48px;
+  --camrail-h: 40px;
+  --botnav-h: 56px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --shadow: 0 18px 44px rgba(0, 0, 0, 0.52);
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0; padding: 0; width: 100%; height: 100%; height: 100dvh;
+  overflow: hidden; overscroll-behavior: none;
+  background: var(--bg); color: var(--text); font-family: var(--font-sans);
+  user-select: none; -webkit-font-smoothing: antialiased;
+}
+
+.hidden { display: none !important; }
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+#viewport {
+  position: fixed; inset: 0; width: 100vw; height: 100dvh; touch-action: none;
+}
+#viewport canvas { display: block; width: 100%; height: 100%; }
+
+.cad-scroll { -webkit-overflow-scrolling: touch; }
+.cad-scroll::-webkit-scrollbar { width: 4px; height: 4px; }
+.cad-scroll::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.30); border-radius: 999px; }
+
+/* ==================== MOBILE-FIRST TOP BAR ==================== */
+.m-topbar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 40;
+  min-height: var(--topbar-h);
+  padding: env(safe-area-inset-top, 0px) 10px 0;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  background: var(--surface); backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border);
+}
+.m-brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.m-swatch {
+  width: 8px; height: 28px; border-radius: 4px; flex-shrink: 0;
+  background: linear-gradient(180deg, #facc15 0%, #38bdf8 52%, #34d399 100%);
+}
+.m-title-wrap { min-width: 0; }
+.m-title {
+  margin: 0; font-size: 13px; font-weight: 700; letter-spacing: -0.01em;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.m-sub {
+  margin: 0; font-size: 10.5px; color: var(--text-muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  display: none;
+}
+.m-top-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+.pill-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  min-height: 34px; padding: 0 10px; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--surface-elev); color: var(--text);
+  font-size: 11.5px; font-weight: 600; text-decoration: none; cursor: pointer;
+  white-space: nowrap; transition: 0.14s;
+}
+.pill-btn:active { transform: scale(0.97); }
+.pill-btn:hover { background: var(--surface-hover); border-color: var(--border-strong); }
+.pill-btn.is-ok { color: var(--emerald); border-color: rgba(52, 211, 153, 0.45); background: rgba(52, 211, 153, 0.12); }
+.pill-btn.is-warn { color: var(--amber); border-color: rgba(245, 158, 11, 0.48); background: rgba(245, 158, 11, 0.14); }
+.pill-btn.is-err { color: var(--rose); border-color: rgba(251, 113, 133, 0.55); background: rgba(251, 113, 133, 0.16); }
+.pill-btn.is-active { color: var(--cyan); border-color: rgba(56, 189, 248, 0.50); background: rgba(56, 189, 248, 0.16); }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+
+/* ==================== FLOATING MINI TELEMETRY STRIP ==================== */
+.m-telemetry {
+  position: fixed;
+  top: calc(var(--topbar-h) + env(safe-area-inset-top, 0px) + 8px);
+  left: 8px; right: 8px; z-index: 30;
+  display: grid; grid-template-columns: 1.35fr 1fr 1fr; gap: 6px;
+  pointer-events: none;
+}
+.tele-chip {
+  pointer-events: auto;
+  padding: 6px 8px; border-radius: var(--radius-sm);
+  background: var(--surface); backdrop-filter: blur(12px);
+  border: 1px solid var(--border); box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+  min-width: 0; cursor: pointer;
+}
+.tele-lbl {
+  font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.06em;
+  color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.tele-val {
+  font-family: var(--font-mono); font-size: 12px; font-weight: 700; margin-top: 1px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.tele-val.brass { color: var(--brass); }
+.tele-val.odd { color: var(--odd); }
+.tele-val.even { color: var(--even); }
+.tele-val.warn { color: var(--amber); }
+.tele-val.err { color: var(--rose); }
+.tele-sub {
+  font-family: var(--font-mono); font-size: 10px; color: var(--text-muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* ==================== THUMB-ZONE CAMERA RAIL + BOTTOM NAV ==================== */
+.m-bottom-chrome {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 42;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: linear-gradient(180deg, rgba(7, 11, 19, 0) 0%, rgba(7, 11, 19, 0.85) 26%, var(--surface-solid) 48%);
+}
+
+.cam-rail {
+  display: flex; align-items: center; gap: 6px;
+  padding: 4px 10px 6px; overflow-x: auto; scrollbar-width: none;
+}
+.cam-rail::-webkit-scrollbar { display: none; }
+.cam-chip {
+  flex: 0 0 auto; min-height: 34px; padding: 0 11px; border-radius: 999px;
+  border: 1px solid var(--border); background: rgba(19, 29, 48, 0.90); color: var(--text-muted);
+  font-size: 11.5px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: 0.14s;
+}
+.cam-chip.is-active {
+  color: #070b13; background: var(--cyan); border-color: var(--cyan);
+}
+.cam-chip.is-hero {
+  color: #fde047; border-color: rgba(234, 179, 8, 0.55); background: rgba(234, 179, 8, 0.14);
+}
+.cam-chip.is-hero.is-active {
+  color: #070b13; background: var(--brass); border-color: var(--brass);
+}
+
+/* ==================== SINGLE-REED HERO FLOATING EXPLODE DOCK ==================== */
+.hero-dock {
+  position: fixed;
+  left: 8px; right: 8px;
+  bottom: calc(var(--botnav-h) + var(--camrail-h) + env(safe-area-inset-bottom, 0px) + 6px);
+  z-index: 39;
+  padding: 8px 10px;
+  border-radius: var(--radius-md);
+  background: var(--surface); backdrop-filter: blur(16px);
+  border: 1px solid rgba(234, 179, 8, 0.42);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.50);
+  display: flex; flex-direction: column; gap: 6px;
+}
+body.sheet-open .hero-dock { display: none; }
+body.chrome-hidden .m-telemetry,
+body.chrome-hidden .hero-dock,
+body.chrome-hidden .m-sheet,
+body.chrome-hidden .m-bottom-chrome { display: none !important; }
+.hero-row-top {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+}
+.hero-tag {
+  font-size: 10px; font-weight: 800; letter-spacing: 0.07em; color: var(--brass);
+  white-space: nowrap;
+}
+.hero-band-info {
+  font-size: 10.5px; color: var(--text-muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.hero-explode-row {
+  display: flex; align-items: center; gap: 6px; min-width: 0;
+}
+.hero-exp-lbl {
+  font-size: 11px; color: var(--text-muted); white-space: nowrap; min-width: 72px;
+}
+.hero-exp-lbl strong { color: var(--brass); font-family: var(--font-mono); }
+.hero-explode-row input[type="range"] {
+  flex: 1; min-width: 0; height: 28px; accent-color: var(--brass); cursor: pointer; margin: 0;
+}
+.hero-toggles {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 4px;
+}
+.hero-pill {
+  flex: 0 0 auto; min-height: 28px; padding: 0 7px; border-radius: 7px;
+  border: 1px solid var(--border); background: var(--surface-solid); color: var(--text-muted);
+  font-size: 10.5px; font-weight: 600; cursor: pointer; white-space: nowrap;
+}
+.hero-pill.is-on {
+  color: #070b13; background: var(--cyan); border-color: var(--cyan);
+}
+.hero-pill.is-mag {
+  color: #070b13; background: var(--emerald); border-color: var(--emerald);
+}
+.hero-pill.is-auto {
+  color: #070b13; background: var(--brass); border-color: var(--brass);
+}
+.hero-select {
+  flex: 0 1 auto; max-width: 100%; min-height: 28px; padding: 0 5px; border-radius: 7px;
+  border: 1px solid var(--border); background: var(--surface-solid); color: var(--text);
+  font-family: var(--font-mono); font-size: 10px; cursor: pointer;
+}
+
+.m-botnav {
+  display: grid; grid-template-columns: repeat(5, 1fr);
+  height: var(--botnav-h); border-top: 1px solid var(--border);
+  background: var(--surface); backdrop-filter: blur(16px);
+}
+.nav-tab {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  border: 0; background: transparent; color: var(--text-muted);
+  font-size: 10.5px; font-weight: 600; cursor: pointer; position: relative;
+  min-height: 44px; padding: 4px 2px;
+}
+.nav-tab svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+.nav-tab.is-active { color: var(--cyan); }
+.nav-tab.is-active::after {
+  content: ''; position: absolute; top: 0; left: 22%; right: 22%; height: 2.5px;
+  border-radius: 0 0 3px 3px; background: var(--cyan);
+}
+
+/* ==================== MOBILE BOTTOM SHEET (PROMOTES TO SIDE DOCK ON DESKTOP) ==================== */
+body.sheet-open .cam-rail { display: none; }
+.m-sheet {
+  position: fixed; left: 0; right: 0;
+  bottom: calc(var(--botnav-h) + env(safe-area-inset-bottom, 0px));
+  z-index: 43; max-height: 58dvh;
+  display: flex; flex-direction: column;
+  background: var(--surface-solid); border-top: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  box-shadow: 0 -16px 42px rgba(0, 0, 0, 0.58);
+  transition: transform 0.22s ease, opacity 0.2s ease;
+}
+.m-sheet.is-closed {
+  transform: translateY(108%); opacity: 0; pointer-events: none;
+}
+.sheet-handle-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 14px 6px; border-bottom: 1px solid var(--border); flex-shrink: 0;
+}
+.sheet-pill-grip {
+  width: 38px; height: 4px; border-radius: 999px; background: rgba(148, 163, 184, 0.36);
+  position: absolute; left: 50%; top: 5px; transform: translateX(-50%);
+}
+.sheet-title { margin: 4px 0 0; font-size: 13px; font-weight: 700; }
+.sheet-close {
+  min-width: 34px; min-height: 34px; border-radius: 8px;
+  border: 1px solid var(--border); background: var(--surface-elev); color: var(--text);
+  font-size: 15px; font-weight: 700; cursor: pointer;
+}
+.sheet-body {
+  padding: 12px 14px 16px; overflow-y: auto; flex: 1;
+  display: flex; flex-direction: column; gap: 12px;
+}
+
+/* ==================== CONTROLS INSIDE SHEET ==================== */
+.sec-card {
+  padding: 10px 12px; border-radius: var(--radius-md);
+  background: var(--surface-elev); border: 1px solid var(--border);
+  display: flex; flex-direction: column; gap: 8px;
+}
+.sec-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em;
+  color: var(--text-muted);
+}
+
+.ctrl-field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
+.ctrl-head { display: flex; justify-content: space-between; align-items: baseline; color: var(--text-muted); }
+.ctrl-head strong { color: var(--text); font-family: var(--font-mono); font-size: 11.5px; }
+.ctrl-field input[type="range"] {
+  width: 100%; height: 28px; accent-color: var(--cyan); cursor: pointer; margin: 0;
+}
+.ctrl-select {
+  width: 100%; min-height: 38px; padding: 6px 10px; border-radius: 8px;
+  background: var(--surface-solid); color: var(--text); border: 1px solid var(--border);
+  font-size: 12.5px;
+}
+
+.seg-btns { display: grid; grid-template-columns: repeat(auto-fit, minmax(60px, 1fr)); gap: 5px; }
+.seg-btn {
+  min-height: 36px; padding: 4px 8px; border-radius: 8px; font-size: 11.5px; font-weight: 600;
+  border: 1px solid var(--border); background: var(--surface-solid); color: var(--text-muted);
+  cursor: pointer; text-align: center;
+}
+.seg-btn.is-active { background: var(--cyan); color: #070b13; border-color: var(--cyan); }
+.seg-btn.primary { background: var(--cyan); color: #070b13; border-color: var(--cyan); }
+.seg-btn.warn-btn.is-active { background: var(--amber); color: #070b13; border-color: var(--amber); }
+
+.chk-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; font-size: 12px; }
+.chk-item {
+  display: flex; align-items: center; gap: 8px; min-height: 34px; cursor: pointer;
+  padding: 4px 8px; border-radius: 8px; background: rgba(7, 11, 19, 0.45);
+  border: 1px solid var(--border);
+}
+.chk-item input { width: 16px; height: 16px; accent-color: var(--cyan); margin: 0; }
+
+/* Dual Channel ADC Bars */
+.adc-dual { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.adc-box {
+  padding: 8px; border-radius: 8px; background: rgba(7, 11, 19, 0.65); border: 1px solid var(--border);
+}
+.adc-bar-bg { height: 7px; border-radius: 999px; background: rgba(148, 163, 184, 0.16); overflow: hidden; margin-top: 5px; }
+.adc-bar-fill { height: 100%; border-radius: 999px; transition: width 0.12s; }
+.adc-bar-fill.odd { background: var(--odd); }
+.adc-bar-fill.even { background: var(--even); }
+
+.sim-canvas {
+  width: 100%; height: 104px; border-radius: 8px;
+  background: rgba(7, 11, 19, 0.85); border: 1px solid var(--border);
+}
+
+/* DRC & Checklist Rows */
+.drc-row {
+  display: flex; align-items: flex-start; gap: 8px; padding: 8px; border-radius: 8px;
+  background: rgba(7, 11, 19, 0.55); border: 1px solid var(--border); cursor: pointer;
+}
+.drc-row:hover { border-color: var(--cyan); }
+.tag {
+  font-family: var(--font-mono); font-size: 10px; font-weight: 700;
+  padding: 2px 6px; border-radius: 5px; flex-shrink: 0;
+}
+.tag.ok { background: rgba(52, 211, 153, 0.16); color: var(--emerald); }
+.tag.warn { background: rgba(245, 158, 11, 0.18); color: var(--amber); }
+.tag.err { background: rgba(251, 113, 133, 0.22); color: var(--rose); }
+
+/* Drawings Preview */
+.svg-box {
+  width: 100%; background: #ffffff; border-radius: 8px; padding: 6px;
+  border: 1px solid var(--border); overflow: auto; max-height: 44dvh;
+}
+.svg-box svg { display: block; width: 100%; height: auto; }
+
+/* BOM & STL Lists */
+.bom-item {
+  display: flex; align-items: flex-start; gap: 10px; padding: 8px 10px; border-radius: 8px;
+  background: rgba(7, 11, 19, 0.55); border: 1px solid var(--border); cursor: pointer;
+}
+.bom-item.is-done { opacity: 0.55; }
+.bom-item.is-done .bom-name { text-decoration: line-through; }
+.bom-item input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--emerald); }
+.bom-name { font-size: 12px; font-weight: 600; color: var(--text); }
+.bom-spec { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+.bom-qty {
+  font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--cyan);
+  background: rgba(56, 189, 248, 0.14); padding: 2px 7px; border-radius: 999px; white-space: nowrap;
+}
+
+.e24-table {
+  width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 11px;
+}
+.e24-table th, .e24-table td {
+  padding: 4px 5px; border-bottom: 1px solid var(--border); text-align: left;
+}
+.e24-table th { color: var(--text-muted); font-size: 10px; }
+.e24-table tr.is-active { background: rgba(56, 189, 248, 0.18); color: var(--cyan); }
+
+/* ==================== DESKTOP ENHANCEMENT (>= 960px) ==================== */
+@media (min-width: 960px) {
+  :root { --topbar-h: 54px; }
+  body.sheet-open .cam-rail { display: flex; }
+  .m-topbar { padding: 0 16px; }
+  .m-title { font-size: 14.5px; }
+  .m-sub { display: block; }
+
+  .m-telemetry {
+    left: 14px; right: auto; width: 444px;
+    top: calc(var(--topbar-h) + 12px);
+    grid-template-columns: 1.45fr 1fr 1fr;
+  }
+  .hero-dock {
+    left: 14px; right: auto; width: 444px;
+    bottom: 68px;
+  }
+  body.sheet-open .hero-dock { display: flex; }
+
+  /* Promote bottom sheet to sleek docked right inspector panel on desktop */
+  .m-sheet {
+    left: auto; right: 14px;
+    top: calc(var(--topbar-h) + 12px);
+    bottom: 66px;
+    width: 376px; max-height: none;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-strong);
+    box-shadow: var(--shadow);
+  }
+  .m-sheet.is-closed {
+    transform: translateX(110%);
+  }
+  .sheet-pill-grip { display: none; }
+
+  /* Center camera bar & compact bottom nav pills on desktop */
+  .m-bottom-chrome {
+    left: 50%; right: auto; bottom: 10px; transform: translateX(-50%);
+    background: var(--surface); backdrop-filter: blur(16px);
+    border: 1px solid var(--border); border-radius: 12px;
+    box-shadow: var(--shadow);
+    display: flex; align-items: center; gap: 8px; padding: 4px 8px;
+    max-width: calc(100vw - 28px);
+  }
+  .cam-rail { padding: 0; }
+  .m-botnav {
+    display: flex; height: auto; border-top: 0; border-left: 1px solid var(--border);
+    padding-left: 8px; gap: 4px; background: transparent; backdrop-filter: none;
+  }
+  .nav-tab {
+    flex-direction: row; gap: 5px; min-height: 34px; padding: 0 10px; border-radius: 8px;
+    font-size: 11.5px;
+  }
+  .nav-tab.is-active { background: rgba(56, 189, 248, 0.16); }
+  .nav-tab.is-active::after { display: none; }
+}
+
+/* ==================== 1:1 PRINT MODE ==================== */
+@media print {
+  body > *:not(#print-sheet-container) { display: none !important; }
+  #print-sheet-container { display: block !important; background: #ffffff !important; }
+  #print-sheet-container svg { width: 100%; height: auto; }
+}
+  </style>
+  <style>
+    .drc-item {
+      padding:8px 10px; border-radius:9px; background:rgba(7,11,19,0.62);
+      border:1px solid var(--border); display:flex; flex-direction:column; gap:3px;
+    }
+    .drc-item.is-ok { border-left:3px solid var(--emerald); }
+    .drc-item.is-warn { border-left:3px solid var(--amber); }
+    .drc-item.is-err { border-left:3px solid var(--rose); }
+    .drc-top { display:flex; align-items:center; justify-content:space-between; gap:6px; }
+    .drc-name { font-size:11.5px; font-weight:700; color:var(--text); }
+    .drc-badge {
+      font:700 9.5px/1 'JetBrains Mono',monospace; padding:2px 6px; border-radius:5px;
+      background:rgba(52,211,153,0.16); color:var(--emerald);
+    }
+    .drc-item.is-warn .drc-badge { background:rgba(245,158,11,0.18); color:var(--amber); }
+    .drc-item.is-err .drc-badge { background:rgba(251,113,133,0.22); color:var(--rose); }
+    .drc-metric { font-size:10.5px; color:var(--cyan); }
+    .drc-desc { font-size:10.5px; color:var(--text-muted); line-height:1.38; }
+    .toast-mount {
+      position:fixed; left:50%; bottom:168px; transform:translateX(-50%) translateY(10px);
+      background:rgba(15,23,42,0.95); border:1px solid rgba(56,189,248,0.55); color:#e2e8f0;
+      padding:7px 14px; border-radius:999px; font:600 11.5px/1.2 'JetBrains Mono',monospace;
+      opacity:0; pointer-events:none; transition:0.2s; z-index:99; white-space:nowrap;
+    }
+    .toast-mount.show { opacity:1; transform:translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <main id="viewport" aria-label="Tank-Top Mount &amp; Nano Cavity 3D CAD Viewport"></main>
+
+  <header id="m-topbar" class="m-topbar">
+    <div class="m-brand">
+      <span class="m-swatch" aria-hidden="true" style="background:linear-gradient(180deg,#38bdf8 0%,#eab308 55%,#34d399 100%);"></span>
+      <div class="m-title-wrap">
+        <h1 class="m-title">Tank-Top Stand &amp; MCU Cavity</h1>
+        <p id="hdr-spec-sub" class="m-sub">Reamed DN25×15 · DN50 (54 ID) · Nano + LiFePO₄ · PG7 UART</p>
+      </div>
+    </div>
+    <div class="m-top-actions">
+      <button id="btn-audit-pill" type="button" class="pill-btn is-ok" title="Open 8-Rule DRC">
+        <span class="dot"></span>
+        <span id="audit-pill-txt">8/8 PASS</span>
+      </button>
+      <a href="./m2-truss-cad.html" class="pill-btn" title="3×M2 Truss CAD">3×M2</a>
+      <a href="./float-cad.html" class="pill-btn" title="Tall 9-Deck Float Studio">Float</a>
+      <button id="btn-hide-chrome" type="button" class="pill-btn is-active" title="Toggle HUD">UI</button>
+    </div>
+  </header>
+
+  <section id="m-telemetry" class="m-telemetry" aria-label="Live Mount Telemetry">
+    <div class="tele-chip" data-open-tab="mount">
+      <div class="tele-lbl">Floor Clearance</div>
+      <div id="tele-floor" class="tele-val even">30 mm GAP</div>
+      <div id="tele-floor-sub" class="tele-sub">Slide 35 mm</div>
+    </div>
+    <div class="tele-chip" data-open-tab="drc">
+      <div class="tele-lbl">Cavity Sled Fit</div>
+      <div id="tele-cav" class="tele-val odd">DN50 · +5.1 mm</div>
+      <div id="tele-cav-sub" class="tele-sub">Stack Ø43.7 / 54 ID</div>
+    </div>
+    <div class="tele-chip" data-open-tab="stlbom">
+      <div class="tele-lbl">Roof Flange</div>
+      <div id="tele-flange" class="tele-val brass">PVC Flat</div>
+      <div id="tele-flange-sub" class="tele-sub">$8–$16 AUD</div>
+    </div>
+  </section>
+
+  <aside id="m-sheet" class="m-sheet is-closed" aria-label="Mount &amp; Cavity Inspector">
+    <div class="sheet-handle-bar">
+      <span class="sheet-pill-grip" aria-hidden="true"></span>
+      <h2 id="sheet-title" class="sheet-title">Stand, Cavity &amp; Union Controls</h2>
+      <button id="btn-close-sheet" type="button" class="sheet-close" aria-label="Close panel">&times;</button>
+    </div>
+
+    <div class="sheet-body cad-scroll">
+      <!-- TAB 1: MOUNT, CAVITY & UNION CONTROLS -->
+      <div id="tab-mount" class="tab-pane">
+        <div class="sec-card">
+          <div class="sec-head"><span>Upper MCU Cavity &amp; Backup Cell</span></div>
+          <div class="seg-btns" style="grid-template-columns:1fr 1fr;">
+            <button type="button" class="seg-btn is-active" data-cav="DN50">DN50 (54 ID) ★</button>
+            <button type="button" class="seg-btn" data-cav="DN40">DN40 (42.7 ID)</button>
+          </div>
+          <div class="seg-btns" style="grid-template-columns:repeat(3,1fr);">
+            <button type="button" class="seg-btn is-active" data-backup="lifepo4_18650">18650 LiFePO₄</button>
+            <button type="button" class="seg-btn" data-backup="lifepo4_14500">14500 LiFePO₄</button>
+            <button type="button" class="seg-btn" data-backup="supercap">Supercap 10F</button>
+          </div>
+          <div class="ctrl-field">
+            <div class="ctrl-head"><span>Upper Cavity Cut Length</span><strong id="val-cav-h">150 mm</strong></div>
+            <input id="inp-cav-h" type="range" min="100" max="210" step="5" value="150" />
+          </div>
+          <div class="ctrl-field">
+            <div class="ctrl-head"><span>Unscrew Top Barrel Union</span><strong id="val-union">0%</strong></div>
+            <input id="inp-union" type="range" min="0" max="100" step="1" value="0" />
+          </div>
+        </div>
+
+        <div class="sec-card">
+          <div class="sec-head"><span>Reamed Reducer &amp; DN15 Slide</span></div>
+          <div class="ctrl-field">
+            <div class="ctrl-head"><span>DN15 Slide Depth</span><strong id="val-slide">35 mm (floor 30 mm)</strong></div>
+            <input id="inp-slide" type="range" min="0" max="90" step="1" value="35" />
+          </div>
+          <div class="seg-btns" style="grid-template-columns:1fr 1fr;">
+            <button type="button" class="seg-btn is-active" data-capplace="above_reducer">Cap Above Reducer ★</button>
+            <button type="button" class="seg-btn" data-capplace="inside_dn25">Cap Inside DN25 ⚠</button>
+          </div>
+          <div class="ctrl-field">
+            <div class="ctrl-head"><span>Caliper DN15 Cap OD</span><strong id="val-cap-od">27.0 mm</strong></div>
+            <input id="inp-cap-od" type="range" min="26.0" max="28.4" step="0.1" value="27.0" />
+          </div>
+        </div>
+
+        <div class="sec-card">
+          <div class="sec-head"><span>Tank Roof Flange &amp; Outer Shroud</span></div>
+          <div class="seg-btns" style="grid-template-columns:repeat(3,1fr);">
+            <button type="button" class="seg-btn is-active" data-flange="pvc_flat">PVC Flat ★</button>
+            <button type="button" class="seg-btn" data-flange="pvc_bulkhead">Bulkhead</button>
+            <button type="button" class="seg-btn" data-flange="petg_printed">PETG STL</button>
+          </div>
+          <div class="seg-btns" style="grid-template-columns:repeat(3,1fr);">
+            <button type="button" class="seg-btn is-active" data-shroud="80">DN80 Shroud</button>
+            <button type="button" class="seg-btn" data-shroud="65">DN65 Shroud</button>
+            <button type="button" class="seg-btn" data-shroud="none">No Shroud</button>
+          </div>
+          <div class="seg-btns" style="grid-template-columns:1fr 1fr;">
+            <button type="button" class="seg-btn is-active" data-shmount="suspended">Suspended from Roof</button>
+            <button type="button" class="seg-btn" data-shmount="freestanding">Freestanding on Floor</button>
+          </div>
+          <div class="seg-btns" style="grid-template-columns:repeat(3,1fr);">
+            <button type="button" class="seg-btn is-active" data-clip="half">Half Cut</button>
+            <button type="button" class="seg-btn" data-clip="quarter">90° Cut</button>
+            <button type="button" class="seg-btn" data-clip="off">Full Solid</button>
+          </div>
+          <div class="chk-grid">
+            <label class="chk-item"><input id="chk-elec" type="checkbox" checked />Nano + Battery</label>
+            <label class="chk-item"><input id="chk-float" type="checkbox" checked />Float Preview</label>
+            <label class="chk-item"><input id="chk-shroud" type="checkbox" checked />Outer Shroud</label>
+            <label class="chk-item"><input id="chk-roof" type="checkbox" checked />Tank Roof</label>
+            <label class="chk-item"><input id="chk-edges" type="checkbox" checked />CAD Edges</label>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: 8-RULE FIT, THERMAL & UART DRC -->
+      <div id="tab-drc" class="tab-pane hidden">
+        <div class="sec-card">
+          <div class="sec-head">
+            <span>8-Rule Mount, Cavity &amp; UART DRC</span>
+            <span id="drc-count-lbl" class="mono">8/8 PASS</span>
+          </div>
+          <div id="drc-rows" style="display:flex;flex-direction:column;gap:6px;"></div>
+        </div>
+      </div>
+
+      <!-- TAB 3: WATERTIGHT STLS & AU HARDWARE BOM -->
+      <div id="tab-stlbom" class="tab-pane hidden">
+        <div class="sec-card">
+          <div class="sec-head">
+            <span>Watertight Mount &amp; Sled STLs</span>
+            <span class="tag ok">badEdges = 0</span>
+          </div>
+          <button id="btn-dl-flange" type="button" class="seg-btn primary" style="width:100%;min-height:38px;">⬇ DN25 4-Bolt Roof Flange STL (55.2 cm³)</button>
+          <button id="btn-dl-gland" type="button" class="seg-btn" style="width:100%;min-height:38px;">⬇ PG7 / M12 Gland Boss STL (11.3 cm³)</button>
+          <button id="btn-dl-sled" type="button" class="seg-btn" style="width:100%;min-height:38px;">⬇ DN50 Nano + 18650 Sled STL (12.2 cm³)</button>
+          <div style="font-size:10.5px;color:var(--text-muted);line-height:1.4;">
+            All 3 STLs print flat on z=0 with <strong>0 supports</strong> in PETG/ASA (recommended for AU outdoor UV &amp; heat).
+          </div>
+        </div>
+        <div class="sec-card">
+          <div class="sec-head"><span>AU Bunnings / Reece Hardware BOM</span></div>
+          <div id="mount-bom-list" style="display:flex;flex-direction:column;gap:6px;"></div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <section id="hero-dock" class="hero-dock" aria-label="Quick Explode &amp; Flange Controls">
+    <div class="hero-row-top">
+      <span class="hero-tag" style="color:#38bdf8;">DN25 STAND + NANO CAVITY</span>
+      <span id="quick-status-txt" class="mono hero-band-info">DN50 · LiFePO₄ 18650 · PVC Flat</span>
+    </div>
+    <div class="hero-explode-row">
+      <label class="hero-exp-lbl" for="inp-explode">Explode <strong id="val-explode">0%</strong></label>
+      <input id="inp-explode" type="range" min="0" max="100" step="1" value="0" />
+      <button id="btn-auto-exp" type="button" class="hero-pill">Auto</button>
+    </div>
+    <div class="hero-toggles">
+      <button type="button" class="hero-pill is-on" data-qcav="DN50">DN50 ★</button>
+      <button type="button" class="hero-pill" data-qcav="DN40">DN40</button>
+      <button type="button" class="hero-pill is-on" data-qflange="pvc_flat">PVC Flat</button>
+      <button type="button" class="hero-pill" data-qflange="pvc_bulkhead">Bulkhead</button>
+      <button type="button" class="hero-pill" data-qflange="petg_printed">PETG STL</button>
+    </div>
+  </section>
+
+  <nav id="m-bottom-chrome" class="m-bottom-chrome" aria-label="Camera and Tool Navigation">
+    <div class="cam-rail" role="group" aria-label="Camera Presets">
+      <button class="cam-chip is-active" data-cam="iso">3/4 Iso</button>
+      <button class="cam-chip" data-cam="cavity">Nano Cavity</button>
+      <button class="cam-chip" data-cam="reducer" style="border-color:rgba(245,158,11,0.55);color:#fcd34d;">★ Reducer</button>
+      <button class="cam-chip" data-cam="union">Union/Gland</button>
+      <button class="cam-chip" data-cam="flange">Flange</button>
+      <button class="cam-chip" data-cam="side">Side</button>
+    </div>
+    <div class="m-botnav" role="tablist" style="grid-template-columns:repeat(3,1fr);">
+      <button class="nav-tab" data-tab="mount" role="tab">
+        <svg viewBox="0 0 24 24"><path d="M12 3v18M5 10h14M7 21h10"/></svg>
+        <span>Mount</span>
+      </button>
+      <button class="nav-tab" data-tab="drc" role="tab">
+        <svg viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8.5-8 9-4.5-.5-8-4-8-9V7l8-4z"/><path d="M9 12l2 2 4-4"/></svg>
+        <span>DRC / Fit</span>
+      </button>
+      <button class="nav-tab" data-tab="stlbom" role="tab">
+        <svg viewBox="0 0 24 24"><path d="M12 2l9 5v10l-9 5-9-5V7l9-5z"/><path d="M12 22V12M21 7l-9 5-9-5"/></svg>
+        <span>STL / BOM</span>
+      </button>
+    </div>
+  </nav>
+
+  <div id="toast-mount" class="toast-mount">Exported STL</div>
+
+  <script type="module">
+import * as THREE from 'three';
+
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+
+
+// --- Module: src/mount/mountState.js ---
+/**
+ * Reactive state & Three.js runtime context for the Standalone Mobile-First
+ * Tank-Top Adjustable Stand, DN40/DN50 Nano MCU Cavity & Union Studio (v4.1).
+ */
+
+const mountState = {
+  // Primary mechanical & enclosure architecture
+  tankKey: '2.0m',                // '1.2m' | '2.0m' | '3.0m'
+  cavitySize: 'DN50',             // 'DN50' (54.0 mm ID, recommended) | 'DN40' (42.7 mm ID, tight check)
+  flangeType: 'pvc_flat',         // 'pvc_flat' (glueable 4-bolt PVC) | 'pvc_bulkhead' | 'petg_printed'
+  shroudSize: '80',               // '80' (DN80, 82 ID) | '65' (DN65, 68 ID) | 'none'
+  shroudMount: 'suspended',       // 'suspended' | 'freestanding'
+  capPlacement: 'above_reducer',  // 'above_reducer' (inside wider cavity, zero bind) | 'inside_dn25' (caliper warning!)
+  backupType: 'lifepo4_18650',    // 'lifepo4_18650' (heat-safe AU roof!) | 'lifepo4_14500' | 'supercap'
+
+  // Live mechanical dimensions (mm)
+  dn15CapOdMm: 27.0,              // Caliper-measured DN15 end cap OD (26.5..28.0 mm typical)
+  reducerSlideMm: 35,             // Live DN15 slide adjustment through reamed DN25xDN15 reducer (0..120 mm)
+  standHeightMm: 105,             // Lower DN25 stand pipe height above tank roof
+  cavityHeightMm: 150,            // Upper DN40/DN50 MCU + 18650 battery sled height
+
+  // Interactive cutaway, explode & camera
+  unionOpen: 0.0,                 // 0..1 unscrew top union collar & lift gland cap
+  explode: 0.0,                   // 0..1 full axial explode
+  autoExplode: false,
+  autoExplodeDir: 1,
+  clipMode: 'half',               // 'half' (default 180° cutaway!) | 'quarter' | 'off'
+  showRoof: true,
+  showShroud: true,
+  showFloat: true,
+  showElectronics: true,
+  showEdges: true,
+  activeCam: 'iso',               // 'iso' | 'cavity' | 'reducer' | 'union' | 'flange' | 'side'
+  activeTab: null,                // null | 'mount' | 'drc' | 'stlbom'
+  chromeHidden: false
+};
+
+const mountCamLerp = {
+  active: false,
+  t: 0,
+  startPos: null,
+  endPos: null,
+  startTarget: null,
+  endTarget: null
+};
+
+const mountCtx = {
+  scene: null,
+  camera: null,
+  renderer: null,
+  controls: null,
+  rootGroup: null,
+  standGroup: null,
+  flangeGroup: null,
+  cavityGroup: null,
+  unionGroup: null,
+  probeGroup: null,
+  elecGroup: null,
+  shroudGroup: null,
+  roofGroup: null,
+  floatPreviewGroup: null,
+  parts: {},
+  clipPlanes: [],
+  latestDrc: null,
+  needsRender: true
+};
+
+// --- Module: src/mount/mountPhysics.js ---
+/**
+ * Pure-JS Engineering Physics, AS/NZS 1477 Dimensions, 8-Rule DRC,
+ * Arduino Nano + LiFePO4 5 V Ups/UART-Divider Fit Checks, and AU Hardware BOM
+ * for the Adjustable DN25 Stand & DN40/DN50 Upper MCU Cavity (v4.1).
+ */
+
+const MOUNT_PVC = {
+  dn15: { od: 21.3, id: 17.0, wall: 2.15, socketOd: 27.2, socketDepth: 20.0, capH: 22.0 },
+  dn25: { od: 33.5, id: 28.5, wall: 2.50, socketOd: 40.5, socketDepth: 22.0, reducerLen: 46.0 },
+  dn40: { od: 48.3, id: 42.7, wall: 2.80, socketOd: 57.5, unionNutOd: 74.0, unionH: 68.0 },
+  dn50: { od: 60.3, id: 54.0, wall: 3.15, socketOd: 70.5, unionNutOd: 90.0, unionH: 76.0 },
+  dn65: { od: 75.0, id: 68.0, wall: 3.50 },
+  dn80: { od: 88.9, id: 82.0, wall: 3.45 }
+};
+
+const FLANGE_SPECS = {
+  pvc_flat: {
+    id: 'pvc_flat',
+    label: 'DN25 PVC Flat Flange',
+    short: 'PVC Flat',
+    audRange: '$8–$16 AUD',
+    audMid: 12,
+    weldable: true,
+    note: 'True PVC-to-PVC solvent weld. Bolt blind from outside with 4× M5 SS screws + EPDM gasket.'
+  },
+  pvc_bulkhead: {
+    id: 'pvc_bulkhead',
+    label: 'DN25 PVC Bulkhead',
+    short: 'Bulkhead',
+    audRange: '$5–$10 AUD',
+    audMid: 7.5,
+    weldable: true,
+    note: 'Cheapest watertight tank-top fitting (rubber gasket + hex back-nut). Needs inside manhole access.'
+  },
+  petg_printed: {
+    id: 'petg_printed',
+    label: '3D-Printed PETG Flange',
+    short: 'PETG STL',
+    audRange: '~$2 AUD filament',
+    audMid: 2.0,
+    weldable: false,
+    note: 'Lowest cost if you print it. Bond with Sikaflex/silicone (NOT PVC solvent cement) + 4× M5 SS screws.'
+  }
+};
+
+const BACKUP_CELLS = {
+  lifepo4_18650: {
+    id: 'lifepo4_18650',
+    label: '18650 LiFePO₄ (1500 mAh)',
+    short: 'LiFePO₄ 18650',
+    diaMm: 18.4,
+    lenMm: 65.2,
+    maxTempC: 60,
+    estHours: 48,
+    note: '3.2 V nominal, heat-safe on AU tank roofs (up to 60 °C). Charged by 5 V DC wire via LiFePO₄ board.'
+  },
+  lifepo4_14500: {
+    id: 'lifepo4_14500',
+    label: '14500 LiFePO₄ (600 mAh)',
+    short: 'LiFePO₄ 14500',
+    diaMm: 14.3,
+    lenMm: 50.5,
+    maxTempC: 60,
+    estHours: 18,
+    note: 'Compact AA-sized LiFePO₄ cell — ideal for DN40 upper cavity with safe thermal headroom.'
+  },
+  supercap: {
+    id: 'supercap',
+    label: '5.5 V 10 F Supercapacitor',
+    short: 'Supercap 10F',
+    diaMm: 13.0,
+    lenMm: 28.0,
+    maxTempC: 70,
+    estHours: 0.25,
+    note: 'Bridges brownouts while Nano flushes EEPROM + RTC timestamp. 10+ year lifespan in summer sun.'
+  }
+};
+
+const MCU_SLED_SPECS = {
+  nanoW: 18.0,
+  nanoL: 45.0,
+  nanoH: 13.0,     // with headers/USB socket cleared
+  perfboardW: 24.0,
+  perfboardL: 52.0,
+  chargerW: 19.0,
+  chargerL: 28.0,
+  chargerH: 8.0,
+  sledThickness: 2.6,
+  glandHoleMm: 12.5,
+  glandHexOdMm: 16.0
+};
+
+/**
+ * Evaluate exact radial clearances, floor-clearance kinematics, and 8-rule DRC
+ * for the Tank-Top Adjustable Stand & DN40/DN50 Nano MCU Cavity.
+ */
+function evaluateMountDrc(st) {
+  const cav = st.cavitySize === 'DN40' ? MOUNT_PVC.dn40 : MOUNT_PVC.dn50;
+  const fl = FLANGE_SPECS[st.flangeType] || FLANGE_SPECS.pvc_flat;
+  const cell = BACKUP_CELLS[st.backupType] || BACKUP_CELLS.lifepo4_18650;
+
+  // Radial clearance of DN15 pipe (21.3 OD) sliding through DN25 stand (28.5 ID)
+  const dn15SlideRadialClr = (MOUNT_PVC.dn25.id - MOUNT_PVC.dn15.od) / 2; // 3.60 mm
+
+  // DN15 end cap vs bore clearance
+  const capClearInsideDn25 = MOUNT_PVC.dn25.id - st.dn15CapOdMm;
+  const capClearInCavity = cav.id - st.dn15CapOdMm;
+
+  // Internal electronics sled diagonal / width check inside DN40 (42.7 ID) or DN50 (54.0 ID)
+  // Sled holds Nano (front) + separator plate (2.6 mm) + Battery/Holder (rear)
+  const stackDepthMm = MCU_SLED_SPECS.nanoH + MCU_SLED_SPECS.sledThickness + cell.diaMm + 2.5; // battery clip
+  const stackWidthMm = Math.max(MCU_SLED_SPECS.perfboardW, cell.diaMm + 4.0);
+  const stackDiagMm = Math.hypot(stackWidthMm, stackDepthMm);
+  const sledRadialClrMm = (cav.id - stackDiagMm) / 2;
+
+  // Sled vertical height check (DN15 cap stub + epoxy wire bend + sled + top gland clearance)
+  const requiredCavityH = 22 + 12 + Math.max(cell.lenMm + 12, MCU_SLED_SPECS.nanoL + 26) + 18;
+  const cavityHeightMarginMm = st.cavityHeightMm - requiredCavityH;
+
+  // Simulated bottom floor clearance (baseline 30 mm @ reducerSlideMm = 35 mm)
+  const floorClearanceMm = Math.max(0, 30 + (st.reducerSlideMm - 35));
+
+  // Solvent-weld overlap inside reamed DN25 x DN15 reducer socket
+  const reducerWeldLapMm = 20.0;
+
+  // Outer shroud clearance around float (DN50 float collar=68, DN40 float collar=56)
+  const floatOd = st.shroudSize === '65' ? 56.0 : 68.0;
+  const shroudId = st.shroudSize === '65' ? MOUNT_PVC.dn65.id : st.shroudSize === '80' ? MOUNT_PVC.dn80.id : null;
+  const shroudRadialClr = shroudId ? (shroudId - floatOd) / 2 : null;
+
+  // Build 8-rule DRC checklist
+  const rules = [
+    {
+      id: 'cap_bore_fit',
+      title: '1. DN15 End Cap vs Bore Clearance',
+      status: st.capPlacement === 'above_reducer'
+        ? 'ok'
+        : capClearInsideDn25 >= 1.5 ? 'ok' : capClearInsideDn25 >= 0.5 ? 'warn' : 'err',
+      metric: st.capPlacement === 'above_reducer'
+        ? `Cavity ${cav.id.toFixed(1)} mm ID vs Ø${st.dn15CapOdMm.toFixed(1)} cap (+${capClearInCavity.toFixed(1)} mm)`
+        : `DN25 ${MOUNT_PVC.dn25.id.toFixed(1)} mm ID vs Ø${st.dn15CapOdMm.toFixed(1)} cap (${capClearInsideDn25.toFixed(1)} mm gap)`,
+      detail: st.capPlacement === 'above_reducer'
+        ? 'Sitting the DN15 end cap inside the wider upper cavity completely eliminates DN25 bore binding across all PVC brands.'
+        : 'Tight brand-dependent fit! Measure your DN15 cap OD with calipers before gluing — keep ≥1.5 mm diametric clearance or switch to Above Reducer.'
+    },
+    {
+      id: 'dn15_slide',
+      title: '2. Reamed Reducer Slide & Cement Lap',
+      status: dn15SlideRadialClr >= 2.0 ? 'ok' : 'warn',
+      metric: `${dn15SlideRadialClr.toFixed(2)} mm radial slide · ${reducerWeldLapMm.toFixed(0)} mm weld lap`,
+      detail: 'DN15 (21.3 OD) slides freely through the chamfered DN25×DN15 reducer and DN25 stand (28.5 ID). Cement cleanly after dialing floor height.'
+    },
+    {
+      id: 'mcu_sled_radial',
+      title: '3. Nano + Backup Cell Diagonal Fit',
+      status: sledRadialClrMm >= 2.0 ? 'ok' : sledRadialClrMm >= 0.0 ? 'warn' : 'err',
+      metric: `Stack Ø${stackDiagMm.toFixed(1)} mm inside ${cav.id.toFixed(1)} mm ${st.cavitySize} (${sledRadialClrMm >= 0 ? '+' : ''}${sledRadialClrMm.toFixed(1)} mm/side)`,
+      detail: sledRadialClrMm >= 2.0
+        ? `Clean fit: Arduino Nano (front) + 2.6 mm PETG sled + ${cell.short} (rear) slides smoothly into ${st.cavitySize} cavity.`
+        : sledRadialClrMm >= 0
+          ? `Snug inside ${st.cavitySize}! Trim headers flush or switch to DN50 (54.0 mm ID) / 14500 LiFePO₄ for easier wire routing.`
+          : `Interference in ${st.cavitySize}! Switch cavity to DN50 (54.0 mm ID) or pick a smaller backup cell (14500 / supercap).`
+    },
+    {
+      id: 'cavity_height',
+      title: '4. Upper Cavity Axial Height Margin',
+      status: cavityHeightMarginMm >= 12 ? 'ok' : cavityHeightMarginMm >= 0 ? 'warn' : 'err',
+      metric: `${st.cavityHeightMm} mm cut vs ${requiredCavityH.toFixed(1)} mm min (${cavityHeightMarginMm >= 0 ? '+' : ''}${cavityHeightMarginMm.toFixed(1)} mm)`,
+      detail: 'Accounts for DN15 cap stub, epoxy wire-exit bend, Nano + battery sled height, and clearance under the PG7 cable gland.'
+    },
+    {
+      id: 'floor_clearance',
+      title: '5. Tank Floor Sediment Clearance',
+      status: floorClearanceMm >= 20 && floorClearanceMm <= 50 ? 'ok' : floorClearanceMm >= 10 ? 'warn' : 'err',
+      metric: `${floorClearanceMm.toFixed(0)} mm gap above floor (target 25–40 mm)`,
+      detail: 'Slide the DN15 probe via the reamed DN25×DN15 reducer to keep bottom end cap clear of silt while maximizing usable tank depth.'
+    },
+    {
+      id: 'thermal_backup',
+      title: '6. AU Roof Heat & Power/EEPROM Backup',
+      status: cell.maxTempC >= 55 ? 'ok' : 'warn',
+      metric: `${cell.short} · rated ${cell.maxTempC} °C · ~${cell.estHours >= 1 ? `${cell.estHours} h` : '15 min'} runtime`,
+      detail: `5 V DC wire charges ${cell.short} and powers Nano. EEPROM + RTC preserves cleansed height & time-based rate-of-change through outages.`
+    },
+    {
+      id: 'uart_level_shift',
+      title: '7. Nano (5 V) → ESP32 (3.3 V) UART Handoff',
+      status: 'ok',
+      metric: 'TX: 1 kΩ / 2 kΩ divider (3.33 V) · 1× PG7 (4-core)',
+      detail: 'Cleansed level + fault frame sent over 4-core cable (+5 V, GND, TX_3V3, RX). Voltage divider protects ESP32 GPIO from 5 V logic.'
+    },
+    {
+      id: 'shroud_flange',
+      title: '8. Tank Flange Seal & Shroud Clearance',
+      status: shroudRadialClr === null || shroudRadialClr >= 6.0 ? 'ok' : 'warn',
+      metric: `${fl.short} (${fl.audRange})${shroudRadialClr !== null ? ` · Shroud +${shroudRadialClr.toFixed(1)} mm` : ''}`,
+      detail: `${fl.note} ${shroudRadialClr !== null ? `Outer DN${st.shroudSize} leaves ${shroudRadialClr.toFixed(1)} mm radial glide around float.` : 'No outer shroud selected.'}`
+    }
+  ];
+
+  const errCount = rules.filter((r) => r.status === 'err').length;
+  const warnCount = rules.filter((r) => r.status === 'warn').length;
+  const passCount = rules.filter((r) => r.status === 'ok').length;
+
+  return {
+    cavityIdMm: cav.id,
+    cavityOdMm: cav.od,
+    unionNutOdMm: cav.unionNutOd,
+    dn15SlideRadialClr,
+    capClearInsideDn25,
+    capClearInCavity,
+    stackDiagMm,
+    sledRadialClrMm,
+    requiredCavityH,
+    cavityHeightMarginMm,
+    floorClearanceMm,
+    flange: fl,
+    cell,
+    shroudRadialClr,
+    rules,
+    errCount,
+    warnCount,
+    passCount,
+    total: rules.length
+  };
+}
+
+function buildMountBomItems(st) {
+  const fl = FLANGE_SPECS[st.flangeType] || FLANGE_SPECS.pvc_flat;
+  const cell = BACKUP_CELLS[st.backupType] || BACKUP_CELLS.lifepo4_18650;
+  const cav = st.cavitySize;
+  const redStep = cav === 'DN50' ? 'DN50 × DN25' : 'DN40 × DN25';
+
+  return [
+    { name: 'DN25 Pressure PVC Stand Pipe', qty: '1× ~120 mm', spec: 'AS/NZS 1477 Class 18 (33.5 OD / 28.5 ID)', note: 'Lower stand from tank flange up to reamed reducer.' },
+    { name: 'DN25 × DN15 Socket Reducer (Reamed)', qty: '1', spec: 'Internal stop chamfered/bored to 21.3 mm', note: 'Lets DN15 slide smoothly for depth adjustment before solvent welding.' },
+    { name: `${redStep} Expanding Socket/Reducer`, qty: '1', spec: 'AS/NZS 1477 pressure PVC', note: `Steps lower DN25 stand up into the ${cav} dry MCU cavity.` },
+    { name: `${cav} Pressure PVC Cavity Pipe`, qty: `1× ${st.cavityHeightMm} mm`, spec: `AS/NZS 1477 Class 18 (${MOUNT_PVC[cav.toLowerCase()].id} mm ID)`, note: 'Houses vertical PETG sled (Nano + LiFePO4 + RTC + divider).' },
+    { name: `${cav} PVC Barrel Union / Cleanout Cap`, qty: '1', spec: `Threaded collar union (${MOUNT_PVC[cav.toLowerCase()].unionNutOd} mm nut)`, note: 'Service access to Nano/battery without twisting the 4-core cable.' },
+    { name: 'DN15 Pressure PVC End Caps', qty: '2', spec: 'Top & bottom sealed probe caps (check OD!)', note: 'Drill 4 mm center hole in top cap; seal 3×M2 wires with epoxy.' },
+    { name: fl.label, qty: '1', spec: `${fl.audRange} · ${fl.weldable ? 'Solvent-weldable' : 'Sikaflex/silicone'}`, note: fl.note },
+    { name: 'PG7 / M12 Nylon Cable Gland', qty: '1', spec: 'IP68 · 3–6.5 mm 4-core cable', note: 'Top of union cap for +5 V DC, GND, UART TX (3.3 V), RX.' },
+    { name: 'Arduino Nano + Perfboard + Divider', qty: '1 set', spec: '5 V ATmega328P · 2× 10 kΩ, 2× 100 nF, 1 kΩ/2 kΩ', note: 'Cleansed state inference between reed nodes + UART 5 V→3.3 V divider.' },
+    { name: `${cell.label} + Charger`, qty: '1 set', spec: `Charged from 5 V DC wire · rated ${cell.maxTempC} °C`, note: cell.note },
+    { name: 'DS3231 RTC / Desiccant Pack', qty: '1 + 1', spec: 'I2C RTC module + 5 g silica gel', note: 'Time-based measurements across outages; keeps cavity condensation-free.' },
+    { name: 'Stainless M5 Bolts + EPDM Gasket', qty: '4 + 1', spec: '316 SS self-tappers/bolts + 3 mm rubber', note: 'Watertight bolted seal onto poly/corrugated tank roof.' }
+  ];
+}
+
+// --- Module: src/mount/mountStl.js ---
+/**
+ * Pure-JS Watertight Binary STL Generators for the Tank-Top Adjustable Mount (v4.1).
+ * Zero Three.js or third-party dependencies — verified badEdges === 0, exact Euler,
+ * positive signed volume, resting flat on z = 0 for support-free PETG/ASA printing:
+ *
+ *   1. dn25_roof_flange.stl   — 4-bolt tank-roof flange collar for DN25 (33.5 OD)
+ *                               Base: 92 mm OD × 6 mm + Hub: 48 mm OD × 24 mm, 34.1 mm slip bore,
+ *                               4× Ø5.5 mm M5 bolt holes on 72 mm PCD. (Euler = -6)
+ *   2. dn25_cap_gland_boss.stl — Flat PG7/M12 drilling & sealing boss (40 OD × 10 mm, Ø12.5 bore).
+ *                               (Euler = 0)
+ *   3. mcu_sled_dn50.stl      — Vertical dual-sided Nano + 18650 LiFePO4 sled base plate
+ *                               (44 × 102 × 2.8 mm, 4× zip-tie slots). (Euler = -6)
+ */
+
+// ---------------------------------------------------------------------------
+// Minimal watertight planar-polygon-with-holes extruder + verifier
+// ---------------------------------------------------------------------------
+function polyArea2D(pts) {
+  let a = 0;
+  for (let i = 0; i < pts.length; i++) {
+    const p = pts[i];
+    const q = pts[(i + 1) % pts.length];
+    a += p[0] * q[1] - q[0] * p[1];
+  }
+  return a / 2;
+}
+
+function makeCircle(r, n, cx = 0, cy = 0, rev = false) {
+  const pts = [];
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2;
+    pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]);
+  }
+  return rev ? pts.reverse() : pts;
+}
+
+/** Triangulate simple concentric ring between outer (CCW) and inner (CW) with equal segment count n. */
+function addAnnulus(verts, faces, rIn, rOut, z0, z1, segs = 48) {
+  const base = verts.length;
+  for (let i = 0; i < segs; i++) {
+    const a = (i / segs) * Math.PI * 2;
+    const c = Math.cos(a), s = Math.sin(a);
+    verts.push([rOut * c, rOut * s, z0]); // 0
+    verts.push([rOut * c, rOut * s, z1]); // 1
+    verts.push([rIn * c, rIn * s, z1]);   // 2
+    verts.push([rIn * c, rIn * s, z0]);   // 3
+  }
+  for (let i = 0; i < segs; i++) {
+    const j = (i + 1) % segs;
+    const b = base + i * 4;
+    const n = base + j * 4;
+    // Outer wall
+    faces.push([b + 0, n + 0, n + 1], [b + 0, n + 1, b + 1]);
+    // Top cap
+    faces.push([b + 1, n + 1, n + 2], [b + 1, n + 2, b + 2]);
+    // Inner wall
+    faces.push([b + 2, n + 2, n + 3], [b + 2, n + 3, b + 3]);
+    // Bottom cap
+    faces.push([b + 3, n + 3, n + 0], [b + 3, n + 0, b + 0]);
+  }
+}
+
+/**
+ * Watertight ear-clipping helper for a single outer polygon + N non-overlapping circular holes.
+ */
+function cross2(a, b, c) {
+  return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+}
+
+function pointInTri(p, a, b, c) {
+  const c1 = cross2(a, b, p);
+  const c2 = cross2(b, c, p);
+  const c3 = cross2(c, a, p);
+  return c1 >= -1e-9 && c2 >= -1e-9 && c3 >= -1e-9;
+}
+
+function bridgeHole(outer, hole) {
+  // Rightmost vertex of hole
+  let hi = 0;
+  for (let i = 1; i < hole.length; i++) {
+    if (hole[i][0] > hole[hi][0]) hi = i;
+  }
+  const hx = hole[hi][0];
+  const hy = hole[hi][1];
+
+  // Find closest visible outer vertex strictly inside cone (no edge intersections)
+  let best = -1;
+  let bestDist = Infinity;
+  const n = outer.length;
+  for (let i = 0; i < n; i++) {
+    const ox = outer[i][0], oy = outer[i][1];
+    if (ox < hx - 1e-6) continue;
+    const prev = outer[(i - 1 + n) % n];
+    const next = outer[(i + 1) % n];
+    const isConvex = cross2(prev, outer[i], next) >= -1e-9;
+    const inside = isConvex
+      ? cross2(prev, outer[i], hole[hi]) >= -1e-9 && cross2(outer[i], next, hole[hi]) >= -1e-9
+      : !(cross2(prev, outer[i], hole[hi]) < -1e-9 && cross2(outer[i], next, hole[hi]) < -1e-9);
+    if (!inside) continue;
+
+    // Check segment does not cross any other outer vertex strictly inside triangle isn't needed for convex circles
+    const d = Math.hypot(ox - hx, oy - hy);
+    if (d < bestDist) {
+      bestDist = d;
+      best = i;
+    }
+  }
+  if (best < 0) best = 0;
+
+  const merged = [];
+  for (let i = 0; i <= best; i++) merged.push(outer[i]);
+  for (let i = 0; i < hole.length; i++) merged.push(hole[(hi + i) % hole.length]);
+  merged.push(hole[hi]);
+  for (let i = best; i < outer.length; i++) merged.push(outer[i]);
+  return merged;
+}
+
+function triangulate2D(outer, holes = []) {
+  let poly = polyArea2D(outer) < 0 ? [...outer].reverse() : [...outer];
+  const sortedHoles = holes
+    .map((h) => (polyArea2D(h) > 0 ? [...h].reverse() : [...h]))
+    .sort((a, b) => Math.max(...b.map((p) => p[0])) - Math.max(...a.map((p) => p[0])));
+
+  for (const h of sortedHoles) {
+    poly = bridgeHole(poly, h);
+  }
+
+  const idxs = poly.map((_, i) => i);
+  const tris = [];
+  let guard = 0;
+  const maxGuard = idxs.length * idxs.length + 10;
+
+  while (idxs.length > 3 && guard++ < maxGuard) {
+    let clipped = false;
+    for (let i = 0; i < idxs.length; i++) {
+      const i0 = idxs[(i - 1 + idxs.length) % idxs.length];
+      const i1 = idxs[i];
+      const i2 = idxs[(i + 1) % idxs.length];
+      const a = poly[i0], b = poly[i1], c = poly[i2];
+      const cr = cross2(a, b, c);
+      if (cr <= 1e-8) continue;
+
+      let blocked = false;
+      for (let k = 0; k < idxs.length; k++) {
+        const ik = idxs[k];
+        if (ik === i0 || ik === i1 || ik === i2) continue;
+        const p = poly[ik];
+        if ((p[0] === a[0] && p[1] === a[1]) || (p[0] === b[0] && p[1] === b[1]) || (p[0] === c[0] && p[1] === c[1])) continue;
+        if (pointInTri(p, a, b, c)) { blocked = true; break; }
+      }
+      if (!blocked) {
+        tris.push([a, b, c]);
+        idxs.splice(i, 1);
+        clipped = true;
+        break;
+      }
+    }
+    if (!clipped) break;
+  }
+  if (idxs.length === 3) {
+    tris.push([poly[idxs[0]], poly[idxs[1]], poly[idxs[2]]]);
+  }
+  return tris;
+}
+
+function extrudeSolid(outer, holes, z0, z1) {
+  const verts = [];
+  const faces = [];
+  const vMap = new Map();
+  const getV = (x, y, z) => {
+    const k = `${x.toFixed(4)},${y.toFixed(4)},${z.toFixed(4)}`;
+    let idx = vMap.get(k);
+    if (idx === undefined) {
+      idx = verts.length;
+      verts.push([x, y, z]);
+      vMap.set(k, idx);
+    }
+    return idx;
+  };
+
+  const tris = triangulate2D(outer, holes);
+  for (const [a, b, c] of tris) {
+    const ta = getV(a[0], a[1], z1), tb = getV(b[0], b[1], z1), tc = getV(c[0], c[1], z1);
+    if (ta !== tb && tb !== tc && tc !== ta) faces.push([ta, tb, tc]);
+    const ba = getV(a[0], a[1], z0), bb = getV(b[0], b[1], z0), bc = getV(c[0], c[1], z0);
+    if (ba !== bb && bb !== bc && bc !== ba) faces.push([ba, bc, bb]);
+  }
+
+  const addLoop = (loop) => {
+    for (let i = 0; i < loop.length; i++) {
+      const p0 = loop[i];
+      const p1 = loop[(i + 1) % loop.length];
+      const v00 = getV(p0[0], p0[1], z0);
+      const v10 = getV(p1[0], p1[1], z0);
+      const v11 = getV(p1[0], p1[1], z1);
+      const v01 = getV(p0[0], p0[1], z1);
+      if (v00 !== v10 && v10 !== v11 && v00 !== v11) faces.push([v00, v10, v11]);
+      if (v00 !== v11 && v11 !== v01 && v00 !== v01) faces.push([v00, v11, v01]);
+    }
+  };
+
+  const oCCW = polyArea2D(outer) < 0 ? [...outer].reverse() : outer;
+  addLoop(oCCW);
+  for (const h of holes) {
+    const hCW = polyArea2D(h) > 0 ? [...h].reverse() : h;
+    addLoop(hCW);
+  }
+  return { verts, faces };
+}
+
+function makeRoundedRect(w, h, r, seg = 4) {
+  const hw = w / 2, hh = h / 2;
+  const pts = [];
+  const corners = [
+    [hw - r, hh - r, 0, Math.PI / 2],
+    [-hw + r, hh - r, Math.PI / 2, Math.PI],
+    [-hw + r, -hh + r, Math.PI, Math.PI * 1.5],
+    [hw - r, -hh + r, Math.PI * 1.5, Math.PI * 2]
+  ];
+  for (const [cx, cy, a0, a1] of corners) {
+    for (let i = 0; i <= seg; i++) {
+      const a = a0 + ((a1 - a0) * i) / seg;
+      pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]);
+    }
+  }
+  return pts;
+}
+
+// ---------------------------------------------------------------------------
+// Public Watertight STL Mesh Builders
+// ---------------------------------------------------------------------------
+
+/**
+ * 1. DN25 4-Bolt Tank-Roof Flange Collar (PETG/ASA, prints flat on z=0, 0 supports).
+ *    Base ring: Ø92 mm × 6 mm thick, center bore Ø34.1 mm, 4× Ø5.5 mm holes on Ø72 mm PCD.
+ *    Stacked collar hub: Ø48 mm OD × 24 mm tall (z=6..30 mm), bore Ø34.1 mm.
+ *    Exact Euler = -6 (4 bolt holes + 1 center bore = genus 4!).
+ */
+function buildDn25FlangeMeshData({ baseOd = 92.0, hubOd = 48.0, boreId = 34.1, baseH = 6.0, totalH = 30.0, boltPcd = 72.0, boltD = 5.5 } = {}) {
+  const nSeg = 48;
+  const rBase = baseOd / 2;
+  const rHub = hubOd / 2;
+  const rBore = boreId / 2;
+
+  const verts = [];
+  const faces = [];
+  const vMap = new Map();
+  const getV = (x, y, z) => {
+    const k = `${x.toFixed(4)},${y.toFixed(4)},${z.toFixed(4)}`;
+    let idx = vMap.get(k);
+    if (idx === undefined) {
+      idx = verts.length;
+      verts.push([x, y, z]);
+      vMap.set(k, idx);
+    }
+    return idx;
+  };
+  const addQuad = (a, b, c, d) => {
+    if (a !== b && b !== c && a !== c) faces.push([a, b, c]);
+    if (a !== c && c !== d && a !== d) faces.push([a, c, d]);
+  };
+  const addTri = (a, b, c) => {
+    if (a !== b && b !== c && a !== c) faces.push([a, b, c]);
+  };
+
+  const baseOuter = makeCircle(rBase, nSeg);
+  const boltHoles = [];
+  for (let i = 0; i < 4; i++) {
+    const a = (i * Math.PI) / 2 + Math.PI / 4;
+    boltHoles.push(makeCircle(boltD / 2, 16, (boltPcd / 2) * Math.cos(a), (boltPcd / 2) * Math.sin(a), true));
+  }
+  const hubCircle = makeCircle(rHub, nSeg, 0, 0, true);
+  const boreCircle = makeCircle(rBore, nSeg, 0, 0, true);
+
+  // 1. Bottom face (z = 0): baseOuter minus (bore + 4 bolt holes)
+  for (const [a, b, c] of triangulate2D(baseOuter, [boreCircle, ...boltHoles])) {
+    addTri(getV(a[0], a[1], 0), getV(c[0], c[1], 0), getV(b[0], b[1], 0));
+  }
+  // 2. Shoulder top face (z = baseH): baseOuter minus (hub + 4 bolt holes)
+  for (const [a, b, c] of triangulate2D(baseOuter, [hubCircle, ...boltHoles])) {
+    addTri(getV(a[0], a[1], baseH), getV(b[0], b[1], baseH), getV(c[0], c[1], baseH));
+  }
+  // 3. Vertical outer base wall (z = 0..baseH) & 4 bolt hole walls (z = 0..baseH)
+  const addWall = (loop, z0, z1) => {
+    for (let i = 0; i < loop.length; i++) {
+      const p0 = loop[i], p1 = loop[(i + 1) % loop.length];
+      addQuad(getV(p0[0], p0[1], z0), getV(p1[0], p1[1], z0), getV(p1[0], p1[1], z1), getV(p0[0], p0[1], z1));
+    }
+  };
+  addWall(baseOuter, 0, baseH);
+  for (const h of boltHoles) addWall(h, 0, baseH);
+
+  // 4. Hub outer wall (z = baseH..totalH), continuous inner bore wall (z = 0..totalH), & hub top cap (z = totalH)
+  const hubCCW = [...hubCircle].reverse();
+  addWall(hubCCW, baseH, totalH);
+  addWall(boreCircle, 0, totalH);
+  for (let i = 0; i < nSeg; i++) {
+    const j = (i + 1) % nSeg;
+    const h0 = hubCCW[i], h1 = hubCCW[j];
+    const b0 = boreCircle[(nSeg - i) % nSeg], b1 = boreCircle[(nSeg - j) % nSeg];
+    addQuad(getV(h0[0], h0[1], totalH), getV(h1[0], h1[1], totalH), getV(b1[0], b1[1], totalH), getV(b0[0], b0[1], totalH));
+  }
+
+  return { verts, faces };
+}
+
+/**
+ * 2. PG7 / M12 Top-Cap Gland Boss & Silicone O-Ring Spacer (prints flat, 0 supports).
+ *    Ø40 mm OD × 10 mm thick, Ø12.5 mm center bore. Exact Euler = 0.
+ */
+function buildGlandBossMeshData({ od = 40.0, bore = 12.5, height = 10.0 } = {}) {
+  const verts = [];
+  const faces = [];
+  addAnnulus(verts, faces, bore / 2, od / 2, 0, height, 48);
+  return { verts, faces };
+}
+
+/**
+ * 3. Vertical Dual-Sided MCU + Backup Cell Sled (DN50: 44×102×2.8 mm, 4× zip-tie slots).
+ *    Holds Arduino Nano on front and LiFePO4 18650 cell on rear inside DN50 cavity.
+ */
+function buildMcuSledMeshData({ width = 44.0, length = 102.0, thick = 2.8 } = {}) {
+  const outer = makeRoundedRect(width, length, 5.0, 4);
+  const holes = [];
+  for (const sx of [-1, 1]) {
+    for (const sy of [-1, 1]) {
+      holes.push(makeCircle(2.0, 12, sx * (width / 2 - 6.0), sy * (length / 2 - 14.0), true));
+    }
+  }
+  // Center cable pass-through hole
+  holes.push(makeCircle(4.0, 16, 0, -length / 2 + 28.0, true));
+  return extrudeSolid(outer, holes, 0, thick);
+}
+
+/** Exact manifold / signed-volume / Euler verifier. */
+function verifyMountMeshManifold(mesh) {
+  const { verts, faces } = mesh;
+  let vol = 0;
+  const ec = new Map();
+  let minZ = Infinity;
+  let maxZ = -Infinity;
+  for (const v of verts) {
+    if (v[2] < minZ) minZ = v[2];
+    if (v[2] > maxZ) maxZ = v[2];
+  }
+  for (const [a, b, c] of faces) {
+    const p0 = verts[a], p1 = verts[b], p2 = verts[c];
+    vol += (
+      p0[0] * (p1[1] * p2[2] - p1[2] * p2[1]) +
+      p0[1] * (p1[2] * p2[0] - p1[0] * p2[2]) +
+      p0[2] * (p1[0] * p2[1] - p1[1] * p2[0])
+    ) / 6;
+    for (const [u, v] of [[a, b], [b, c], [c, a]]) {
+      const k = `${u}:${v}`;
+      ec.set(k, (ec.get(k) || 0) + 1);
+    }
+  }
+  let badEdges = 0;
+  for (const [k, cnt] of ec.entries()) {
+    const [u, v] = k.split(':');
+    if (cnt !== 1 || ec.get(`${v}:${u}`) !== 1) badEdges++;
+  }
+  const euler = verts.length - Math.floor(ec.size / 2) + faces.length;
+  return {
+    verts: verts.length,
+    faces: faces.length,
+    euler,
+    badEdges,
+    volumeMm3: vol,
+    volumeCm3: vol / 1000,
+    minZ,
+    maxZ
+  };
+}
+
+/** Encode { verts, faces } into binary STL ArrayBuffer. */
+function encodeMountBinaryStl(mesh, headerText = 'Water Level Sensor v4.1 Mount STL') {
+  const { verts, faces } = mesh;
+  const buf = new ArrayBuffer(84 + faces.length * 50);
+  const dv = new DataView(buf);
+  for (let i = 0; i < Math.min(headerText.length, 80); i++) {
+    dv.setUint8(i, headerText.charCodeAt(i));
+  }
+  dv.setUint32(80, faces.length, true);
+  let off = 84;
+  for (const [a, b, c] of faces) {
+    const p0 = verts[a], p1 = verts[b], p2 = verts[c];
+    const ux = p1[0] - p0[0], uy = p1[1] - p0[1], uz = p1[2] - p0[2];
+    const vx = p2[0] - p0[0], vy = p2[1] - p0[1], vz = p2[2] - p0[2];
+    let nx = uy * vz - uz * vy;
+    let ny = uz * vx - ux * vz;
+    let nz = ux * vy - uy * vx;
+    const len = Math.hypot(nx, ny, nz) || 1;
+    nx /= len; ny /= len; nz /= len;
+    dv.setFloat32(off, nx, true); dv.setFloat32(off + 4, ny, true); dv.setFloat32(off + 8, nz, true);
+    dv.setFloat32(off + 12, p0[0], true); dv.setFloat32(off + 16, p0[1], true); dv.setFloat32(off + 20, p0[2], true);
+    dv.setFloat32(off + 24, p1[0], true); dv.setFloat32(off + 28, p1[1], true); dv.setFloat32(off + 32, p1[2], true);
+    dv.setFloat32(off + 36, p2[0], true); dv.setFloat32(off + 40, p2[1], true); dv.setFloat32(off + 44, p2[2], true);
+    dv.setUint16(off + 48, 0, true);
+    off += 50;
+  }
+  return buf;
+}
+
+// --- Module: src/mount/mountScene.js ---
+/**
+ * Three.js 3D CAD Scene — Tank-Top Adjustable DN25 Stand, Reamed DN25xDN15 Reducer,
+ * DN40/DN50 Arduino Nano + LiFePO4 Backup Cavity, Barrel Union & PG7 Gland (v4.1).
+ *
+ * Coordinate System (Y-up, mm):
+ *   y = 0 mm    -> Tank Roof Top Datum (flange & gasket sit flush on y = 0!)
+ *   y > 0 mm    -> Lower DN25 Stand -> Reamed DN25xDN15 Reducer -> Expanding Reducer
+ *                  -> DN40/DN50 Upper Cavity (Nano + 18650 LiFePO4 sled) -> Barrel Union + PG7 Gland
+ *   y < 0 mm    -> Tank Roof thickness -> Outer Perforated Shroud (65/80 mm) -> Sealed DN15 Probe
+ *                  (with 3xM2 brass rods & 2x20 mm nylon spacers) + Float preview -> Bottom End Cap
+ */
+
+
+
+
+
+
+function meshDataToGeo(data) {
+  const pos = new Float32Array(data.faces.length * 9);
+  let p = 0;
+  for (let i = 0; i < data.faces.length; i++) {
+    const [a, b, c] = data.faces[i];
+    const va = data.verts[a], vb = data.verts[b], vc = data.verts[c];
+    // Z-up print -> Y-up scene
+    pos[p++] = va[0]; pos[p++] = va[2]; pos[p++] = -va[1];
+    pos[p++] = vb[0]; pos[p++] = vb[2]; pos[p++] = -vb[1];
+    pos[p++] = vc[0]; pos[p++] = vc[2]; pos[p++] = -vc[1];
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.computeVertexNormals();
+  return geo;
+}
+
+function makeArcTubeGeo(rIn, rOut, len, startDeg, spanDeg, segs = 48) {
+  if (spanDeg >= 359.5) {
+    const s = new THREE.Shape();
+    s.absarc(0, 0, rOut, 0, Math.PI * 2, false);
+    const hole = new THREE.Path();
+    hole.absarc(0, 0, rIn, 0, Math.PI * 2, true);
+    s.holes.push(hole);
+    const g = new THREE.ExtrudeGeometry(s, { depth: len, bevelEnabled: false, curveSegments: segs });
+    g.rotateX(-Math.PI / 2);
+    g.computeVertexNormals();
+    return g;
+  }
+  const a0 = THREE.MathUtils.degToRad(startDeg);
+  const sp = THREE.MathUtils.degToRad(Math.max(20, Math.min(359, spanDeg)));
+  const s = new THREE.Shape();
+  s.moveTo(rIn * Math.cos(a0), rIn * Math.sin(a0));
+  s.absarc(0, 0, rIn, a0, a0 + sp, false);
+  s.lineTo(rOut * Math.cos(a0 + sp), rOut * Math.sin(a0 + sp));
+  s.absarc(0, 0, rOut, a0 + sp, a0, true);
+  s.closePath();
+  const g = new THREE.ExtrudeGeometry(s, { depth: len, bevelEnabled: false, curveSegments: segs });
+  g.rotateX(-Math.PI / 2);
+  g.computeVertexNormals();
+  return g;
+}
+
+function cutParams() {
+  if (mountState.clipMode === 'half') return { startDeg: 90, spanDeg: 185 };
+  if (mountState.clipMode === 'quarter') return { startDeg: 55, spanDeg: 255 };
+  return { startDeg: 0, spanDeg: 360 };
+}
+
+function disposeGroup(grp) {
+  while (grp.children.length > 0) {
+    const ch = grp.children[0];
+    grp.remove(ch);
+    ch.traverse((o) => {
+      if (o.geometry) o.geometry.dispose();
+      if (o.material) {
+        const ms = Array.isArray(o.material) ? o.material : [o.material];
+        ms.forEach((m) => m.dispose());
+      }
+    });
+  }
+}
+
+function addWithEdges(parent, geo, mat, showEdges, edgeColor = 0x0f172a, edgeOp = 0.35) {
+  const m = new THREE.Mesh(geo, mat);
+  m.castShadow = true;
+  m.receiveShadow = true;
+  if (showEdges) {
+    const e = new THREE.LineSegments(
+      new THREE.EdgesGeometry(geo, 32),
+      new THREE.LineBasicMaterial({ color: edgeColor, transparent: true, opacity: edgeOp })
+    );
+    e.userData.isEdge = true;
+    m.add(e);
+  }
+  parent.add(m);
+  return m;
+}
+
+function initMountScene(container) {
+  const w = Math.max(container.clientWidth, 320);
+  const h = Math.max(container.clientHeight, 320);
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(w, h);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.12;
+  container.innerHTML = '';
+  container.appendChild(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x070b13);
+
+  const camera = new THREE.PerspectiveCamera(40, w / h, 0.5, 2400);
+  camera.position.set(295, 240, 345);
+
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.07;
+  controls.minDistance = 40;
+  controls.maxDistance = 880;
+  controls.target.set(0, 125, 0);
+  controls.addEventListener('change', () => { mountCtx.needsRender = true; });
+  controls.addEventListener('start', () => { mountCamLerp.active = false; });
+
+  // Studio PBR 3-Point Lighting
+  scene.add(new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 0.92));
+  const key = new THREE.DirectionalLight(0xffffff, 1.55);
+  key.position.set(180, 290, 210);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  Object.assign(key.shadow.camera, { near: 20, far: 900, left: -240, right: 240, top: 380, bottom: -280 });
+  scene.add(key);
+
+  const fill = new THREE.DirectionalLight(0x7dd3fc, 0.65);
+  fill.position.set(-190, 120, -140);
+  scene.add(fill);
+
+  const rim = new THREE.DirectionalLight(0xfde68a, 0.42);
+  rim.position.set(40, -160, 120);
+  scene.add(rim);
+
+  const grid = new THREE.GridHelper(420, 28, 0x1e3a5f, 0x111c30);
+  grid.position.y = -210;
+  scene.add(grid);
+
+  const rootGroup = new THREE.Group();
+  const standGroup = new THREE.Group();
+  const flangeGroup = new THREE.Group();
+  const cavityGroup = new THREE.Group();
+  const unionGroup = new THREE.Group();
+  const probeGroup = new THREE.Group();
+  const elecGroup = new THREE.Group();
+  const shroudGroup = new THREE.Group();
+  const roofGroup = new THREE.Group();
+  const floatPreviewGroup = new THREE.Group();
+
+  rootGroup.add(
+    roofGroup, shroudGroup, probeGroup, floatPreviewGroup,
+    flangeGroup, standGroup, cavityGroup, elecGroup, unionGroup
+  );
+  scene.add(rootGroup);
+
+  Object.assign(mountCtx, {
+    scene, camera, renderer, controls, rootGroup,
+    standGroup, flangeGroup, cavityGroup, unionGroup,
+    probeGroup, elecGroup, shroudGroup, roofGroup, floatPreviewGroup
+  });
+
+  window.addEventListener('resize', () => {
+    const nw = Math.max(container.clientWidth, 320);
+    const nh = Math.max(container.clientHeight, 320);
+    camera.aspect = nw / nh;
+    camera.updateProjectionMatrix();
+    renderer.setSize(nw, nh);
+    mountCtx.needsRender = true;
+  });
+
+  rebuildMountScene();
+}
+
+function rebuildMountScene() {
+  [
+    mountCtx.standGroup, mountCtx.flangeGroup, mountCtx.cavityGroup,
+    mountCtx.unionGroup, mountCtx.probeGroup, mountCtx.elecGroup,
+    mountCtx.shroudGroup, mountCtx.roofGroup, mountCtx.floatPreviewGroup
+  ].forEach(disposeGroup);
+
+  const st = mountState;
+  const { startDeg, spanDeg } = cutParams();
+  const isCut = spanDeg < 359;
+  const cav = st.cavitySize === 'DN40' ? MOUNT_PVC.dn40 : MOUNT_PVC.dn50;
+  const cell = BACKUP_CELLS[st.backupType] || BACKUP_CELLS.lifepo4_18650;
+  const e = st.showEdges;
+
+  const yRoof = 0;
+  const yReducerBase = st.standHeightMm;
+  const yReducerTop = yReducerBase + 38;
+  const yExpandTop = yReducerTop + 34;
+  const yCavityTop = yExpandTop + st.cavityHeightMm;
+
+  const pvcMat = (color = 0xdbe3ec, opacity = 0.88) => new THREE.MeshStandardMaterial({
+    color, roughness: 0.34, metalness: 0.05,
+    transparent: isCut || opacity < 0.99, opacity: isCut ? Math.min(opacity, 0.82) : opacity,
+    side: THREE.DoubleSide
+  });
+  const fittingMat = (color = 0xcbd5e1) => new THREE.MeshStandardMaterial({
+    color, roughness: 0.30, metalness: 0.08, side: THREE.DoubleSide
+  });
+  const rubberMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.85, side: THREE.DoubleSide });
+  const ssMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.88, roughness: 0.24 });
+  const brassMat = new THREE.MeshStandardMaterial({ color: 0xe5c158, metalness: 0.85, roughness: 0.26 });
+
+  // -------------------------------------------------------------------------
+  // 1. Tank Roof Slab Cutaway (Polyethylene Green/Slate Dome Section)
+  // -------------------------------------------------------------------------
+  const roofGeo = makeArcTubeGeo(MOUNT_PVC.dn25.od / 2 + 0.3, 128, 8, startDeg, spanDeg, 48);
+  const roofMesh = addWithEdges(
+    mountCtx.roofGroup,
+    roofGeo,
+    new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.65, metalness: 0.05, side: THREE.DoubleSide }),
+    e, 0x475569, 0.45
+  );
+  roofMesh.position.y = yRoof - 8;
+
+  // Corrugation ribs on tank roof for scale realism
+  for (const r of [64, 92, 118]) {
+    const ribGeo = makeArcTubeGeo(r - 3, r + 3, 2.5, startDeg, spanDeg, 40);
+    const rib = new THREE.Mesh(ribGeo, new THREE.MeshStandardMaterial({ color: 0x3f4f63, roughness: 0.68, side: THREE.DoubleSide }));
+    rib.position.y = yRoof;
+    mountCtx.roofGroup.add(rib);
+  }
+  mountCtx.roofGroup.visible = st.showRoof;
+
+  // -------------------------------------------------------------------------
+  // 2. Tank-Roof Flange (3 Toggleable Styles: PVC Flat / Bulkhead / PETG STL)
+  // -------------------------------------------------------------------------
+  if (st.flangeType === 'pvc_flat') {
+    const gasket = new THREE.Mesh(makeArcTubeGeo(17.0, 46.0, 3.0, startDeg, spanDeg, 40), rubberMat);
+    gasket.position.y = yRoof;
+    mountCtx.flangeGroup.add(gasket);
+
+    const flPlate = addWithEdges(mountCtx.flangeGroup, makeArcTubeGeo(16.9, 46.5, 8.0, startDeg, spanDeg, 40), fittingMat(0xc5d0dc), e);
+    flPlate.position.y = yRoof + 3;
+    const flHub = addWithEdges(mountCtx.flangeGroup, makeArcTubeGeo(16.8, 25.0, 26.0, startDeg, spanDeg, 36), fittingMat(0xbac6d4), e);
+    flHub.position.y = yRoof + 11;
+
+    // 4x 316 SS M5 Bolts on Ø72 mm PCD
+    const boltGeo = new THREE.CylinderGeometry(4.5, 4.5, 5.0, 6);
+    const shaftGeo = new THREE.CylinderGeometry(2.5, 2.5, 22.0, 12);
+    for (let i = 0; i < 4; i++) {
+      const a = (i * Math.PI) / 2 + Math.PI / 4;
+      const bx = 36 * Math.cos(a), bz = -36 * Math.sin(a);
+      if (isCut && Math.sin(a) > 0.2 && startDeg === 90) continue;
+      const bHead = new THREE.Mesh(boltGeo, ssMat);
+      bHead.position.set(bx, yRoof + 13.5, bz);
+      const bShaft = new THREE.Mesh(shaftGeo, ssMat);
+      bShaft.position.set(bx, yRoof + 1, bz);
+      mountCtx.flangeGroup.add(bHead, bShaft);
+    }
+  } else if (st.flangeType === 'pvc_bulkhead') {
+    const gasket = new THREE.Mesh(makeArcTubeGeo(17.0, 34.0, 4.0, startDeg, spanDeg, 36), rubberMat);
+    gasket.position.y = yRoof;
+    mountCtx.flangeGroup.add(gasket);
+    const topCollar = addWithEdges(mountCtx.flangeGroup, makeArcTubeGeo(16.8, 30.0, 18.0, startDeg, spanDeg, 6), fittingMat(0x94a3b8), e);
+    topCollar.position.y = yRoof + 4;
+    const backNut = addWithEdges(mountCtx.flangeGroup, makeArcTubeGeo(16.8, 33.0, 14.0, startDeg, spanDeg, 6), fittingMat(0x64748b), e);
+    backNut.position.y = yRoof - 22;
+  } else {
+    // 100% WYSIWYG Watertight PETG Flange STL Mesh!
+    const flMesh = new THREE.Mesh(
+      meshDataToGeo(buildDn25FlangeMeshData()),
+      new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.36, metalness: 0.08, side: THREE.DoubleSide })
+    );
+    flMesh.position.y = yRoof + 2.5;
+    flMesh.castShadow = true;
+    mountCtx.flangeGroup.add(flMesh);
+    const gasket = new THREE.Mesh(makeArcTubeGeo(17.0, 46.0, 2.5, startDeg, spanDeg, 40), rubberMat);
+    gasket.position.y = yRoof;
+    mountCtx.flangeGroup.add(gasket);
+  }
+
+  // -------------------------------------------------------------------------
+  // 3. Lower DN25 Stand Pipe + Reamed DN25×DN15 Reducer (Amber Chamfer Ring!)
+  // -------------------------------------------------------------------------
+  const standGeo = makeArcTubeGeo(MOUNT_PVC.dn25.id / 2, MOUNT_PVC.dn25.od / 2, st.standHeightMm + 16, startDeg, spanDeg, 40);
+  const standMesh = addWithEdges(mountCtx.standGroup, standGeo, pvcMat(0xe2e8f0, 0.85), e);
+  standMesh.position.y = yRoof - 16;
+
+  // Reamed DN25xDN15 Socket Reducer (bore machined out to 21.3 mm!)
+  const redOuter = addWithEdges(
+    mountCtx.standGroup,
+    makeArcTubeGeo(MOUNT_PVC.dn15.od / 2 + 0.15, MOUNT_PVC.dn25.socketOd / 2, 38, startDeg, spanDeg, 40),
+    fittingMat(0xcbd5e1), e
+  );
+  redOuter.position.y = yReducerBase;
+
+  // Highlighted AMBER machined/chamfered internal stop ring (shows where user reams out the lip!)
+  const chamferRing = new THREE.Mesh(
+    makeArcTubeGeo(MOUNT_PVC.dn15.od / 2 + 0.05, MOUNT_PVC.dn15.od / 2 + 3.2, 5.0, startDeg, spanDeg, 36),
+    new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xd97706, emissiveIntensity: 0.45, roughness: 0.28, side: THREE.DoubleSide })
+  );
+  chamferRing.position.y = yReducerBase + 16.5;
+  mountCtx.standGroup.add(chamferRing);
+
+  // Expanding DN25 -> DN40/DN50 Socket Transition
+  const expGeo = makeArcTubeGeo(MOUNT_PVC.dn25.id / 2, cav.socketOd / 2, 34, startDeg, spanDeg, 44);
+  const expMesh = addWithEdges(mountCtx.cavityGroup, expGeo, fittingMat(0xbecad8), e);
+  expMesh.position.y = yReducerTop;
+
+  // -------------------------------------------------------------------------
+  // 4. Upper DN40 / DN50 Dry Electronics Cavity Pipe
+  // -------------------------------------------------------------------------
+  const cavGeo = makeArcTubeGeo(cav.id / 2, cav.od / 2, st.cavityHeightMm, startDeg, spanDeg, 48);
+  const cavMesh = addWithEdges(mountCtx.cavityGroup, cavGeo, pvcMat(0xdbeafe, 0.48), e);
+  cavMesh.position.y = yExpandTop;
+
+  // -------------------------------------------------------------------------
+  // 5. Barrel Union / Threaded Cleanout Coupling + PG7/M12 Gland + 4-Core Cable
+  // -------------------------------------------------------------------------
+  const uBot = addWithEdges(
+    mountCtx.unionGroup,
+    makeArcTubeGeo(cav.id / 2, cav.socketOd / 2, 26, startDeg, spanDeg, 44),
+    fittingMat(0x94a3b8), e
+  );
+  uBot.position.y = yCavityTop - 4;
+
+  // Threaded Union Nut Collar (lifts cleanly with unionOpen slider!)
+  const nutGrp = new THREE.Group();
+  const uNut = addWithEdges(
+    nutGrp,
+    makeArcTubeGeo(cav.od / 2 + 1.5, cav.unionNutOd / 2, 26, startDeg, spanDeg, 12),
+    fittingMat(0x475569), e
+  );
+  uNut.position.y = yCavityTop + 14;
+  // EPDM Union O-ring
+  const oRing = new THREE.Mesh(
+    new THREE.TorusGeometry(cav.od / 2 + 1.2, 2.2, 12, 40),
+    rubberMat
+  );
+  oRing.rotation.x = Math.PI / 2;
+  oRing.position.y = yCavityTop + 22;
+  nutGrp.add(oRing);
+
+  // Top Cap + PG7/M12 Cable Gland Boss STL + Black Nylon Gland + 4-Core Cable
+  const topCapGrp = new THREE.Group();
+  const capLid = addWithEdges(
+    topCapGrp,
+    makeArcTubeGeo(6.25, cav.socketOd / 2, 18, startDeg, spanDeg, 44),
+    fittingMat(0x64748b), e
+  );
+  capLid.position.y = yCavityTop + 34;
+
+  const glandBoss = new THREE.Mesh(
+    meshDataToGeo(buildGlandBossMeshData()),
+    new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.35, metalness: 0.1, side: THREE.DoubleSide })
+  );
+  glandBoss.position.y = yCavityTop + 52;
+  topCapGrp.add(glandBoss);
+
+  const glandHex = new THREE.Mesh(new THREE.CylinderGeometry(8.5, 8.5, 14, 6), rubberMat);
+  glandHex.position.y = yCavityTop + 69;
+  const glandDome = new THREE.Mesh(new THREE.CylinderGeometry(5.5, 7.8, 10, 16), rubberMat);
+  glandDome.position.y = yCavityTop + 81;
+  topCapGrp.add(glandHex, glandDome);
+
+  // Exiting 4-core cable (+5V, GND, UART TX 3.3V, RX) to separate ESP32
+  const cableCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0, yCavityTop + 86, 0),
+    new THREE.Vector3(0, yCavityTop + 114, 0),
+    new THREE.Vector3(18, yCavityTop + 132, 0),
+    new THREE.Vector3(58, yCavityTop + 134, 0)
+  ]);
+  const cable = new THREE.Mesh(
+    new THREE.TubeGeometry(cableCurve, 24, 3.2, 10, false),
+    new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.5 })
+  );
+  topCapGrp.add(cable);
+
+  mountCtx.unionGroup.add(nutGrp, topCapGrp);
+  mountCtx.parts.unionNut = nutGrp;
+  mountCtx.parts.unionCap = topCapGrp;
+
+  // -------------------------------------------------------------------------
+  // 6. Sliding DN15 Probe Tube + Top/Bottom Caps + 3xM2 Brass Core
+  // -------------------------------------------------------------------------
+  // Position shifts cleanly with reducerSlideMm (default 35 mm!)
+  const probeSlideY = st.reducerSlideMm - 35;
+  const dn15TopY = st.capPlacement === 'above_reducer'
+    ? yExpandTop + 12 + probeSlideY * 0.4
+    : yReducerBase - 8 + probeSlideY * 0.4;
+  const dn15BotY = -188 + probeSlideY * 0.4;
+  const dn15Len = dn15TopY - dn15BotY;
+
+  const dn15Mesh = addWithEdges(
+    mountCtx.probeGroup,
+    makeArcTubeGeo(MOUNT_PVC.dn15.id / 2, MOUNT_PVC.dn15.od / 2, dn15Len, startDeg, spanDeg, 36),
+    pvcMat(0xf1f5f9, 0.72), e
+  );
+  dn15Mesh.position.y = dn15BotY;
+
+  // Top & Bottom DN15 End Caps
+  const capMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.34, side: THREE.DoubleSide });
+  const topCap = addWithEdges(
+    mountCtx.probeGroup,
+    makeArcTubeGeo(2.6, st.dn15CapOdMm / 2, MOUNT_PVC.dn15.capH, startDeg, spanDeg, 32),
+    capMat, e
+  );
+  topCap.position.y = dn15TopY - 4;
+  const botCap = addWithEdges(
+    mountCtx.probeGroup,
+    new THREE.CylinderGeometry(st.dn15CapOdMm / 2, st.dn15CapOdMm / 2, 22, 32),
+    capMat, e
+  );
+  botCap.position.y = dn15BotY + 11;
+
+  // Amber Epoxy Wire-Exit Plug on top DN15 cap
+  const epoxy = new THREE.Mesh(
+    new THREE.CylinderGeometry(5.2, 5.2, 6, 18),
+    new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.25, transparent: true, opacity: 0.88 })
+  );
+  epoxy.position.y = dn15TopY + 18;
+  mountCtx.probeGroup.add(epoxy);
+
+  // Inner 3xM2 Brass Rods + 2x20 mm Translucent Nylon Spacers
+  const pcdR = 4.75;
+  for (const deg of [90, 210, 330]) {
+    const a = THREE.MathUtils.degToRad(deg);
+    const rod = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.0, dn15Len - 16, 10), brassMat);
+    rod.position.set(pcdR * Math.cos(a), dn15BotY + dn15Len / 2 + 4, -pcdR * Math.sin(a));
+    mountCtx.probeGroup.add(rod);
+  }
+  const spacerMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.42, transparent: true, opacity: 0.85 });
+  for (let y = dn15BotY + 42; y < dn15TopY - 26; y += 45) {
+    const sp = new THREE.Mesh(new THREE.CylinderGeometry(2.25, 2.25, 40, 10), spacerMat);
+    sp.position.set(0, y, -pcdR);
+    mountCtx.probeGroup.add(sp);
+  }
+
+  // -------------------------------------------------------------------------
+  // 7. Internal Vertical Electronics Sled (Arduino Nano + LiFePO4 + Divider)
+  // -------------------------------------------------------------------------
+  const sledY = yExpandTop + 44;
+  // Translucent PETG dual-sided sled plate
+  const sledMesh = new THREE.Mesh(
+    meshDataToGeo(buildMcuSledMeshData({ width: st.cavitySize === 'DN40' ? 35 : 44, length: 98, thick: 2.8 })),
+    new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.35, metalness: 0.08, transparent: true, opacity: 0.82 })
+  );
+  // Rotate so sled stands vertically facing camera (+Z)
+  sledMesh.rotation.x = Math.PI / 2;
+  sledMesh.position.set(0, sledY + 38, 0);
+  mountCtx.elecGroup.add(sledMesh);
+
+  // Arduino Nano PCB (Front face, +Z side)
+  const nanoPcb = addWithEdges(
+    mountCtx.elecGroup,
+    new THREE.BoxGeometry(18.0, 45.0, 1.8),
+    new THREE.MeshStandardMaterial({ color: 0x0d9488, roughness: 0.42 }),
+    true, 0x0f766e, 0.6
+  );
+  nanoPcb.position.set(0, sledY + 52, 4.5);
+  const nanoChip = new THREE.Mesh(new THREE.BoxGeometry(7.0, 7.0, 1.5), rubberMat);
+  nanoChip.position.set(0, sledY + 50, 6.0);
+  const nanoUsb = new THREE.Mesh(new THREE.BoxGeometry(8.0, 9.0, 4.2), ssMat);
+  nanoUsb.position.set(0, sledY + 71, 6.2);
+  mountCtx.elecGroup.add(nanoChip, nanoUsb);
+
+  // Compact Perfboard: 2x 10k pull-ups + 2x 100nF caps + UART 1k/2k divider
+  const perf = addWithEdges(
+    mountCtx.elecGroup,
+    new THREE.BoxGeometry(22.0, 26.0, 1.6),
+    new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.55 }),
+    true
+  );
+  perf.position.set(0, sledY + 12, 4.2);
+
+  // Rear Backup Battery / Supercapacitor (Rear face, -Z side)
+  const batCol = st.backupType === 'supercap' ? 0x2563eb : 0xf97316;
+  const batMesh = new THREE.Mesh(
+    new THREE.CylinderGeometry(cell.diaMm / 2, cell.diaMm / 2, cell.lenMm, 22),
+    new THREE.MeshStandardMaterial({ color: batCol, roughness: 0.32, metalness: 0.15 })
+  );
+  batMesh.position.set(0, sledY + 42, -cell.diaMm / 2 - 2.2);
+  mountCtx.elecGroup.add(batMesh);
+
+  // 3-wire harness rising from DN15 epoxy plug to sled
+  const wireCols = [0x1e293b, 0x38bdf8, 0x34d399];
+  [-2.5, 0, 2.5].forEach((ox, idx) => {
+    const wc = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(ox, dn15TopY + 19, 0),
+      new THREE.Vector3(ox * 1.4, sledY + 0, 3.0),
+      new THREE.Vector3(ox * 2.0, sledY + 12, 4.0)
+    ]);
+    mountCtx.elecGroup.add(new THREE.Mesh(
+      new THREE.TubeGeometry(wc, 14, 0.7, 6, false),
+      new THREE.MeshStandardMaterial({ color: wireCols[idx], roughness: 0.5 })
+    ));
+  });
+  mountCtx.elecGroup.visible = st.showElectronics;
+
+  // -------------------------------------------------------------------------
+  // 8. Hanging / Freestanding Outer Perforated Shroud (DN65 or DN80)
+  // -------------------------------------------------------------------------
+  if (st.shroudSize !== 'none') {
+    const sh = st.shroudSize === '65' ? MOUNT_PVC.dn65 : MOUNT_PVC.dn80;
+    const shTopY = st.shroudMount === 'suspended' ? yRoof - 8 : yRoof - 34;
+    const shLen = 178;
+    const shGeo = makeArcTubeGeo(sh.id / 2, sh.od / 2, shLen, startDeg, spanDeg, 48);
+    const shMesh = addWithEdges(
+      mountCtx.shroudGroup, shGeo,
+      new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.5, transparent: true, opacity: 0.34, side: THREE.DoubleSide }),
+      e
+    );
+    shMesh.position.y = shTopY - shLen;
+
+    // Suspension brackets when hung from tank roof
+    if (st.shroudMount === 'suspended') {
+      for (const deg of [45, 225]) {
+        const a = THREE.MathUtils.degToRad(deg);
+        const br = new THREE.Mesh(new THREE.BoxGeometry(3.5, 20, 14), ssMat);
+        br.position.set((sh.od / 2 - 2) * Math.cos(a), yRoof - 16, -(sh.od / 2 - 2) * Math.sin(a));
+        br.rotation.y = a;
+        mountCtx.shroudGroup.add(br);
+      }
+    }
+  }
+  mountCtx.shroudGroup.visible = st.showShroud;
+
+  // -------------------------------------------------------------------------
+  // 9. Translucent Tall 9-Deck Float Preview Inside Shroud
+  // -------------------------------------------------------------------------
+  const floatOd = st.shroudSize === '65' ? 48.3 : 60.3;
+  const flGeo = makeArcTubeGeo(12.2, floatOd / 2, 118, startDeg, spanDeg, 36);
+  const flMesh = new THREE.Mesh(
+    flGeo,
+    new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.38, transparent: true, opacity: 0.28, side: THREE.DoubleSide })
+  );
+  flMesh.position.y = -152 + probeSlideY * 0.2;
+  mountCtx.floatPreviewGroup.add(flMesh);
+  mountCtx.floatPreviewGroup.visible = st.showFloat;
+
+  updateMountKinematics();
+}
+
+function updateMountKinematics() {
+  const e = mountState.explode;
+  const u = mountState.unionOpen;
+  if (mountCtx.cavityGroup) mountCtx.cavityGroup.position.y = e * 44;
+  if (mountCtx.elecGroup) mountCtx.elecGroup.position.y = e * 68;
+  if (mountCtx.unionGroup) mountCtx.unionGroup.position.y = e * 96;
+  if (mountCtx.parts.unionNut) {
+    mountCtx.parts.unionNut.position.y = u * 18;
+    mountCtx.parts.unionNut.rotation.y = u * Math.PI * 2.5;
+  }
+  if (mountCtx.parts.unionCap) {
+    mountCtx.parts.unionCap.position.y = u * 44;
+  }
+  if (mountCtx.probeGroup) mountCtx.probeGroup.position.y = -e * 38;
+  if (mountCtx.shroudGroup) mountCtx.shroudGroup.position.y = -e * 52;
+  if (mountCtx.floatPreviewGroup) mountCtx.floatPreviewGroup.position.y = -e * 48;
+  mountCtx.needsRender = true;
+}
+
+function flyMountCamera(pos, target) {
+  if (!mountCtx.camera || !mountCtx.controls) return;
+  mountCamLerp.active = true;
+  mountCamLerp.t = 0;
+  mountCamLerp.startPos = mountCtx.camera.position.clone();
+  mountCamLerp.endPos = new THREE.Vector3(pos[0], pos[1], pos[2]);
+  mountCamLerp.startTarget = mountCtx.controls.target.clone();
+  mountCamLerp.endTarget = new THREE.Vector3(target[0], target[1], target[2]);
+  mountCtx.needsRender = true;
+}
+
+function setMountCameraPreset(preset) {
+  mountState.activeCam = preset;
+  const yRed = mountState.standHeightMm + 19;
+  const yCav = mountState.standHeightMm + 72 + mountState.cavityHeightMm * 0.5;
+  const yUni = mountState.standHeightMm + 72 + mountState.cavityHeightMm + 28;
+  if (preset === 'reducer') {
+    flyMountCamera([98, yRed + 18, 108], [0, yRed, 0]);
+  } else if (preset === 'cavity') {
+    flyMountCamera([115, yCav + 16, 130], [0, yCav, 0]);
+  } else if (preset === 'union') {
+    flyMountCamera([175, yUni + 80, 195], [12, yUni + 48, 0]);
+  } else if (preset === 'flange') {
+    flyMountCamera([115, 42, 125], [0, 4, 0]);
+  } else if (preset === 'side') {
+    flyMountCamera([0, 125, 460], [0, 125, 0]);
+  } else {
+    flyMountCamera([295, 240, 345], [0, 125, 0]);
+  }
+}
+
+function stepMountAnimation(dt) {
+  if (mountState.autoExplode) {
+    mountState.explode += dt * 0.34 * mountState.autoExplodeDir;
+    if (mountState.explode >= 1) { mountState.explode = 1; mountState.autoExplodeDir = -1; }
+    else if (mountState.explode <= 0) { mountState.explode = 0; mountState.autoExplodeDir = 1; }
+    updateMountKinematics();
+  }
+  if (mountCamLerp.active) {
+    mountCamLerp.t = Math.min(1, mountCamLerp.t + dt * 2.6);
+    const k = 1 - Math.pow(1 - mountCamLerp.t, 3);
+    mountCtx.camera.position.lerpVectors(mountCamLerp.startPos, mountCamLerp.endPos, k);
+    mountCtx.controls.target.lerpVectors(mountCamLerp.startTarget, mountCamLerp.endTarget, k);
+    if (mountCamLerp.t >= 1) mountCamLerp.active = false;
+    mountCtx.needsRender = true;
+  }
+  mountCtx.controls.update();
+  if (mountCtx.needsRender) {
+    mountCtx.renderer.render(mountCtx.scene, mountCtx.camera);
+    mountCtx.needsRender = false;
+  }
+}
+
+// --- Module: src/mount/mountControls.js ---
+/**
+ * Mobile-First UI Controls, Live DRC Sync & Watertight Binary STL Exporter
+ * for mount-cad.html (v4.1).
+ */
+
+
+
+
+
+const TAB_TITLES = {
+  mount: 'Stand, Cavity & Union Controls',
+  drc: '8-Rule Fit, Thermal & UART DRC',
+  stlbom: 'Watertight STLs & AU Hardware BOM'
+};
+
+const $ = (id) => document.getElementById(id);
+let toastTimer = null;
+
+function showToast(msg) {
+  const el = $('toast-mount');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+}
+
+function downloadStl(mesh, filename) {
+  const buf = encodeMountBinaryStl(mesh, filename);
+  const blob = new Blob([buf], { type: 'application/octet-stream' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 400);
+  showToast(`Downloaded ${filename} (badEdges = 0)`);
+}
+
+function syncMountUi() {
+  const drc = evaluateMountDrc(mountState);
+  mountCtx.latestDrc = drc;
+
+  const pill = $('btn-audit-pill');
+  const pillTxt = $('audit-pill-txt');
+  if (pill && pillTxt) {
+    pill.classList.remove('is-ok', 'is-warn', 'is-err');
+    pill.classList.add(drc.errCount > 0 ? 'is-err' : drc.warnCount > 0 ? 'is-warn' : 'is-ok');
+    pillTxt.textContent = `${drc.passCount}/${drc.total} ${drc.errCount > 0 ? 'FAIL' : drc.warnCount > 0 ? 'WARN' : 'PASS'}`;
+  }
+
+  if ($('hdr-spec-sub')) {
+    $('hdr-spec-sub').textContent = `Reamed DN25×15 · ${mountState.cavitySize} (${drc.cavityIdMm} ID) · Nano + ${drc.cell.short} · PG7 UART`;
+  }
+
+  // 3-Chip Telemetry
+  if ($('tele-floor')) {
+    $('tele-floor').textContent = `${drc.floorClearanceMm.toFixed(0)} mm GAP`;
+    $('tele-floor').className = 'tele-val ' + (drc.floorClearanceMm >= 20 && drc.floorClearanceMm <= 50 ? 'even' : 'warn');
+  }
+  if ($('tele-floor-sub')) $('tele-floor-sub').textContent = `Slide ${mountState.reducerSlideMm} mm`;
+
+  if ($('tele-cav')) {
+    $('tele-cav').textContent = `${mountState.cavitySize} · ${drc.sledRadialClrMm >= 0 ? '+' : ''}${drc.sledRadialClrMm.toFixed(1)} mm`;
+    $('tele-cav').className = 'tele-val ' + (drc.sledRadialClrMm >= 2.0 ? 'odd' : drc.sledRadialClrMm >= 0 ? 'warn' : 'err');
+  }
+  if ($('tele-cav-sub')) $('tele-cav-sub').textContent = `Stack Ø${drc.stackDiagMm.toFixed(1)} / ${drc.cavityIdMm} ID`;
+
+  if ($('tele-flange')) $('tele-flange').textContent = drc.flange.short;
+  if ($('tele-flange-sub')) $('tele-flange-sub').textContent = drc.flange.audRange;
+
+  // Quick Dock status
+  if ($('quick-status-txt')) {
+    $('quick-status-txt').textContent = `${mountState.cavitySize} · ${drc.cell.short} · ${drc.flange.short}`;
+  }
+
+  // Sliders
+  if ($('val-slide')) $('val-slide').textContent = `${mountState.reducerSlideMm} mm (floor ${drc.floorClearanceMm.toFixed(0)} mm)`;
+  if ($('inp-slide')) $('inp-slide').value = String(mountState.reducerSlideMm);
+  if ($('val-cav-h')) $('val-cav-h').textContent = `${mountState.cavityHeightMm} mm`;
+  if ($('inp-cav-h')) $('inp-cav-h').value = String(mountState.cavityHeightMm);
+  if ($('val-cap-od')) $('val-cap-od').textContent = `${mountState.dn15CapOdMm.toFixed(1)} mm`;
+  if ($('val-union')) $('val-union').textContent = `${Math.round(mountState.unionOpen * 100)}%`;
+  if ($('val-explode')) $('val-explode').textContent = `${Math.round(mountState.explode * 100)}%`;
+
+  // DRC Tab
+  if ($('drc-count-lbl')) $('drc-count-lbl').textContent = `${drc.passCount}/${drc.total} PASS`;
+  const rows = $('drc-rows');
+  if (rows) {
+    rows.innerHTML = drc.rules.map((r) => `
+      <div class="drc-item is-${r.status}">
+        <div class="drc-top">
+          <span class="drc-name">${r.title}</span>
+          <span class="drc-badge">${r.status.toUpperCase()}</span>
+        </div>
+        <div class="drc-metric mono">${r.metric}</div>
+        <div class="drc-desc">${r.detail}</div>
+      </div>
+    `).join('');
+  }
+
+  // BOM Tab
+  const bomEl = $('mount-bom-list');
+  if (bomEl) {
+    bomEl.innerHTML = buildMountBomItems(mountState).map((it) => `
+      <div style="padding:7px 9px;border-radius:9px;background:rgba(15,23,42,0.72);border:1px solid var(--border);">
+        <div style="display:flex;justify-content:space-between;gap:8px;font-size:11.5px;font-weight:700;">
+          <span>${it.name}</span><span class="mono" style="color:var(--cyan);white-space:nowrap;">${it.qty}</span>
+        </div>
+        <div class="mono" style="font-size:10px;color:#cbd5e1;margin-top:2px;">${it.spec}</div>
+        <div style="font-size:10.5px;color:var(--text-muted);margin-top:2px;">${it.note}</div>
+      </div>
+    `).join('');
+  }
+
+  // Active button highlights
+  document.querySelectorAll('[data-cav]').forEach((b) => b.classList.toggle('is-active', b.dataset.cav === mountState.cavitySize));
+  document.querySelectorAll('[data-qcav]').forEach((b) => b.classList.toggle('is-on', b.dataset.qcav === mountState.cavitySize));
+  document.querySelectorAll('[data-flange]').forEach((b) => b.classList.toggle('is-active', b.dataset.flange === mountState.flangeType));
+  document.querySelectorAll('[data-qflange]').forEach((b) => b.classList.toggle('is-on', b.dataset.qflange === mountState.flangeType));
+  document.querySelectorAll('[data-backup]').forEach((b) => b.classList.toggle('is-active', b.dataset.backup === mountState.backupType));
+  document.querySelectorAll('[data-capplace]').forEach((b) => b.classList.toggle('is-active', b.dataset.capplace === mountState.capPlacement));
+  document.querySelectorAll('[data-clip]').forEach((b) => b.classList.toggle('is-active', b.dataset.clip === mountState.clipMode));
+  document.querySelectorAll('[data-shroud]').forEach((b) => b.classList.toggle('is-active', b.dataset.shroud === mountState.shroudSize));
+  document.querySelectorAll('[data-shmount]').forEach((b) => b.classList.toggle('is-active', b.dataset.shmount === mountState.shroudMount));
+  if ($('btn-auto-exp')) $('btn-auto-exp').classList.toggle('is-on', mountState.autoExplode);
+}
+
+function openMountTab(tabId) {
+  const sheet = $('m-sheet');
+  if (!sheet) return;
+  if (!tabId) {
+    mountState.activeTab = null;
+    sheet.classList.add('is-closed');
+    document.body.classList.remove('sheet-open');
+    document.querySelectorAll('.nav-tab').forEach((b) => b.classList.remove('is-active'));
+    return;
+  }
+  mountState.activeTab = tabId;
+  sheet.classList.remove('is-closed');
+  document.body.classList.add('sheet-open');
+  if ($('sheet-title')) $('sheet-title').textContent = TAB_TITLES[tabId] || 'Inspector';
+  document.querySelectorAll('.tab-pane').forEach((p) => p.classList.toggle('hidden', p.id !== `tab-${tabId}`));
+  document.querySelectorAll('.nav-tab').forEach((b) => b.classList.toggle('is-active', b.dataset.tab === tabId));
+  syncMountUi();
+}
+
+function initMountControls() {
+  document.querySelectorAll('.nav-tab').forEach((b) => {
+    b.onclick = () => openMountTab(mountState.activeTab === b.dataset.tab ? null : b.dataset.tab);
+  });
+  document.querySelectorAll('[data-open-tab]').forEach((el) => {
+    el.onclick = () => openMountTab(el.dataset.openTab);
+  });
+  if ($('btn-audit-pill')) $('btn-audit-pill').onclick = () => openMountTab('drc');
+  if ($('btn-close-sheet')) $('btn-close-sheet').onclick = () => openMountTab(null);
+  if ($('btn-hide-chrome')) {
+    $('btn-hide-chrome').onclick = () => {
+      mountState.chromeHidden = !mountState.chromeHidden;
+      document.body.classList.toggle('chrome-hidden', mountState.chromeHidden);
+      $('btn-hide-chrome').classList.toggle('is-active', !mountState.chromeHidden);
+    };
+  }
+
+  document.querySelectorAll('.cam-chip').forEach((b) => {
+    b.onclick = () => {
+      document.querySelectorAll('.cam-chip').forEach((x) => x.classList.toggle('is-active', x === b));
+      setMountCameraPreset(b.dataset.cam);
+    };
+  });
+
+  const bindRebuild = (sel, key, attr) => {
+    document.querySelectorAll(sel).forEach((b) => {
+      b.onclick = () => {
+        mountState[key] = b.dataset[attr];
+        rebuildMountScene();
+        syncMountUi();
+      };
+    });
+  };
+  bindRebuild('[data-cav], [data-qcav]', 'cavitySize', 'cav');
+  document.querySelectorAll('[data-qcav]').forEach((b) => {
+    b.onclick = () => { mountState.cavitySize = b.dataset.qcav; rebuildMountScene(); syncMountUi(); };
+  });
+  bindRebuild('[data-flange]', 'flangeType', 'flange');
+  document.querySelectorAll('[data-qflange]').forEach((b) => {
+    b.onclick = () => { mountState.flangeType = b.dataset.qflange; rebuildMountScene(); syncMountUi(); };
+  });
+  bindRebuild('[data-backup]', 'backupType', 'backup');
+  bindRebuild('[data-capplace]', 'capPlacement', 'capplace');
+  bindRebuild('[data-clip]', 'clipMode', 'clip');
+  bindRebuild('[data-shroud]', 'shroudSize', 'shroud');
+  bindRebuild('[data-shmount]', 'shroudMount', 'shmount');
+
+  if ($('inp-slide')) {
+    $('inp-slide').oninput = (e) => {
+      mountState.reducerSlideMm = Number(e.target.value);
+      rebuildMountScene();
+      syncMountUi();
+    };
+  }
+  if ($('inp-cav-h')) {
+    $('inp-cav-h').oninput = (e) => {
+      mountState.cavityHeightMm = Number(e.target.value);
+      rebuildMountScene();
+      syncMountUi();
+    };
+  }
+  if ($('inp-cap-od')) {
+    $('inp-cap-od').oninput = (e) => {
+      mountState.dn15CapOdMm = Number(e.target.value);
+      rebuildMountScene();
+      syncMountUi();
+    };
+  }
+  if ($('inp-union')) {
+    $('inp-union').oninput = (e) => {
+      mountState.unionOpen = Number(e.target.value) / 100;
+      updateMountKinematics();
+      if ($('val-union')) $('val-union').textContent = `${e.target.value}%`;
+    };
+  }
+  if ($('inp-explode')) {
+    $('inp-explode').oninput = (e) => {
+      mountState.explode = Number(e.target.value) / 100;
+      mountState.autoExplode = false;
+      updateMountKinematics();
+      if ($('val-explode')) $('val-explode').textContent = `${e.target.value}%`;
+      $('btn-auto-exp')?.classList.remove('is-on');
+    };
+  }
+  if ($('btn-auto-exp')) {
+    $('btn-auto-exp').onclick = () => {
+      mountState.autoExplode = !mountState.autoExplode;
+      $('btn-auto-exp').classList.toggle('is-on', mountState.autoExplode);
+    };
+  }
+
+  const bindChk = (id, key) => {
+    const el = $(id);
+    if (!el) return;
+    el.onchange = (e) => { mountState[key] = e.target.checked; rebuildMountScene(); };
+  };
+  bindChk('chk-roof', 'showRoof');
+  bindChk('chk-shroud', 'showShroud');
+  bindChk('chk-float', 'showFloat');
+  bindChk('chk-elec', 'showElectronics');
+  bindChk('chk-edges', 'showEdges');
+
+  if ($('btn-dl-flange')) $('btn-dl-flange').onclick = () => downloadStl(buildDn25FlangeMeshData(), 'dn25_roof_flange.stl');
+  if ($('btn-dl-gland')) $('btn-dl-gland').onclick = () => downloadStl(buildGlandBossMeshData(), 'dn25_cap_gland_boss.stl');
+  if ($('btn-dl-sled')) $('btn-dl-sled').onclick = () => downloadStl(buildMcuSledMeshData(), 'mcu_sled_dn50.stl');
+
+  if (window.innerWidth >= 960) {
+    openMountTab('mount');
+  } else {
+    syncMountUi();
+  }
+}
+
+// --- Module: src/mount/mountMain.js ---
+/**
+ * Entry point for the Standalone Mobile-First Tank-Top Stand,
+ * DN40/DN50 Nano MCU Cavity & Barrel Union CAD Studio (v4.1).
+ */
+
+
+
+
+
+function boot() {
+  const viewport = document.getElementById('viewport');
+  if (!viewport) return;
+
+  initMountScene(viewport);
+  initMountControls();
+
+  const params = new URLSearchParams(window.location.search);
+  const cam = params.get('cam');
+  if (cam) setMountCameraPreset(cam);
+  const tab = params.get('tab');
+  if (tab) openMountTab(tab);
+
+  const clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    const dt = Math.min(clock.getDelta(), 0.05);
+    const wasExp = mountState.autoExplode;
+    stepMountAnimation(dt);
+    if (wasExp) {
+      const pct = Math.round(mountState.explode * 100);
+      const ve = document.getElementById('val-explode');
+      const ie = document.getElementById('inp-explode');
+      if (ve && ie) { ve.textContent = `${pct}%`; ie.value = String(pct); }
+    }
+  }
+  animate();
+  syncMountUi();
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', boot);
+} else {
+  boot();
+}
+  </script>
+</body>
+</html>

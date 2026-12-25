@@ -136,10 +136,14 @@ def main():
     # Hardened 12-Part Tall 9-Deck Build Plate STLs (2 Plates)
     verify_stl_file("tall9deck_dn50_plate.stl", -224)
     verify_stl_file("tall9deck_dn40_plate.stl", -170)
+    # Tank-Top Adjustable Stand & Nano Cavity STLs (3 STLs)
+    verify_stl_file("dn25_roof_flange.stl", -8, [92.0, 92.0, 30.0])
+    verify_stl_file("dn25_cap_gland_boss.stl", 0, [40.0, 40.0, 10.0])
+    verify_stl_file("mcu_sled_dn50.stl", -8, [44.0, 102.0, 2.8])
 
     verify_svgs()
     verify_esphome_parity()
-    print("\nAll Python v4.0 asset, manifold & ESPHome parity checks PASSED!")
+    print("\nAll Python v4.1 asset, manifold (9 STLs) & ESPHome parity checks PASSED!")
 
 
 if __name__ == "__main__":
