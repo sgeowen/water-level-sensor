@@ -1,20 +1,49 @@
 /**
- * Three.js 3D CAD Scene — Tank-Top Adjustable DN25 Stand, Reamed DN25xDN15 Reducer,
- * DN40/DN50 Arduino Nano + LiFePO4 Backup Cavity, Barrel Union & PG7 Gland (v4.1).
+ * High-Fidelity Three.js 3D CAD Scene — Tank-Top Adjustable DN25 Stand, Flush Reamed
+ * DN25xDN15 Reducing Bush, DN40/DN50 Arduino Nano + LiFePO4 Cavity, 3-Part Barrel Union
+ * & PG7 Gland (v4.2 PVC Fidelity Upgrade).
  *
  * Coordinate System (Y-up, mm):
- *   y = 0 mm    -> Tank Roof Top Datum (flange & gasket sit flush on y = 0!)
- *   y > 0 mm    -> Lower DN25 Stand -> Reamed DN25xDN15 Reducer -> Expanding Reducer
- *                  -> DN40/DN50 Upper Cavity (Nano + 18650 LiFePO4 sled) -> Barrel Union + PG7 Gland
- *   y < 0 mm    -> Tank Roof thickness -> Outer Perforated Shroud (65/80 mm) -> Sealed DN15 Probe
- *                  (with 3xM2 brass rods & 2x20 mm nylon spacers) + Float preview -> Bottom End Cap
+ *   y = 0 mm    -> Tank Roof Top Datum (flange & EPDM gasket sit flush on y = 0!)
+ *   y > 0 mm    -> Continuous DN25 Pipe (above & below bush) -> Flush Reamed DN25xDN15 Bush
+ *                  -> Tapered DN25->DN40/DN50 Expanding Socket -> DN40/DN50 Upper Cavity
+ *                  (Nano + 18650 LiFePO4 sled) -> 3-Part Barrel Union + PG7 Gland + Cable
+ *   y < 0 mm    -> Ribbed Tank Roof -> Perforated Outer Shroud (65/80 mm) -> Sealed DN15 Probe
+ *                  (3xM2 brass rods + 2x20 mm nylon spacers + domed end caps) + Float Preview
  */
 
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { mountState, mountCtx, mountCamLerp } from './mountState.js';
-import { MOUNT_PVC, BACKUP_CELLS, evaluateMountDrc } from './mountPhysics.js';
+import { MOUNT_PVC, BACKUP_CELLS } from './mountPhysics.js';
 import { buildDn25FlangeMeshData, buildGlandBossMeshData, buildMcuSledMeshData } from './mountStl.js';
+import {
+  createPvcStencilTexture,
+  createMouldedPvcBumpTexture,
+  createUnionThreadBumpTexture,
+  createRubberBumpTexture,
+  makeLatheArcGeo,
+  makeBeveledArcTubeGeo,
+  makePipeStencilOverlayGeo
+} from './mountPvcFidelity.js';
+
+let _texCache = null;
+function getPvcTexCache() {
+  if (_texCache) return _texCache;
+  _texCache = {
+    stencilDn15: createPvcStencilTexture('DN15', '21.3', 'PN18', 2),
+    stencilDn25: createPvcStencilTexture('DN25', '33.5', 'PN18', 1),
+    stencilDn40: createPvcStencilTexture('DN40', '48.3', 'PN18', 1),
+    stencilDn50: createPvcStencilTexture('DN50', '60.3', 'PN18', 1),
+    stencilDn65: createPvcStencilTexture('DN65', '75.0', 'SHROUD', 1),
+    stencilDn80: createPvcStencilTexture('DN80', '88.9', 'SHROUD', 1),
+    fittingBump: createMouldedPvcBumpTexture(),
+    threadBump: createUnionThreadBumpTexture(12),
+    rubberBump: createRubberBumpTexture()
+  };
+  return _texCache;
+}
 
 function meshDataToGeo(data) {
   const pos = new Float32Array(data.faces.length * 9);
@@ -31,32 +60,6 @@ function meshDataToGeo(data) {
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   geo.computeVertexNormals();
   return geo;
-}
-
-function makeArcTubeGeo(rIn, rOut, len, startDeg, spanDeg, segs = 48) {
-  if (spanDeg >= 359.5) {
-    const s = new THREE.Shape();
-    s.absarc(0, 0, rOut, 0, Math.PI * 2, false);
-    const hole = new THREE.Path();
-    hole.absarc(0, 0, rIn, 0, Math.PI * 2, true);
-    s.holes.push(hole);
-    const g = new THREE.ExtrudeGeometry(s, { depth: len, bevelEnabled: false, curveSegments: segs });
-    g.rotateX(-Math.PI / 2);
-    g.computeVertexNormals();
-    return g;
-  }
-  const a0 = THREE.MathUtils.degToRad(startDeg);
-  const sp = THREE.MathUtils.degToRad(Math.max(20, Math.min(359, spanDeg)));
-  const s = new THREE.Shape();
-  s.moveTo(rIn * Math.cos(a0), rIn * Math.sin(a0));
-  s.absarc(0, 0, rIn, a0, a0 + sp, false);
-  s.lineTo(rOut * Math.cos(a0 + sp), rOut * Math.sin(a0 + sp));
-  s.absarc(0, 0, rOut, a0 + sp, a0, true);
-  s.closePath();
-  const g = new THREE.ExtrudeGeometry(s, { depth: len, bevelEnabled: false, curveSegments: segs });
-  g.rotateX(-Math.PI / 2);
-  g.computeVertexNormals();
-  return g;
 }
 
 function cutParams() {
@@ -79,13 +82,13 @@ function disposeGroup(grp) {
   }
 }
 
-function addWithEdges(parent, geo, mat, showEdges, edgeColor = 0x0f172a, edgeOp = 0.35) {
+function addWithEdges(parent, geo, mat, showEdges, edgeColor = 0x1e293b, edgeOp = 0.28) {
   const m = new THREE.Mesh(geo, mat);
   m.castShadow = true;
   m.receiveShadow = true;
   if (showEdges) {
     const e = new THREE.LineSegments(
-      new THREE.EdgesGeometry(geo, 32),
+      new THREE.EdgesGeometry(geo, 36),
       new THREE.LineBasicMaterial({ color: edgeColor, transparent: true, opacity: edgeOp })
     );
     e.userData.isEdge = true;
@@ -93,6 +96,50 @@ function addWithEdges(parent, geo, mat, showEdges, edgeColor = 0x0f172a, edgeOp 
   }
   parent.add(m);
   return m;
+}
+
+/** Add a tiny glossy Australian blue/purple priming-fluid + solvent-cement fillet bead at a PVC joint. */
+function addCementFillet(parent, r, y, startDeg, spanDeg, tubeR = 0.85) {
+  const arc = THREE.MathUtils.degToRad(Math.max(15, Math.min(360, spanDeg)));
+  const g = new THREE.TorusGeometry(r, tubeR, 10, 48, arc);
+  g.rotateX(Math.PI / 2);
+  g.rotateY(-THREE.MathUtils.degToRad(startDeg));
+  const m = new THREE.Mesh(
+    g,
+    new THREE.MeshStandardMaterial({
+      color: 0x3b82f6, roughness: 0.14, metalness: 0.04, transparent: true, opacity: 0.58
+    })
+  );
+  m.position.y = y;
+  parent.add(m);
+}
+
+/** Add a sculpted PVC pipe shaft with bevelled walls AND blue-ink AS/NZS 1477 outer stencil wrap. */
+function addStenciledPipe(parent, { rIn, rOut, y0, len, startDeg, spanDeg, tex, opacity = 0.94, isCut, showEdges, mat }) {
+  const body = addWithEdges(
+    parent,
+    makeBeveledArcTubeGeo(rIn, rOut, len, startDeg, spanDeg, 64, 0.40),
+    mat, showEdges, 0x0f172a, 0.22
+  );
+  body.position.y = y0;
+
+  if (tex) {
+    const overlayGeo = makePipeStencilOverlayGeo(rOut, len, startDeg, spanDeg, 64);
+    const overlayMat = new THREE.MeshStandardMaterial({
+      map: tex,
+      roughness: 0.28,
+      metalness: 0.02,
+      transparent: isCut || opacity < 0.99,
+      opacity: isCut ? Math.min(opacity, 0.88) : opacity,
+      side: THREE.FrontSide,
+      polygonOffset: true,
+      polygonOffsetFactor: -1
+    });
+    const ov = new THREE.Mesh(overlayGeo, overlayMat);
+    ov.position.y = y0;
+    parent.add(ov);
+  }
+  return body;
 }
 
 export function initMountScene(container) {
@@ -105,43 +152,50 @@ export function initMountScene(container) {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.12;
+  renderer.toneMappingExposure = 1.08;
   container.innerHTML = '';
   container.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x070b13);
 
-  const camera = new THREE.PerspectiveCamera(40, w / h, 0.5, 2400);
-  camera.position.set(295, 240, 345);
+  // Soft studio reflections (gives satin PVC bevels, brass & SS realistic specular sheen!)
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environment = envTex;
+  pmrem.dispose();
+
+  const camera = new THREE.PerspectiveCamera(40, w / h, 0.5, 2800);
+  camera.position.set(445, 295, 510);
 
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
   controls.dampingFactor = 0.07;
   controls.minDistance = 40;
-  controls.maxDistance = 880;
-  controls.target.set(0, 125, 0);
+  controls.maxDistance = 1100;
+  controls.target.set(0, 145, 0);
   controls.addEventListener('change', () => { mountCtx.needsRender = true; });
   controls.addEventListener('start', () => { mountCamLerp.active = false; });
 
-  // Studio PBR 3-Point Lighting
-  scene.add(new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 0.92));
-  const key = new THREE.DirectionalLight(0xffffff, 1.55);
-  key.position.set(180, 290, 210);
+  // Crisp Studio PBR 3-Point Lighting
+  scene.add(new THREE.HemisphereLight(0xeef6ff, 0x1e293b, 0.72));
+  const key = new THREE.DirectionalLight(0xffffff, 1.45);
+  key.position.set(185, 305, 220);
   key.castShadow = true;
   key.shadow.mapSize.set(1024, 1024);
-  Object.assign(key.shadow.camera, { near: 20, far: 900, left: -240, right: 240, top: 380, bottom: -280 });
+  key.shadow.bias = -0.0004;
+  Object.assign(key.shadow.camera, { near: 20, far: 920, left: -240, right: 240, top: 420, bottom: -280 });
   scene.add(key);
 
-  const fill = new THREE.DirectionalLight(0x7dd3fc, 0.65);
-  fill.position.set(-190, 120, -140);
+  const fill = new THREE.DirectionalLight(0x93c5fd, 0.62);
+  fill.position.set(-200, 130, -140);
   scene.add(fill);
 
-  const rim = new THREE.DirectionalLight(0xfde68a, 0.42);
-  rim.position.set(40, -160, 120);
+  const rim = new THREE.DirectionalLight(0xfef08a, 0.48);
+  rim.position.set(45, -160, 130);
   scene.add(rim);
 
-  const grid = new THREE.GridHelper(420, 28, 0x1e3a5f, 0x111c30);
+  const grid = new THREE.GridHelper(440, 28, 0x1e3a5f, 0x111c30);
   grid.position.y = -210;
   scene.add(grid);
 
@@ -188,6 +242,7 @@ export function rebuildMountScene() {
   ].forEach(disposeGroup);
 
   const st = mountState;
+  const tex = getPvcTexCache();
   const { startDeg, spanDeg } = cutParams();
   const isCut = spanDeg < 359;
   const cav = st.cavitySize === 'DN40' ? MOUNT_PVC.dn40 : MOUNT_PVC.dn50;
@@ -200,201 +255,308 @@ export function rebuildMountScene() {
   const yExpandTop = yReducerTop + 34;
   const yCavityTop = yExpandTop + st.cavityHeightMm;
 
-  const pvcMat = (color = 0xdbe3ec, opacity = 0.88) => new THREE.MeshStandardMaterial({
-    color, roughness: 0.34, metalness: 0.05,
-    transparent: isCut || opacity < 0.99, opacity: isCut ? Math.min(opacity, 0.82) : opacity,
+  // High-fidelity satin uPVC & hardware PBR materials
+  const pvcPipeMat = (color = 0xdbe2ea, opacity = 0.92) => new THREE.MeshStandardMaterial({
+    color,
+    roughness: 0.28,
+    metalness: 0.03,
+    bumpMap: tex.fittingBump,
+    bumpScale: 0.06,
+    transparent: isCut || opacity < 0.99,
+    opacity: isCut ? Math.min(opacity, 0.85) : opacity,
     side: THREE.DoubleSide
   });
-  const fittingMat = (color = 0xcbd5e1) => new THREE.MeshStandardMaterial({
-    color, roughness: 0.30, metalness: 0.08, side: THREE.DoubleSide
+  const fittingMat = (color = 0xc9d2dc, roughness = 0.26) => new THREE.MeshStandardMaterial({
+    color,
+    roughness,
+    metalness: 0.04,
+    bumpMap: tex.fittingBump,
+    bumpScale: 0.14,
+    side: THREE.DoubleSide
   });
-  const rubberMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.85, side: THREE.DoubleSide });
-  const ssMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.88, roughness: 0.24 });
-  const brassMat = new THREE.MeshStandardMaterial({ color: 0xe5c158, metalness: 0.85, roughness: 0.26 });
+  const threadMat = (color = 0xb4bfcc) => new THREE.MeshStandardMaterial({
+    color,
+    roughness: 0.30,
+    metalness: 0.05,
+    bumpMap: tex.threadBump,
+    bumpScale: 0.72,
+    side: THREE.DoubleSide
+  });
+  const rubberMat = new THREE.MeshStandardMaterial({
+    color: 0x1b2230,
+    roughness: 0.86,
+    metalness: 0.02,
+    bumpMap: tex.rubberBump,
+    bumpScale: 0.22,
+    side: THREE.DoubleSide
+  });
+  const ssMat = new THREE.MeshStandardMaterial({ color: 0xb8c4d1, metalness: 0.90, roughness: 0.20 });
+  const brassMat = new THREE.MeshStandardMaterial({ color: 0xe5c158, metalness: 0.88, roughness: 0.24 });
 
   // -------------------------------------------------------------------------
-  // 1. Tank Roof Slab Cutaway (Polyethylene Green/Slate Dome Section)
+  // 1. Ribbed Tank Roof Slab Cutaway (Australian Poly Water Tank Green-Slate)
   // -------------------------------------------------------------------------
-  const roofGeo = makeArcTubeGeo(MOUNT_PVC.dn25.od / 2 + 0.3, 128, 8, startDeg, spanDeg, 48);
   const roofMesh = addWithEdges(
     mountCtx.roofGroup,
-    roofGeo,
-    new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.65, metalness: 0.05, side: THREE.DoubleSide }),
-    e, 0x475569, 0.45
+    makeBeveledArcTubeGeo(MOUNT_PVC.dn25.od / 2 + 0.3, 130, 8.5, startDeg, spanDeg, 64, 0.5),
+    new THREE.MeshStandardMaterial({ color: 0x2f3f52, roughness: 0.62, metalness: 0.04, bumpMap: tex.rubberBump, bumpScale: 0.12, side: THREE.DoubleSide }),
+    e, 0x475569, 0.35
   );
-  roofMesh.position.y = yRoof - 8;
-
-  // Corrugation ribs on tank roof for scale realism
-  for (const r of [64, 92, 118]) {
-    const ribGeo = makeArcTubeGeo(r - 3, r + 3, 2.5, startDeg, spanDeg, 40);
-    const rib = new THREE.Mesh(ribGeo, new THREE.MeshStandardMaterial({ color: 0x3f4f63, roughness: 0.68, side: THREE.DoubleSide }));
+  roofMesh.position.y = yRoof - 8.5;
+  for (const r of [66, 94, 120]) {
+    const rib = new THREE.Mesh(
+      makeBeveledArcTubeGeo(r - 3.2, r + 3.2, 3.0, startDeg, spanDeg, 56, 0.6),
+      new THREE.MeshStandardMaterial({ color: 0x3a4d63, roughness: 0.60, side: THREE.DoubleSide })
+    );
     rib.position.y = yRoof;
     mountCtx.roofGroup.add(rib);
   }
   mountCtx.roofGroup.visible = st.showRoof;
 
   // -------------------------------------------------------------------------
-  // 2. Tank-Roof Flange (3 Toggleable Styles: PVC Flat / Bulkhead / PETG STL)
+  // 2. High-Fidelity Tank-Roof Flange (3 Toggleable Styles)
   // -------------------------------------------------------------------------
   if (st.flangeType === 'pvc_flat') {
-    const gasket = new THREE.Mesh(makeArcTubeGeo(17.0, 46.0, 3.0, startDeg, spanDeg, 40), rubberMat);
+    // Matte ribbed EPDM rubber gasket
+    const gasket = new THREE.Mesh(makeBeveledArcTubeGeo(16.9, 46.5, 3.2, startDeg, spanDeg, 64, 0.35), rubberMat);
     gasket.position.y = yRoof;
     mountCtx.flangeGroup.add(gasket);
 
-    const flPlate = addWithEdges(mountCtx.flangeGroup, makeArcTubeGeo(16.9, 46.5, 8.0, startDeg, spanDeg, 40), fittingMat(0xc5d0dc), e);
-    flPlate.position.y = yRoof + 3;
-    const flHub = addWithEdges(mountCtx.flangeGroup, makeArcTubeGeo(16.8, 25.0, 26.0, startDeg, spanDeg, 36), fittingMat(0xbac6d4), e);
-    flHub.position.y = yRoof + 11;
+    // Moulded DN25 PVC Table Flange with concave hub-to-plate gusset fillet & chamfered socket lip!
+    const flProfile = [
+      [16.8, 3.2], [46.5, 3.2], [46.5, 9.6], [45.2, 11.0],
+      [27.8, 11.0], [25.6, 13.8], [24.8, 18.0],
+      [24.8, 35.8], [23.8, 37.2], [18.4, 37.2],
+      [16.8, 35.6], [16.8, 3.2]
+    ];
+    addWithEdges(mountCtx.flangeGroup, makeLatheArcGeo(flProfile, startDeg, spanDeg, 64), fittingMat(0xc4cdd8), e);
+    addCementFillet(mountCtx.flangeGroup, 17.0, yRoof + 37.2, startDeg, spanDeg, 0.9);
 
-    // 4x 316 SS M5 Bolts on Ø72 mm PCD
-    const boltGeo = new THREE.CylinderGeometry(4.5, 4.5, 5.0, 6);
-    const shaftGeo = new THREE.CylinderGeometry(2.5, 2.5, 22.0, 12);
+    // 4× 316 SS M5 Hex Bolts + Flat Washers + Underside Lock Nuts on Ø72 mm PCD
+    const boltHeadGeo = new THREE.CylinderGeometry(4.6, 4.6, 4.2, 6);
+    const washerGeo = new THREE.CylinderGeometry(6.0, 6.0, 1.0, 20);
+    const shaftGeo = new THREE.CylinderGeometry(2.4, 2.4, 24.0, 14);
+    const nutGeo = new THREE.CylinderGeometry(4.5, 4.5, 4.0, 6);
     for (let i = 0; i < 4; i++) {
       const a = (i * Math.PI) / 2 + Math.PI / 4;
       const bx = 36 * Math.cos(a), bz = -36 * Math.sin(a);
       if (isCut && Math.sin(a) > 0.2 && startDeg === 90) continue;
-      const bHead = new THREE.Mesh(boltGeo, ssMat);
-      bHead.position.set(bx, yRoof + 13.5, bz);
-      const bShaft = new THREE.Mesh(shaftGeo, ssMat);
-      bShaft.position.set(bx, yRoof + 1, bz);
-      mountCtx.flangeGroup.add(bHead, bShaft);
+      const wTop = new THREE.Mesh(washerGeo, ssMat); wTop.position.set(bx, yRoof + 11.5, bz);
+      const bHead = new THREE.Mesh(boltHeadGeo, ssMat); bHead.position.set(bx, yRoof + 14.1, bz);
+      const bShaft = new THREE.Mesh(shaftGeo, ssMat); bShaft.position.set(bx, yRoof - 0.5, bz);
+      const bNut = new THREE.Mesh(nutGeo, ssMat); bNut.position.set(bx, yRoof - 11.0, bz);
+      mountCtx.flangeGroup.add(wTop, bHead, bShaft, bNut);
     }
   } else if (st.flangeType === 'pvc_bulkhead') {
-    const gasket = new THREE.Mesh(makeArcTubeGeo(17.0, 34.0, 4.0, startDeg, spanDeg, 36), rubberMat);
+    const gasket = new THREE.Mesh(makeBeveledArcTubeGeo(17.0, 35.0, 4.2, startDeg, spanDeg, 56, 0.4), rubberMat);
     gasket.position.y = yRoof;
     mountCtx.flangeGroup.add(gasket);
-    const topCollar = addWithEdges(mountCtx.flangeGroup, makeArcTubeGeo(16.8, 30.0, 18.0, startDeg, spanDeg, 6), fittingMat(0x94a3b8), e);
-    topCollar.position.y = yRoof + 4;
-    const backNut = addWithEdges(mountCtx.flangeGroup, makeArcTubeGeo(16.8, 33.0, 14.0, startDeg, spanDeg, 6), fittingMat(0x64748b), e);
+    const topCollar = addWithEdges(mountCtx.flangeGroup, makeBeveledArcTubeGeo(16.8, 30.5, 20.0, startDeg, spanDeg, 6, 0.8), fittingMat(0x94a3b8), e);
+    topCollar.position.y = yRoof + 4.2;
+    const threadSleeve = new THREE.Mesh(makeLatheArcGeo([[16.8, -14], [19.6, -14], [19.6, 10], [16.8, 10]], startDeg, spanDeg, 48), threadMat(0x94a3b8));
+    mountCtx.flangeGroup.add(threadSleeve);
+    const backNut = addWithEdges(mountCtx.flangeGroup, makeBeveledArcTubeGeo(19.2, 33.5, 13.0, startDeg, spanDeg, 6, 0.7), fittingMat(0x64748b), e);
     backNut.position.y = yRoof - 22;
   } else {
     // 100% WYSIWYG Watertight PETG Flange STL Mesh!
     const flMesh = new THREE.Mesh(
       meshDataToGeo(buildDn25FlangeMeshData()),
-      new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.36, metalness: 0.08, side: THREE.DoubleSide })
+      new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.34, metalness: 0.06, bumpMap: tex.fittingBump, bumpScale: 0.16, side: THREE.DoubleSide })
     );
-    flMesh.position.y = yRoof + 2.5;
+    flMesh.position.y = yRoof + 2.8;
     flMesh.castShadow = true;
     mountCtx.flangeGroup.add(flMesh);
-    const gasket = new THREE.Mesh(makeArcTubeGeo(17.0, 46.0, 2.5, startDeg, spanDeg, 40), rubberMat);
+    const gasket = new THREE.Mesh(makeBeveledArcTubeGeo(17.0, 46.0, 2.8, startDeg, spanDeg, 64, 0.35), rubberMat);
     gasket.position.y = yRoof;
     mountCtx.flangeGroup.add(gasket);
   }
 
   // -------------------------------------------------------------------------
-  // 3. Continuous DN25 Pipe (Extends Above & Below) + Reamed DN25×DN15 Reducing Bush!
+  // 3. Continuous DN25 uPVC Pipe (Blue AS/NZS 1477 Stencil) + Flush Reamed Bush
   // -------------------------------------------------------------------------
-  const yStandTop = yReducerBase + 58; // Large DN25 pipe runs continuously past the bush!
-  const standGeo = makeArcTubeGeo(MOUNT_PVC.dn25.id / 2, MOUNT_PVC.dn25.od / 2, yStandTop + 16, startDeg, spanDeg, 40);
-  const standMesh = addWithEdges(mountCtx.standGroup, standGeo, pvcMat(0xe2e8f0, 0.80), e);
-  standMesh.position.y = yRoof - 16;
+  const yStandTop = yReducerBase + 58;
+  addStenciledPipe(mountCtx.standGroup, {
+    rIn: MOUNT_PVC.dn25.id / 2,
+    rOut: MOUNT_PVC.dn25.od / 2,
+    y0: yRoof - 16,
+    len: yStandTop + 16,
+    startDeg,
+    spanDeg,
+    tex: tex.stencilDn25,
+    opacity: 0.88,
+    isCut,
+    showEdges: e,
+    mat: pvcPipeMat(0xdbe2ea, 0.88)
+  });
 
-  // Flush DN25×DN15 Reducing Bush seated INSIDE DN25 ID (28.5 mm spigot OD, 21.3 mm reamed bore!)
-  const bushBody = addWithEdges(
-    mountCtx.standGroup,
-    makeArcTubeGeo(MOUNT_PVC.dn15.od / 2 + 0.15, MOUNT_PVC.dn25.id / 2 - 0.05, MOUNT_PVC.dn25.bushLen, startDeg, spanDeg, 40),
-    fittingMat(0x94a3b8), e
+  // Sculpted Flush DN25×DN15 Reducing Bush (lead-in chamfer + spigot + stepped shoulder lip!)
+  const rInB = MOUNT_PVC.dn15.od / 2 + 0.15;
+  const rOutB = MOUNT_PVC.dn25.id / 2 - 0.06;
+  const rLip = MOUNT_PVC.dn25.bushFlangeOd / 2;
+  const bushProfile = [
+    [rInB + 0.6, yReducerBase], [rOutB - 0.9, yReducerBase], [rOutB, yReducerBase + 1.2],
+    [rOutB, yReducerBase + 25.0], [rLip - 0.6, yReducerBase + 25.4],
+    [rLip, yReducerBase + 26.2], [rLip, yReducerBase + 29.5],
+    [rLip - 0.8, yReducerBase + 30.6], [rInB + 0.7, yReducerBase + 30.6],
+    [rInB, yReducerBase + 29.4], [rInB, yReducerBase + 1.0], [rInB + 0.6, yReducerBase]
+  ];
+  addWithEdges(mountCtx.standGroup, makeLatheArcGeo(bushProfile, startDeg, spanDeg, 64), fittingMat(0x9fb0c2, 0.25), e);
+
+  // Subtle moulded wrench ribs around top flange of bush
+  const ribCount = 8;
+  for (let i = 0; i < ribCount; i++) {
+    const a = (i / ribCount) * Math.PI * 2;
+    const deg = THREE.MathUtils.radToDeg(a);
+    if (isCut && ((deg > startDeg + spanDeg) || (deg < startDeg))) continue;
+    const rib = new THREE.Mesh(new THREE.BoxGeometry(1.4, 3.6, 2.2), fittingMat(0xb3c0ce));
+    rib.position.set(rLip * Math.cos(a), yReducerBase + 28.0, -rLip * Math.sin(a));
+    rib.rotation.y = a;
+    mountCtx.standGroup.add(rib);
+  }
+
+  // Highlighted AMBER 45° chamfered internal stop ring (shows where bush stop is reamed out!)
+  const chamferProfile = [
+    [rInB, yReducerBase + 9.0], [rInB + 2.4, yReducerBase + 10.6],
+    [rInB + 2.4, yReducerBase + 14.0], [rInB, yReducerBase + 15.6],
+    [rInB, yReducerBase + 9.0]
+  ];
+  mountCtx.standGroup.add(new THREE.Mesh(
+    makeLatheArcGeo(chamferProfile, startDeg, spanDeg, 48),
+    new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xd97706, emissiveIntensity: 0.42, roughness: 0.22, side: THREE.DoubleSide })
+  ));
+  addCementFillet(mountCtx.standGroup, rInB + 0.15, yReducerBase + 30.6, startDeg, spanDeg, 0.65);
+
+  // True Tapered DN25 -> DN40/DN50 Expanding Socket Reducer (moulded cone + dual socket bells!)
+  const r25s = MOUNT_PVC.dn25.socketOd / 2;
+  const rCs = cav.socketOd / 2;
+  const expProfile = [
+    [MOUNT_PVC.dn25.od / 2, yReducerTop], [r25s - 0.8, yReducerTop],
+    [r25s, yReducerTop + 1.2], [r25s, yReducerTop + 13.0],
+    [rCs, yReducerTop + 25.0], [rCs, yReducerTop + 33.0],
+    [rCs - 0.9, yReducerTop + 34.4], [cav.id / 2, yReducerTop + 34.4],
+    [cav.id / 2, yReducerTop + 25.0], [MOUNT_PVC.dn25.id / 2, yReducerTop + 13.0],
+    [MOUNT_PVC.dn25.id / 2, yReducerTop], [MOUNT_PVC.dn25.od / 2, yReducerTop]
+  ];
+  addWithEdges(mountCtx.cavityGroup, makeLatheArcGeo(expProfile, startDeg, spanDeg, 64), fittingMat(0xc3cdd8), e);
+  addCementFillet(mountCtx.cavityGroup, MOUNT_PVC.dn25.od / 2 + 0.2, yReducerTop, startDeg, spanDeg, 0.9);
+  addCementFillet(mountCtx.cavityGroup, cav.od / 2 + 0.2, yReducerTop + 34.4, startDeg, spanDeg, 1.0);
+
+  // -------------------------------------------------------------------------
+  // 4. Upper DN40 / DN50 Dry Electronics Cavity Pipe (with Blue AS/NZS 1477 Stencil)
+  // -------------------------------------------------------------------------
+  addStenciledPipe(mountCtx.cavityGroup, {
+    rIn: cav.id / 2,
+    rOut: cav.od / 2,
+    y0: yExpandTop,
+    len: st.cavityHeightMm,
+    startDeg,
+    spanDeg,
+    tex: st.cavitySize === 'DN40' ? tex.stencilDn40 : tex.stencilDn50,
+    opacity: 0.44,
+    isCut: true,
+    showEdges: e,
+    mat: pvcPipeMat(0xdbeafe, 0.44)
+  });
+
+  // -------------------------------------------------------------------------
+  // 5. High-Fidelity 3-Part PVC Barrel Union + PG7/M12 Gland + 4-Core Cable
+  // -------------------------------------------------------------------------
+  // Lower socket tailpiece with moulded flange shoulder & buttress threads
+  const rUIn = cav.id / 2;
+  const rUOd = cav.od / 2;
+  const rUSock = cav.socketOd / 2;
+  const rUFlange = rUSock + 3.2;
+  const uBotProfile = [
+    [rUOd, yCavityTop - 4], [rUSock, yCavityTop - 4], [rUSock, yCavityTop + 14],
+    [rUFlange, yCavityTop + 15.5], [rUFlange, yCavityTop + 21],
+    [rUSock + 1.0, yCavityTop + 22.5], [rUIn, yCavityTop + 22.5],
+    [rUIn, yCavityTop - 4], [rUOd, yCavityTop - 4]
+  ];
+  addWithEdges(mountCtx.unionGroup, makeLatheArcGeo(uBotProfile, startDeg, spanDeg, 64), fittingMat(0x9aa6b5), e);
+  addCementFillet(mountCtx.unionGroup, rUOd + 0.2, yCavityTop - 4, startDeg, spanDeg, 1.0);
+
+  // Visible Buttress Thread Band on lower union spigot
+  const threadBand = new THREE.Mesh(
+    makeLatheArcGeo([
+      [rUIn + 1, yCavityTop + 14], [rUSock + 0.4, yCavityTop + 14],
+      [rUSock + 0.4, yCavityTop + 28], [rUIn + 1, yCavityTop + 28]
+    ], startDeg, spanDeg, 64),
+    threadMat(0x7e8d9f)
   );
-  bushBody.position.y = yReducerBase;
+  mountCtx.unionGroup.add(threadBand);
 
-  // Subtle top lip/flange of the reducing bush (sits flush against DN25 pipe edge / socket)
-  const bushLip = addWithEdges(
-    mountCtx.standGroup,
-    makeArcTubeGeo(MOUNT_PVC.dn15.od / 2 + 0.15, MOUNT_PVC.dn25.bushFlangeOd / 2, 4.0, startDeg, spanDeg, 40),
-    fittingMat(0xcbd5e1), e
-  );
-  bushLip.position.y = yReducerBase + MOUNT_PVC.dn25.bushLen;
-
-  // Highlighted AMBER machined/chamfered internal stop ring (shows where stop is reamed out!)
-  const chamferRing = new THREE.Mesh(
-    makeArcTubeGeo(MOUNT_PVC.dn15.od / 2 + 0.05, MOUNT_PVC.dn15.od / 2 + 2.6, 5.0, startDeg, spanDeg, 36),
-    new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xd97706, emissiveIntensity: 0.45, roughness: 0.28, side: THREE.DoubleSide })
-  );
-  chamferRing.position.y = yReducerBase + 10.5;
-  mountCtx.standGroup.add(chamferRing);
-
-  // Expanding DN25 -> DN40/DN50 Socket Transition (sits above the extended DN25 pipe section)
-  const expGeo = makeArcTubeGeo(MOUNT_PVC.dn25.id / 2, cav.socketOd / 2, 34, startDeg, spanDeg, 44);
-  const expMesh = addWithEdges(mountCtx.cavityGroup, expGeo, fittingMat(0xbecad8), e);
-  expMesh.position.y = yReducerTop;
-
-  // -------------------------------------------------------------------------
-  // 4. Upper DN40 / DN50 Dry Electronics Cavity Pipe
-  // -------------------------------------------------------------------------
-  const cavGeo = makeArcTubeGeo(cav.id / 2, cav.od / 2, st.cavityHeightMm, startDeg, spanDeg, 48);
-  const cavMesh = addWithEdges(mountCtx.cavityGroup, cavGeo, pvcMat(0xdbeafe, 0.48), e);
-  cavMesh.position.y = yExpandTop;
-
-  // -------------------------------------------------------------------------
-  // 5. Barrel Union / Threaded Cleanout Coupling + PG7/M12 Gland + 4-Core Cable
-  // -------------------------------------------------------------------------
-  const uBot = addWithEdges(
-    mountCtx.unionGroup,
-    makeArcTubeGeo(cav.id / 2, cav.socketOd / 2, 26, startDeg, spanDeg, 44),
-    fittingMat(0x94a3b8), e
-  );
-  uBot.position.y = yCavityTop - 4;
-
-  // Threaded Union Nut Collar (lifts cleanly with unionOpen slider!)
+  // Heavy 12-Lobed Threaded Union Nut Collar (rotates & lifts with Unscrew slider!)
   const nutGrp = new THREE.Group();
-  const uNut = addWithEdges(
-    nutGrp,
-    makeArcTubeGeo(cav.od / 2 + 1.5, cav.unionNutOd / 2, 26, startDeg, spanDeg, 12),
-    fittingMat(0x475569), e
-  );
-  uNut.position.y = yCavityTop + 14;
-  // EPDM Union O-ring
-  const oRing = new THREE.Mesh(
-    new THREE.TorusGeometry(cav.od / 2 + 1.2, 2.2, 12, 40),
-    rubberMat
-  );
+  const rNut = cav.unionNutOd / 2;
+  const uNutProfile = [
+    [rUFlange + 0.6, yCavityTop + 14], [rNut - 2.0, yCavityTop + 14],
+    [rNut, yCavityTop + 16.5], [rNut, yCavityTop + 37.5],
+    [rNut - 2.0, yCavityTop + 40], [rUSock + 1.2, yCavityTop + 40],
+    [rUSock + 1.2, yCavityTop + 32], [rUFlange + 0.6, yCavityTop + 32],
+    [rUFlange + 0.6, yCavityTop + 14]
+  ];
+  addWithEdges(nutGrp, makeLatheArcGeo(uNutProfile, startDeg, spanDeg, 12), fittingMat(0x475569, 0.34), e);
+
+  // Grip ribs along union nut outer wall
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2;
+    const deg = THREE.MathUtils.radToDeg(a);
+    if (isCut && ((deg > startDeg + spanDeg) || (deg < startDeg))) continue;
+    const grip = new THREE.Mesh(new THREE.BoxGeometry(2.2, 18, 3.2), fittingMat(0x334155, 0.4));
+    grip.position.set((rNut + 0.4) * Math.cos(a), yCavityTop + 27, -(rNut + 0.4) * Math.sin(a));
+    grip.rotation.y = a;
+    nutGrp.add(grip);
+  }
+
+  // Matte EPDM Union O-Ring
+  const oRing = new THREE.Mesh(new THREE.TorusGeometry(rUOd + 1.4, 2.3, 14, 56), rubberMat);
   oRing.rotation.x = Math.PI / 2;
-  oRing.position.y = yCavityTop + 22;
+  oRing.position.y = yCavityTop + 23.0;
   nutGrp.add(oRing);
 
-  // Top Cap + PG7/M12 Cable Gland Boss STL + Black Nylon Gland + 4-Core Cable
+  // Upper Domed Cap Lid + PG7/M12 Gland Boss STL + Nylon Gland + 4-Core Cable
   const topCapGrp = new THREE.Group();
-  const capLid = addWithEdges(
-    topCapGrp,
-    makeArcTubeGeo(6.25, cav.socketOd / 2, 18, startDeg, spanDeg, 44),
-    fittingMat(0x64748b), e
-  );
-  capLid.position.y = yCavityTop + 34;
+  const capProfile = [
+    [6.25, yCavityTop + 34], [rUSock, yCavityTop + 34], [rUSock, yCavityTop + 47],
+    [rUSock - 2.0, yCavityTop + 51.5], [19.8, yCavityTop + 53.5], [6.25, yCavityTop + 53.5],
+    [6.25, yCavityTop + 34]
+  ];
+  addWithEdges(topCapGrp, makeLatheArcGeo(capProfile, startDeg, spanDeg, 64), fittingMat(0x64748b, 0.30), e);
 
   const glandBoss = new THREE.Mesh(
     meshDataToGeo(buildGlandBossMeshData()),
-    new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.35, metalness: 0.1, side: THREE.DoubleSide })
+    new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.32, metalness: 0.08, bumpMap: tex.fittingBump, bumpScale: 0.14, side: THREE.DoubleSide })
   );
-  glandBoss.position.y = yCavityTop + 52;
+  glandBoss.position.y = yCavityTop + 53.5;
   topCapGrp.add(glandBoss);
 
-  const glandHex = new THREE.Mesh(new THREE.CylinderGeometry(8.5, 8.5, 14, 6), rubberMat);
-  glandHex.position.y = yCavityTop + 69;
-  const glandDome = new THREE.Mesh(new THREE.CylinderGeometry(5.5, 7.8, 10, 16), rubberMat);
-  glandDome.position.y = yCavityTop + 81;
-  topCapGrp.add(glandHex, glandDome);
+  const glandHex = new THREE.Mesh(new THREE.CylinderGeometry(8.6, 8.6, 13, 6), rubberMat);
+  glandHex.position.y = yCavityTop + 70;
+  const glandRing = new THREE.Mesh(new THREE.TorusGeometry(7.2, 1.3, 10, 24), rubberMat);
+  glandRing.rotation.x = Math.PI / 2;
+  glandRing.position.y = yCavityTop + 77;
+  const glandDome = new THREE.Mesh(new THREE.CylinderGeometry(5.2, 7.6, 11, 20), rubberMat);
+  glandDome.position.y = yCavityTop + 82.5;
+  topCapGrp.add(glandHex, glandRing, glandDome);
 
-  // Exiting 4-core cable (+5V, GND, UART TX 3.3V, RX) to separate ESP32
   const cableCurve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(0, yCavityTop + 86, 0),
+    new THREE.Vector3(0, yCavityTop + 88, 0),
     new THREE.Vector3(0, yCavityTop + 114, 0),
     new THREE.Vector3(18, yCavityTop + 132, 0),
-    new THREE.Vector3(58, yCavityTop + 134, 0)
+    new THREE.Vector3(62, yCavityTop + 134, 0)
   ]);
-  const cable = new THREE.Mesh(
-    new THREE.TubeGeometry(cableCurve, 24, 3.2, 10, false),
-    new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.5 })
-  );
-  topCapGrp.add(cable);
+  topCapGrp.add(new THREE.Mesh(
+    new THREE.TubeGeometry(cableCurve, 28, 3.2, 12, false),
+    new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.46, bumpMap: tex.rubberBump, bumpScale: 0.08 })
+  ));
 
   mountCtx.unionGroup.add(nutGrp, topCapGrp);
   mountCtx.parts.unionNut = nutGrp;
   mountCtx.parts.unionCap = topCapGrp;
 
   // -------------------------------------------------------------------------
-  // 6. Sliding DN15 Probe Tube + Top/Bottom Caps + 3xM2 Brass Core
+  // 6. Sliding DN15 Probe Pipe + Domed End Caps + 3xM2 Brass Core
   // -------------------------------------------------------------------------
-  // Position shifts cleanly with reducerSlideMm (default 35 mm!)
   const probeSlideY = st.reducerSlideMm - 35;
   const dn15TopY = st.capPlacement === 'above_reducer'
     ? yExpandTop + 12 + probeSlideY * 0.4
@@ -402,47 +564,60 @@ export function rebuildMountScene() {
   const dn15BotY = -188 + probeSlideY * 0.4;
   const dn15Len = dn15TopY - dn15BotY;
 
-  const dn15Mesh = addWithEdges(
-    mountCtx.probeGroup,
-    makeArcTubeGeo(MOUNT_PVC.dn15.id / 2, MOUNT_PVC.dn15.od / 2, dn15Len, startDeg, spanDeg, 36),
-    pvcMat(0xf1f5f9, 0.72), e
-  );
-  dn15Mesh.position.y = dn15BotY;
+  addStenciledPipe(mountCtx.probeGroup, {
+    rIn: MOUNT_PVC.dn15.id / 2,
+    rOut: MOUNT_PVC.dn15.od / 2,
+    y0: dn15BotY,
+    len: dn15Len,
+    startDeg,
+    spanDeg,
+    tex: tex.stencilDn15,
+    opacity: 0.78,
+    isCut,
+    showEdges: e,
+    mat: pvcPipeMat(0xeef2f6, 0.78)
+  });
 
-  // Top & Bottom DN15 End Caps
-  const capMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.34, side: THREE.DoubleSide });
-  const topCap = addWithEdges(
-    mountCtx.probeGroup,
-    makeArcTubeGeo(2.6, st.dn15CapOdMm / 2, MOUNT_PVC.dn15.capH, startDeg, spanDeg, 32),
-    capMat, e
-  );
-  topCap.position.y = dn15TopY - 4;
-  const botCap = addWithEdges(
-    mountCtx.probeGroup,
-    new THREE.CylinderGeometry(st.dn15CapOdMm / 2, st.dn15CapOdMm / 2, 22, 32),
-    capMat, e
-  );
-  botCap.position.y = dn15BotY + 11;
+  // Domed Top & Bottom AS/NZS 1477 DN15 End Caps
+  const rCap = st.dn15CapOdMm / 2;
+  const topCapProfile = [
+    [MOUNT_PVC.dn15.od / 2, dn15TopY - 4], [rCap, dn15TopY - 4],
+    [rCap, dn15TopY + 11], [rCap - 1.2, dn15TopY + 15],
+    [rCap - 4.0, dn15TopY + 17.5], [2.6, dn15TopY + 18],
+    [2.6, dn15TopY + 12], [MOUNT_PVC.dn15.id / 2, dn15TopY + 12],
+    [MOUNT_PVC.dn15.id / 2, dn15TopY - 4], [MOUNT_PVC.dn15.od / 2, dn15TopY - 4]
+  ];
+  addWithEdges(mountCtx.probeGroup, makeLatheArcGeo(topCapProfile, startDeg, spanDeg, 48), fittingMat(0x9fb0c2, 0.28), e);
+  addCementFillet(mountCtx.probeGroup, MOUNT_PVC.dn15.od / 2 + 0.15, dn15TopY - 4, startDeg, spanDeg, 0.65);
+
+  const botCapProfile = [
+    [0.01, dn15BotY - 3], [rCap - 4.0, dn15BotY - 2.6], [rCap - 1.2, dn15BotY - 0.5],
+    [rCap, dn15BotY + 3.5], [rCap, dn15BotY + 22], [MOUNT_PVC.dn15.od / 2, dn15BotY + 22],
+    [MOUNT_PVC.dn15.id / 2, dn15BotY + 22], [MOUNT_PVC.dn15.id / 2, dn15BotY + 2],
+    [0.01, dn15BotY + 2], [0.01, dn15BotY - 3]
+  ];
+  addWithEdges(mountCtx.probeGroup, makeLatheArcGeo(botCapProfile, startDeg, spanDeg, 48), fittingMat(0x9fb0c2, 0.28), e);
+  addCementFillet(mountCtx.probeGroup, MOUNT_PVC.dn15.od / 2 + 0.15, dn15BotY + 22, startDeg, spanDeg, 0.65);
 
   // Amber Epoxy Wire-Exit Plug on top DN15 cap
   const epoxy = new THREE.Mesh(
-    new THREE.CylinderGeometry(5.2, 5.2, 6, 18),
-    new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.25, transparent: true, opacity: 0.88 })
+    new THREE.CylinderGeometry(5.2, 5.2, 6, 20),
+    new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.20, transparent: true, opacity: 0.90 })
   );
-  epoxy.position.y = dn15TopY + 18;
+  epoxy.position.y = dn15TopY + 19;
   mountCtx.probeGroup.add(epoxy);
 
   // Inner 3xM2 Brass Rods + 2x20 mm Translucent Nylon Spacers
   const pcdR = 4.75;
   for (const deg of [90, 210, 330]) {
     const a = THREE.MathUtils.degToRad(deg);
-    const rod = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.0, dn15Len - 16, 10), brassMat);
+    const rod = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.0, dn15Len - 16, 12), brassMat);
     rod.position.set(pcdR * Math.cos(a), dn15BotY + dn15Len / 2 + 4, -pcdR * Math.sin(a));
     mountCtx.probeGroup.add(rod);
   }
-  const spacerMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.42, transparent: true, opacity: 0.85 });
+  const spacerMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.38, transparent: true, opacity: 0.86 });
   for (let y = dn15BotY + 42; y < dn15TopY - 26; y += 45) {
-    const sp = new THREE.Mesh(new THREE.CylinderGeometry(2.25, 2.25, 40, 10), spacerMat);
+    const sp = new THREE.Mesh(new THREE.CylinderGeometry(2.25, 2.25, 40, 12), spacerMat);
     sp.position.set(0, y, -pcdR);
     mountCtx.probeGroup.add(sp);
   }
@@ -451,22 +626,17 @@ export function rebuildMountScene() {
   // 7. Internal Vertical Electronics Sled (Arduino Nano + LiFePO4 + Divider)
   // -------------------------------------------------------------------------
   const sledY = yExpandTop + 44;
-  // Translucent PETG dual-sided sled plate
   const sledMesh = new THREE.Mesh(
     meshDataToGeo(buildMcuSledMeshData({ width: st.cavitySize === 'DN40' ? 35 : 44, length: 98, thick: 2.8 })),
-    new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.35, metalness: 0.08, transparent: true, opacity: 0.82 })
+    new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.34, metalness: 0.08, transparent: true, opacity: 0.84 })
   );
-  // Rotate so sled stands vertically facing camera (+Z)
   sledMesh.rotation.x = Math.PI / 2;
   sledMesh.position.set(0, sledY + 38, 0);
   mountCtx.elecGroup.add(sledMesh);
 
-  // Arduino Nano PCB (Front face, +Z side)
   const nanoPcb = addWithEdges(
-    mountCtx.elecGroup,
-    new THREE.BoxGeometry(18.0, 45.0, 1.8),
-    new THREE.MeshStandardMaterial({ color: 0x0d9488, roughness: 0.42 }),
-    true, 0x0f766e, 0.6
+    mountCtx.elecGroup, new THREE.BoxGeometry(18.0, 45.0, 1.8),
+    new THREE.MeshStandardMaterial({ color: 0x0d9488, roughness: 0.42 }), true, 0x0f766e, 0.55
   );
   nanoPcb.position.set(0, sledY + 52, 4.5);
   const nanoChip = new THREE.Mesh(new THREE.BoxGeometry(7.0, 7.0, 1.5), rubberMat);
@@ -475,30 +645,24 @@ export function rebuildMountScene() {
   nanoUsb.position.set(0, sledY + 71, 6.2);
   mountCtx.elecGroup.add(nanoChip, nanoUsb);
 
-  // Compact Perfboard: 2x 10k pull-ups + 2x 100nF caps + UART 1k/2k divider
   const perf = addWithEdges(
-    mountCtx.elecGroup,
-    new THREE.BoxGeometry(22.0, 26.0, 1.6),
-    new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.55 }),
-    true
+    mountCtx.elecGroup, new THREE.BoxGeometry(22.0, 26.0, 1.6),
+    new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.52 }), true
   );
   perf.position.set(0, sledY + 12, 4.2);
 
-  // Rear Backup Battery / Supercapacitor (Rear face, -Z side)
-  const batCol = st.backupType === 'supercap' ? 0x2563eb : 0xf97316;
   const batMesh = new THREE.Mesh(
-    new THREE.CylinderGeometry(cell.diaMm / 2, cell.diaMm / 2, cell.lenMm, 22),
-    new THREE.MeshStandardMaterial({ color: batCol, roughness: 0.32, metalness: 0.15 })
+    new THREE.CylinderGeometry(cell.diaMm / 2, cell.diaMm / 2, cell.lenMm, 24),
+    new THREE.MeshStandardMaterial({ color: st.backupType === 'supercap' ? 0x2563eb : 0xf97316, roughness: 0.30, metalness: 0.14 })
   );
   batMesh.position.set(0, sledY + 42, -cell.diaMm / 2 - 2.2);
   mountCtx.elecGroup.add(batMesh);
 
-  // 3-wire harness rising from DN15 epoxy plug to sled
   const wireCols = [0x1e293b, 0x38bdf8, 0x34d399];
   [-2.5, 0, 2.5].forEach((ox, idx) => {
     const wc = new THREE.CatmullRomCurve3([
       new THREE.Vector3(ox, dn15TopY + 19, 0),
-      new THREE.Vector3(ox * 1.4, sledY + 0, 3.0),
+      new THREE.Vector3(ox * 1.4, sledY, 3.0),
       new THREE.Vector3(ox * 2.0, sledY + 12, 4.0)
     ]);
     mountCtx.elecGroup.add(new THREE.Mesh(
@@ -509,23 +673,45 @@ export function rebuildMountScene() {
   mountCtx.elecGroup.visible = st.showElectronics;
 
   // -------------------------------------------------------------------------
-  // 8. Hanging / Freestanding Outer Perforated Shroud (DN65 or DN80)
+  // 8. Perforated Outer Shroud (DN65 or DN80) with Equalization Hole Rings!
   // -------------------------------------------------------------------------
   if (st.shroudSize !== 'none') {
     const sh = st.shroudSize === '65' ? MOUNT_PVC.dn65 : MOUNT_PVC.dn80;
-    const shTopY = st.shroudMount === 'suspended' ? yRoof - 8 : yRoof - 34;
+    const shTopY = st.shroudMount === 'suspended' ? yRoof - 8.5 : yRoof - 34;
     const shLen = 178;
-    const shGeo = makeArcTubeGeo(sh.id / 2, sh.od / 2, shLen, startDeg, spanDeg, 48);
-    const shMesh = addWithEdges(
-      mountCtx.shroudGroup, shGeo,
-      new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.5, transparent: true, opacity: 0.34, side: THREE.DoubleSide }),
-      e
-    );
-    shMesh.position.y = shTopY - shLen;
+    addStenciledPipe(mountCtx.shroudGroup, {
+      rIn: sh.id / 2,
+      rOut: sh.od / 2,
+      y0: shTopY - shLen,
+      len: shLen,
+      startDeg,
+      spanDeg,
+      tex: st.shroudSize === '65' ? tex.stencilDn65 : tex.stencilDn80,
+      opacity: 0.36,
+      isCut: true,
+      showEdges: e,
+      mat: pvcPipeMat(0x94a3b8, 0.34)
+    });
 
-    // Suspension brackets when hung from tank roof
+    // Recessed circular equalization drill-hole rings along outer shroud
+    const holeGeo = new THREE.CylinderGeometry(3.0, 3.0, 4.4, 14);
+    holeGeo.rotateZ(Math.PI / 2);
+    const holeMat = new THREE.MeshBasicMaterial({ color: 0x050912, transparent: true, opacity: 0.72 });
+    for (let ry = shTopY - 28; ry >= shTopY - shLen + 24; ry -= 36) {
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2;
+        const deg = THREE.MathUtils.radToDeg(a);
+        if (isCut && ((deg > startDeg + spanDeg) || (deg < startDeg))) continue;
+        const hm = new THREE.Mesh(holeGeo, holeMat);
+        hm.position.set(((sh.od + sh.id) / 4) * Math.cos(a), ry, -((sh.od + sh.id) / 4) * Math.sin(a));
+        hm.rotation.y = a;
+        mountCtx.shroudGroup.add(hm);
+      }
+    }
+
     if (st.shroudMount === 'suspended') {
-      for (const deg of [45, 225]) {
+      for (const deg of [135, 225]) {
+        if (isCut && ((deg > startDeg + spanDeg) || (deg < startDeg))) continue;
         const a = THREE.MathUtils.degToRad(deg);
         const br = new THREE.Mesh(new THREE.BoxGeometry(3.5, 20, 14), ssMat);
         br.position.set((sh.od / 2 - 2) * Math.cos(a), yRoof - 16, -(sh.od / 2 - 2) * Math.sin(a));
@@ -540,10 +726,9 @@ export function rebuildMountScene() {
   // 9. Translucent Tall 9-Deck Float Preview Inside Shroud
   // -------------------------------------------------------------------------
   const floatOd = st.shroudSize === '65' ? 48.3 : 60.3;
-  const flGeo = makeArcTubeGeo(12.2, floatOd / 2, 118, startDeg, spanDeg, 36);
   const flMesh = new THREE.Mesh(
-    flGeo,
-    new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.38, transparent: true, opacity: 0.28, side: THREE.DoubleSide })
+    makeBeveledArcTubeGeo(12.2, floatOd / 2, 118, startDeg, spanDeg, 48, 0.4),
+    new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.36, transparent: true, opacity: 0.30, side: THREE.DoubleSide })
   );
   flMesh.position.y = -152 + probeSlideY * 0.2;
   mountCtx.floatPreviewGroup.add(flMesh);
@@ -598,7 +783,7 @@ export function setMountCameraPreset(preset) {
   } else if (preset === 'side') {
     flyMountCamera([0, 125, 460], [0, 125, 0]);
   } else {
-    flyMountCamera([295, 240, 345], [0, 125, 0]);
+    flyMountCamera([445, 295, 510], [0, 145, 0]);
   }
 }
 
