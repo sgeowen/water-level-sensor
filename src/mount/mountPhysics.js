@@ -6,7 +6,7 @@
 
 export const MOUNT_PVC = {
   dn15: { od: 21.3, id: 17.0, wall: 2.15, socketOd: 27.2, socketDepth: 20.0, capH: 22.0 },
-  dn25: { od: 33.5, id: 28.5, wall: 2.50, socketOd: 40.5, socketDepth: 22.0, reducerLen: 46.0 },
+  dn25: { od: 33.5, id: 28.5, wall: 2.50, socketOd: 40.5, socketDepth: 22.0, bushLen: 26.0, bushFlangeOd: 36.5 },
   dn40: { od: 48.3, id: 42.7, wall: 2.80, socketOd: 57.5, unionNutOd: 74.0, unionH: 68.0 },
   dn50: { od: 60.3, id: 54.0, wall: 3.15, socketOd: 70.5, unionNutOd: 90.0, unionH: 76.0 },
   dn65: { od: 75.0, id: 68.0, wall: 3.50 },
@@ -140,15 +140,15 @@ export function evaluateMountDrc(st) {
         ? `Cavity ${cav.id.toFixed(1)} mm ID vs Ø${st.dn15CapOdMm.toFixed(1)} cap (+${capClearInCavity.toFixed(1)} mm)`
         : `DN25 ${MOUNT_PVC.dn25.id.toFixed(1)} mm ID vs Ø${st.dn15CapOdMm.toFixed(1)} cap (${capClearInsideDn25.toFixed(1)} mm gap)`,
       detail: st.capPlacement === 'above_reducer'
-        ? 'Sitting the DN15 end cap inside the wider upper cavity completely eliminates DN25 bore binding across all PVC brands.'
-        : 'Tight brand-dependent fit! Measure your DN15 cap OD with calipers before gluing — keep ≥1.5 mm diametric clearance or switch to Above Reducer.'
+        ? 'Sitting the DN15 end cap inside the wider upper cavity above the reducing bush eliminates DN25 bore binding across all PVC brands.'
+        : 'Tight brand-dependent fit! Measure your DN15 cap OD with calipers before gluing — keep ≥1.5 mm diametric clearance or switch to Above Bush.'
     },
     {
       id: 'dn15_slide',
-      title: '2. Reamed Reducer Slide & Cement Lap',
+      title: '2. Reamed Reducing Bush Slide & Lap',
       status: dn15SlideRadialClr >= 2.0 ? 'ok' : 'warn',
       metric: `${dn15SlideRadialClr.toFixed(2)} mm radial slide · ${reducerWeldLapMm.toFixed(0)} mm weld lap`,
-      detail: 'DN15 (21.3 OD) slides freely through the chamfered DN25×DN15 reducer and DN25 stand (28.5 ID). Cement cleanly after dialing floor height.'
+      detail: 'Flush DN25×DN15 reducing bush sits inside the continuous DN25 pipe (above & below). Chamfer out its internal stop so DN15 slides freely before cementing.'
     },
     {
       id: 'mcu_sled_radial',
@@ -232,8 +232,8 @@ export function buildMountBomItems(st) {
   const redStep = cav === 'DN50' ? 'DN50 × DN25' : 'DN40 × DN25';
 
   return [
-    { name: 'DN25 Pressure PVC Stand Pipe', qty: '1× ~120 mm', spec: 'AS/NZS 1477 Class 18 (33.5 OD / 28.5 ID)', note: 'Lower stand from tank flange up to reamed reducer.' },
-    { name: 'DN25 × DN15 Socket Reducer (Reamed)', qty: '1', spec: 'Internal stop chamfered/bored to 21.3 mm', note: 'Lets DN15 slide smoothly for depth adjustment before solvent welding.' },
+    { name: 'DN25 Pressure PVC Stand Pipe', qty: '1× ~180 mm', spec: 'AS/NZS 1477 Class 18 (33.5 OD / 28.5 ID)', note: 'Continuous pipe extending above & below the reducing bush to the flange.' },
+    { name: 'DN25 × DN15 Reducing Bush (Reamed)', qty: '1', spec: 'Flush male spigot; stop chamfered to 21.3 mm', note: 'Sits inside the DN25 pipe so the large pipe runs above & below while DN15 slides freely.' },
     { name: `${redStep} Expanding Socket/Reducer`, qty: '1', spec: 'AS/NZS 1477 pressure PVC', note: `Steps lower DN25 stand up into the ${cav} dry MCU cavity.` },
     { name: `${cav} Pressure PVC Cavity Pipe`, qty: `1× ${st.cavityHeightMm} mm`, spec: `AS/NZS 1477 Class 18 (${MOUNT_PVC[cav.toLowerCase()].id} mm ID)`, note: 'Houses vertical PETG sled (Nano + LiFePO4 + RTC + divider).' },
     { name: `${cav} PVC Barrel Union / Cleanout Cap`, qty: '1', spec: `Threaded collar union (${MOUNT_PVC[cav.toLowerCase()].unionNutOd} mm nut)`, note: 'Service access to Nano/battery without twisting the 4-core cable.' },

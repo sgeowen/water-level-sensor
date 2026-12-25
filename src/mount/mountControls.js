@@ -56,7 +56,7 @@ export function syncMountUi() {
   }
 
   if ($('hdr-spec-sub')) {
-    $('hdr-spec-sub').textContent = `Reamed DN25×15 · ${mountState.cavitySize} (${drc.cavityIdMm} ID) · Nano + ${drc.cell.short} · PG7 UART`;
+    $('hdr-spec-sub').textContent = `Reamed DN25×15 Bush · ${mountState.cavitySize} (${drc.cavityIdMm} ID) · Nano + ${drc.cell.short} · PG7 UART`;
   }
 
   // 3-Chip Telemetry

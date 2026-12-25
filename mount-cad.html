@@ -487,7 +487,7 @@ body.sheet-open .cam-rail { display: none; }
       <span class="m-swatch" aria-hidden="true" style="background:linear-gradient(180deg,#38bdf8 0%,#eab308 55%,#34d399 100%);"></span>
       <div class="m-title-wrap">
         <h1 class="m-title">Tank-Top Stand &amp; MCU Cavity</h1>
-        <p id="hdr-spec-sub" class="m-sub">Reamed DN25×15 · DN50 (54 ID) · Nano + LiFePO₄ · PG7 UART</p>
+        <p id="hdr-spec-sub" class="m-sub">Reamed DN25×15 Bush · DN50 (54 ID) · Nano + LiFePO₄ · PG7 UART</p>
       </div>
     </div>
     <div class="m-top-actions">
@@ -551,13 +551,13 @@ body.sheet-open .cam-rail { display: none; }
         </div>
 
         <div class="sec-card">
-          <div class="sec-head"><span>Reamed Reducer &amp; DN15 Slide</span></div>
+          <div class="sec-head"><span>Reamed Reducing Bush &amp; DN15 Slide</span></div>
           <div class="ctrl-field">
             <div class="ctrl-head"><span>DN15 Slide Depth</span><strong id="val-slide">35 mm (floor 30 mm)</strong></div>
             <input id="inp-slide" type="range" min="0" max="90" step="1" value="35" />
           </div>
           <div class="seg-btns" style="grid-template-columns:1fr 1fr;">
-            <button type="button" class="seg-btn is-active" data-capplace="above_reducer">Cap Above Reducer ★</button>
+            <button type="button" class="seg-btn is-active" data-capplace="above_reducer">Cap Above Bush ★</button>
             <button type="button" class="seg-btn" data-capplace="inside_dn25">Cap Inside DN25 ⚠</button>
           </div>
           <div class="ctrl-field">
@@ -653,7 +653,7 @@ body.sheet-open .cam-rail { display: none; }
     <div class="cam-rail" role="group" aria-label="Camera Presets">
       <button class="cam-chip is-active" data-cam="iso">3/4 Iso</button>
       <button class="cam-chip" data-cam="cavity">Nano Cavity</button>
-      <button class="cam-chip" data-cam="reducer" style="border-color:rgba(245,158,11,0.55);color:#fcd34d;">★ Reducer</button>
+      <button class="cam-chip" data-cam="bush" style="border-color:rgba(245,158,11,0.55);color:#fcd34d;">★ Bush</button>
       <button class="cam-chip" data-cam="union">Union/Gland</button>
       <button class="cam-chip" data-cam="flange">Flange</button>
       <button class="cam-chip" data-cam="side">Side</button>
@@ -760,7 +760,7 @@ const mountCtx = {
 
 const MOUNT_PVC = {
   dn15: { od: 21.3, id: 17.0, wall: 2.15, socketOd: 27.2, socketDepth: 20.0, capH: 22.0 },
-  dn25: { od: 33.5, id: 28.5, wall: 2.50, socketOd: 40.5, socketDepth: 22.0, reducerLen: 46.0 },
+  dn25: { od: 33.5, id: 28.5, wall: 2.50, socketOd: 40.5, socketDepth: 22.0, bushLen: 26.0, bushFlangeOd: 36.5 },
   dn40: { od: 48.3, id: 42.7, wall: 2.80, socketOd: 57.5, unionNutOd: 74.0, unionH: 68.0 },
   dn50: { od: 60.3, id: 54.0, wall: 3.15, socketOd: 70.5, unionNutOd: 90.0, unionH: 76.0 },
   dn65: { od: 75.0, id: 68.0, wall: 3.50 },
@@ -894,15 +894,15 @@ function evaluateMountDrc(st) {
         ? `Cavity ${cav.id.toFixed(1)} mm ID vs Ø${st.dn15CapOdMm.toFixed(1)} cap (+${capClearInCavity.toFixed(1)} mm)`
         : `DN25 ${MOUNT_PVC.dn25.id.toFixed(1)} mm ID vs Ø${st.dn15CapOdMm.toFixed(1)} cap (${capClearInsideDn25.toFixed(1)} mm gap)`,
       detail: st.capPlacement === 'above_reducer'
-        ? 'Sitting the DN15 end cap inside the wider upper cavity completely eliminates DN25 bore binding across all PVC brands.'
-        : 'Tight brand-dependent fit! Measure your DN15 cap OD with calipers before gluing — keep ≥1.5 mm diametric clearance or switch to Above Reducer.'
+        ? 'Sitting the DN15 end cap inside the wider upper cavity above the reducing bush eliminates DN25 bore binding across all PVC brands.'
+        : 'Tight brand-dependent fit! Measure your DN15 cap OD with calipers before gluing — keep ≥1.5 mm diametric clearance or switch to Above Bush.'
     },
     {
       id: 'dn15_slide',
-      title: '2. Reamed Reducer Slide & Cement Lap',
+      title: '2. Reamed Reducing Bush Slide & Lap',
       status: dn15SlideRadialClr >= 2.0 ? 'ok' : 'warn',
       metric: `${dn15SlideRadialClr.toFixed(2)} mm radial slide · ${reducerWeldLapMm.toFixed(0)} mm weld lap`,
-      detail: 'DN15 (21.3 OD) slides freely through the chamfered DN25×DN15 reducer and DN25 stand (28.5 ID). Cement cleanly after dialing floor height.'
+      detail: 'Flush DN25×DN15 reducing bush sits inside the continuous DN25 pipe (above & below). Chamfer out its internal stop so DN15 slides freely before cementing.'
     },
     {
       id: 'mcu_sled_radial',
@@ -986,8 +986,8 @@ function buildMountBomItems(st) {
   const redStep = cav === 'DN50' ? 'DN50 × DN25' : 'DN40 × DN25';
 
   return [
-    { name: 'DN25 Pressure PVC Stand Pipe', qty: '1× ~120 mm', spec: 'AS/NZS 1477 Class 18 (33.5 OD / 28.5 ID)', note: 'Lower stand from tank flange up to reamed reducer.' },
-    { name: 'DN25 × DN15 Socket Reducer (Reamed)', qty: '1', spec: 'Internal stop chamfered/bored to 21.3 mm', note: 'Lets DN15 slide smoothly for depth adjustment before solvent welding.' },
+    { name: 'DN25 Pressure PVC Stand Pipe', qty: '1× ~180 mm', spec: 'AS/NZS 1477 Class 18 (33.5 OD / 28.5 ID)', note: 'Continuous pipe extending above & below the reducing bush to the flange.' },
+    { name: 'DN25 × DN15 Reducing Bush (Reamed)', qty: '1', spec: 'Flush male spigot; stop chamfered to 21.3 mm', note: 'Sits inside the DN25 pipe so the large pipe runs above & below while DN15 slides freely.' },
     { name: `${redStep} Expanding Socket/Reducer`, qty: '1', spec: 'AS/NZS 1477 pressure PVC', note: `Steps lower DN25 stand up into the ${cav} dry MCU cavity.` },
     { name: `${cav} Pressure PVC Cavity Pipe`, qty: `1× ${st.cavityHeightMm} mm`, spec: `AS/NZS 1477 Class 18 (${MOUNT_PVC[cav.toLowerCase()].id} mm ID)`, note: 'Houses vertical PETG sled (Nano + LiFePO4 + RTC + divider).' },
     { name: `${cav} PVC Barrel Union / Cleanout Cap`, qty: '1', spec: `Threaded collar union (${MOUNT_PVC[cav.toLowerCase()].unionNutOd} mm nut)`, note: 'Service access to Nano/battery without twisting the 4-core cable.' },
@@ -1690,29 +1690,38 @@ function rebuildMountScene() {
   }
 
   // -------------------------------------------------------------------------
-  // 3. Lower DN25 Stand Pipe + Reamed DN25×DN15 Reducer (Amber Chamfer Ring!)
+  // 3. Continuous DN25 Pipe (Extends Above & Below) + Reamed DN25×DN15 Reducing Bush!
   // -------------------------------------------------------------------------
-  const standGeo = makeArcTubeGeo(MOUNT_PVC.dn25.id / 2, MOUNT_PVC.dn25.od / 2, st.standHeightMm + 16, startDeg, spanDeg, 40);
-  const standMesh = addWithEdges(mountCtx.standGroup, standGeo, pvcMat(0xe2e8f0, 0.85), e);
+  const yStandTop = yReducerBase + 58; // Large DN25 pipe runs continuously past the bush!
+  const standGeo = makeArcTubeGeo(MOUNT_PVC.dn25.id / 2, MOUNT_PVC.dn25.od / 2, yStandTop + 16, startDeg, spanDeg, 40);
+  const standMesh = addWithEdges(mountCtx.standGroup, standGeo, pvcMat(0xe2e8f0, 0.80), e);
   standMesh.position.y = yRoof - 16;
 
-  // Reamed DN25xDN15 Socket Reducer (bore machined out to 21.3 mm!)
-  const redOuter = addWithEdges(
+  // Flush DN25×DN15 Reducing Bush seated INSIDE DN25 ID (28.5 mm spigot OD, 21.3 mm reamed bore!)
+  const bushBody = addWithEdges(
     mountCtx.standGroup,
-    makeArcTubeGeo(MOUNT_PVC.dn15.od / 2 + 0.15, MOUNT_PVC.dn25.socketOd / 2, 38, startDeg, spanDeg, 40),
+    makeArcTubeGeo(MOUNT_PVC.dn15.od / 2 + 0.15, MOUNT_PVC.dn25.id / 2 - 0.05, MOUNT_PVC.dn25.bushLen, startDeg, spanDeg, 40),
+    fittingMat(0x94a3b8), e
+  );
+  bushBody.position.y = yReducerBase;
+
+  // Subtle top lip/flange of the reducing bush (sits flush against DN25 pipe edge / socket)
+  const bushLip = addWithEdges(
+    mountCtx.standGroup,
+    makeArcTubeGeo(MOUNT_PVC.dn15.od / 2 + 0.15, MOUNT_PVC.dn25.bushFlangeOd / 2, 4.0, startDeg, spanDeg, 40),
     fittingMat(0xcbd5e1), e
   );
-  redOuter.position.y = yReducerBase;
+  bushLip.position.y = yReducerBase + MOUNT_PVC.dn25.bushLen;
 
-  // Highlighted AMBER machined/chamfered internal stop ring (shows where user reams out the lip!)
+  // Highlighted AMBER machined/chamfered internal stop ring (shows where stop is reamed out!)
   const chamferRing = new THREE.Mesh(
-    makeArcTubeGeo(MOUNT_PVC.dn15.od / 2 + 0.05, MOUNT_PVC.dn15.od / 2 + 3.2, 5.0, startDeg, spanDeg, 36),
+    makeArcTubeGeo(MOUNT_PVC.dn15.od / 2 + 0.05, MOUNT_PVC.dn15.od / 2 + 2.6, 5.0, startDeg, spanDeg, 36),
     new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xd97706, emissiveIntensity: 0.45, roughness: 0.28, side: THREE.DoubleSide })
   );
-  chamferRing.position.y = yReducerBase + 16.5;
+  chamferRing.position.y = yReducerBase + 10.5;
   mountCtx.standGroup.add(chamferRing);
 
-  // Expanding DN25 -> DN40/DN50 Socket Transition
+  // Expanding DN25 -> DN40/DN50 Socket Transition (sits above the extended DN25 pipe section)
   const expGeo = makeArcTubeGeo(MOUNT_PVC.dn25.id / 2, cav.socketOd / 2, 34, startDeg, spanDeg, 44);
   const expMesh = addWithEdges(mountCtx.cavityGroup, expGeo, fittingMat(0xbecad8), e);
   expMesh.position.y = yReducerTop;
@@ -1986,7 +1995,7 @@ function setMountCameraPreset(preset) {
   const yRed = mountState.standHeightMm + 19;
   const yCav = mountState.standHeightMm + 72 + mountState.cavityHeightMm * 0.5;
   const yUni = mountState.standHeightMm + 72 + mountState.cavityHeightMm + 28;
-  if (preset === 'reducer') {
+  if (preset === 'reducer' || preset === 'bush') {
     flyMountCamera([98, yRed + 18, 108], [0, yRed, 0]);
   } else if (preset === 'cavity') {
     flyMountCamera([115, yCav + 16, 130], [0, yCav, 0]);
@@ -2076,7 +2085,7 @@ function syncMountUi() {
   }
 
   if ($('hdr-spec-sub')) {
-    $('hdr-spec-sub').textContent = `Reamed DN25×15 · ${mountState.cavitySize} (${drc.cavityIdMm} ID) · Nano + ${drc.cell.short} · PG7 UART`;
+    $('hdr-spec-sub').textContent = `Reamed DN25×15 Bush · ${mountState.cavitySize} (${drc.cavityIdMm} ID) · Nano + ${drc.cell.short} · PG7 UART`;
   }
 
   // 3-Chip Telemetry

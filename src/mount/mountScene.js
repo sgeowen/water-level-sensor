@@ -282,29 +282,38 @@ export function rebuildMountScene() {
   }
 
   // -------------------------------------------------------------------------
-  // 3. Lower DN25 Stand Pipe + Reamed DN25×DN15 Reducer (Amber Chamfer Ring!)
+  // 3. Continuous DN25 Pipe (Extends Above & Below) + Reamed DN25×DN15 Reducing Bush!
   // -------------------------------------------------------------------------
-  const standGeo = makeArcTubeGeo(MOUNT_PVC.dn25.id / 2, MOUNT_PVC.dn25.od / 2, st.standHeightMm + 16, startDeg, spanDeg, 40);
-  const standMesh = addWithEdges(mountCtx.standGroup, standGeo, pvcMat(0xe2e8f0, 0.85), e);
+  const yStandTop = yReducerBase + 58; // Large DN25 pipe runs continuously past the bush!
+  const standGeo = makeArcTubeGeo(MOUNT_PVC.dn25.id / 2, MOUNT_PVC.dn25.od / 2, yStandTop + 16, startDeg, spanDeg, 40);
+  const standMesh = addWithEdges(mountCtx.standGroup, standGeo, pvcMat(0xe2e8f0, 0.80), e);
   standMesh.position.y = yRoof - 16;
 
-  // Reamed DN25xDN15 Socket Reducer (bore machined out to 21.3 mm!)
-  const redOuter = addWithEdges(
+  // Flush DN25×DN15 Reducing Bush seated INSIDE DN25 ID (28.5 mm spigot OD, 21.3 mm reamed bore!)
+  const bushBody = addWithEdges(
     mountCtx.standGroup,
-    makeArcTubeGeo(MOUNT_PVC.dn15.od / 2 + 0.15, MOUNT_PVC.dn25.socketOd / 2, 38, startDeg, spanDeg, 40),
+    makeArcTubeGeo(MOUNT_PVC.dn15.od / 2 + 0.15, MOUNT_PVC.dn25.id / 2 - 0.05, MOUNT_PVC.dn25.bushLen, startDeg, spanDeg, 40),
+    fittingMat(0x94a3b8), e
+  );
+  bushBody.position.y = yReducerBase;
+
+  // Subtle top lip/flange of the reducing bush (sits flush against DN25 pipe edge / socket)
+  const bushLip = addWithEdges(
+    mountCtx.standGroup,
+    makeArcTubeGeo(MOUNT_PVC.dn15.od / 2 + 0.15, MOUNT_PVC.dn25.bushFlangeOd / 2, 4.0, startDeg, spanDeg, 40),
     fittingMat(0xcbd5e1), e
   );
-  redOuter.position.y = yReducerBase;
+  bushLip.position.y = yReducerBase + MOUNT_PVC.dn25.bushLen;
 
-  // Highlighted AMBER machined/chamfered internal stop ring (shows where user reams out the lip!)
+  // Highlighted AMBER machined/chamfered internal stop ring (shows where stop is reamed out!)
   const chamferRing = new THREE.Mesh(
-    makeArcTubeGeo(MOUNT_PVC.dn15.od / 2 + 0.05, MOUNT_PVC.dn15.od / 2 + 3.2, 5.0, startDeg, spanDeg, 36),
+    makeArcTubeGeo(MOUNT_PVC.dn15.od / 2 + 0.05, MOUNT_PVC.dn15.od / 2 + 2.6, 5.0, startDeg, spanDeg, 36),
     new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xd97706, emissiveIntensity: 0.45, roughness: 0.28, side: THREE.DoubleSide })
   );
-  chamferRing.position.y = yReducerBase + 16.5;
+  chamferRing.position.y = yReducerBase + 10.5;
   mountCtx.standGroup.add(chamferRing);
 
-  // Expanding DN25 -> DN40/DN50 Socket Transition
+  // Expanding DN25 -> DN40/DN50 Socket Transition (sits above the extended DN25 pipe section)
   const expGeo = makeArcTubeGeo(MOUNT_PVC.dn25.id / 2, cav.socketOd / 2, 34, startDeg, spanDeg, 44);
   const expMesh = addWithEdges(mountCtx.cavityGroup, expGeo, fittingMat(0xbecad8), e);
   expMesh.position.y = yReducerTop;
@@ -578,7 +587,7 @@ export function setMountCameraPreset(preset) {
   const yRed = mountState.standHeightMm + 19;
   const yCav = mountState.standHeightMm + 72 + mountState.cavityHeightMm * 0.5;
   const yUni = mountState.standHeightMm + 72 + mountState.cavityHeightMm + 28;
-  if (preset === 'reducer') {
+  if (preset === 'reducer' || preset === 'bush') {
     flyMountCamera([98, yRed + 18, 108], [0, yRed, 0]);
   } else if (preset === 'cavity') {
     flyMountCamera([115, yCav + 16, 130], [0, yCav, 0]);
