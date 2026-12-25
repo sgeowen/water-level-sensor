@@ -16,7 +16,7 @@
  */
 import * as THREE from 'three';
 import { M2, E24_SPEC_20, getM2RodXZ, getE24FiveBands } from './m2Constants.js';
-import { createBadgeTexture } from '../three/textures.js';
+import { createBadgeTexture } from './m2Textures.js';
 
 function createFiveBandResistorCanvasTexture(ohms) {
   const { bands } = getE24FiveBands(ohms);
@@ -448,6 +448,44 @@ export function buildM2HeroNodeShowcase({
   const gndClamp = makeFastenerStack(pGnd);
   const chClamp = makeFastenerStack(pCh);
 
+  // Sculpted translucent white AliExpress M2 Unthreaded Nylon Spacers (Ø4.5 OD / Ø2.2 ID) + Middle M2 Washer!
+  const heroNylonMat = ownMat(
+    new THREE.MeshPhysicalMaterial({
+      color: 0xf8fafc,
+      roughness: 0.36,
+      metalness: 0.0,
+      clearcoat: 0.35,
+      transparent: true,
+      opacity: 0.88
+    })
+  );
+  const makeNylonSleeveGeo = (lenMm) => {
+    const h = lenMm / 2;
+    const rI = 1.12;
+    const rO = 2.25;
+    const ch = 0.22;
+    const pts = [
+      new THREE.Vector2(rI, -h),
+      new THREE.Vector2(rO - ch, -h),
+      new THREE.Vector2(rO, -h + ch),
+      new THREE.Vector2(rO, h - ch),
+      new THREE.Vector2(rO - ch, h),
+      new THREE.Vector2(rI, h),
+      new THREE.Vector2(rI, -h)
+    ];
+    const g = new THREE.LatheGeometry(pts, 36);
+    g.computeVertexNormals();
+    return g;
+  };
+  const heroNylonGeo = makeNylonSleeveGeo(14.5); // Cutaway portion of the 20 mm spacer visible in the 54 mm macro stage
+  const gndSpacerTop = new THREE.Mesh(heroNylonGeo, heroNylonMat);
+  gndSpacerTop.position.set(pGnd.x, yReedNutBase + 9.6, pGnd.z);
+  const gndMidWasher = new THREE.Mesh(washerGeo, heroWasherMat);
+  gndMidWasher.position.set(pGnd.x, yReedNutBase + 17.2, pGnd.z);
+  const chSpacerBot = new THREE.Mesh(heroNylonGeo, heroNylonMat);
+  chSpacerBot.position.set(pCh.x, yResNutBase - 9.6, pCh.z);
+  group.add(gndSpacerTop, gndMidWasher, chSpacerBot);
+
   // =========================================================================
   // 3. CENTERED VERTICAL GLASS REED SWITCH ASSEMBLY (MKA-14103) + LOWER U-HOOK
   // =========================================================================
@@ -714,6 +752,11 @@ export function buildM2HeroNodeShowcase({
     chClamp.topWasher.position.y = chY + 0.43 + 2.1 * v;
     chClamp.botWasher.position.y = chY - 0.43 - 2.1 * v;
     chClamp.botNut.position.y = chY - 1.38 - 4.4 * v;
+
+    // Slide loose-fitting AliExpress nylon spacers + middle washer cleanly clear of brass clamp nuts
+    gndSpacerTop.position.y = yReedNutBase + 9.6 + 5.8 * v;
+    gndMidWasher.position.y = yReedNutBase + 17.2 + 7.2 * v;
+    chSpacerBot.position.y = yResNutBase - 9.6 - 5.2 * v;
 
     // Gently peel back optional PVC shell & ring magnet so bare truss takes center stage
     pvcGroup.position.z = -6.5 * v;

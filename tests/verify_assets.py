@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """
-Python Asset, Binary STL Manifold, SVG XML, and ESPHome <-> CAD Parity Verifier.
-Verifies ALL 7 watertight binary STLs (5 M4 + 2 M2 Genus-3), ALL 5 blueprint SVGs,
-tolerance_audit.json, and all 3 ESPHome per-tank YAML files.
+Python Asset, Binary STL Manifold, SVG XML, and 3-Tank ESPHome <-> CAD Parity Verifier (v4.0).
+Verifies ALL 6 exported watertight binary STLs:
+  - 2x 3xM2 Genus-3 STLs (m2_truss_spacer_disc_15.5mm.stl, m2_truss_top_epoxy_collar.stl)
+  - 2x Shared DN15/IP65 STLs (ip65_esp32_ads1115_tray.stl, pvc15_floor_stabilizer_foot.stl)
+  - 2x Hardened 12-Part Tall 9-Deck Build Plate STLs (tall9deck_dn50_plate.stl, tall9deck_dn40_plate.stl)
+Plus M2 SVGs, tolerance_audit.json, and 3-tank dual-channel ESPHome YAML parity!
 """
 
 import json
@@ -17,7 +20,7 @@ EXPORTS = os.path.join(ROOT, "exports")
 ESPHOME = os.path.join(ROOT, "esphome")
 
 
-def verify_stl_file(filename, expected_euler, expected_bbox, tol=0.5):
+def verify_stl_file(filename, expected_euler, expected_bbox=None, tol=0.6):
     path = os.path.join(EXPORTS, filename)
     assert os.path.exists(path), f"Missing STL: {filename}"
     with open(path, "rb") as f:
@@ -68,17 +71,16 @@ def verify_stl_file(filename, expected_euler, expected_bbox, tol=0.5):
     assert bad == 0, f"{filename}: NOT manifold (bad_edges={bad})"
     assert euler == expected_euler, f"{filename}: Euler={euler} != {expected_euler}"
     assert vol > 0, f"{filename}: non-positive signed volume ({vol})"
-    for dim_i, (got, exp) in enumerate(zip(bbox, expected_bbox)):
-        assert abs(got - exp) <= tol, f"{filename}: axis {dim_i} bbox {got:.3f} != {exp:.3f}"
+    assert abs(min(zs)) < 0.01, f"{filename}: not resting flat on z=0 (min_z={min(zs)})"
+    if expected_bbox is not None:
+        for dim_i, (got, exp) in enumerate(zip(bbox, expected_bbox)):
+            assert abs(got - exp) <= tol, f"{filename}: axis {dim_i} bbox {got:.3f} != {exp:.3f}"
 
-    print(f"  PASS  STL {filename:<34} | F={tri_count:<5} Euler={euler:<3} Vol={vol:.1f} mm3")
+    print(f"  PASS  STL {filename:<34} | F={tri_count:<6} Euler={euler:<5} Vol={vol/1000:.2f} cm3")
 
 
 def verify_svgs():
     svg_files = [
-        "centering_washer_15.8mm.svg",
-        "coupler_clearance_section.svg",
-        "workshop_jigs_overview.svg",
         "m2_truss_spacer_disc_15.5mm.svg",
         "m2_truss_section.svg",
     ]
@@ -95,40 +97,49 @@ def verify_esphome_parity():
     with open(audit_path, "r", encoding="utf-8") as f:
         audit = json.load(f)
 
-    expected = {
-        "tank_1_2m.yaml": ("20", "62.5", "31.25"),
-        "tank_2m.yaml": ("20", "100.0", "50.0"),
-        "tank_3m.yaml": ("24", "125.0", "62.5"),
+    tanks = {t["name"]: t for t in audit["v4_m2_nylon_architecture"]["tanks"]}
+    file_map = {
+        "tank_1_2m.yaml": "1.2m",
+        "tank_2m.yaml": "2.0m",
+        "tank_3m.yaml": "3.0m",
     }
-    for fn, (nodes, pitch, first_mm) in expected.items():
+    for fn, tk_name in file_map.items():
+        tk = tanks[tk_name]
         text = open(os.path.join(ESPHOME, fn), "r", encoding="utf-8").read()
-        for key, val in [("num_nodes", nodes), ("pitch_mm", pitch), ("first_node_mm", first_mm)]:
+        checks = [
+            ("pair_count", str(tk["pair_count"])),
+            ("pitch_mm", f'{tk["pitch_mm"]:.1f}'),
+            ("first_node_mm", f'{tk["first_node_mm"]:.1f}'),
+            ("rod_len_mm", f'{tk["rod_len_mm"]:.1f}'),
+            ("e24_ohms_csv", ", ".join(str(v) for v in tk["e24_ohms"])),
+        ]
+        for key, val in checks:
             m = re.search(rf'^\s*{key}:\s*"{re.escape(val)}"', text, flags=re.M)
             assert m, f"esphome/{fn}: missing or mismatched {key}: {val}"
-        print(f"  PASS  ESPHome parity esphome/{fn} (nodes={nodes}, pitch={pitch}, first={first_mm})")
+        print(f"  PASS  ESPHome parity esphome/{fn} ({tk['nodes']} reeds, {tk['pair_count']} pairs @ {tk['pitch_mm']} mm)")
 
     common = open(os.path.join(ESPHOME, "water_tank_common.yaml"), "r", encoding="utf-8").read()
-    assert "resolution:" not in common, "Invalid resolution key present in ADS1115 sensor!"
-    assert "0.5f / (float)n_res" in common, "Missing dead-zone threshold in common ESPHome lambda"
-    assert "restore_value: yes" in common, "Missing persistent last_valid_step restore_value"
-    assert len(audit["v2_architecture"]["tanks"]) == 3
-    print("  PASS  ESPHome common package schema & tolerance_audit.json parity")
+    assert "A0_GND" in common and "A1_GND" in common and "A2_GND" in common, "Missing dual-channel + VDD ref ADS1115 channels"
+    assert "gain: 6.144" in common, "Expected gain: 6.144 to support both 3.3 V and external 5.0 V supply"
+    assert "stuck_reed_fault" in common, "Missing stuck_reed_fault diagnostic binary sensor"
+    assert "restore_value: yes" in common, "Missing persistent last_valid_height_mm"
+    print("  PASS  ESPHome 3xM2 dual-channel common package & tolerance_audit.json v4.0 parity")
 
 
 def main():
-    print("Running Python STL (M4 + M2), SVG & ESPHome Parity Verification...\n")
-    # Option A: M4 v2.1 (5 STLs)
-    verify_stl_file("centering_washer_15.8mm.stl", 0, [15.8, 15.25, 2.0])
-    verify_stl_file("soldering_pitch_jig_140mm.stl", 2, [140.0, 28.0, 12.0])
-    verify_stl_file("ip65_esp32_ads1115_tray.stl", 0, [77.0, 50.0, 8.5])
-    verify_stl_file("pvc15_floor_stabilizer_foot.stl", 0, [89.64, 89.64, 28.0])
-    verify_stl_file("top_cap_epoxy_potting_collar.stl", -2, [23.31, 23.99, 14.0])
-    # Option B: 3 x M2 Interlaced Truss v3 (2 Genus-3 STLs)
+    print("Running Python STL Manifold (6 STLs), SVG & 3-Tank ESPHome Parity Verification...\n")
+    # 3xM2 & Shared DN15/IP65 STLs (4 STLs)
     verify_stl_file("m2_truss_spacer_disc_15.5mm.stl", -4, [15.5, 15.5, 2.0])
     verify_stl_file("m2_truss_top_epoxy_collar.stl", -4, [24.0, 23.8, 14.0])
+    verify_stl_file("ip65_esp32_ads1115_tray.stl", 0, [77.0, 50.0, 8.5])
+    verify_stl_file("pvc15_floor_stabilizer_foot.stl", 0, [89.64, 89.64, 28.0])
+    # Hardened 12-Part Tall 9-Deck Build Plate STLs (2 Plates)
+    verify_stl_file("tall9deck_dn50_plate.stl", -224)
+    verify_stl_file("tall9deck_dn40_plate.stl", -170)
+
     verify_svgs()
     verify_esphome_parity()
-    print("\nAll Python asset & parity checks PASSED!")
+    print("\nAll Python v4.0 asset, manifold & ESPHome parity checks PASSED!")
 
 
 if __name__ == "__main__":

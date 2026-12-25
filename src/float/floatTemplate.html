@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#070b13" />
-  <title>Sealed PVC Magnetic Float &amp; Buoyancy CAD Pro — AS/NZS 1477</title>
-  <meta name="description" content="Mobile-first Three.js 3D CAD viewer, Archimedes hydrostatic buoyancy simulator, axial-vs-radial B_y(y) magnetic field plotter, critical audit, and watertight PETG magnet carrier STL generator for the Sealed PVC Float Switch Magnet Assembly." />
+  <title>Tall 9-Deck Sealed PVC Float &amp; 3D Magnetic Field Studio — v4.0</title>
+  <meta name="description" content="Mobile-first Three.js 3D CAD, hardened 12-part watertight PETG snap-stack carrier STL exporter, 3D RK4 magnetic field streamlines, section cutaway planes, and 45/50 mm nylon-spacer 3xM2 reed sweep simulator." />
   <link rel="icon" href="data:," />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -15,57 +15,109 @@
   <script type="importmap">
     {
       "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+        "three": "https://cdn.jsdelivr.net/npm/three@0.168.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.168.0/examples/jsm/"
       }
     }
   </script>
 
   <link rel="stylesheet" href="./styles/m2-mobile.css" />
+  <style>
+    .lpills { display:flex; flex-wrap:wrap; gap:4px; }
+    .lpill {
+      display:inline-flex; align-items:center; gap:4px;
+      padding:4px 7px; border-radius:7px; border:1px solid var(--border);
+      background:rgba(15,23,42,0.75); color:var(--text-muted);
+      font:600 10.5px/1 'JetBrains Mono',ui-monospace,monospace; cursor:pointer;
+    }
+    .lpill.is-active { background:rgba(56,189,248,0.22); border-color:var(--cyan); color:#fff; }
+    .lpill .sw { width:8px; height:8px; border-radius:2px; display:inline-block; flex-shrink:0; }
+    .flegend {
+      display:flex; align-items:center; gap:6px; font-size:10px; color:var(--text-muted);
+      font-family:'JetBrains Mono',ui-monospace,monospace; margin-top:4px;
+    }
+    .flegend .lbar {
+      flex:1; height:6px; border-radius:999px;
+      background:linear-gradient(90deg,#1a59eb 0%,#38bdf8 34%,#22c55e 64%,#f59e0b 84%,#ef4444 100%);
+    }
+    .toast-float {
+      position:fixed; left:50%; bottom:168px; transform:translateX(-50%) translateY(10px);
+      background:rgba(15,23,42,0.95); border:1px solid rgba(56,189,248,0.55); color:#e2e8f0;
+      padding:7px 14px; border-radius:999px; font:600 11.5px/1.2 'JetBrains Mono',monospace;
+      opacity:0; pointer-events:none; transition:0.2s; z-index:99; white-space:nowrap;
+    }
+    .toast-float.show { opacity:1; transform:translateX(-50%) translateY(0); }
+    .stl-grid { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+    .stl-btn {
+      display:flex; flex-direction:column; align-items:flex-start; gap:2px;
+      padding:7px 9px; border-radius:9px; border:1px solid var(--border);
+      background:rgba(15,23,42,0.8); color:#e2e8f0; cursor:pointer; text-align:left;
+    }
+    .stl-btn:hover { border-color:var(--cyan); }
+    .stl-btn strong { font-size:11.5px; }
+    .stl-btn span { font-size:10px; color:var(--text-muted); font-family:'JetBrains Mono',monospace; }
+    .drc-item {
+      padding:8px 10px; border-radius:9px; background:rgba(7,11,19,0.62);
+      border:1px solid var(--border); display:flex; flex-direction:column; gap:3px;
+    }
+    .drc-item.is-ok { border-left:3px solid var(--emerald); }
+    .drc-item.is-warn { border-left:3px solid var(--amber); }
+    .drc-item.is-err { border-left:3px solid var(--rose); }
+    .drc-top { display:flex; align-items:center; justify-content:space-between; gap:6px; }
+    .drc-name { font-size:11.5px; font-weight:700; color:var(--text); }
+    .drc-badge {
+      font:700 9.5px/1 'JetBrains Mono',monospace; padding:2px 6px; border-radius:5px;
+      background:rgba(52,211,153,0.16); color:var(--emerald);
+    }
+    .drc-item.is-warn .drc-badge { background:rgba(245,158,11,0.18); color:var(--amber); }
+    .drc-item.is-err .drc-badge { background:rgba(251,113,133,0.22); color:var(--rose); }
+    .drc-metric { font-size:10.5px; color:var(--cyan); }
+    .drc-desc { font-size:10.5px; color:var(--text-muted); line-height:1.38; }
+  </style>
 </head>
 <body>
-  <main id="viewport" aria-label="Sealed PVC Float &amp; Buoyancy 3D CAD Viewport"></main>
+  <main id="viewport" aria-label="Tall 9-Deck Float &amp; Magnetic Field 3D CAD Viewport"></main>
 
   <!-- Compact Mobile-First Top Bar -->
   <header id="m-topbar" class="m-topbar">
     <div class="m-brand">
       <span class="m-swatch" aria-hidden="true" style="background:linear-gradient(180deg,#f97316 0%,#38bdf8 55%,#34d399 100%);"></span>
       <div class="m-title-wrap">
-        <h1 class="m-title">PVC Float &amp; Buoyancy — CAD Pro</h1>
-        <p class="m-sub">AS/NZS 1477 Sealed Air Pontoon &amp; Foam Buoyancy · Archimedes + Dipole Audit</p>
+        <h1 class="m-title">Tall 9-Deck Float &amp; Field Studio</h1>
+        <p id="hdr-spec-sub" class="m-sub">DN50 · 27× Ø8 N35 · 60° Poka-Yoke · 45 mm Nylon-Spacer 3×M2</p>
       </div>
     </div>
     <div class="m-top-actions">
-      <button id="btn-audit-pill" type="button" class="pill-btn is-ok" title="Open Critical Audit &amp; DRC">
+      <button id="btn-audit-pill" type="button" class="pill-btn is-ok" title="Open Engineering Audit &amp; DRC">
         <span class="dot"></span>
-        <span id="audit-pill-txt">7/7 PASS</span>
+        <span id="audit-pill-txt">8/8 PASS</span>
       </button>
-      <a href="./m2-truss-cad.html" class="pill-btn" title="Switch to 3×M2 Brass Rod Truss Viewer">3×M2 ↗</a>
+      <a href="./m2-truss-cad.html" class="pill-btn" title="Switch to 3×M2 Brass Rod Truss CAD Pro">3×M2 ↗</a>
       <button id="btn-hide-chrome" type="button" class="pill-btn is-active" title="Toggle HUD &amp; Panels">UI</button>
     </div>
   </header>
 
-  <!-- Always-Visible 3-Chip Hydrostatic & Reed Sweep Telemetry Strip -->
-  <section id="m-telemetry" class="m-telemetry" aria-label="Live Hydrostatic &amp; Reed Sweep Telemetry">
-    <div class="tele-chip" data-open-tab="buoyancy">
-      <div class="tele-lbl">Net Buoyancy (Archimedes)</div>
-      <div id="tele-buoy" class="tele-val even">+64.2 g · FLOATS</div>
-      <div id="tele-draft" class="tele-sub">70% draft · Mass 148 g</div>
+  <!-- Always-Visible 3-Chip Telemetry Strip -->
+  <section id="m-telemetry" class="m-telemetry" aria-label="Live Hydrostatic, Reed Sweep &amp; Print Telemetry">
+    <div class="tele-chip" data-open-tab="field">
+      <div class="tele-lbl">Net Buoyancy (Exact)</div>
+      <div id="tele-buoy" class="tele-val even">+70.9 g · FLOATS</div>
+      <div id="tele-draft" class="tele-sub">84% draft · Mag 32.8 g</div>
     </div>
     <div class="tele-chip" data-open-tab="reedsim">
-      <div class="tele-lbl">Reed Sweep @ Pitch</div>
-      <div id="tele-mag" class="tele-val odd">16mm · 1× TRIP</div>
-      <div id="tele-mag-sub" class="tele-sub">0% dead · 53/47% 1↔2</div>
+      <div class="tele-lbl">3×M2 Reed Sweep</div>
+      <div id="tele-mag" class="tele-val odd">45.0mm · 1× TRIP</div>
+      <div id="tele-mag-sub" class="tele-sub">0% dead · 48/52% 1↔2</div>
     </div>
-    <div class="tele-chip" data-open-tab="audit">
-      <div class="tele-lbl">Seal &amp; Shroud Fit</div>
-      <div id="tele-seal" class="tele-val even">DRY SEALED</div>
-      <div id="tele-seal-sub" class="tele-sub">Ø56 in 65 mm Shroud</div>
+    <div class="tele-chip" data-open-tab="stlbom">
+      <div class="tele-lbl">12-Part PETG Stack</div>
+      <div id="tele-seal" class="tele-val even">48.6 cm³ · 1.16%</div>
+      <div id="tele-seal-sub" class="tele-sub">badEdges=0 · Ø68/80mm</div>
     </div>
   </section>
 
-  <!-- Collapsible Mobile Bottom Sheet (Promotes to Right Dock on Desktop >=960px) -->
-  <aside id="m-sheet" class="m-sheet is-closed" aria-label="Float Engineering Inspector">
+  <!-- Collapsible Mobile Bottom Sheet / Desktop Right Dock -->
+  <aside id="m-sheet" class="m-sheet is-closed" aria-label="Tall 9-Deck Float &amp; Field Inspector">
     <div class="sheet-handle-bar">
       <span class="sheet-pill-grip" aria-hidden="true"></span>
       <h2 id="sheet-title" class="sheet-title">Reed Spacing &amp; Sweep Simulator</h2>
@@ -73,102 +125,22 @@
     </div>
 
     <div class="sheet-body cad-scroll">
-      <!-- TAB 1: BUOYANCY PHYSICS & MAGNETIC FIELD PLOTTER -->
-      <div id="tab-buoyancy" class="tab-pane hidden">
-        <div class="sec-card">
-          <div class="sec-head">
-            <span>Buoyancy Mechanism Option</span>
-            <span id="arch-badge-tag" class="tag ok">FLOATS</span>
-          </div>
-          <div class="seg-btns" id="grp-arch" style="grid-template-columns:1fr 1fr;">
-            <button class="seg-btn is-active" data-arch="compact_dn40">DN40 Pontoon ★</button>
-            <button class="seg-btn" data-arch="pontoon_dn50">DN50 Pontoon</button>
-            <button class="seg-btn" data-arch="foam_collar">EVA Foam Collar</button>
-            <button class="seg-btn" data-arch="pdf_as_drawn">PDF As-Drawn ⚠</button>
-          </div>
-          <div id="arch-summary" style="font-size:11.5px;color:var(--text-muted);line-height:1.45;"></div>
-
-          <div class="ctrl-field">
-            <div class="ctrl-head"><span>Tank Water Level</span><strong id="val-water-y">+15 mm</strong></div>
-            <input id="inp-water-y" type="range" min="-75" max="75" step="1" value="15" />
-          </div>
-          <div class="ctrl-field">
-            <div class="ctrl-head"><span>Pontoon / Jacket Length</span><strong id="val-len-mm">125 mm</strong></div>
-            <input id="inp-len-mm" type="range" min="80" max="200" step="5" value="125" />
-          </div>
-
-          <div class="adc-dual">
-            <div class="adc-box">
-              <div class="ctrl-head"><span>Total Mass</span><strong id="val-mass-g">148 g</strong></div>
-              <div class="ctrl-head" style="margin-top:3px;"><span>Displaced Water</span><strong id="val-disp-g">212 g</strong></div>
-            </div>
-            <div class="adc-box">
-              <div class="ctrl-head"><span>Sealed Air / Foam</span><strong id="val-vol-cm3">108 cm³</strong></div>
-              <div class="ctrl-head" style="margin-top:3px;"><span>Reserve Lift</span><strong id="val-net-g" style="color:var(--emerald)">+64.2 g</strong></div>
-            </div>
-          </div>
-        </div>
-
-        <div class="sec-card">
-          <div class="sec-head">
-            <span>Axial Field B_y(y) &amp; Magnet Ring Array</span>
-            <span id="mag-plot-tag" class="tag ok">SINGLE PEAK</span>
-          </div>
-          <canvas id="mag-canvas" class="sim-canvas"></canvas>
-
-          <div class="adc-dual">
-            <div class="adc-box">
-              <div class="ctrl-head"><span>Force / Magnet</span><strong id="val-mt-per-mag" style="color:var(--cyan)">0.82 mT</strong></div>
-              <div class="ctrl-head" style="margin-top:3px;"><span>Total Magnets</span><strong id="val-mag-total">6 pcs</strong></div>
-            </div>
-            <div class="adc-box">
-              <div class="ctrl-head"><span>Side-Lobe Peak</span><strong id="val-sidelobe">1.07 mT</strong></div>
-              <div class="ctrl-head" style="margin-top:3px;"><span>Selectivity SNR</span><strong id="val-snr" style="color:var(--emerald)">4.6×</strong></div>
-            </div>
-          </div>
-
-          <div class="ctrl-head" style="margin-top:2px;"><span>Rings (Stacked Vertically)</span><span>Magnets / Ring</span></div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
-            <div class="seg-btns" id="grp-rings">
-              <button type="button" class="seg-btn" data-rings="1">1 Ring</button>
-              <button type="button" class="seg-btn is-active" data-rings="2">2 Rings</button>
-            </div>
-            <div class="seg-btns" id="grp-mpr">
-              <button type="button" class="seg-btn is-active" data-mpr="3">3 / Ring</button>
-              <button type="button" class="seg-btn" data-mpr="6">6 / Ring</button>
-            </div>
-          </div>
-
-          <div class="ctrl-head" style="margin-top:2px;"><span>Magnet Orientation / Tall Puck (Red=N, Blue=S)</span></div>
-          <div class="seg-btns" id="grp-orient" style="grid-template-columns:repeat(5,1fr);">
-            <button type="button" class="seg-btn is-active" data-orient="horiz">Horiz</button>
-            <button type="button" class="seg-btn" data-orient="vert">Vert</button>
-            <button type="button" class="seg-btn" data-orient="angle45">45°</button>
-            <button type="button" class="seg-btn" data-orient="halbach">Halb</button>
-            <button type="button" class="seg-btn" data-orient="tapered">Tall 50</button>
-          </div>
-          <div id="mag-diag-note" class="mono" style="font-size:10.5px;color:var(--text-muted);line-height:1.4;">
-            Dashed yellow = reed pull-in; cyan solid = 10 mm blade effective field.
-          </div>
-        </div>
-      </div>
-
-      <!-- TAB 2: CONFIGURABLE REED SPACING & RISING-FLOAT SWEEP SIMULATOR -->
+      <!-- TAB 1: CONFIGURABLE REED SPACING & RISING-FLOAT SWEEP SIMULATOR -->
       <div id="tab-reedsim" class="tab-pane">
         <div class="sec-card">
           <div class="sec-head">
-            <span>Rising-Float Reed Sweep (3× Pitch)</span>
+            <span>Rising-Float 3×M2 Sweep (3× Pitch)</span>
             <span id="sweep-verdict-tag" class="tag ok">PASS · ±15% AT</span>
           </div>
-          <canvas id="reed-sweep-canvas" class="sim-canvas" style="height:114px;"></canvas>
+          <canvas id="reed-sweep-canvas" class="sim-canvas" style="height:112px;"></canvas>
 
           <div class="adc-dual">
             <div class="adc-box">
               <div class="ctrl-head"><span>Trips / Reed</span><strong id="val-sw-trig" style="color:var(--emerald)">1× CLEAN</strong></div>
-              <div class="ctrl-head" style="margin-top:3px;"><span>Effective Res</span><strong id="val-sw-res" style="color:var(--cyan)">8.0 mm (P/2)</strong></div>
+              <div class="ctrl-head" style="margin-top:3px;"><span>Effective Res</span><strong id="val-sw-res" style="color:var(--cyan)">22.5 mm (P/2)</strong></div>
             </div>
             <div class="adc-box">
-              <div class="ctrl-head"><span>Active Window</span><strong id="val-sw-win">23.5 mm</strong></div>
+              <div class="ctrl-head"><span>Active Window</span><strong id="val-sw-win">68.5 mm</strong></div>
               <div class="ctrl-head" style="margin-top:3px;"><span>±15% AT Batch</span><strong id="val-sw-tol" style="color:var(--emerald)">3/3 PASS</strong></div>
             </div>
           </div>
@@ -180,11 +152,11 @@
             </div>
             <div style="background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.35);border-radius:6px;padding:4px 2px;">
               <div style="color:var(--cyan);font-size:9px;">1-SW SINGLE</div>
-              <strong id="val-pct1">53%</strong>
+              <strong id="val-pct1">48%</strong>
             </div>
             <div style="background:rgba(52,211,153,0.12);border:1px solid rgba(52,211,153,0.35);border-radius:6px;padding:4px 2px;">
               <div style="color:var(--emerald);font-size:9px;">2-SW DUAL</div>
-              <strong id="val-pct2">47%</strong>
+              <strong id="val-pct2">52%</strong>
             </div>
             <div style="background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.35);border-radius:6px;padding:4px 2px;">
               <div style="color:var(--amber);font-size:9px;">3+ COLLIDE</div>
@@ -194,47 +166,41 @@
 
           <div class="ctrl-field">
             <div class="ctrl-head">
-              <span>Reed Switch Interspacing (Pitch P)</span>
-              <strong id="val-reed-pitch" style="color:var(--cyan)">16.0 mm</strong>
+              <span>Reed Pitch (2×20mm Nylon Spacer = 45mm)</span>
+              <strong id="val-reed-pitch" style="color:var(--cyan)">45.0 mm</strong>
             </div>
-            <input id="inp-reed-pitch" type="range" min="10" max="60" step="0.5" value="16" />
-            <div class="seg-btns" id="grp-pitch-presets" style="grid-template-columns:repeat(6,1fr);margin-top:4px;">
-              <button type="button" class="seg-btn is-active" data-pitch="16">16</button>
-              <button type="button" class="seg-btn" data-pitch="20">20</button>
+            <input id="inp-reed-pitch" type="range" min="10" max="60" step="0.5" value="45" />
+            <div class="seg-btns" id="grp-pitch-presets" style="grid-template-columns:repeat(5,1fr);margin-top:4px;">
+              <button type="button" class="seg-btn" data-pitch="16">16</button>
               <button type="button" class="seg-btn" data-pitch="25">25</button>
-              <button type="button" class="seg-btn" data-pitch="35">35</button>
-              <button type="button" class="seg-btn" data-pitch="50">50</button>
+              <button type="button" class="seg-btn is-active" data-pitch="45">45 ★</button>
+              <button type="button" class="seg-btn" data-pitch="50">50 ★</button>
               <button type="button" class="seg-btn" data-pitch="60">60</button>
             </div>
           </div>
 
           <div style="display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center;">
             <div id="sw-fit-note" class="mono" style="font-size:10px;color:var(--text-muted);line-height:1.35;">
-              16.0 mm fits 14 mm MKA-14103 coaxially (+2.0 mm gap).
+              45.0 mm = 2×20 mm spacers + M2 washer + clamp (Golden Ratio!).
             </div>
             <button id="btn-find-best-pitch" type="button" class="seg-btn primary" style="padding:0 10px;min-height:32px;font-size:11px;white-space:nowrap;">★ Best Pitch</button>
           </div>
 
           <div class="ctrl-field">
-            <div class="ctrl-head"><span>Reed Sensitivity (AT Pull-In · 75% Drop-Out)</span><strong id="val-reed-at">1.5 mT</strong></div>
+            <div class="ctrl-head"><span>Reed Sensitivity (AT Pull-In · 75% Drop-Out)</span><strong id="val-reed-at">2.2 mT</strong></div>
             <div class="seg-btns" id="grp-reed-at" style="grid-template-columns:repeat(3,1fr);">
-              <button type="button" class="seg-btn is-active" data-at="1.5">10–15 AT (1.5)</button>
-              <button type="button" class="seg-btn" data-at="2.2">15–20 AT (2.2)</button>
+              <button type="button" class="seg-btn" data-at="1.5">10–15 AT (1.5)</button>
+              <button type="button" class="seg-btn is-active" data-at="2.2">15–20 AT (2.2)</button>
               <button type="button" class="seg-btn" data-at="2.8">20–25 AT (2.8)</button>
             </div>
           </div>
 
-          <div class="ctrl-field" id="wrap-horiz-sep">
-            <div class="ctrl-head"><span>2-Ring Horiz Vertical Spacing (Δy)</span><strong id="val-horiz-sep">12.0 mm (Helmholtz)</strong></div>
-            <input id="inp-horiz-sep" type="range" min="3" max="14" step="0.5" value="12" />
-          </div>
-
           <div class="ctrl-field">
             <div class="ctrl-head">
-              <span>Scrub 3D Float Water Level</span>
-              <strong id="val-live-reeds" style="color:var(--emerald)">+15 mm · 2 Reeds ON</strong>
+              <span>Float Travel (Scrub Live 3×M2 Reeds)</span>
+              <strong id="val-live-reeds" style="color:var(--emerald)">0.0 mm · 1 Reed ON</strong>
             </div>
-            <input id="inp-water-y-sim" type="range" min="-75" max="75" step="0.5" value="15" />
+            <input id="inp-water-y-sim" type="range" min="-75" max="75" step="0.5" value="0" />
           </div>
 
           <div id="sw-verdict-detail" style="font-size:11px;color:var(--text-muted);line-height:1.4;padding:6px 8px;border-radius:8px;background:rgba(15,23,42,0.7);border:1px solid var(--border);"></div>
@@ -242,161 +208,228 @@
 
         <div class="sec-card">
           <div class="sec-head">
-            <span>Verified Winning Combos (1-Tap Load)</span>
-            <span class="tag ok">±15% ROBUST</span>
+            <span>Verified 3×M2 Winning Presets (1-Tap)</span>
+            <span class="tag ok">8/8 PASS</span>
           </div>
           <div style="display:flex;flex-direction:column;gap:5px;">
-            <button type="button" class="seg-btn" data-winner="dn50_50mm_tall" style="text-align:left;padding:6px 9px;height:auto;border-color:rgba(52,211,153,0.55);">
-              <div style="font-weight:700;color:var(--emerald);font-size:11.5px;">★ 50 mm Pitch · DN50 Tall 9-Deck Tapered (15–20 AT · 80mm Shroud)</div>
-              <div class="mono" style="font-size:10px;color:var(--text-muted);">27× Ø8 N35 (H=144mm, 33g) · 63/37% 1↔2 · 25 mm res · 20 reeds/m</div>
+            <button type="button" class="seg-btn" data-winner="dn50_45mm_tall" style="text-align:left;padding:6px 9px;height:auto;border-color:rgba(52,211,153,0.6);">
+              <div style="font-weight:700;color:var(--emerald);font-size:11.5px;">★ 45 mm (2×20mm Spacers) · DN50 Tall 9-Deck (Golden Ratio!)</div>
+              <div class="mono" style="font-size:10px;color:var(--text-muted);">27× Ø8 N35 (32.8 g) · 48/52% 1↔2 · 22.5 mm res · +70.9 g lift</div>
             </button>
-            <button type="button" class="seg-btn" data-winner="dn40_50mm_tall" style="text-align:left;padding:6px 9px;height:auto;border-color:rgba(56,189,248,0.5);">
-              <div style="font-weight:700;color:var(--cyan);font-size:11.5px;">★ 50 mm Pitch · DN40 Tall 9-Deck Tapered (15–20 AT · 65mm Shroud)</div>
-              <div class="mono" style="font-size:10px;color:var(--text-muted);">27× Ø6 N35 (H=120mm, 18g) · 75/25% 1↔2 · 25 mm res · 20 reeds/m</div>
+            <button type="button" class="seg-btn" data-winner="dn40_45mm_tall" style="text-align:left;padding:6px 9px;height:auto;border-color:rgba(56,189,248,0.55);">
+              <div style="font-weight:700;color:var(--cyan);font-size:11.5px;">★ 45 mm (2×20mm Spacers) · DN40 Tall 9-Deck (65 mm Shroud!)</div>
+              <div class="mono" style="font-size:10px;color:var(--text-muted);">27× Ø6 N35 (18.4 g) · 62/38% 1↔2 · 22.5 mm res · +34.1 g lift</div>
             </button>
-            <button type="button" class="seg-btn" data-winner="dn50_10at_25" style="text-align:left;padding:6px 9px;height:auto;">
-              <div style="font-weight:700;color:#c084fc;font-size:11.5px;">25 mm Pitch · DN50 2R×6 Horiz N35 (Δy=14mm · 10–15 AT)</div>
-              <div class="mono" style="font-size:10px;color:var(--text-muted);">12 mags · 85% 1-sw / 15% 2-sw · 12.5 mm res · 40 reeds/m</div>
+            <button type="button" class="seg-btn" data-winner="dn50_50mm_tall" style="text-align:left;padding:6px 9px;height:auto;">
+              <div style="font-weight:700;color:#c084fc;font-size:11.5px;">50 mm (+5mm Spacer Modular) · DN50 Tall 9-Deck (5 nodes/250mm)</div>
+              <div class="mono" style="font-size:10px;color:var(--text-muted);">27× Ø8 N35 · 63/37% 1↔2 · 25.0 mm res · exact 250 mm couplers</div>
             </button>
-            <button type="button" class="seg-btn" data-winner="dn40_10at_16" style="text-align:left;padding:6px 9px;height:auto;">
-              <div style="font-weight:700;color:var(--amber);font-size:11.5px;">16 mm Compact · DN40 2R×3 Horiz N35 (Δy=12mm · Universal 10–20 AT)</div>
-              <div class="mono" style="font-size:10px;color:var(--text-muted);">6 mags · 53% 1-sw / 47% 2-sw · 8.0 mm res · 63 reeds/m</div>
-            </button>
-          </div>
-          <div class="ctrl-field" style="margin-top:4px;">
-            <div class="ctrl-head"><span>Quick Magnet Pack Swap</span></div>
-            <select id="sel-magnet-sim" class="ctrl-select">
-              <option value="n35_6x2" selected>Ø6×2 mm N35 (Recommended · 10–15 AT Best)</option>
-              <option value="n52_6x2">Ø6×2 mm N52 (High-Force · 15–20 AT Best)</option>
-              <option value="n52_10x3">Ø10×3 mm N52 (PDF Spec — 3× False Re-Trip!)</option>
-            </select>
           </div>
         </div>
       </div>
 
-      <!-- TAB 3: OPTIONS & VIEW CONTROLS -->
-      <div id="tab-options" class="tab-pane hidden">
+      <!-- TAB 2: TALL 9-DECK 3D CARRIER & LAYER SOLO INSPECTOR -->
+      <div id="tab-carrier" class="tab-pane hidden">
         <div class="sec-card">
-          <div class="sec-head"><span>Hardware &amp; Magnet Options</span></div>
-          <div class="ctrl-field">
-            <div class="ctrl-head"><span>Neodymium Magnet Pack</span></div>
-            <select id="sel-magnet" class="ctrl-select">
-              <option value="n35_6x2" selected>Ø6×2 mm N35 (Recommended · 10–15 AT Best)</option>
-              <option value="n52_6x2">Ø6×2 mm N52 (High-Force · 15–20 AT Best)</option>
-              <option value="n52_10x3">Ø10×3 mm N52 (PDF Spec — 3× False Re-Trip!)</option>
-            </select>
+          <div class="sec-head">
+            <span>Tall 9-Deck Snap-Stack Config</span>
+            <span id="car-badge" class="tag ok">60° HELIX</span>
+          </div>
+          <div class="seg-btns" id="grp-size" style="grid-template-columns:1fr 1fr;">
+            <button type="button" class="seg-btn is-active" data-size="pontoon_dn50">DN50 · Ø8 N35 ★</button>
+            <button type="button" class="seg-btn" data-size="compact_dn40">DN40 · Ø6 N35</button>
+          </div>
+
+          <div class="ctrl-head" style="margin-top:2px;"><span>Deck Color Palette</span></div>
+          <div class="seg-btns" id="grp-pal" style="grid-template-columns:1fr 1fr;">
+            <button type="button" class="seg-btn is-active" data-pal="layers">9 Distinct Layers</button>
+            <button type="button" class="seg-btn" data-pal="partType">By Part Type</button>
+          </div>
+
+          <div class="adc-dual">
+            <div class="adc-box">
+              <div class="ctrl-head"><span>Hardened PETG</span><strong id="val-car-petg">48.6 cm³ · 61.8 g</strong></div>
+              <div class="ctrl-head" style="margin-top:3px;"><span>27× N35 Mass</span><strong id="val-car-mag">32.8 g (87 mm)</strong></div>
+            </div>
+            <div class="adc-box">
+              <div class="ctrl-head"><span>Barb Z-Strain</span><strong id="val-car-strain" style="color:var(--emerald)">1.16% (&lt;1.3%)</strong></div>
+              <div class="ctrl-head" style="margin-top:3px;"><span>Turret Wall</span><strong id="val-car-wall">0.90 / 1.20 mm</strong></div>
+            </div>
+          </div>
+
+          <div class="chk-grid">
+            <label class="chk-item"><input id="chk-lift" type="checkbox" checked />Lift Magnets</label>
+            <label class="chk-item"><input id="chk-bob" type="checkbox" />Auto-Bob Float</label>
+            <label class="chk-item"><input id="chk-pvc" type="checkbox" checked />PVC Pontoon</label>
+            <label class="chk-item"><input id="chk-core" type="checkbox" checked />3×M2 Truss</label>
+            <label class="chk-item"><input id="chk-mags" type="checkbox" checked />27 Magnets</label>
+            <label class="chk-item"><input id="chk-poles" type="checkbox" checked />N/S Poles</label>
+            <label class="chk-item"><input id="chk-edges" type="checkbox" checked />CAD Edges</label>
+            <label class="chk-item"><input id="chk-water" type="checkbox" checked />Waterline</label>
+            <label class="chk-item"><input id="chk-shroud" type="checkbox" />Outer Shroud</label>
+          </div>
+        </div>
+
+        <div class="sec-card">
+          <div class="sec-head">
+            <span>Layer Solo Inspector</span>
+            <span id="solo-info" class="mono" style="font-size:10.5px;color:var(--cyan);">All 12 Parts</span>
+          </div>
+          <div class="lpills" id="lpills"></div>
+        </div>
+      </div>
+
+      <!-- TAB 3: SECTION CUTAWAY, 3D RK4 MAGNETIC FIELD & BUOYANCY -->
+      <div id="tab-field" class="tab-pane hidden">
+        <div class="sec-card">
+          <div class="sec-head">
+            <span>Live Section Cutaway Plane</span>
+            <span id="clip-badge" class="tag">OFF</span>
+          </div>
+          <div class="seg-btns" id="grp-clip" style="grid-template-columns:repeat(4,1fr);">
+            <button type="button" class="seg-btn is-active" data-clip="off">Off</button>
+            <button type="button" class="seg-btn" data-clip="vert30">Snap 30°</button>
+            <button type="button" class="seg-btn" data-clip="vert0">Turret 0°</button>
+            <button type="button" class="seg-btn" data-clip="horiz">Horiz</button>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end;">
+            <div class="ctrl-field" style="margin:0;">
+              <div class="ctrl-head"><span>Slice Offset</span><strong id="val-clip-off">0.0 mm</strong></div>
+              <input id="inp-clip-off" type="range" min="-45" max="45" step="0.5" value="0" />
+            </div>
+            <button id="btn-clip-flip" type="button" class="seg-btn" style="padding:0 10px;min-height:32px;font-size:11px;">Flip ⇄</button>
+          </div>
+        </div>
+
+        <div class="sec-card">
+          <div class="sec-head">
+            <span>3D RK4 Magnetic Field &amp; B_y(y)</span>
+            <span id="mag-plot-tag" class="tag ok">FLAT-TOP</span>
+          </div>
+          <div class="chk-grid">
+            <label class="chk-item"><input id="chk-fld" type="checkbox" checked />3D Streamlines</label>
+            <label class="chk-item"><input id="chk-arr" type="checkbox" checked />Flux Arrows</label>
+            <label class="chk-item"><input id="chk-rib" type="checkbox" checked />3D B_y Ribbon</label>
           </div>
           <div class="ctrl-field">
-            <div class="ctrl-head"><span>Outer Tank Shroud Check</span></div>
+            <div class="ctrl-head"><span>Streamline Density</span><strong id="val-fld-den">Medium</strong></div>
+            <input id="inp-fld-den" type="range" min="1" max="3" step="1" value="2" />
+          </div>
+          <div class="flegend">
+            <span>0.4 mT</span><div class="lbar"></div><span>2.2 mT</span><span style="color:#f87171">10+ mT</span>
+          </div>
+          <canvas id="mag-canvas" class="sim-canvas" style="margin-top:6px;"></canvas>
+          <div id="mag-diag-note" class="mono" style="font-size:10px;color:var(--text-muted);line-height:1.35;"></div>
+        </div>
+
+        <div class="sec-card">
+          <div class="sec-head">
+            <span>Buoyancy Mechanism Comparison</span>
+            <span id="arch-badge-tag" class="tag ok">FLOATS</span>
+          </div>
+          <div class="seg-btns" id="grp-arch" style="grid-template-columns:1fr 1fr;">
+            <button type="button" class="seg-btn is-active" data-arch="pontoon_dn50">DN50 Pontoon ★</button>
+            <button type="button" class="seg-btn" data-arch="compact_dn40">DN40 Pontoon</button>
+            <button type="button" class="seg-btn" data-arch="foam_collar">EVA Foam Collar</button>
+            <button type="button" class="seg-btn" data-arch="pdf_as_drawn">PDF Baseline ⚠</button>
+          </div>
+          <div id="arch-summary" style="font-size:11px;color:var(--text-muted);line-height:1.4;"></div>
+          <div class="ctrl-field">
+            <div class="ctrl-head"><span>Pontoon Jacket Length</span><strong id="val-len-mm">176 mm</strong></div>
+            <input id="inp-len-mm" type="range" min="100" max="220" step="2" value="176" />
+          </div>
+          <div class="ctrl-field">
+            <div class="ctrl-head"><span>Outer Tank Shroud</span></div>
             <select id="sel-shroud" class="ctrl-select">
-              <option value="65" selected>65 mm Outer Shroud (68 mm ID)</option>
-              <option value="80">80 mm Outer Shroud (82 mm ID)</option>
+              <option value="80" selected>80 mm Outer Shroud (82 mm ID)</option>
+              <option value="65">65 mm Outer Shroud (68 mm ID)</option>
               <option value="none">No Outer Shroud</option>
             </select>
           </div>
           <div class="ctrl-field">
-            <div class="ctrl-head"><span>Cutaway Section Window</span><strong id="val-cutaway">165°</strong></div>
-            <input id="inp-cutaway" type="range" min="0" max="320" step="5" value="165" />
+            <div class="ctrl-head"><span>PVC Cutaway Window</span><strong id="val-cutaway">145°</strong></div>
+            <input id="inp-cutaway" type="range" min="0" max="300" step="5" value="145" />
           </div>
-          <div class="chk-grid">
-            <label class="chk-item"><input id="chk-core" type="checkbox" checked />3×M2 Reed Core</label>
-            <label class="chk-item"><input id="chk-water" type="checkbox" checked />Waterline</label>
-            <label class="chk-item"><input id="chk-flux" type="checkbox" checked />3D Flux Loops</label>
-            <label class="chk-item"><input id="chk-shroud" type="checkbox" />Show Shroud</label>
-            <label class="chk-item"><input id="chk-xray-lid" type="checkbox" />X-Ray Snap Lid</label>
+          <div class="adc-dual">
+            <div class="adc-box">
+              <div class="ctrl-head"><span>Total Mass</span><strong id="val-mass-g">386 g</strong></div>
+              <div class="ctrl-head" style="margin-top:3px;"><span>Displaced</span><strong id="val-disp-g">457 g</strong></div>
+            </div>
+            <div class="adc-box">
+              <div class="ctrl-head"><span>Sealed Air</span><strong id="val-vol-cm3">195 cm³</strong></div>
+              <div class="ctrl-head" style="margin-top:3px;"><span>Net Lift</span><strong id="val-net-g" style="color:var(--emerald)">+70.9 g</strong></div>
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- TAB 4: CRITICAL ASSESSMENT & LIVE 7-RULE DRC -->
+      <!-- TAB 4: 8-RULE CRITICAL ENGINEERING AUDIT -->
       <div id="tab-audit" class="tab-pane hidden">
         <div class="sec-card">
           <div class="sec-head">
-            <span>Critical Engineering Audit &amp; DRC</span>
-            <span id="audit-count-lbl" class="mono">7/7 PASS</span>
+            <span>8-Rule Engineering Audit &amp; DRC</span>
+            <span id="audit-count-lbl" class="mono">8/8 PASS</span>
           </div>
           <div id="audit-rows" style="display:flex;flex-direction:column;gap:6px;"></div>
         </div>
       </div>
 
-      <!-- TAB 5: 2 WATERTIGHT PRINT DESIGNS & AS/NZS 1477 BOM -->
+      <!-- TAB 5: WATERTIGHT MANIFOLD STLS (12-PART PLATE + 7 PARTS) & BOM -->
       <div id="tab-stlbom" class="tab-pane hidden">
         <div class="sec-card">
           <div class="sec-head">
-            <span>Print Design 1 — Horizontal Clamshell</span>
-            <span class="tag ok">1× TRIP · 0 SUPPORTS</span>
+            <span>Hardened PETG STLs (Z-Up · 0 Supports)</span>
+            <span class="tag ok">badEdges = 0</span>
           </div>
-          <div style="font-size:11.5px;color:var(--text-muted);line-height:1.4;">
-            1-Ring or 2-Ring Vertically Stacked (<span class="mono">Δy = 3–14 mm</span> Helmholtz flat-top!) · All <span class="mono">N↑</span> · Populate <span class="mono">3, 6, 9, or 12</span> discs · Verified <span class="mono">Genus-1, Euler = 0, bad_edges = 0</span>.
+          <div id="stl-spec-note" style="font-size:11px;color:var(--text-muted);line-height:1.4;">
+            Verified watertight manifolds (exact Euler, real catch through-slots, solid magnet-retention pads, PETG Z-strain &lt;1.2%).
           </div>
-          <div class="seg-btns" style="grid-template-columns:1fr 1fr;">
-            <button id="btn-dl-carrier-base" type="button" class="seg-btn primary">⬇ 1A: Seat Base STL</button>
-            <button id="btn-dl-carrier-lid" type="button" class="seg-btn primary" style="background:linear-gradient(135deg,#d97706,#f59e0b);border-color:#fbbf24;color:#0b1120;">⬇ 1B: Snap Lid STL</button>
-          </div>
+          <button id="btn-dl-plate" type="button" class="seg-btn primary" style="width:100%;min-height:40px;font-weight:700;">
+            ⬇ Download Full 12-Part Build Plate STL (DN50)
+          </button>
+          <div class="stl-grid" id="stl-part-grid"></div>
         </div>
 
         <div class="sec-card">
-          <div class="sec-head">
-            <span>Print Design 2 — Vertical 2-Ring Push-Pull</span>
-            <span class="tag warn">WATCH SIDE-LOBES</span>
-          </div>
-          <div style="font-size:11.5px;color:var(--text-muted);line-height:1.4;">
-            12 vertical edge pockets in 2 stacked rings (<span class="mono">Δy = 11 mm, R = 15.4 mm</span> hugging DN20). Max peak <span class="mono">mT/mag</span>, but high side-lobes (<span class="mono">1.95 mT</span>) require stiff <span class="mono">≥20 AT</span> reeds to avoid <span class="mono">3×</span> re-triggering (<span class="mono">Euler = 0, bad_edges = 0</span>).
-          </div>
-          <div class="seg-btns" style="grid-template-columns:1fr 1fr;">
-            <button id="btn-dl-vert-core" type="button" class="seg-btn primary">⬇ 2A: Vert Core STL</button>
-            <button id="btn-dl-vert-sleeve" type="button" class="seg-btn primary" style="background:linear-gradient(135deg,#d97706,#f59e0b);border-color:#fbbf24;color:#0b1120;">⬇ 2B: Snap Sleeve STL</button>
-          </div>
-          <button id="btn-open-carrier-studio" type="button" class="seg-btn" style="margin-top:4px;">★ Open 3D Carrier Configurator Macro</button>
-        </div>
-
-        <div class="sec-card">
-          <div class="sec-head"><span>AS/NZS 1477 Hardware BOM</span><span id="bom-arch-lbl" class="mono">DN40</span></div>
+          <div class="sec-head"><span>AS/NZS 1477 Float Hardware BOM</span><span id="bom-arch-lbl" class="mono">DN50</span></div>
           <div id="float-bom-list" style="display:flex;flex-direction:column;gap:6px;"></div>
         </div>
       </div>
     </div>
   </aside>
 
-  <!-- Thumb-Zone Quick Explode & Live Magnet Carrier Configurator Dock -->
-  <section id="hero-dock" class="hero-dock" aria-label="Float Quick Explode &amp; Magnet Ring Toggles">
+  <!-- Thumb-Zone Quick Explode & Preset Dock -->
+  <section id="hero-dock" class="hero-dock" aria-label="Quick Explode, Pitch &amp; Float Controls">
     <div class="hero-row-top">
-      <span class="hero-tag" style="color:#fb923c;">SEALED PVC FLOAT STUDIO</span>
-      <span id="quick-status-txt" class="mono hero-band-info">2R×3 Horiz · P=16mm · 1× Trip</span>
+      <span class="hero-tag" style="color:#fb923c;">TALL 9-DECK FLOAT STUDIO</span>
+      <span id="quick-status-txt" class="mono hero-band-info">DN50 · 45mm · 1× Trip · +71g</span>
     </div>
     <div class="hero-explode-row">
       <label class="hero-exp-lbl" for="inp-explode">Explode <strong id="val-explode">0%</strong></label>
       <input id="inp-explode" type="range" min="0" max="100" step="1" value="0" />
       <button id="btn-auto-exp" type="button" class="hero-pill">Auto</button>
-      <button id="btn-q-xray" type="button" class="hero-pill">X-Ray</button>
+      <button id="btn-q-bob" type="button" class="hero-pill">Bob</button>
+      <button id="btn-q-cut" type="button" class="hero-pill">Cut</button>
     </div>
-    <!-- Row 1: Quick Carrier Ring Count, Magnets/Ring & Orientation Toggles -->
-    <div class="hero-toggles" id="dock-carrier-row">
-      <button id="btn-q-rings" type="button" class="hero-pill is-on" title="Toggle 1 vs 2 Vertically Stacked Rings">2R</button>
-      <button id="btn-q-mpr" type="button" class="hero-pill" title="Toggle 3 vs 6 Magnets Per Ring">3/R</button>
-      <button type="button" class="hero-pill is-on" data-qorient="horiz">Horiz</button>
-      <button type="button" class="hero-pill" data-qorient="vert">Vert</button>
-      <button type="button" class="hero-pill" data-qorient="angle45">45°</button>
-      <button type="button" class="hero-pill" data-qorient="halbach">Halb</button>
-      <button type="button" class="hero-pill" data-qorient="tapered" style="border-color:rgba(52,211,153,0.45);">Tall 50</button>
-    </div>
-    <!-- Row 2: Float Mechanism Switcher -->
-    <div class="hero-toggles" id="dock-arch-row">
-      <button class="hero-pill is-on" data-qarch="compact_dn40">DN40 ★</button>
-      <button class="hero-pill" data-qarch="pontoon_dn50">DN50</button>
-      <button class="hero-pill" data-qarch="foam_collar">Foam</button>
-      <button class="hero-pill" data-qarch="pdf_as_drawn">PDF ⚠</button>
+    <div class="hero-toggles" id="dock-quick-row">
+      <button type="button" class="hero-pill is-on" data-qarch="pontoon_dn50">DN50 ★</button>
+      <button type="button" class="hero-pill" data-qarch="compact_dn40">DN40</button>
+      <button type="button" class="hero-pill" data-qarch="foam_collar">Foam</button>
+      <button type="button" class="hero-pill" data-qarch="pdf_as_drawn">PDF ⚠</button>
+      <button type="button" class="hero-pill is-on" data-qpitch="45" style="border-color:rgba(52,211,153,0.5);">45mm ★</button>
+      <button type="button" class="hero-pill" data-qpitch="50">50mm</button>
     </div>
   </section>
 
   <!-- Thumb-Zone Bottom Camera Rail + 5-Tab Bottom Nav -->
   <nav id="m-bottom-chrome" class="m-bottom-chrome" aria-label="Camera and Tool Navigation">
     <div class="cam-rail" role="group" aria-label="Camera Presets">
-      <button class="cam-chip is-active" data-cam="hero">3/4 Cutaway</button>
-      <button class="cam-chip" data-cam="carrier" style="border-color:rgba(245,158,11,0.55);color:#fcd34d;">★ 2-Part Carrier</button>
-      <button class="cam-chip" data-cam="waterline">Waterline</button>
-      <button class="cam-chip" data-cam="magnet">Magnet &amp; Reed</button>
-      <button class="cam-chip" data-cam="section">End Section</button>
+      <button class="cam-chip is-active" data-cam="iso">3/4 Iso</button>
+      <button class="cam-chip" data-cam="snap" style="border-color:rgba(245,158,11,0.55);color:#fcd34d;">★ Snap Cut</button>
+      <button class="cam-chip" data-cam="cone">Hollow Cone</button>
+      <button class="cam-chip" data-cam="reed">3×M2 Core</button>
+      <button class="cam-chip" data-cam="top">Top</button>
+      <button class="cam-chip" data-cam="side">Side Field</button>
     </div>
 
     <div class="m-botnav" role="tablist" style="grid-template-columns:repeat(5,1fr);">
@@ -404,13 +437,13 @@
         <svg viewBox="0 0 24 24"><path d="M3 17h4v-6h4v-4h4v4h4v6h2"/><path d="M3 20h18"/></svg>
         <span>Reed Sim</span>
       </button>
-      <button class="nav-tab" data-tab="buoyancy" role="tab">
-        <svg viewBox="0 0 24 24"><path d="M2 16c2 0 3-2 5-2s3 2 5 2 3-2 5-2 3 2 5 2"/><path d="M12 3v9m-3-3l3-3 3 3"/></svg>
-        <span>Buoyancy</span>
+      <button class="nav-tab" data-tab="carrier" role="tab">
+        <svg viewBox="0 0 24 24"><path d="M12 3l8 4-8 4-8-4 8-4z"/><path d="M4 12l8 4 8-4"/><path d="M4 17l8 4 8-4"/></svg>
+        <span>Carrier</span>
       </button>
-      <button class="nav-tab" data-tab="options" role="tab">
-        <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="11" cy="18" r="2"/></svg>
-        <span>Options</span>
+      <button class="nav-tab" data-tab="field" role="tab">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16"/></svg>
+        <span>Field/Cut</span>
       </button>
       <button class="nav-tab" data-tab="audit" role="tab">
         <svg viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8.5-8 9-4.5-.5-8-4-8-9V7l8-4z"/><path d="M9 12l2 2 4-4"/></svg>
@@ -422,6 +455,8 @@
       </button>
     </div>
   </nav>
+
+  <div id="toast-float" class="toast-float">Exported STL</div>
 
   <script type="module" src="./src/float/floatMain.js"></script>
 </body>

@@ -1,14 +1,15 @@
-# Tank 3 (~3.0 m) — 6 x 500 mm rods (3,000 mm), 125.0 mm pitch, 24 nodes (25 x 1 kOhm)
+# Tank 3 (3.0 m) — 3 × M2 Brass Truss + 2×20 mm Nylon Spacers (45.0 mm pitch -> 22.5 mm effective res)
+# Active Span: 3,000 mm · 66 Reeds (33 ODD + 33 EVEN) · 386 × 20 mm + 64 × 5 mm Nylon Spacers
 substitutions:
   device_name: "water-tank-3m"
-  friendly_name: "Water Tank 3.0m"
-  num_nodes: "24"
-  pitch_mm: "125.0"
-  first_node_mm: "62.5"
-  r_step_ohms: "1000.0"
-  r_pulldown_ohms: "1000000.0"
+  friendly_name: "Water Tank 3m"
+  rod_len_mm: "3000.0"
+  pair_count: "33"
+  pitch_mm: "45.0"
+  first_node_mm: "37.5"
+  r_pullup_ohms: "10000.0"
+  e24_ohms_csv: "360, 680, 1000, 1300, 1800, 2200, 2700, 3000, 3600, 4300, 4700, 5600, 6200, 6800, 8200, 9100, 10000, 11000, 13000, 15000, 16000, 18000, 20000, 24000, 27000, 30000, 36000, 43000, 56000, 68000, 91000, 130000, 240000"
   tank_capacity_l: "0.0"    # Set actual tank litres when known
-  match_tol_frac: "0.30"
 
 packages:
   tank: !include water_tank_common.yaml

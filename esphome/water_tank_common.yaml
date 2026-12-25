@@ -1,17 +1,23 @@
-# Shared ESPHome package for Modular M4 Brass Rod Water Level Sensors
-# Uses ADS1115 (16-bit I2C @ 3.3 V) in software-ratiometric mode (A0=SIG, A1=VDD).
-# Handles 1 MOhm pull-down loading mathematically and latches last valid step across dead-zones.
+# Shared ESPHome Package — 3 × M2 Brass Rod Interlaced Water Level Sensor (v4.0)
+# Hardware: 3 × M2 brass truss + 2×20 mm AliExpress nylon spacers (45.0 mm pitch -> 22.5 mm res)
+#           + Tall 9-Deck Tapered Sealed PVC Float + ADS1115 16-bit I2C ADC (0x48).
+#
+# Wiring inside top IP65 box:
+#   Rod 1 (GND)  -> ADS1115 GND
+#   Rod 2 (ODD)  -> ADS1115 A0 + 10 kOhm 1% pull-up to VDD + 100 nF ceramic cap to GND
+#   Rod 3 (EVEN) -> ADS1115 A1 + 10 kOhm 1% pull-up to VDD + 100 nF ceramic cap to GND
+#   VDD Rail     -> ADS1115 A2 (true software-ratiometric ref; works on 3.3 V OR external 5.0 V!)
 #
 # Required substitutions in each per-tank YAML:
 #   device_name       : unique ESPHome node name
 #   friendly_name     : display name in Home Assistant
-#   num_nodes         : active reed switch count (e.g. 20 or 24)
-#   pitch_mm          : node-to-node spacing in mm (e.g. 62.5, 100.0, 125.0)
-#   first_node_mm     : Node 1 height above rod datum (pitch_mm / 2)
-#   r_step_ohms       : axial ladder resistor value (1000.0)
-#   r_pulldown_ohms   : dead-zone pull-down resistor value (1000000.0)
+#   rod_len_mm        : active truss span in mm (1260, 2000, 3000)
+#   pair_count        : E24 steps per channel (14, 22, 33)
+#   pitch_mm          : reed-to-reed pitch in mm (45.0 default for 2x20 mm spacers + washer)
+#   first_node_mm     : Node 1 (ODD k=1) height above rod datum (mm)
+#   r_pullup_ohms     : top-box pull-up resistor value (10000.0)
+#   e24_ohms_csv      : comma-separated C++ float array matching m2Constants.js E24 table
 #   tank_capacity_l   : optional full tank volume in litres (0 if unused)
-#   match_tol_frac    : max allowed |ratio - expected| as fraction of 1 step (0.30)
 
 esphome:
   name: ${device_name}
@@ -41,16 +47,23 @@ wifi:
 
 captive_portal:
 
-# Persistent last-valid reed step (survives mid-tank dead-zone & power cycles)
 globals:
-  - id: last_valid_step
-    type: int
+  - id: last_valid_height_mm
+    type: float
     restore_value: yes
+    initial_value: '-1.0f'
+  - id: last_odd_step
+    type: int
+    restore_value: no
     initial_value: '0'
-  - id: in_dead_zone
+  - id: last_even_step
+    type: int
+    restore_value: no
+    initial_value: '0'
+  - id: stuck_fault_active
     type: bool
     restore_value: no
-    initial_value: 'true'
+    initial_value: 'false'
 
 i2c:
   sda: GPIO21
@@ -62,23 +75,38 @@ ads1115:
     id: adc_ads1115
 
 sensor:
-  # Ladder reference rail (3.3 V wired to ADS1115 A1)
+  # Supply Reference Rail (3.3 V or external 5.0 V wired to ADS1115 A2; gain 6.144 V handles both!)
   - platform: ads1115
     ads1115_id: adc_ads1115
-    multiplexer: 'A1_GND'
-    gain: 4.096
+    multiplexer: 'A2_GND'
+    gain: 6.144
     id: vdd_ref
     name: "Ladder VDD Reference"
     entity_category: diagnostic
-    update_interval: 30s
+    update_interval: 15s
 
-  # Wiper voltage (M4 brass rod SIG wired to ADS1115 A0 + 1M pull-down + 100nF cap)
+  # Rod 2 · ODD Channel (ADS1115 A0 + 10 kOhm 1% pull-up + 100 nF cap)
   - platform: ads1115
     ads1115_id: adc_ads1115
     multiplexer: 'A0_GND'
-    gain: 4.096
-    id: v_sig
-    name: "Sensor Wiper Voltage"
+    gain: 6.144
+    id: v_odd
+    name: "Rod 2 ODD Voltage"
+    entity_category: diagnostic
+    update_interval: 2s
+    filters:
+      - median:
+          window_size: 3
+          send_every: 1
+          send_first_at: 1
+
+  # Rod 3 · EVEN Channel (ADS1115 A1 + 10 kOhm 1% pull-up + 100 nF cap)
+  - platform: ads1115
+    ads1115_id: adc_ads1115
+    multiplexer: 'A1_GND'
+    gain: 6.144
+    id: v_even
+    name: "Rod 3 EVEN Voltage"
     entity_category: diagnostic
     update_interval: 2s
     filters:
@@ -90,70 +118,84 @@ sensor:
       then:
         - lambda: |-
             const float vdd = id(vdd_ref).state;
-            if (isnan(vdd) || vdd < 2.0f) return;
+            const float vo = id(v_odd).state;
+            const float ve = x;
+            if (isnan(vdd) || vdd < 2.2f || isnan(vo) || isnan(ve)) return;
 
-            const int n_nodes = ${num_nodes};
-            const int n_res = n_nodes + 1;   // 1 resistor below N1 + 1 above N_last
-            const float r_step = ${r_step_ohms};
-            const float r_pd = ${r_pulldown_ohms};
-            const float ratio = x / vdd;
-            const float dead_thresh = 0.5f / (float)n_res;
+            static const float E24[] = { ${e24_ohms_csv} };
+            const int n_pairs = ${pair_count};
+            const float r_pu = ${r_pullup_ohms};
+            const float pitch = ${pitch_mm};
+            const float first_y = ${first_node_mm};
+            const float rod_len = ${rod_len_mm};
 
-            id(sensor_ratio).publish_state(ratio);
+            auto decode_ch = [&](float v_pin) -> int {
+              const float ratio = v_pin / vdd;
+              if (ratio > 0.980f) return 0; // Open channel (no reed closed)
+              int best_k = 0;
+              float best_err = 999.0f;
+              for (int i = 0; i < n_pairs; i++) {
+                const float exp_r = E24[i] / (r_pu + E24[i]);
+                const float err = fabsf(ratio - exp_r);
+                if (err < best_err) {
+                  best_err = err;
+                  best_k = i + 1;
+                }
+              }
+              return (best_err <= 0.025f) ? best_k : 0;
+            };
 
-            // Dead-zone: float resting between reed switches -> hold last valid step
-            if (ratio < dead_thresh) {
-              id(in_dead_zone) = true;
-              id(dead_zone_flag).publish_state(true);
-              return;
-            }
+            const int k_odd = decode_ch(vo);
+            const int k_even = decode_ch(ve);
+            id(last_odd_step) = k_odd;
+            id(last_even_step) = k_even;
 
-            // Match nearest node accounting for 1 MOhm pull-down loading
-            int best_k = -1;
-            float best_err = 999.0f;
-            for (int k = 1; k <= n_nodes; k++) {
-              const float r_bot = k * r_step;
-              const float r_top = (n_res - k) * r_step;
-              const float r_eff = (r_bot * r_pd) / (r_bot + r_pd);
-              const float expected = r_eff / (r_top + r_eff);
-              const float err = fabsf(ratio - expected);
-              if (err < best_err) {
-                best_err = err;
-                best_k = k;
+            auto odd_y = [&](int k) -> float { return first_y + (float)((k - 1) * 2) * pitch; };
+            auto even_y = [&](int k) -> float { return first_y + (float)((k - 1) * 2 + 1) * pitch; };
+
+            float height_mm = -1.0f;
+            bool fault = false;
+
+            if (k_odd > 0 && k_even == 0) {
+              height_mm = odd_y(k_odd);
+            } else if (k_odd == 0 && k_even > 0) {
+              height_mm = even_y(k_even);
+            } else if (k_odd > 0 && k_even > 0) {
+              if (k_odd == k_even) {
+                height_mm = 0.5f * (odd_y(k_odd) + even_y(k_even));
+              } else if (k_odd == k_even + 1) {
+                height_mm = 0.5f * (even_y(k_even) + odd_y(k_odd));
+              } else {
+                fault = true;
               }
             }
 
-            const float max_err = (${match_tol_frac}) / (float)n_res;
-            if (best_k >= 1 && best_err <= max_err) {
-              id(last_valid_step) = best_k;
-              id(in_dead_zone) = false;
-              id(dead_zone_flag).publish_state(false);
+            id(stuck_fault_active) = fault;
+            id(stuck_reed_fault).publish_state(fault);
+            id(odd_step_sensor).publish_state((float)k_odd);
+            id(even_step_sensor).publish_state((float)k_even);
 
-              const float pct = (n_nodes > 1)
-                ? (100.0f * (float)(best_k - 1) / (float)(n_nodes - 1))
-                : 0.0f;
-              const float depth_mm = ${first_node_mm} + (float)(best_k - 1) * ${pitch_mm};
-              id(active_step).publish_state(best_k);
+            if (!fault && height_mm >= 0.0f) {
+              id(last_valid_height_mm) = height_mm;
+              const float pct = fmaxf(0.0f, fminf(100.0f, 100.0f * height_mm / rod_len));
+              id(water_depth_mm).publish_state(height_mm);
               id(level_percent).publish_state(pct);
-              id(water_depth_mm).publish_state(depth_mm);
               if (${tank_capacity_l} > 0.0f) {
                 id(volume_l).publish_state((pct / 100.0f) * ${tank_capacity_l});
               }
             }
 
   - platform: template
-    id: sensor_ratio
-    name: "Ratiometric Ratio"
-    accuracy_decimals: 4
+    id: odd_step_sensor
+    name: "Active ODD Step"
+    accuracy_decimals: 0
     entity_category: diagnostic
 
   - platform: template
-    id: active_step
-    name: "Active Reed Node"
+    id: even_step_sensor
+    name: "Active EVEN Step"
     accuracy_decimals: 0
-    icon: mdi:counter
-    lambda: 'return id(last_valid_step) > 0 ? (float)id(last_valid_step) : NAN;'
-    update_interval: 30s
+    entity_category: diagnostic
 
   - platform: template
     id: level_percent
@@ -162,8 +204,8 @@ sensor:
     accuracy_decimals: 1
     icon: mdi:water-percent
     lambda: |-
-      if (id(last_valid_step) <= 0) return NAN;
-      return 100.0f * (float)(id(last_valid_step) - 1) / (float)(${num_nodes} - 1);
+      if (id(last_valid_height_mm) < 0.0f) return NAN;
+      return fmaxf(0.0f, fminf(100.0f, 100.0f * id(last_valid_height_mm) / ${rod_len_mm}));
     update_interval: 30s
 
   - platform: template
@@ -172,9 +214,7 @@ sensor:
     unit_of_measurement: "mm"
     accuracy_decimals: 1
     icon: mdi:ruler
-    lambda: |-
-      if (id(last_valid_step) <= 0) return NAN;
-      return ${first_node_mm} + (float)(id(last_valid_step) - 1) * ${pitch_mm};
+    lambda: 'return id(last_valid_height_mm) >= 0.0f ? id(last_valid_height_mm) : NAN;'
     update_interval: 30s
 
   - platform: template
@@ -184,14 +224,14 @@ sensor:
     accuracy_decimals: 0
     icon: mdi:water
     lambda: |-
-      if (id(last_valid_step) <= 0 || ${tank_capacity_l} <= 0.0f) return NAN;
-      float pct = (float)(id(last_valid_step) - 1) / (float)(${num_nodes} - 1);
-      return pct * ${tank_capacity_l};
+      if (id(last_valid_height_mm) < 0.0f || ${tank_capacity_l} <= 0.0f) return NAN;
+      return (id(last_valid_height_mm) / ${rod_len_mm}) * ${tank_capacity_l};
     update_interval: 30s
 
 binary_sensor:
   - platform: template
-    id: dead_zone_flag
-    name: "Between Reeds (Holding)"
+    id: stuck_reed_fault
+    name: "Stuck Reed Fault"
+    device_class: problem
     entity_category: diagnostic
-    lambda: 'return id(in_dead_zone);'
+    lambda: 'return id(stuck_fault_active);'

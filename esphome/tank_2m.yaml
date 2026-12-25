@@ -1,14 +1,15 @@
-# Tank 2 (~2.0 m) — 4 x 500 mm rods (2,000 mm), 100.0 mm pitch, 20 nodes (21 x 1 kOhm)
+# Tank 2 (2.0 m) — 3 × M2 Brass Truss + 2×20 mm Nylon Spacers (45.0 mm pitch -> 22.5 mm effective res)
+# Active Span: 2,000 mm · 44 Reeds (22 ODD + 22 EVEN) · 254 × 20 mm + 42 × 5 mm Nylon Spacers
 substitutions:
   device_name: "water-tank-2m"
-  friendly_name: "Water Tank 2.0m"
-  num_nodes: "20"
-  pitch_mm: "100.0"
-  first_node_mm: "50.0"
-  r_step_ohms: "1000.0"
-  r_pulldown_ohms: "1000000.0"
+  friendly_name: "Water Tank 2m"
+  rod_len_mm: "2000.0"
+  pair_count: "22"
+  pitch_mm: "45.0"
+  first_node_mm: "32.5"
+  r_pullup_ohms: "10000.0"
+  e24_ohms_csv: "360, 910, 1500, 2000, 2700, 3300, 4300, 5100, 6200, 7500, 9100, 11000, 13000, 16000, 18000, 22000, 27000, 36000, 47000, 68000, 110000, 240000"
   tank_capacity_l: "0.0"    # Set actual tank litres when known
-  match_tol_frac: "0.30"
 
 packages:
   tank: !include water_tank_common.yaml

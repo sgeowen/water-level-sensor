@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#070b13" />
-  <title>Modular Brass Rod Water Level Sensor — 3D CAD Pro Suite</title>
+  <title>3×M2 Brass Truss &amp; Tall 9-Deck Float — Water Level Sensor CAD Pro v4.0</title>
   <link rel="icon" href="data:," />
   <style>
     * { box-sizing: border-box; }
@@ -14,7 +14,7 @@
       background: radial-gradient(circle at top, #101b30 0%, #070b13 70%);
       color: #eef2f8; font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
     }
-    .wrap { width: 100%; max-width: 860px; display: flex; flex-direction: column; gap: 16px; }
+    .wrap { width: 100%; max-width: 880px; display: flex; flex-direction: column; gap: 16px; }
     .hdr h1 { margin: 0 0 6px; font-size: clamp(1.25rem, 4vw, 1.75rem); letter-spacing: -0.02em; }
     .hdr p { margin: 0; color: #94a3b8; font-size: 0.92rem; line-height: 1.5; }
     .grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
@@ -23,7 +23,7 @@
       padding: 20px; border-radius: 16px; background: rgba(12, 19, 32, 0.92);
       border: 1px solid rgba(148, 163, 184, 0.22);
       display: flex; flex-direction: column; gap: 10px;
-      text-decoration: none; color: inherit; transition: 0.16s;
+      color: inherit; transition: 0.16s;
     }
     .card:hover { border-color: #38bdf8; transform: translateY(-2px); }
     .card.primary { border-color: rgba(56, 189, 248, 0.55); box-shadow: 0 14px 36px rgba(56, 189, 248, 0.14); }
@@ -32,14 +32,13 @@
       padding: 3px 9px; border-radius: 999px;
       background: rgba(56, 189, 248, 0.16); color: #38bdf8;
     }
-    .badge.m4 { background: rgba(234, 179, 8, 0.16); color: #eab308; }
     .card h2 { margin: 0; font-size: 1.12rem; }
     .card p { margin: 0; color: #94a3b8; font-size: 0.88rem; line-height: 1.5; flex: 1; }
     .specs { font-family: ui-monospace, monospace; font-size: 11.5px; color: #cbd5e1; display: flex; flex-wrap: wrap; gap: 6px; }
     .specs span { padding: 3px 7px; border-radius: 6px; background: rgba(255, 255, 255, 0.05); }
     .cta {
       display: block; text-decoration: none;
-      margin-top: 6px; padding: 11px 14px; border-radius: 10px; text-align: center;
+      margin-top: 4px; padding: 11px 14px; border-radius: 10px; text-align: center;
       font-weight: 700; font-size: 0.92rem; background: #38bdf8; color: #070b13;
     }
     .cta.hero {
@@ -47,49 +46,39 @@
       border: 1px solid rgba(234, 179, 8, 0.55);
     }
     .cta-row { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
-    .card.secondary .cta { background: #1b2942; color: #eef2f8; border: 1px solid rgba(148, 163, 184, 0.30); }
   </style>
 </head>
 <body>
   <div class="wrap">
     <div class="hdr">
-      <h1>Modular Brass Rod Water Level Sensor — 3D CAD Pro</h1>
-      <p>Choose your hardware architecture below. Both options include interactive Three.js 3D CAD, live simulators, spatial DRC, 2D SVG/DXF blueprints, watertight 3D-printable STLs, and persistent BOM checklists.</p>
+      <h1>Water Level Sensor — 3D CAD Pro Suite (v4.0)</h1>
+      <p>Zero-PCB, non-magnetic <strong>3 × M2 brass rod + 2×20 mm AliExpress nylon spacer</strong> interlaced reed sensor paired with a <strong>hardened 12-part Tall 9-Deck Tapered Sealed PVC Float</strong> across 1.2 m, 2.0 m, and 3.0 m tanks.</p>
     </div>
     <div class="grid">
       <div class="card primary">
-        <span class="badge">LATEST · MOBILE-FIRST v3</span>
-        <h2>3 × M2 (250 mm) Interlaced Triangular Truss</h2>
-        <p>Equilateral 3-rod M2 brass truss on 9.5 mm PCD inside 15 mm PVC. Centered vertical reed &amp; E24 resistor, higher-Y resistor clamps, zero heat-shrink, dual-channel E24 20-step LUT (12.5 mm effective resolution), and Ø15.5 mm spacer disc STL.</p>
+        <span class="badge">SENSOR SPINE · MOBILE-FIRST v4.0</span>
+        <h2>3 × M2 Brass Truss + 2×20 mm Nylon Spacers</h2>
+        <p>Equilateral 9.5 mm PCD brass truss inside 15 mm Class 18 PVC. Centered vertical reeds &amp; E24 resistors, loose 2×20 mm nylon spacers + middle washers (45.0 mm Golden Ratio pitch · 50.0 mm modular toggle), 1.2 / 2.0 / 3.0 m tank presets, dual-channel ESP32 + ADS1115 ESPHome configs, and Genus-3 STLs.</p>
         <div class="specs">
-          <span>3×M2 Brass</span><span>12.5 mm Res</span><span>Zero Heat-Shrink</span><span>Nano / ESP32</span>
+          <span>3×M2 Brass</span><span>2×20mm Nylon</span><span>45 / 50 mm Pitch</span><span>1.2 / 2.0 / 3.0 m</span>
         </div>
         <div class="cta-row">
           <a class="cta" href="./m2-truss-cad.html">Launch 3×M2 Truss CAD Pro →</a>
           <a class="cta hero" href="./m2-truss-cad.html?mode=hero">★ Single-Reed Exploded Hero Macro →</a>
         </div>
       </div>
-      <div class="card primary" style="border-color:rgba(249,115,22,0.52);">
-        <span class="badge" style="color:#fb923c;background:rgba(249,115,22,0.16);">NEW · DEDICATED FLOAT STUDIO</span>
-        <h2>Sealed PVC Magnetic Float &amp; Buoyancy CAD</h2>
-        <p>Critical hydrostatic &amp; magnetic audit of the AS/NZS 1477 dual-reducer float. Compare the sinking PDF baseline (-38.1 g) against 3 engineered buoyancy mechanisms (DN40 &amp; DN50 sealed air pontoons + unsinkable EVA foam collar), live axial-vs-radial B_y(y) plotter, and a zero-glue 2-part permanently snap-locking PETG 6-magnet clamshell.</p>
+      <div class="card primary" style="border-color:rgba(249,115,22,0.55);box-shadow:0 14px 36px rgba(249,115,22,0.12);">
+        <span class="badge" style="color:#fb923c;background:rgba(249,115,22,0.16);">FLOAT &amp; MAGNETICS · MOBILE-FIRST v4.0</span>
+        <h2>Tall 9-Deck Float &amp; 3D Magnetic Field Studio</h2>
+        <p>Hardened 12-part 60° Poka-Yoke snap-stack PETG carrier (DN50 Ø8 N35 &amp; DN40 Ø6 N35) with verified watertight STLs (badEdges=0, Z-strain &lt;1.2%), 3D RK4 magnetic streamlines, live section cutaway planes, Layer Solo Inspector, exact Archimedes hydrostatics, and ±15% AT Reed Sweep Simulator.</p>
         <div class="specs">
-          <span>DN40 / DN50 Air</span><span>EVA Foam</span><span>2-Part Snap Carrier</span><span>Axial N↑ vs Radial</span>
+          <span>12-Part Snap-Stack</span><span>3D RK4 Field</span><span>Section Cuts</span><span>badEdges = 0 STLs</span>
         </div>
         <div class="cta-row">
-          <a class="cta" style="background:#f97316;color:#070b13;" href="./float-cad.html">Launch Sealed PVC Float Studio →</a>
-          <a class="cta hero" href="./float-cad.html?mode=carrier">★ 2-Part Snap-Lock Magnet Carrier Macro →</a>
+          <a class="cta" style="background:#f97316;color:#070b13;" href="./float-cad.html">Launch Tall 9-Deck Float Studio →</a>
+          <a class="cta hero" href="./float-cad.html?mode=snap">★ Snap-Lock 30° Section Cutaway →</a>
         </div>
       </div>
-      <a class="card secondary" href="./water-sensor-cad.html">
-        <span class="badge m4">OPTION · 3-TANK v2.1</span>
-        <h2>Single M4 (500 mm) Ratiometric Spine</h2>
-        <p>Modular 500 mm M4 brass spine for 3 tanks (1.2 m / 2.0 m / 3.0 m) at ~5% resolution with hex 7 mm AF couplers, Option 1 solder tags, ESP32 + ADS1115 ESPHome configs, and 5 printable workshop jig STLs.</p>
-        <div class="specs">
-          <span>M4×500 mm</span><span>1.2 / 2.0 / 3.0 m</span><span>ESP32 + ADS1115</span><span>5 STLs</span>
-        </div>
-        <div class="cta">Launch M4 3-Tank CAD Pro →</div>
-      </a>
     </div>
   </div>
 </body>

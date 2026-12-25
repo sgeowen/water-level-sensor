@@ -9,7 +9,7 @@ import {
   createPolyolefinBumpTexture,
   createPvcPipeTexture,
   createPcbModuleTexture
-} from '../three/textures.js';
+} from './m2Textures.js';
 import { m2Ctx } from './m2State.js';
 
 function createM2ResistorBandTexture(tintHex, bandHex) {

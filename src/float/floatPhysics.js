@@ -5,6 +5,21 @@
  * Pure JS (zero Three.js / DOM dependencies) — directly unit-tested in Node.js!
  */
 
+import {
+  TALL_TAPER,
+  TALL_SPECS,
+  TALL_CONST,
+  getTallCarrierSpecs,
+  computeTallCarrierMassSummary
+} from './tallCarrierStl.js';
+
+// Cache exact Gauss-divergence PETG volumes for DN40 & DN50 (zero double-counting!)
+const _tallMassCache = new Map();
+export function getExactTallCarrierMass(size = 'DN50') {
+  if (!_tallMassCache.has(size)) _tallMassCache.set(size, computeTallCarrierMassSummary(size));
+  return _tallMassCache.get(size);
+}
+
 export const FLOAT_MAT = {
   rhoPvc: 1.40,   // g/cm3 — AS/NZS 1477 PVC-U sinks in fresh water!
   rhoNd: 7.50,    // g/cm3 — Sintered NdFeB neodymium magnet
@@ -26,7 +41,7 @@ export const AS1477 = {
 export const FLOAT_MAGNETS = {
   n35_6x2: {
     id: 'n35_6x2',
-    label: 'Ø6×2 mm N35 (Recommended · 10–15 AT Best)',
+    label: 'Ø6×2 mm N35 (Compact / DN40 Tall 9-Deck)',
     count: 6,
     diaMm: 6.0,
     thickMm: 2.0,
@@ -34,7 +49,7 @@ export const FLOAT_MAGNETS = {
   },
   n52_6x2: {
     id: 'n52_6x2',
-    label: 'Ø6×2 mm N52 (High-Force · 15–20 AT Best)',
+    label: 'Ø6×2 mm N52 (High-Force · 15–20 AT)',
     count: 6,
     diaMm: 6.0,
     thickMm: 2.0,
@@ -61,45 +76,45 @@ export const FLOAT_ARCHS = {
     id: 'compact_dn40',
     name: 'Compact Sealed DN40 Air Pontoon (Direct on DN15)',
     shortName: 'DN40 Sealed Pontoon',
-    badge: 'RECOMMENDED · FITS 65mm SHROUD',
-    defaultLen: 125,
-    minLen: 80,
-    maxLen: 200,
+    badge: 'FITS 65mm SHROUD · Ø6 N35',
+    defaultLen: 164,
+    minLen: 100,
+    maxLen: 210,
     guidePipe: 'DN15 (21.3 OD)',
     innerTubeOd: 26.7,
     innerTubeId: 22.1,
-    glideBoreId: 23.4, // Lightly reamed / PETG chamfered glide rings -> +1.05 mm radial silt clearance
+    glideBoreId: 23.4,
     outerOd: 48.3,
     outerId: 42.7,
-    collarOd: 56.0,   // 40x20 Holman reducer skirt OD -> fits cleanly inside 65mm (68mm ID) & 80mm shrouds!
-    magRadiusMm: 17.30, // Exact 2-part PETG snap-lock carrier PCD ((42.2 + 27.0) / 4)
+    collarOd: 56.0,
+    magRadiusMm: 17.35, // Exact Tall 9-Deck DN40 PCD ((13.43 + 21.27) / 2)
     sealedMagnets: true,
     potableSafe: true,
     shroudFit: '65 mm & 80 mm',
     summary:
-      'Drops redundant DN20 stationary pipe. Solvent-welds a DN20 inner sliding core inside two 40×20 reducers + DN40 outer air jacket, with a 2-part permanently snap-locking PETG 6-magnet clamshell inside.'
+      'Solvent-welded DN20 inner core + 2× 40×20 reducers + 164 mm DN40 air jacket housing the 12-part 60° Poka-Yoke Tall 9-Deck Ø6 N35 carrier completely dry.'
   },
   pontoon_dn50: {
     id: 'pontoon_dn50',
-    name: 'Sealed DN50 PVC Air Pontoon (Around PDF DN25 Core)',
+    name: 'Sealed DN50 PVC Air Pontoon (80 mm Shroud · Golden Ratio 45 mm)',
     shortName: 'DN50 PVC Pontoon',
-    badge: 'POTABLE PVC-U · 80mm SHROUD',
-    defaultLen: 115,
-    minLen: 80,
-    maxLen: 200,
+    badge: 'RECOMMENDED · 80mm SHROUD',
+    defaultLen: 176,
+    minLen: 110,
+    maxLen: 220,
     guidePipe: 'DN15 (21.3 OD)',
     innerTubeOd: 33.5,
     innerTubeId: 28.5,
-    glideBoreId: 24.5, // 3D-printed / 25x20 reamed glide bushings on DN15
+    glideBoreId: 24.5,
     outerOd: 60.3,
     outerId: 54.0,
-    collarOd: 68.0,   // 50x25 Holman reducers -> fits 80 mm shroud (82 mm ID)
-    magRadiusMm: 21.78, // Exact DN50 2-part PETG snap-lock carrier PCD ((53.3 + 33.8) / 4)
+    collarOd: 68.0,
+    magRadiusMm: 21.85, // Exact Tall 9-Deck DN50 PCD ((16.82 + 26.88) / 2)
     sealedMagnets: true,
     potableSafe: true,
     shroudFit: '80 mm Shroud',
     summary:
-      'Preserves the DN25 barrel and adds a hermetically solvent-welded DN50 outer annular air chamber (2× 50×25 reducers) sealing both buoyancy air and the 2-part snap-lock axial magnet carrier completely dry.'
+      'Hermetically solvent-welded DN50 annular air chamber (176 mm jacket, 2× 50×25 reducers) housing the 12-part Tall 9-Deck Ø8 N35 carrier — hits 50/50 Golden Ratio on 45 mm nylon-spacer pitch!'
   },
   foam_collar: {
     id: 'foam_collar',
@@ -196,7 +211,7 @@ export function evaluateFloatHydrostatics(st = {}) {
     const vOuter = cylVolCm3(48.3, 42.7, lengthMm);
     const vCaps = 2 * cylVolCm3(54.0, 26.7, 10);
     vPvcCm3 = vInner + vOuter + vCaps;
-    vCarrierCm3 = isTapered ? 13.50 : 6.46; // Tall 9-deck tapered spine (~17.1 g) vs compact clamshell (8.2 g)
+    vCarrierCm3 = isTapered ? getExactTallCarrierMass('DN40').totalCm3 : 6.46;
     vSealedAirCm3 = Math.max(0, cylVolCm3(42.7, 26.7, lengthMm) - vMagCm3 - vCarrierCm3);
     totalHeightMm = lengthMm + 34;
   } else {
@@ -205,7 +220,7 @@ export function evaluateFloatHydrostatics(st = {}) {
     const vOuter = cylVolCm3(60.3, 54.0, lengthMm);
     const vCaps = 2 * cylVolCm3(66.5, 33.5, 11);
     vPvcCm3 = vInner + vOuter + vCaps;
-    vCarrierCm3 = isTapered ? 21.00 : 10.83; // DN50 tall 9-deck tapered spine (~26.7 g) vs compact clamshell (13.7 g)
+    vCarrierCm3 = isTapered ? getExactTallCarrierMass('DN50').totalCm3 : 10.83;
     vSealedAirCm3 = Math.max(0, cylVolCm3(54.0, 33.5, lengthMm) - vMagCm3 - vCarrierCm3);
     totalHeightMm = lengthMm + 38;
   }
@@ -236,6 +251,9 @@ export function evaluateFloatHydrostatics(st = {}) {
     totalHeightMm,
     mPvcG,
     mFoamG,
+    mCarrierG,
+    vCarrierCm3,
+    vMagCm3,
     mMagG,
     totalMassG,
     vSealedAirCm3,
@@ -845,9 +863,201 @@ export function evaluateFloatAudit(st) {
     }
   ];
 
+  // Rule 8: Hardened PETG Snap-Stack Printability & Manifold Audit (when using Tall 9-Deck Tapered Carrier)
+  if ((st.magOrient || 'tapered') === 'tapered' && (hydro.arch.id === 'compact_dn40' || hydro.arch.id === 'pontoon_dn50')) {
+    const sz = hydro.arch.id === 'pontoon_dn50' ? 'DN50' : 'DN40';
+    const cSpec = getTallCarrierSpecs(sz);
+    const maxStrain = Math.max(cSpec.barbStrainBasePct, cSpec.barbStrainDeckPct);
+    const fitsJacket = hydro.lengthMm >= cSpec.withClipsH;
+    rules.push({
+      id: 'petg_print',
+      title: '8. Hardened 12-Part PETG Snap-Stack (Z-Strain & Wall)',
+      metric: `Strain ${maxStrain.toFixed(2)}% (<1.3%) · Wall ${cSpec.turRadWallMm.toFixed(2)}/${cSpec.turTangWallMm.toFixed(2)} mm · Stack ${cSpec.stackH.toFixed(0)} mm`,
+      detail: fitsJacket
+        ? `60° Poka-Yoke helix with real catch through-slots, solid 60°/180°/300° magnet caps, 0 supports, and verified badEdges = 0 watertight STLs (+${(hydro.lengthMm - cSpec.withClipsH).toFixed(1)} mm jacket headroom).`
+        : `Jacket length (${hydro.lengthMm} mm) is shorter than 9-deck stack + clips (${cSpec.withClipsH.toFixed(1)} mm)! Lengthen jacket >= ${Math.ceil(cSpec.withClipsH)} mm.`,
+      status: !fitsJacket || maxStrain >= 1.5 ? 'err' : cSpec.turRadWallMm < 0.80 ? 'warn' : 'ok'
+    });
+  }
+
   const errCount = rules.filter((r) => r.status === 'err').length;
   const warnCount = rules.filter((r) => r.status === 'warn').length;
   const passCount = rules.filter((r) => r.status === 'ok').length;
 
   return { hydro, magProf, reedSweep, rules, errCount, warnCount, passCount, total: rules.length };
 }
+
+// ===========================================================================
+// Exact SI 3D Magnetic Vector Field & RK4 Streamline Tracer (Pure JS)
+// ===========================================================================
+// SI constant for B in mT when positions are in mm and magnet dims are in mm:
+//   B(T) = (mu0 / 4pi) * m / r^3,  m = Br * (pi * (d/2)^2 * t) / mu0
+//   => (mu0 / 4pi) * m * 1000 [mT·mm^3] = (Br / 4) * 1000 * (d/2)^2 * t = 250 * Br * (d/2)^2 * t
+//   For N35 (Br = 1.18 T): 250 * 1.18 = 295.0 (replaces the uploaded file's 280.0 fudge factor!).
+
+export function buildDipoleList3D(st = {}) {
+  const arr = getFloatMagnetArray(st);
+  const dipoles = [];
+  for (let rIdx = 0; rIdx < arr.rings.length; rIdx++) {
+    const ring = arr.rings[rIdx];
+    const dMm = ring.diaMm ?? arr.mag.diaMm;
+    const tMm = ring.thickMm ?? arr.mag.thickMm;
+    const brT = ring.brTesla ?? arr.mag.brTesla;
+    // Exact SI dipole strength in mT * mm^3
+    const mStrength = 250.0 * brT * Math.pow(dMm / 2, 2) * tMm;
+    const alphaRad = (ring.alphaDeg * Math.PI) / 180;
+    const ca = Math.cos(alphaRad);
+    const sa = Math.sin(alphaRad);
+    const stepDeg = 360 / ring.count;
+
+    for (let j = 0; j < ring.count; j++) {
+      const angDeg = ring.phaseDeg + j * stepDeg;
+      const a = (angDeg * Math.PI) / 180;
+      const cosA = Math.cos(a);
+      const sinA = Math.sin(a);
+      // Matches Three.js Y-up coordinate system: x = R cos(a), z = -R sin(a)
+      const x = ring.radiusMm * cosA;
+      const y = ring.y0Mm;
+      const z = -ring.radiusMm * sinA;
+      // Radial inward unit vector is (-cosA, 0, +sinA); axial up is (0, 1, 0)
+      const mx = mStrength * (-sa * cosA);
+      const my = mStrength * ca;
+      const mz = mStrength * (sa * sinA);
+      dipoles.push({ x, y, z, mx, my, mz, m: mStrength, dMm, tMm });
+    }
+  }
+  return dipoles;
+}
+
+/** Exact 3D vector dipole superposition B(x, y, z) in mT (mm coordinates). */
+export function evalB3D(x, y, z, dipoles) {
+  let bx = 0, by = 0, bz = 0;
+  for (let i = 0; i < dipoles.length; i++) {
+    const dp = dipoles[i];
+    const dx = x - dp.x;
+    const dy = y - dp.y;
+    const dz = z - dp.z;
+    const r2 = dx * dx + dy * dy + dz * dz;
+    if (r2 < 2.25) continue; // Inside magnet body guard
+    const invR = 1 / Math.sqrt(r2);
+    const invR3 = invR * invR * invR;
+    const invR5 = invR3 * invR * invR;
+    const mDotR = dp.mx * dx + dp.my * dy + dp.mz * dz;
+    bx += 3 * mDotR * dx * invR5 - dp.mx * invR3;
+    by += 3 * mDotR * dy * invR5 - dp.my * invR3;
+    bz += 3 * mDotR * dz * invR5 - dp.mz * invR3;
+  }
+  return { bx, by, bz, mag: Math.hypot(bx, by, bz) };
+}
+
+function traceSingleStreamlineRK4(x0, y0, z0, dir, dipoles, maxSteps, stepMm, maxR, maxY) {
+  const pts = [[x0, y0, z0]];
+  const b0 = evalB3D(x0, y0, z0, dipoles);
+  const mags = [b0.mag];
+  let x = x0, y = y0, z = z0;
+
+  const unitB = (px, py, pz) => {
+    const b = evalB3D(px, py, pz, dipoles);
+    if (b.mag < 0.08) return null;
+    const s = dir / b.mag;
+    return [b.bx * s, b.by * s, b.bz * s, b.mag];
+  };
+
+  for (let s = 0; s < maxSteps; s++) {
+    const k1 = unitB(x, y, z);
+    if (!k1) break;
+    const k2 = unitB(x + 0.5 * stepMm * k1[0], y + 0.5 * stepMm * k1[1], z + 0.5 * stepMm * k1[2]);
+    if (!k2) break;
+    const k3 = unitB(x + 0.5 * stepMm * k2[0], y + 0.5 * stepMm * k2[1], z + 0.5 * stepMm * k2[2]);
+    if (!k3) break;
+    const k4 = unitB(x + stepMm * k3[0], y + stepMm * k3[1], z + stepMm * k3[2]);
+    if (!k4) break;
+
+    x += (stepMm / 6) * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]);
+    y += (stepMm / 6) * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]);
+    z += (stepMm / 6) * (k1[2] + 2 * k2[2] + 2 * k3[2] + k4[2]);
+
+    const rHoriz = Math.hypot(x, z);
+    if (rHoriz > maxR || Math.abs(y) > maxY) break;
+    let hitMag = false;
+    for (let i = 0; i < dipoles.length; i++) {
+      const dp = dipoles[i];
+      const dx = x - dp.x, dy = y - dp.y, dz = z - dp.z;
+      if (dx * dx + dy * dy + dz * dz < 6.25) { hitMag = true; break; }
+    }
+    if (hitMag) break;
+
+    pts.push([x, y, z]);
+    mags.push(k1[3]);
+  }
+  return { pts, mags };
+}
+
+/**
+ * Pure-JS 3D RK4 Magnetic Field Streamline & Flux Arrow Generator for Three.js Visualization.
+ * Traces bore-axis sensing streamlines + radial meridian loops around the magnet carrier.
+ */
+export function traceStreamlines3D(st = {}, opts = {}) {
+  const dipoles = buildDipoleList3D(st);
+  const density = Math.max(1, Math.min(3, Number(opts.density) || 2)); // 1=Light, 2=Med, 3=High
+  const arr = getFloatMagnetArray(st);
+  const isTapered = arr.mode === 'tapered';
+  const maxR = isTapered ? 82 : 52;
+  const maxY = isTapered ? 132 : 66;
+  const stepMm = 2.6;
+  const maxSteps = isTapered ? 90 : 56;
+
+  const lines = [];
+  const arrows = [];
+
+  const pushFullLine = (sx, sy, sz, isCore = false) => {
+    const fwd = traceSingleStreamlineRK4(sx, sy, sz, +1, dipoles, maxSteps, stepMm, maxR, maxY);
+    const bwd = traceSingleStreamlineRK4(sx, sy, sz, -1, dipoles, maxSteps, stepMm, maxR, maxY);
+    const pts = bwd.pts.slice(1).reverse().concat(fwd.pts);
+    const mags = bwd.mags.slice(1).reverse().concat(fwd.mags);
+    if (pts.length < 5) return;
+    lines.push({ pts, mags, isCore });
+
+    // Place directional arrows along clean midpoint segments
+    const arrowIdxs = isCore
+      ? [Math.floor(pts.length * 0.25), Math.floor(pts.length * 0.50), Math.floor(pts.length * 0.75)]
+      : [Math.floor(pts.length * 0.50)];
+    for (const idx of arrowIdxs) {
+      if (idx > 1 && idx < pts.length - 2) {
+        const p0 = pts[idx - 1], p1 = pts[idx + 1];
+        const dx = p1[0] - p0[0], dy = p1[1] - p0[1], dz = p1[2] - p0[2];
+        const len = Math.hypot(dx, dy, dz);
+        if (len > 0.1) {
+          arrows.push({
+            pos: pts[idx],
+            dir: [dx / len, dy / len, dz / len],
+            mag: mags[idx]
+          });
+        }
+      }
+    }
+  };
+
+  // 1. Central reed-axis sensing flux lines (r = 0 and r = 4.5 mm inside DN15 pipe!)
+  pushFullLine(0, 0, 0, true);
+  const nCore = density === 1 ? 3 : density === 2 ? 6 : 8;
+  for (let i = 0; i < nCore; i++) {
+    const a = (2 * Math.PI * i) / nCore;
+    pushFullLine(4.5 * Math.cos(a), 0, -4.5 * Math.sin(a), true);
+  }
+
+  // 2. Outer meridian return loops (azimuthal slices around the carrier)
+  const nAz = density === 1 ? 4 : density === 2 ? 6 : 10;
+  const rSeeds = isTapered
+    ? (density === 3 ? [32, 46, 62] : [35, 52])
+    : (density === 3 ? [24, 34, 44] : [27, 38]);
+  for (let i = 0; i < nAz; i++) {
+    const a = (2 * Math.PI * i) / nAz + Math.PI / 6;
+    for (const rs of rSeeds) {
+      pushFullLine(rs * Math.cos(a), 0, -rs * Math.sin(a), false);
+    }
+  }
+
+  return { dipoles, lines, arrows };
+}
+

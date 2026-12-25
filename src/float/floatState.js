@@ -1,35 +1,55 @@
 /**
- * Reactive state & Three.js runtime context for the Sealed PVC Float & Buoyancy CAD Viewer.
+ * Reactive state & Three.js runtime context for the Unified Mobile-First
+ * Tall 9-Deck Sealed PVC Float & 3D Magnetic Field Studio.
  */
 
 export const floatState = {
-  archId: 'compact_dn40',  // 'compact_dn40' | 'pontoon_dn50' | 'foam_collar' | 'pdf_as_drawn'
-  lengthMm: 125,           // 80..180 mm pontoon / jacket length
-  magnetId: 'n35_6x2',     // 'n35_6x2' | 'n52_6x2' | 'n52_10x3'
-  polarity: 'axial',       // 'axial' (All N-Up) | 'radial' (PDF All N-In — legacy PDF audit toggle)
-  ringCount: 2,            // 1 | 2 (vertically stacked one ring ABOVE the other!)
-  magsPerRing: 3,          // 3 | 6 magnets per ring (insert as needed; 2x3 staggered 60 deg)
-  magOrient: 'horiz',      // 'horiz' (0° Flat) | 'vert' (90° Push-Pull) | 'angle45' (45° Conical) | 'halbach' (Vert+Horiz)
-  horizRingSepMm: 12.0,    // 3.0..14.0 mm center-to-center vertical spacing for 2-ring Horizontal (12 mm = Helmholtz wide-band)
-  reedPitchMm: 16.0,       // 10.0..30.0 mm vertical interspacing between centered reed switches inside DN15
-  reedPullInMt: 1.5,       // 1.5 mT (10-15 AT) | 2.2 mT (15-20 AT) | 2.8 mT (20-25 AT)
-  shroud: '65',            // '65' | '80' | 'none'
+  // Primary architecture & buoyancy mechanism (Default: DN50 Tall 9-Deck Golden Ratio on 45 mm nylon-spacer pitch!)
+  archId: 'pontoon_dn50',       // 'pontoon_dn50' | 'compact_dn40' | 'foam_collar' | 'pdf_as_drawn'
+  lengthMm: 176,                // Sealed outer PVC jacket length (176 mm DN50, 164 mm DN40)
+  magnetId: 'n35_6x2',          // Used in legacy compact comparison modes
+  polarity: 'axial',            // 'axial' | 'radial'
+  shroud: '80',                 // '80' (DN50) | '65' (DN40) | 'none'
 
-  waterY: 15,              // Tank water level (-75 .. +75 mm)
-  explode: 0.0,            // 0..1 multi-axis assembly explosion
-  autoExplode: false,
-  explodeDir: 1,
-  cutawayDeg: 165,         // 0..360 deg cutaway opening on +Z front
+  // Magnet array & reed column sweep parameters
+  magOrient: 'tapered',         // 'tapered' (Tall 9-Deck Snap-Stack) | 'horiz' | 'vert' | 'angle45' | 'halbach'
+  ringCount: 2,                 // 1 | 2 (for compact comparison modes)
+  magsPerRing: 3,               // 3 | 6
+  horizRingSepMm: 12.0,         // Vertical Δy (mm) for 2-ring horizontal comparison
+  reedPitchMm: 45.0,            // Default 45.0 mm = 2x20 mm nylon spacers + washer + M2 clamp (toggleable to 50.0 mm!)
+  reedPullInMt: 2.2,            // 1.5 (10-15 AT) | 2.2 (15-20 AT default) | 2.8 (20-25 AT)
+  dropOutRatio: 0.75,
 
-  showCore: true,          // Centered 3xM2 brass truss & glass reeds inside DN15
+  // Tall 9-Deck CAD & Inspection Studio state
+  paletteMode: 'layers',        // 'layers' (9 distinct decks) | 'partType'
+  soloPart: 'all',              // 'all' | 'deck0'..'deck8' | 'lid' | 'clip'
+  liftMagnets: true,            // Lift magnets slightly out of pockets when exploding
+  autoBob: false,               // Smooth sinusoidal float travel animating live 3xM2 reed trips
+  showPvc: true,
+  showCore: true,               // Real 3xM2 brass rod truss + 2x20 mm nylon spacers + centered vertical reeds
   showWater: true,
-  showFlux: true,
-  showShroud: false,       // Optional outer 65/80 mm PVC shroud clearance envelope
-  carrierSolo: false,      // Isolate the 2-part snap-lock PETG magnet carrier for extreme macro inspection
-  xrayLid: false,          // Translucent X-Ray Part B Lid / Outer Sleeve to inspect snap engagement
+  showMagnets: true,
+  showPoles: true,
+  showEdges: true,
+  showFieldLines: true,         // 3D RK4 log-colored streamlines
+  showFieldArrows: true,        // 3D directional flux cones
+  showRibbon: true,             // 3D B_y(y) profile ribbon with pull-in threshold
+  fieldDensity: 2,              // 1=Light, 2=Med, 3=High
+  showShroud: false,
 
-  activeCam: 'hero',       // 'hero' | 'carrier' | 'waterline' | 'magnet' | 'section'
-  activeTab: null,         // null | 'buoyancy' | 'reedsim' | 'options' | 'audit' | 'stlbom'
+  // Live Three.js Local Section Cutaway Plane
+  clipMode: 'off',              // 'off' | 'vert30' | 'vert0' | 'horiz'
+  clipOff: 0.0,                 // mm plane offset (-45..+45)
+  clipFlip: 1,                  // +1 | -1
+
+  // Kinematic & UI state
+  waterY: 0.0,                  // mm float travel (-75..+75)
+  explode: 0.0,                 // 0..1 axial explode
+  autoExplode: false,
+  autoExplodeDir: 1,
+  cutawayDeg: 145,              // PVC jacket cutaway window angle
+  activeCam: 'iso',             // 'iso' | 'snap' | 'cone' | 'top' | 'side' | 'reed'
+  activeTab: null,              // null | 'reedsim' | 'carrier' | 'field' | 'audit' | 'stlbom'
   chromeHidden: false
 };
 
@@ -47,12 +67,23 @@ export const floatCtx = {
   camera: null,
   renderer: null,
   controls: null,
-  mats: null,
   rootGroup: null,
-  floatAssemblyGroup: null,
+  floatGroup: null,
+  carrierGroup: null,
+  pvcGroup: null,
+  fieldGroup: null,
+  ribbonGroup: null,
   waterGroup: null,
-  reedNodes: [],           // { y, channel, bladeMesh, haloMesh }
-  explodeRefs: null,       // Handles for smooth zero-rebuild 0..100% explosion
+  coreGroup: null,
+  shroudGroup: null,
+  clipPlane: null,
+  clipPlanes: [],
+  decks: [],       // [{ key, idx, lbl, ptype, grp, mat, edges, mGrp, baseY, hD, tMag, cm3, massG }]
+  lidObj: null,    // { key:'lid', grp, mat, edges, baseY, cm3, massG }
+  clips: [],       // [{ key, grp, mat, edges, baseY, cm3, massG }]
+  pvcParts: {},
+  reedNodes: [],   // [{ yW, idx, blade, halo, glass, oddOrEven }]
   latestAudit: null,
+  bobPhase: 0,
   needsRender: true
 };

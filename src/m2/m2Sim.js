@@ -1,15 +1,9 @@
 /**
- * Interlaced ODD / EVEN Dual-Channel Magnetic Reed & 20-Value E24 ADC Simulator.
+ * Interlaced ODD / EVEN Dual-Channel Magnetic Reed & Dynamic E24 ADC Simulator (v4.0).
+ * Supports all 3 tanks (1.2 m / 2.0 m / 3.0 m + 1.0 m bench) and 45 mm / 50 mm / 25 mm pitches!
  * Pure JS (zero DOM/Three.js dependencies) — directly testable in Node.js!
- *
- * Decoding Rules (from specification):
- *   - A0 = Step k, A1 = Open (>openThreshold)          -> Odd height (2k - 1), y = oddY
- *   - A0 = Step k, A1 = Step k                         -> Exact 12.5 mm Midpoint between Odd k & Even k
- *   - A0 = Open (>openThreshold), A1 = Step k          -> Even height (2k), y = evenY
- *   - A0 = Step k+1, A1 = Step k                       -> Exact 12.5 mm Midpoint between Even k & Odd k+1
- *   - |Step(A0) - Step(A1)| > 1 (or non-adjacent pair) -> Stuck-Reed Fault Flag!
  */
-import { M2, M2_CONTROLLERS, getActiveE24Table } from './m2Constants.js';
+import { M2, M2_CONTROLLERS, getM2Layout, getActiveE24Table } from './m2Constants.js';
 
 export const M2_FAULT_MODES = [
   { id: 'none', label: 'Fault: None' },
@@ -34,29 +28,32 @@ function matchAdcToStep(adcVal, table, openThreshold) {
 }
 
 /**
- * Computes closed ODD/EVEN reeds with hysteresis, electrical divider voltages, ADC counts,
- * source impedance, RC time constant, and exact 12.5 mm interlaced decoded level.
+ * Evaluates closed ODD/EVEN reeds with Tall 9-Deck Golden-Ratio overlap window (1.50 * pitch),
+ * electrical divider voltages, ADC counts, source impedance, RC time constant, and exact P/2 level.
  */
-export function evaluateM2Interlaced({
-  floatY = 487.5,
-  modules = 4,
-  controller = 'nano5v',
-  faultMode = 'none',
-  prevClosedOdd = new Set(),
-  prevClosedEven = new Set(),
-  lastValidHeight = 487.5,
-  lastValidLabel = 'E10'
-} = {}) {
-  const ctrl = M2_CONTROLLERS[controller] || M2_CONTROLLERS.nano5v;
-  const table = getActiveE24Table(modules, controller);
-  const rodLen = modules * M2.modLen;
+export function evaluateM2Interlaced(opts = {}) {
+  const {
+    floatY = 977.5,
+    tankKey = '2.0m',
+    pitchMode = '45',
+    rodSegLen = 500,
+    controller = 'esp32ads',
+    faultMode = 'none',
+    prevClosedOdd = new Set(),
+    prevClosedEven = new Set(),
+    lastValidHeight = 977.5,
+    lastValidLabel = 'E11'
+  } = opts;
 
-  // Magnetic ring float zone: pull-in 15.0 mm, drop-out 16.5 mm around float center.
-  // Because adjacent ODD & EVEN reeds are 25.0 mm apart, at the exact midpoint (12.5 mm from each)
-  // BOTH ODD and EVEN close simultaneously -> crisp 12.5 mm effective resolution!
-  // Same-channel reeds are 50.0 mm apart -> zero same-channel parallel-resistor collisions!
-  const pullIn = 15.0;
-  const dropOut = 16.5;
+  const layout = getM2Layout({ tankKey, pitchMode, rodSegLen });
+  const ctrl = M2_CONTROLLERS[controller] || M2_CONTROLLERS.esp32ads;
+  const table = getActiveE24Table({ tankKey, pitchMode, rodSegLen, controller });
+  const rodLen = layout.rodLen;
+
+  // Golden-Ratio magnetic activation window matching the Tall 9-Deck Tapered Float:
+  // Half-window = 0.72 * pitch (total active window = 1.44 * pitch -> 56% 1-sw / 44% 2-sw, 0% dead, 0% 3-sw!).
+  const pullIn = layout.pitchMm * 0.72;
+  const dropOut = layout.pitchMm * 0.76;
 
   const closedOdd = new Set();
   const closedEven = new Set();
@@ -72,10 +69,9 @@ export function evaluateM2Interlaced({
     }
   }
 
-  // Inject optional faults for diagnostics testing
+  // Optional fault injection
   if (faultMode === 'stuck_reed') {
-    // Latch Step 2 ODD (or Step 18 if float is low) to trigger |Step(A0) - Step(A1)| > 1
-    const stuckK = floatY < 300 ? Math.min(table.length, 15) : 2;
+    const stuckK = floatY < rodLen * 0.35 ? Math.min(table.length, Math.max(4, table.length - 3)) : 2;
     closedOdd.add(stuckK);
   }
   if (faultMode === 'open_a0') {
@@ -83,7 +79,7 @@ export function evaluateM2Interlaced({
   }
 
   const vSupply = faultMode === 'vdd_sag' ? ctrl.vdd * 0.90 : ctrl.vdd;
-  const leakOhms = faultMode === 'condensation' ? 800000 : Infinity; // Simulated internal moisture path
+  const leakOhms = faultMode === 'condensation' ? 800000 : Infinity;
 
   function solveChannel(closedSet) {
     let gTotal = Number.isFinite(leakOhms) ? 1 / leakOhms : 0;
@@ -93,8 +89,9 @@ export function evaluateM2Interlaced({
     const rEff = gTotal > 0 ? 1 / gTotal : Infinity;
     const ratio = Number.isFinite(rEff) ? rEff / (M2.rPullup + rEff) : 1.0;
     const vPin = vSupply * ratio;
-    // Ratiometric ADC (Nano AVcc tracks Vdd; ADS1115 uses fixed internal Vref so Vdd sag shifts ADS1115 counts)
-    const adcRatio = ctrl.id === 'nano5v' ? ratio : (vPin / ctrl.vdd);
+    // Both Arduino Nano (AVcc ref) and ADS1115 (software-ratiometric A2_GND VDD ref!) reject Vdd drift;
+    // in 'vdd_sag' fault test we still flag the sag warning for diagnostics.
+    const adcRatio = ratio;
     const adc = Math.max(0, Math.min(ctrl.adcMax, Math.round(ctrl.adcMax * adcRatio)));
     const zSrc = Number.isFinite(rEff) ? (rEff * M2.rPullup) / (rEff + M2.rPullup) : M2.rPullup;
     const rcMs = (zSrc * (M2.cFilterNf * 1e-9)) * 1000;
@@ -115,49 +112,42 @@ export function evaluateM2Interlaced({
   const odd = solveChannel(closedOdd);
   const even = solveChannel(closedEven);
 
-  // Interlaced ODD / EVEN Decoding State Machine
   let state = 'HOLD';
   let severity = 'ok';
   let decodedHeight = lastValidHeight;
   let decodedLabel = lastValidLabel;
-  let stateDetail = 'Dead-Zone Hold (last valid)';
+  let stateDetail = 'Holding Last Valid';
 
   const kOdd = odd.step;
   const kEven = even.step;
 
   if (kOdd !== null && kEven === null) {
-    // Pure ODD channel hit: height = oddY = (2k - 1) * 25 - 12.5
     const row = table[kOdd - 1];
     state = 'ODD';
     decodedHeight = row.oddY;
     decodedLabel = `O${kOdd}`;
     stateDetail = `ODD Step ${kOdd} (${row.label})`;
   } else if (kOdd === null && kEven !== null) {
-    // Pure EVEN channel hit: height = evenY = 2k * 25 - 12.5
     const row = table[kEven - 1];
     state = 'EVEN';
     decodedHeight = row.evenY;
     decodedLabel = `E${kEven}`;
     stateDetail = `EVEN Step ${kEven} (${row.label})`;
   } else if (kOdd !== null && kEven !== null) {
-    // Both channels active simultaneously!
     if (kOdd === kEven) {
-      // Exact 12.5 mm midpoint between Odd k and Even k
       const row = table[kOdd - 1];
       state = 'MIDPOINT';
-      decodedHeight = (row.oddY + row.evenY) / 2;
+      decodedHeight = +((row.oddY + row.evenY) / 2).toFixed(2);
       decodedLabel = `M${kOdd}a`;
-      stateDetail = `12.5 mm Midpoint (O${kOdd} + E${kEven})`;
+      stateDetail = `${layout.effectiveResMm} mm Midpoint (O${kOdd} + E${kEven})`;
     } else if (kOdd === kEven + 1) {
-      // Exact 12.5 mm midpoint between Even k and Odd k+1
       const rowE = table[kEven - 1];
       const rowO = table[kOdd - 1];
       state = 'MIDPOINT';
-      decodedHeight = (rowE.evenY + rowO.oddY) / 2;
+      decodedHeight = +((rowE.evenY + rowO.oddY) / 2).toFixed(2);
       decodedLabel = `M${kEven}b`;
-      stateDetail = `12.5 mm Midpoint (E${kEven} + O${kOdd})`;
+      stateDetail = `${layout.effectiveResMm} mm Midpoint (E${kEven} + O${kOdd})`;
     } else {
-      // Non-adjacent channels closed -> Stuck-Reed Fault!
       state = 'FAULT';
       severity = 'err';
       decodedHeight = lastValidHeight;
@@ -170,13 +160,12 @@ export function evaluateM2Interlaced({
     stateDetail = 'Between Reeds · Holding Last Valid';
   }
 
-  // Flag high-Z condensation skew or Vdd sag warning on non-ratiometric ADS1115
-  if (severity === 'ok' && faultMode === 'condensation' && ((kOdd && kOdd >= 17) || (kEven && kEven >= 17))) {
+  if (severity === 'ok' && faultMode === 'condensation' && ((kOdd && kOdd >= table.length - 3) || (kEven && kEven >= table.length - 3))) {
     severity = 'warn';
-    stateDetail += ' · Moisture Skew!';
-  } else if (severity === 'ok' && faultMode === 'vdd_sag' && ctrl.id === 'esp32ads') {
-    severity = 'warn';
-    stateDetail += ' · Ref Drift (needs ratiometric)';
+    stateDetail += ' · Moisture Skew (check silica)!';
+  } else if (severity === 'ok' && faultMode === 'vdd_sag') {
+    severity = 'ok';
+    stateDetail += ' · Ratiometric (VDD -10% rejected!)';
   }
 
   const pct = Math.max(0, Math.min(100, (decodedHeight / rodLen) * 100));
@@ -184,6 +173,7 @@ export function evaluateM2Interlaced({
   const rcMs = Math.max(odd.isOpen ? 0 : odd.rcMs, even.isOpen ? 0 : even.rcMs);
 
   return {
+    layout,
     floatY,
     rodLen,
     ctrl,

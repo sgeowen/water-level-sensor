@@ -1,14 +1,20 @@
 #!/usr/bin/env node
 /**
- * Zero-dependency Node.js bundler for Water Level Sensor 3D CAD Pro.
- * Bundles BOTH architecture options as self-contained single HTML files:
- *   1. m2-truss-cad.html      (3 x M2 250 mm Interlaced Truss — Mobile-First v3)
- *   2. water-sensor-cad.html  (M4 Single-Rod 3-Tank 500 mm — v2.1)
+ * Zero-dependency Node.js bundler for Water Level Sensor 3D CAD Pro (v4.0).
+ * Bundles BOTH active mobile-first 3D CAD apps as self-contained single HTML files:
+ *   1. m2-truss-cad.html   (3 × M2 Brass Truss + 2×20 mm Nylon Spacers — 3 Tanks)
+ *   2. float-cad.html      (Tall 9-Deck Sealed PVC Float & 3D Magnetic Field Studio)
+ * And exports verified watertight 12-part PETG Build Plate STLs for DN50 & DN40.
  */
 
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {
+  buildTallPlateMeshData,
+  verifyTallMeshManifold,
+  encodeTallBinaryStl
+} from '../src/float/tallCarrierStl.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -88,25 +94,15 @@ function bundleApp({ templatePath, cssPath, cssTag, entryPath, scriptTag, output
   }
 
   const html = template
-    .replace(cssTag, `<style>\n${css}\n  </style>`)
-    .replace(scriptTag, `<script type="module">\n${bundleBody}\n  </script>`);
+    .replace(cssTag, () => `<style>\n${css}\n  </style>`)
+    .replace(scriptTag, () => `<script type="module">\n${bundleBody}\n  </script>`);
 
   fs.writeFileSync(outputPath, html, 'utf8');
   const kb = (Buffer.byteLength(html, 'utf8') / 1024).toFixed(1);
   console.log(`Built ${path.basename(outputPath)} (${kb} KB) from ${orderedModules.length} modules + ${path.basename(cssPath)}`);
 }
 
-// 1. M4 Single-Rod 3-Tank Architecture (v2.1 — preserved!)
-bundleApp({
-  templatePath: path.join(ROOT, 'src', 'template.html'),
-  cssPath: path.join(ROOT, 'styles', 'cad.css'),
-  cssTag: '<link rel="stylesheet" href="./styles/cad.css" />',
-  entryPath: path.join(ROOT, 'src', 'main.js'),
-  scriptTag: '<script type="module" src="./src/main.js"></script>',
-  outputPath: path.join(ROOT, 'water-sensor-cad.html')
-});
-
-// 2. 3 x M2 Interlaced Triangular Truss Architecture (v3 — Mobile-First!)
+// 1. 3 x M2 Interlaced Triangular Truss + 2x20 mm Nylon Spacers (v4.0 — Mobile-First!)
 bundleApp({
   templatePath: path.join(ROOT, 'src', 'm2', 'm2Template.html'),
   cssPath: path.join(ROOT, 'styles', 'm2-mobile.css'),
@@ -116,15 +112,7 @@ bundleApp({
   outputPath: path.join(ROOT, 'm2-truss-cad.html')
 });
 
-import {
-  buildFloatCarrierBaseMeshData,
-  buildFloatCarrierLidMeshData,
-  buildVerticalCoreMeshData,
-  buildVerticalSleeveMeshData,
-  encodeFloatBinaryStl
-} from '../src/float/floatStl.js';
-
-// 3. Sealed PVC Magnetic Float & Buoyancy Mechanism Studio (Dedicated Mobile-First Viewer!)
+// 2. Unified Tall 9-Deck Sealed PVC Float & 3D Magnetic Field Studio (v4.0 — Mobile-First!)
 bundleApp({
   templatePath: path.join(ROOT, 'src', 'float', 'floatTemplate.html'),
   cssPath: path.join(ROOT, 'styles', 'm2-mobile.css'),
@@ -134,24 +122,17 @@ bundleApp({
   outputPath: path.join(ROOT, 'float-cad.html')
 });
 
-// 4. Export Ready-to-Slice STLs for BOTH Print Design 1 (Horizontal) & Print Design 2 (Vertical 2-Ring Push-Pull)
+// 3. Export Verified Watertight 12-Part Tall 9-Deck Build Plate STLs (DN50 & DN40, badEdges = 0)
 const exportsDir = path.join(ROOT, 'exports');
 fs.mkdirSync(exportsDir, { recursive: true });
-const carrierBaseMesh = buildFloatCarrierBaseMeshData({ od: 42.2, bore: 27.0, magDia: 6.0, magThick: 2.0, magCount: 6, ringCount: 2 });
-const carrierLidMesh = buildFloatCarrierLidMeshData({ od: 42.2, bore: 27.0, magDia: 6.0, magThick: 2.0, magCount: 6, ringCount: 2, printOriented: true });
-const vertCoreMesh = buildVerticalCoreMeshData({ od: 42.2, bore: 27.0, magDia: 6.0, magThick: 2.0 });
-const vertSleeveMesh = buildVerticalSleeveMeshData({ od: 42.2, bore: 27.0, magDia: 6.0, magThick: 2.0, printOriented: true });
-
-const baseBuf = Buffer.from(encodeFloatBinaryStl(carrierBaseMesh, 'Print Design 1A Base Seat Plate - 2-Ring Horizontal Snap-Lock DN40'));
-const lidBuf = Buffer.from(encodeFloatBinaryStl(carrierLidMesh, 'Print Design 1B Snap Lid (Roof-Down) - 2-Ring Horizontal DN40'));
-const vCoreBuf = Buffer.from(encodeFloatBinaryStl(vertCoreMesh, 'Print Design 2A Vertical 2-Ring Push-Pull Core DN40'));
-const vSleeveBuf = Buffer.from(encodeFloatBinaryStl(vertSleeveMesh, 'Print Design 2B Outer Snap-Over Locking Sleeve (Top-Down) DN40'));
-
-fs.writeFileSync(path.join(exportsDir, 'float_carrier_partA_base_dn40.stl'), baseBuf);
-fs.writeFileSync(path.join(exportsDir, 'float_carrier_partB_lid_dn40.stl'), lidBuf);
-fs.writeFileSync(path.join(exportsDir, 'float_carrier_vert2ring_core_dn40.stl'), vCoreBuf);
-fs.writeFileSync(path.join(exportsDir, 'float_carrier_vert2ring_sleeve_dn40.stl'), vSleeveBuf);
-console.log(
-  `Exported 4 Carrier STLs: partA_base (${(baseBuf.length / 1024).toFixed(1)} KB), partB_lid (${(lidBuf.length / 1024).toFixed(1)} KB), ` +
-  `vert2ring_core (${(vCoreBuf.length / 1024).toFixed(1)} KB), vert2ring_sleeve (${(vSleeveBuf.length / 1024).toFixed(1)} KB)`
-);
+for (const size of ['DN50', 'DN40']) {
+  const plate = buildTallPlateMeshData(size);
+  const stats = verifyTallMeshManifold(plate);
+  if (stats.badEdges !== 0 || stats.volumeMm3 <= 0) {
+    throw new Error(`Tall 9-Deck ${size} plate failed manifold check: badEdges=${stats.badEdges}`);
+  }
+  const buf = Buffer.from(encodeTallBinaryStl(plate, `Tall 9-Deck ${size} Full 12-Part Build Plate Hardened PETG Watertight`));
+  const fname = `tall9deck_${size.toLowerCase()}_plate.stl`;
+  fs.writeFileSync(path.join(exportsDir, fname), buf);
+  console.log(`Exported ${fname} (${(buf.length / 1024).toFixed(1)} KB · F=${stats.faces} · Euler=${stats.euler} · bad=${stats.badEdges} · ${stats.volumeCm3.toFixed(1)} cm3)`);
+}

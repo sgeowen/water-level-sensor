@@ -15,8 +15,8 @@
   <script type="importmap">
     {
       "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+        "three": "https://cdn.jsdelivr.net/npm/three@0.168.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.168.0/examples/jsm/"
       }
     }
   </script>
@@ -33,37 +33,36 @@
     <div class="m-brand">
       <span class="m-swatch" aria-hidden="true"></span>
       <div class="m-title-wrap">
-        <h1 class="m-title">3×M2 Brass Truss &mdash; CAD Pro</h1>
-        <p class="m-sub">250 mm Interlaced ODD/EVEN · 9.5 mm PCD · 12.5 mm Res · E24 20-Step</p>
+        <h1 class="m-title">3×M2 Brass Truss &mdash; CAD Pro v4</h1>
+        <p id="m2-hdr-sub" class="m-sub">2×20 mm Nylon Spacers (45 mm Pitch · 22.5 mm Res) · 1.2 / 2.0 / 3.0 m</p>
       </div>
     </div>
     <div class="m-top-actions">
-      <button id="btn-drc-pill" type="button" class="pill-btn is-ok" title="Open DRC & Pre-Build Audit">
+      <button id="btn-drc-pill" type="button" class="pill-btn is-ok" title="Open DRC &amp; Pre-Build Audit">
         <span class="dot"></span>
         <span id="drc-pill-txt">0 CLASH</span>
       </button>
-      <a href="./float-cad.html" class="pill-btn" style="color:#fb923c;border-color:rgba(249,115,22,0.45);" title="Open Dedicated Sealed PVC Float &amp; Buoyancy Viewer">Float ↗</a>
-      <a href="./water-sensor-cad.html" class="pill-btn" title="Switch to M4 Single-Rod 3-Tank Architecture">M4 v2 ↗</a>
-      <button id="btn-hide-chrome" type="button" class="pill-btn is-active" title="Toggle HUD & Panels">UI</button>
+      <a href="./float-cad.html" class="pill-btn" style="color:#fb923c;border-color:rgba(249,115,22,0.5);" title="Open Tall 9-Deck Float &amp; 3D Magnetic Field Studio">Float Studio ↗</a>
+      <button id="btn-hide-chrome" type="button" class="pill-btn is-active" title="Toggle HUD &amp; Panels">UI</button>
     </div>
   </header>
 
   <!-- Always-Visible Compact Telemetry Strip (Mobile + Desktop) -->
   <section id="m-telemetry" class="m-telemetry" aria-label="Live Interlaced Telemetry">
     <div class="tele-chip" data-open-tab="sim">
-      <div class="tele-lbl">Decoded Level (12.5 mm)</div>
-      <div id="tele-height" class="tele-val brass">487.5 mm · E10</div>
-      <div id="tele-state" class="tele-sub">48.8% · EVEN Step 10</div>
+      <div id="tele-res-lbl" class="tele-lbl">Decoded Level (22.5 mm)</div>
+      <div id="tele-height" class="tele-val brass">977.5 mm · E11</div>
+      <div id="tele-state" class="tele-sub">48.9% · EVEN Step 11</div>
     </div>
     <div class="tele-chip" data-open-tab="sim">
       <div class="tele-lbl">Rod 2 · ODD (A0)</div>
-      <div id="tele-odd" class="tele-val odd">OPEN · 1023</div>
-      <div id="tele-odd-v" class="tele-sub">5.00 V · Idle</div>
+      <div id="tele-odd" class="tele-val odd">OPEN · 26400</div>
+      <div id="tele-odd-v" class="tele-sub">3.30 V · Idle</div>
     </div>
     <div class="tele-chip" data-open-tab="sim">
       <div class="tele-lbl">Rod 3 · EVEN (A1)</div>
-      <div id="tele-even" class="tele-val even">k=10 · 487</div>
-      <div id="tele-even-v" class="tele-sub">2.38 V · 9.1 kΩ</div>
+      <div id="tele-even" class="tele-val even">k=11 · 12900</div>
+      <div id="tele-even-v" class="tele-sub">1.61 V · 9.1 kΩ</div>
     </div>
   </section>
 
@@ -80,42 +79,42 @@
       <div id="tab-sim" class="tab-pane">
         <div class="sec-card">
           <div class="sec-head">
-            <span>Magnetic Ring Float &amp; Interlaced Decoder</span>
-            <span id="sim-mode-tag" class="tag ok">EVEN k=10</span>
+            <span>Tall 9-Deck Float &amp; Interlaced Decoder</span>
+            <span id="sim-mode-tag" class="tag ok">EVEN k=11</span>
           </div>
           <canvas id="sim-canvas" class="sim-canvas"></canvas>
           <div class="ctrl-field">
             <div class="ctrl-head">
-              <span>Float Height (12.5 mm effective steps)</span>
-              <strong id="val-float-mm">487.5 mm</strong>
+              <span id="lbl-float-steps">Float Height (22.5 mm effective steps)</span>
+              <strong id="val-float-mm">977.5 mm</strong>
             </div>
-            <input id="inp-float-mm" type="range" min="0" max="1000" step="0.5" value="487.5" />
+            <input id="inp-float-mm" type="range" min="0" max="2000" step="0.5" value="977.5" />
           </div>
           <div class="seg-btns">
             <button id="btn-sim-auto" type="button" class="seg-btn primary">Auto Sweep</button>
-            <button id="btn-step-half-up" type="button" class="seg-btn">+12.5 mm</button>
-            <button id="btn-step-half-dn" type="button" class="seg-btn">-12.5 mm</button>
+            <button id="btn-step-half-up" type="button" class="seg-btn">+22.5 mm</button>
+            <button id="btn-step-half-dn" type="button" class="seg-btn">-22.5 mm</button>
             <button id="btn-fault-cycle" type="button" class="seg-btn warn-btn">Fault: None</button>
           </div>
           <div class="adc-dual">
             <div class="adc-box">
-              <div class="ctrl-head"><span>A0 (ODD)</span><strong id="sim-a0-txt">1023</strong></div>
+              <div class="ctrl-head"><span>A0 (ODD)</span><strong id="sim-a0-txt">26400</strong></div>
               <div class="adc-bar-bg"><div id="bar-a0" class="adc-bar-fill odd" style="width:100%"></div></div>
             </div>
             <div class="adc-box">
-              <div class="ctrl-head"><span>A1 (EVEN)</span><strong id="sim-a1-txt">487</strong></div>
-              <div class="adc-bar-bg"><div id="bar-a1" class="adc-bar-fill even" style="width:48%"></div></div>
+              <div class="ctrl-head"><span>A1 (EVEN)</span><strong id="sim-a1-txt">12900</strong></div>
+              <div class="adc-bar-bg"><div id="bar-a1" class="adc-bar-fill even" style="width:49%"></div></div>
             </div>
           </div>
           <div id="sim-diag-line" class="mono" style="font-size:11px;color:var(--text-muted);">
-            Z_src = 4.76 kΩ (&lt;10 kΩ limit) · 100 nF RC = 0.48 ms
+            Z_src = 4.76 kΩ · 100 nF RC = 0.48 ms · 16-bit ADS1115
           </div>
         </div>
 
         <div class="sec-card">
           <div class="sec-head">
-            <span>20-Value E24 Lookup Table (R_pu = 10 kΩ)</span>
-            <span id="e24-ctrl-badge" class="mono">5V 10-bit</span>
+            <span>Dynamic E24 Lookup Table (R_pu = 10 kΩ)</span>
+            <span id="e24-ctrl-badge" class="mono">16-bit · 22 Steps</span>
           </div>
           <div style="max-height:175px;overflow:auto;" class="cad-scroll">
             <table class="e24-table">
@@ -126,46 +125,61 @@
         </div>
       </div>
 
-      <!-- PANEL 2: KEEP OPTIONS (MODULES, CONTROLLER, SHROUD, CUTAWAY, CLIPS) -->
+      <!-- PANEL 2: 3-TANK & NYLON SPACER BUILD OPTIONS -->
       <div id="tab-options" class="tab-pane hidden">
         <div class="sec-card">
-          <div class="sec-head"><span>Modular Build Options</span><span id="opt-span-lbl" class="mono">1,000 mm</span></div>
+          <div class="sec-head"><span>3-Tank &amp; Nylon Spacer Options</span><span id="opt-span-lbl" class="mono">2,000 mm</span></div>
           <div class="ctrl-field">
-            <div class="ctrl-head"><span>250 mm Truss Modules</span><strong id="val-mods">4 × 250 mm (1,000 mm)</strong></div>
-            <div class="seg-btns" id="grp-modules">
-              <button class="seg-btn" data-mods="2">2 (0.5m)</button>
-              <button class="seg-btn is-active" data-mods="4">4 (1.0m)</button>
-              <button class="seg-btn" data-mods="5">5 (1.25m)</button>
-              <button class="seg-btn" data-mods="8">8 (2.0m)</button>
+            <div class="ctrl-head"><span>Tank Depth Preset</span><strong id="val-mods">2.0 m Tank · 44 Reeds</strong></div>
+            <div class="seg-btns" id="grp-tanks">
+              <button type="button" class="seg-btn" data-tank="1.0m">1.0m</button>
+              <button type="button" class="seg-btn" data-tank="1.2m">1.2m</button>
+              <button type="button" class="seg-btn is-active" data-tank="2.0m">2.0m ★</button>
+              <button type="button" class="seg-btn" data-tank="3.0m">3.0m</button>
+            </div>
+          </div>
+          <div class="ctrl-field">
+            <div class="ctrl-head"><span>Nylon Spacer Stack Pitch</span><strong id="val-pitch-mode">45 mm (2×20mm)</strong></div>
+            <div class="seg-btns" id="grp-pitch" style="grid-template-columns:repeat(3,1fr);">
+              <button type="button" class="seg-btn is-active" data-pmode="45">45mm (2×20) ★</button>
+              <button type="button" class="seg-btn" data-pmode="50">50mm (+5)</button>
+              <button type="button" class="seg-btn" data-pmode="25">25mm (1×20)</button>
+            </div>
+          </div>
+          <div class="ctrl-field">
+            <div class="ctrl-head"><span>M2 Brass Rod Stock Length</span><strong id="val-rodseg">500 mm</strong></div>
+            <div class="seg-btns" id="grp-rodseg">
+              <button type="button" class="seg-btn is-active" data-rodseg="500">500 mm Rods (Fewer Joints)</button>
+              <button type="button" class="seg-btn" data-rodseg="250">250 mm Modular Rods</button>
             </div>
           </div>
           <div class="ctrl-field">
             <div class="ctrl-head"><span>Controller &amp; ADC Option</span></div>
             <select id="sel-controller" class="ctrl-select">
-              <option value="nano5v" selected>Arduino Nano (5.0 V · 10-bit A0/A1 · Spec Default)</option>
-              <option value="esp32ads">ESP32 + ADS1115 (3.3 V · 16-bit I2C · Home Assistant)</option>
+              <option value="esp32ads" selected>ESP32 + ADS1115 (16-bit I2C · 3-Tank ESPHome ★)</option>
+              <option value="nano5v">Arduino Nano (5.0 V · 10-bit A0/A1 · ≤20 Steps)</option>
             </select>
           </div>
           <div class="ctrl-field">
-            <div class="ctrl-head"><span>Outer PVC Shroud Option</span></div>
+            <div class="ctrl-head"><span>Outer PVC Shroud &amp; Tall Float Match</span></div>
             <select id="sel-shroud" class="ctrl-select">
-              <option value="65" selected>65 mm Perforated PVC Shroud (68 mm ID · Spec)</option>
-              <option value="80">80 mm Perforated PVC Shroud (82 mm ID)</option>
+              <option value="80" selected>80 mm Perforated Shroud (DN50 Tall Float ★)</option>
+              <option value="65">65 mm Perforated Shroud (DN40 Tall Float)</option>
               <option value="none">No Outer Shroud (Sheltered / Indoor Tank)</option>
             </select>
           </div>
           <div class="ctrl-field">
             <div class="ctrl-head"><span>Inner 15 mm PVC ID Tolerance</span></div>
             <div class="seg-btns" id="grp-pipeid">
-              <button class="seg-btn is-active" data-pipeid="17.0">17.0 mm (Nom.)</button>
-              <button class="seg-btn" data-pipeid="16.5">16.5 mm (Min C18)</button>
+              <button type="button" class="seg-btn is-active" data-pipeid="17.0">17.0 mm (Nom.)</button>
+              <button type="button" class="seg-btn" data-pipeid="16.5">16.5 mm (Min C18)</button>
             </div>
           </div>
           <div class="ctrl-field">
             <div class="ctrl-head"><span>M2 Brass Standoff Length</span></div>
             <div class="seg-btns" id="grp-coupler">
-              <button class="seg-btn" data-clen="8">8 mm</button>
-              <button class="seg-btn is-active" data-clen="10">10 mm</button>
+              <button type="button" class="seg-btn" data-clen="8">8 mm</button>
+              <button type="button" class="seg-btn is-active" data-clen="10">10 mm</button>
             </div>
           </div>
         </div>
@@ -173,7 +187,7 @@
         <div class="sec-card">
           <div class="sec-head"><span>3D View, Cutaway &amp; Explode</span></div>
           <div class="ctrl-field">
-            <div class="ctrl-head"><span>Explode Modules</span><strong id="val-explode">0%</strong></div>
+            <div class="ctrl-head"><span>Explode Rod Segments</span><strong id="val-explode">0%</strong></div>
             <input id="inp-explode" type="range" min="0" max="100" value="0" />
           </div>
           <div class="ctrl-field">
@@ -185,12 +199,12 @@
             <input id="inp-clipy" type="range" min="0" max="100" value="100" />
           </div>
           <div class="chk-grid">
+            <label class="chk-item"><input id="chk-spacers" type="checkbox" checked />2×20mm Nylon</label>
             <label class="chk-item"><input id="chk-pvc" type="checkbox" checked />15 mm PVC</label>
             <label class="chk-item"><input id="chk-water" type="checkbox" checked />Water Level</label>
             <label class="chk-item"><input id="chk-flux" type="checkbox" checked />Mag Flux</label>
             <label class="chk-item"><input id="chk-dims" type="checkbox" checked />3D Labels</label>
             <label class="chk-item"><input id="chk-stub" type="checkbox" checked />40mm Top Stub</label>
-            <label class="chk-item"><input id="chk-postfx" type="checkbox" />GTAO+Bloom</label>
           </div>
         </div>
       </div>

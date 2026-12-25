@@ -163,6 +163,10 @@ html, body {
   display: flex; flex-direction: column; gap: 6px;
 }
 body.sheet-open .hero-dock { display: none; }
+body.chrome-hidden .m-telemetry,
+body.chrome-hidden .hero-dock,
+body.chrome-hidden .m-sheet,
+body.chrome-hidden .m-bottom-chrome { display: none !important; }
 .hero-row-top {
   display: flex; align-items: center; justify-content: space-between; gap: 6px;
 }
@@ -175,23 +179,22 @@ body.sheet-open .hero-dock { display: none; }
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .hero-explode-row {
-  display: flex; align-items: center; gap: 8px;
+  display: flex; align-items: center; gap: 6px; min-width: 0;
 }
 .hero-exp-lbl {
-  font-size: 11px; color: var(--text-muted); white-space: nowrap; min-width: 78px;
+  font-size: 11px; color: var(--text-muted); white-space: nowrap; min-width: 72px;
 }
 .hero-exp-lbl strong { color: var(--brass); font-family: var(--font-mono); }
 .hero-explode-row input[type="range"] {
-  flex: 1; height: 28px; accent-color: var(--brass); cursor: pointer; margin: 0;
+  flex: 1; min-width: 0; height: 28px; accent-color: var(--brass); cursor: pointer; margin: 0;
 }
 .hero-toggles {
-  display: flex; align-items: center; gap: 5px; overflow-x: auto; scrollbar-width: none;
+  display: flex; align-items: center; flex-wrap: wrap; gap: 4px;
 }
-.hero-toggles::-webkit-scrollbar { display: none; }
 .hero-pill {
-  flex: 0 0 auto; min-height: 30px; padding: 0 9px; border-radius: 7px;
+  flex: 0 0 auto; min-height: 28px; padding: 0 7px; border-radius: 7px;
   border: 1px solid var(--border); background: var(--surface-solid); color: var(--text-muted);
-  font-size: 11px; font-weight: 600; cursor: pointer; white-space: nowrap;
+  font-size: 10.5px; font-weight: 600; cursor: pointer; white-space: nowrap;
 }
 .hero-pill.is-on {
   color: #070b13; background: var(--cyan); border-color: var(--cyan);
@@ -203,9 +206,9 @@ body.sheet-open .hero-dock { display: none; }
   color: #070b13; background: var(--brass); border-color: var(--brass);
 }
 .hero-select {
-  flex: 0 0 auto; min-height: 30px; padding: 0 6px; border-radius: 7px;
+  flex: 0 1 auto; max-width: 100%; min-height: 28px; padding: 0 5px; border-radius: 7px;
   border: 1px solid var(--border); background: var(--surface-solid); color: var(--text);
-  font-family: var(--font-mono); font-size: 10.5px; cursor: pointer;
+  font-family: var(--font-mono); font-size: 10px; cursor: pointer;
 }
 
 .m-botnav {

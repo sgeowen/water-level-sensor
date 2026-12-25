@@ -1,4 +1,4 @@
-name: CAD Pro Build, STL Manifold & DRC Verification
+name: CAD Pro v4.0 Build, STL Manifold & DRC Verification
 
 on:
   push:
@@ -23,9 +23,9 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Regenerate all 7 STLs, bundle M4 + M2 CAD apps, and run DRC/parity tests
+      - name: Regenerate all 6 watertight STLs, bundle v4.0 CAD apps, and run DRC/parity tests
         run: npm test
 
       - name: Check that committed bundles and exports/ are up to date
         run: |
-          git diff --exit-code -- water-sensor-cad.html m2-truss-cad.html float-cad.html exports/tolerance_audit.json exports/*.svg
+          git diff --exit-code -- m2-truss-cad.html float-cad.html exports/tolerance_audit.json exports/*.svg

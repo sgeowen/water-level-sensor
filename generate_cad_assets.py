@@ -1169,21 +1169,15 @@ def write_m2_section_svg(path):
 # ===========================================================================
 def main():
     parts = [
-        ("centering_washer_15.8mm.stl", "M4 Sensor Centering Washer 15.8x2.0mm", build_washer_mesh),
-        ("soldering_pitch_jig_140mm.stl", "M4 Sensor Pitch & Hex-Flat Soldering Jig 140x28x12mm", build_soldering_jig_mesh),
-        ("ip65_esp32_ads1115_tray.stl", "IP65 85x58mm ESP32+ADS1115 Carrier Tray 77x50x8.5mm", build_ip65_tray_mesh),
-        ("pvc15_floor_stabilizer_foot.stl", "DN15 PVC Floor Stabilizer Foot 90x28mm", build_floor_foot_mesh),
-        ("top_cap_epoxy_potting_collar.stl", "Top-Cap Drill Guide & Epoxy Potting Collar 24x14mm", build_potting_collar_mesh),
         ("m2_truss_spacer_disc_15.5mm.stl", "3xM2 Truss Spacer Disc 15.5x2.0mm 9.5mm PCD", build_m2_spacer_disc_mesh),
         ("m2_truss_top_epoxy_collar.stl", "3xM2 Top-Cap Drill & Epoxy Potting Collar 24x14mm", build_m2_top_epoxy_collar_mesh),
+        ("ip65_esp32_ads1115_tray.stl", "IP65 85x58mm ESP32+ADS1115 Carrier Tray 77x50x8.5mm", build_ip65_tray_mesh),
+        ("pvc15_floor_stabilizer_foot.stl", "DN15 PVC Floor Stabilizer Foot 90x28mm", build_floor_foot_mesh),
     ]
 
     mesh_audit = {}
-    washer_outer = None
     for filename, header, builder in parts:
         verts, faces, stats = builder()
-        if "outer_contour" in stats:
-            washer_outer = stats.pop("outer_contour")
         out_path = os.path.join(OUT_DIR, filename)
         write_binary_stl(out_path, verts, faces, header)
         stats["bytes"] = os.path.getsize(out_path)
@@ -1194,65 +1188,48 @@ def main():
             f"BBox={stats['bbox_mm']} Vol={stats['volume_mm3']} mm3 ({stats['bytes']} B)"
         )
 
-    write_washer_svg(os.path.join(OUT_DIR, "centering_washer_15.8mm.svg"), washer_outer)
-    write_clearance_svg(os.path.join(OUT_DIR, "coupler_clearance_section.svg"))
-    write_workshop_jigs_svg(os.path.join(OUT_DIR, "workshop_jigs_overview.svg"))
     write_m2_spacer_svg(os.path.join(OUT_DIR, "m2_truss_spacer_disc_15.5mm.svg"))
     write_m2_section_svg(os.path.join(OUT_DIR, "m2_truss_section.svg"))
 
     audit = {
+        "version": "4.0.0",
         "printable_stls": mesh_audit,
-        "washer_mesh": mesh_audit["centering_washer_15.8mm.stl"],
         "m2_spacer_mesh": mesh_audit["m2_truss_spacer_disc_15.5mm.stl"],
-        "washer_params_mm": {
-            "od": WASHER_OD,
-            "thickness": WASHER_T,
-            "bore_d": BORE_D,
-            "front_slot_w": FRONT_W,
-            "front_slot_y_min": FRONT_Y_MIN,
-            "front_web_mm": round(FRONT_Y_MIN - BORE_R, 2),
-            "rear_notch_w": REAR_W,
-            "rear_notch_y_min": -REAR_Y_MIN,
-            "rear_web_mm": round(REAR_Y_MIN - BORE_R, 2),
-            "rim_chamfer": RIM_CHAMFER,
-        },
-        "m2_truss_architecture": {
+        "v4_m2_nylon_architecture": {
             "rods": "3 x M2 brass threaded rod (0.4 mm pitch), equilateral on 9.5 mm PCD (8.23 mm C-to-C)",
-            "module_length_mm": 250.0,
-            "default_modules": 4,
-            "default_span_mm": 1000.0,
-            "couplers": "M2 F-F round brass standoffs (Ø4.0 mm x 8-10 mm), 3 per 250 mm joint",
+            "spacers": "AliExpress unthreaded nylon spacers (Ø4.5 x 20.0 mm, ID 2.2 mm): 2x20 mm + middle M2 washer + 4.5 mm all-metal clamp = 45.0 mm pitch",
+            "optional_modular_pitch_mm": 50.0,
+            "default_pitch_mm": 45.0,
+            "effective_resolution_mm": 22.5,
             "outer_envelope_mm": 14.50,
-            "air_gaps_mm": {"washer_to_rod": 4.73, "washer_to_washer": 3.23, "coupler_to_coupler": 4.23},
-            "node_pitch_mm": 25.0,
-            "effective_resolution_mm": 12.5,
+            "air_gaps_mm": {"washer_to_rod": 4.73, "washer_to_washer": 3.23, "nylon_to_nylon": 3.73},
             "pullup_ohms": 10000,
             "filter_cap_nf": 100,
-            "e24_values_ohms": [470, 1000, 1600, 2200, 3000, 3900, 5100, 6200, 7500, 9100, 11000, 13000, 16000, 20000, 27000, 36000, 51000, 75000, 120000, 240000],
-            "min_adc_step_gap_10bit": 38,
-            "max_source_impedance_kohm": 9.60,
-            "thermal_expansion_anchor": "Top-anchored only; bottom floats on silicone/foam pad + silica gel desiccant pack",
-        },
-        "v2_architecture": {
-            "controller": "ESP32 + ADS1115 (16-bit I2C @ 3.3 V, A0=SIG, A1=VDD software ratiometric)",
-            "software": "Home Assistant via ESPHome (1 shared package + 3 per-tank configs)",
-            "coupler": "Hex 7.0 mm AF (8.08 mm AC) DIN 6334 M4 brass + thin DIN 439 jam nuts",
-            "reed_attachment": "Option 1: M4 brass solder tags clamped between twin DIN 439 jam nuts",
-            "outer_shroud": "Omitted (sheltered/indoor/potable tanks; Ø90 mm floor stabilizer foot on 3.0 m)",
-            "resistor_value_ohms": 1000,
-            "pulldown_ohms": 1000000,
-            "filter_cap_nf": 100,
+            "controller": "ESP32 + ADS1115 (16-bit I2C 0x48, A0=ODD, A1=EVEN, A2=VDD software-ratiometric, 3.3 V or 5.0 V)",
+            "float_carrier": "Hardened 12-part 60° Poka-Yoke Tall 9-Deck Tapered PETG Carrier (DN50 Ø8 N35 / DN40 Ø6 N35, badEdges=0, Z-strain <1.2%)",
             "tanks": [
-                {"name": "1.2m", "segments_500mm": 3, "rod_len_mm": 1260, "pitch_mm": 62.5, "nodes": 20, "resistors": 21, "top_tail_mm": 41.25, "coupler_end_margin_mm": 14.6, "jam_nuts": 47, "ads1115_cts_per_step": 1257},
-                {"name": "2.0m", "segments_500mm": 4, "rod_len_mm": 2000, "pitch_mm": 100.0, "nodes": 20, "resistors": 21, "top_tail_mm": 50.0, "coupler_end_margin_mm": 33.3, "jam_nuts": 49, "ads1115_cts_per_step": 1257},
-                {"name": "3.0m", "segments_500mm": 6, "rod_len_mm": 3000, "pitch_mm": 125.0, "nodes": 24, "resistors": 25, "top_tail_mm": 62.5, "coupler_end_margin_mm": 45.8, "jam_nuts": 61, "ads1115_cts_per_step": 1056},
+                {
+                    "name": "1.2m", "rod_len_mm": 1260, "pitch_mm": 45.0, "first_node_mm": 22.5,
+                    "pair_count": 14, "nodes": 28, "spacers_20mm": 158, "spacers_5mm": 26,
+                    "e24_ohms": [360, 1200, 2200, 3300, 4700, 6200, 8200, 11000, 15000, 20000, 30000, 43000, 82000, 240000]
+                },
+                {
+                    "name": "2.0m", "rod_len_mm": 2000, "pitch_mm": 45.0, "first_node_mm": 32.5,
+                    "pair_count": 22, "nodes": 44, "spacers_20mm": 254, "spacers_5mm": 42,
+                    "e24_ohms": [360, 910, 1500, 2000, 2700, 3300, 4300, 5100, 6200, 7500, 9100, 11000, 13000, 16000, 18000, 22000, 27000, 36000, 47000, 68000, 110000, 240000]
+                },
+                {
+                    "name": "3.0m", "rod_len_mm": 3000, "pitch_mm": 45.0, "first_node_mm": 37.5,
+                    "pair_count": 33, "nodes": 66, "spacers_20mm": 386, "spacers_5mm": 64,
+                    "e24_ohms": [360, 680, 1000, 1300, 1800, 2200, 2700, 3000, 3600, 4300, 4700, 5600, 6200, 6800, 8200, 9100, 10000, 11000, 13000, 15000, 16000, 18000, 20000, 24000, 27000, 30000, 36000, 43000, 56000, 68000, 91000, 130000, 240000]
+                },
             ],
-            "totals": {"rods_500mm": 13, "couplers": 10, "reeds": 64, "resistors_1k": 67, "solder_tags": 64, "jam_nuts": 157},
+            "thermal_expansion_anchor": "Top-anchored only; bottom floats on silicone pad + 2 silica gel desiccant packs",
         },
         "engineering_notes": [
-            "M2 3-Rod Truss: 14.50 mm outer washer envelope clears 17.0 mm ID by 2.50 mm (16.5 mm min ID by 2.00 mm); 3.23 mm washer-to-washer air gap removes all heat-shrink.",
-            "M2 E24 LUT: 38-count min gap on 10-bit Nano ADC (Steps 19-20), 9.60 kOhm max source Z stabilized by 100 nF caps on A0/A1; interlacing prevents same-channel parallel collisions.",
-            "M4 3-Tank Option Retained: water-sensor-cad.html and esphome/ configs remain intact alongside m2-truss-cad.html."
+            "3xM2 + 2x20 mm Nylon Spacers: 45.0 mm natural pitch hits the 50/50 Golden Ratio on the DN50 Tall 9-Deck Tapered Float (22.5 mm effective resolution, 0% dead zones, 0% 3-switch collisions across ±15% AT scatter).",
+            "Hardened 12-Part Snap-Stack Carrier: real catch through-slots, solid 60/180/300 deg magnet caps, PETG barb Z-strain <= 1.16%, verified watertight badEdges = 0.",
+            "3-Tank ESPHome Firmware: dual-channel ADS1115 (A0=ODD, A1=EVEN, A2=VDD Ref) with gain 6.144 V supports both 3.3 V and external 5.0 V power."
         ]
     }
     audit_path = os.path.join(OUT_DIR, "tolerance_audit.json")
@@ -1263,4 +1240,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
 

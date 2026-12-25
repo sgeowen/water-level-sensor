@@ -1,9 +1,9 @@
 {
   "name": "water-level-sensor-cad-pro",
-  "version": "2.1.0",
+  "version": "4.0.0",
   "private": true,
   "type": "module",
-  "description": "High-fidelity Three.js 3D CAD Pro viewer, 1D float/ADS1115 simulator, DRC clash analyzer, 2D SVG/DXF drawings studio, and watertight 3D-printable hardware pack for the Modular M4 Brass Rod 3-Tank Water Level Sensor.",
+  "description": "Mobile-first Three.js 3D CAD suite for the 3xM2 Interlaced Brass Rod + 2x20 mm Nylon Spacer Water Level Sensor (1.2m / 2.0m / 3.0m tanks) and Hardened 12-Part Tall 9-Deck Tapered Sealed PVC Float & 3D Magnetic Field Studio.",
   "scripts": {
     "build": "node scripts/build.mjs",
     "test": "python3 generate_cad_assets.py && node scripts/build.mjs && node tests/run_drc_tests.mjs && python3 tests/verify_assets.py"

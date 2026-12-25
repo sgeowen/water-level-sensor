@@ -3,7 +3,7 @@
  * for the 3 x M2 (250 mm) Interlaced Brass Rod Water Level Sensor.
  * Pure JS (zero DOM / Three.js dependencies) — directly verified by Node.js unit tests.
  */
-import { M2, M2_CONTROLLERS, M2_SHROUDS, getActiveE24Table } from './m2Constants.js';
+import { M2, M2_CONTROLLERS, M2_SHROUDS, getM2Layout, getActiveE24Table } from './m2Constants.js';
 
 function svgFrame(title, subtitle, body, w = 297, h = 210) {
   return `<?xml version="1.0" encoding="UTF-8"?>
@@ -13,43 +13,36 @@ function svgFrame(title, subtitle, body, w = 297, h = 210) {
   <rect x="4" y="4" width="${w - 8}" height="15" fill="#f1f5f9" stroke="#0f172a" stroke-width="0.35"/>
   <text x="9" y="10.8" font-family="Arial,Helvetica,sans-serif" font-size="4.4" font-weight="bold" fill="#0f172a">${title}</text>
   <text x="9" y="16.2" font-family="Arial,Helvetica,sans-serif" font-size="2.6" fill="#475569">${subtitle}</text>
-  <text x="${w - 8}" y="12.5" font-family="monospace" font-size="2.5" text-anchor="end" fill="#0369a1" font-weight="bold">3×M2 TRUSS v3 · UNITS: mm</text>
+  <text x="${w - 8}" y="12.5" font-family="monospace" font-size="2.5" text-anchor="end" fill="#0369a1" font-weight="bold">3×M2 TRUSS v4.0 · UNITS: mm</text>
   ${body}
 </svg>`;
 }
 
-/** Sheet 1: General Arrangement — N × 250 mm Modular Truss, Top-Cap Rigid Anchor & Bottom Thermal Float */
-export function buildM2Sheet1Svg(st) {
-  const mods = st.modules;
-  const rodLen = mods * M2.modLen;
-  const ctrl = M2_CONTROLLERS[st.controller] || M2_CONTROLLERS.nano5v;
-  const shroud = M2_SHROUDS[st.shroud] || M2_SHROUDS['65'];
+/** Sheet 1: General Arrangement — 3-Tank 3×M2 Truss with AliExpress 2×20 mm Nylon Spacers */
+export function buildM2Sheet1Svg(st = {}) {
+  const layout = getM2Layout(st);
+  const rodLen = layout.rodLen;
+  const ctrl = M2_CONTROLLERS[st.controller] || M2_CONTROLLERS.esp32ads;
+  const shroud = M2_SHROUDS[st.shroud] || M2_SHROUDS['80'];
 
-  // Scale full column vertically inside y = [38 .. 176]
   const topY = 44;
   const botY = 176;
   const spanPx = botY - topY;
   const yToSvg = (mm) => botY - (mm / rodLen) * spanPx;
 
   let modLines = '';
-  for (let m = 0; m < mods; m++) {
-    const y0 = yToSvg(m * 250);
-    const y1 = yToSvg((m + 1) * 250);
+  for (let s = 0; s < layout.segCount; s++) {
+    const y0 = yToSvg(s * layout.rodSegLen);
+    const y1 = yToSvg(Math.min(rodLen, (s + 1) * layout.rodSegLen));
     const ym = (y0 + y1) / 2;
-    modLines += `<rect x="64" y="${y1.toFixed(1)}" width="12" height="${(y0 - y1).toFixed(1)}" fill="#fef9c3" fill-opacity="0.35" stroke="#ca8a04" stroke-width="0.3"/>`;
-    modLines += `<text x="50" y="${ym.toFixed(1)}" font-family="monospace" font-size="2.5" text-anchor="end" fill="#334155">MOD ${m + 1}</text>`;
-    // Mid-module spacer disc
-    const yMid = yToSvg(m * 250 + 125);
-    modLines += `<rect x="61" y="${(yMid - 0.9).toFixed(1)}" width="18" height="1.8" fill="#0ea5e9" stroke="#0369a1" stroke-width="0.2"/>`;
-    // 250 mm standoff joint + abutting spacers
-    if (m < mods - 1) {
-      const yJ = yToSvg((m + 1) * 250);
-      modLines += `<rect x="62.5" y="${(yJ - 2.2).toFixed(1)}" width="15" height="4.4" fill="#d97706" stroke="#78350f" stroke-width="0.3"/>`;
-      modLines += `<rect x="61" y="${(yJ - 4.0).toFixed(1)}" width="18" height="1.6" fill="#0ea5e9"/>`;
-      modLines += `<rect x="61" y="${(yJ + 2.4).toFixed(1)}" width="18" height="1.6" fill="#0ea5e9"/>`;
-      modLines += `<line x1="82" y1="${yJ.toFixed(1)}" x2="104" y2="${yJ.toFixed(1)}" stroke="#0284c7" stroke-width="0.25" stroke-dasharray="1.2,0.8"/>`;
-      modLines += `<text x="106" y="${(yJ + 0.9).toFixed(1)}" font-family="monospace" font-size="2.4" fill="#0284c7">y = ${(m + 1) * 250} mm · 3× Ø4.0×${st.couplerLen} Standoffs</text>`;
-    }
+    modLines += `<rect x="64" y="${y1.toFixed(1)}" width="12" height="${Math.max(1, y0 - y1).toFixed(1)}" fill="#fef9c3" fill-opacity="0.35" stroke="#ca8a04" stroke-width="0.3"/>`;
+    modLines += `<text x="50" y="${ym.toFixed(1)}" font-family="monospace" font-size="2.4" text-anchor="end" fill="#334155">SEG ${s + 1}</text>`;
+  }
+  for (const jy of layout.jointYs) {
+    const yJ = yToSvg(jy);
+    modLines += `<rect x="62.5" y="${(yJ - 2.0).toFixed(1)}" width="15" height="4.0" fill="#d97706" stroke="#78350f" stroke-width="0.3"/>`;
+    modLines += `<line x1="82" y1="${yJ.toFixed(1)}" x2="104" y2="${yJ.toFixed(1)}" stroke="#0284c7" stroke-width="0.25" stroke-dasharray="1.2,0.8"/>`;
+    modLines += `<text x="106" y="${(yJ + 0.9).toFixed(1)}" font-family="monospace" font-size="2.3" fill="#0284c7">y = ${jy} mm · 3× Ø4.0×${st.couplerLen || 10} Standoffs</text>`;
   }
 
   const shroudRect = shroud.id !== 'none'
@@ -58,57 +51,48 @@ export function buildM2Sheet1Svg(st) {
     : `<text x="106" y="156" font-family="Arial,sans-serif" font-size="2.5" fill="#475569">Outer Shroud: None (Sheltered Tank)</text>`;
 
   const body = `
-    <!-- Left Elevation Column -->
     ${shroudRect}
-    <!-- 15 mm Inner Class 18 PVC Pipe -->
     <rect x="59" y="${(topY - 6).toFixed(1)}" width="22" height="${(spanPx + 18).toFixed(1)}" fill="#e2e8f0" fill-opacity="0.45" stroke="#0f172a" stroke-width="0.45"/>
-    <!-- 3 x M2 Rods -->
     <line x1="66" y1="${(topY - 12).toFixed(1)}" x2="66" y2="${botY}" stroke="#2563eb" stroke-width="0.7"/>
     <line x1="70" y1="${(topY - 12).toFixed(1)}" x2="70" y2="${botY}" stroke="#475569" stroke-width="0.8"/>
     <line x1="74" y1="${(topY - 12).toFixed(1)}" x2="74" y2="${botY}" stroke="#059669" stroke-width="0.7"/>
     ${modLines}
 
-    <!-- Top IP65 Box + Epoxy Plug -->
     <rect x="52" y="24" width="36" height="12" rx="1.5" fill="#cbd5e1" stroke="#0f172a" stroke-width="0.4"/>
     <text x="70" y="31" font-family="monospace" font-size="2.4" text-anchor="middle" font-weight="bold" fill="#0f172a">IP65 85×58</text>
     <rect x="60.5" y="36" width="19" height="6" fill="#f59e0b" fill-opacity="0.65" stroke="#b45309" stroke-width="0.3"/>
 
-    <!-- Magnetic Ring Float -->
-    <rect x="53" y="${(yToSvg(rodLen * 0.48) - 5).toFixed(1)}" width="34" height="10" rx="2" fill="#fb923c" fill-opacity="0.65" stroke="#c2410c" stroke-width="0.4"/>
-
-    <!-- Bottom Silicone Thermal Float Pad + Silica Gel Desiccant -->
+    <rect x="53" y="${(yToSvg(rodLen * 0.48) - 6).toFixed(1)}" width="34" height="12" rx="2" fill="#fb923c" fill-opacity="0.65" stroke="#c2410c" stroke-width="0.4"/>
     <rect x="61" y="${botY}" width="18" height="4" fill="#fb7185" stroke="#be123c" stroke-width="0.3"/>
     <rect x="63.5" y="${botY + 4.5}" width="13" height="6.5" fill="#f8fafc" stroke="#0284c7" stroke-width="0.3"/>
     <text x="70" y="${botY + 8.6}" font-family="monospace" font-size="1.9" text-anchor="middle" fill="#0369a1">SILICA</text>
 
-    <!-- Engineering Callout Table (Right Side) -->
     <rect x="104" y="25" width="182" height="118" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.35"/>
-    <text x="109" y="32" font-family="Arial,sans-serif" font-size="3.4" font-weight="bold" fill="#0f172a">BUILD CONFIGURATION &amp; MECHANICAL SUMMARY</text>
-    <text x="109" y="39" font-family="monospace" font-size="2.6" fill="#334155">Active Span      : ${mods} × 250 mm = ${rodLen} mm (${mods * 10} physical nodes · 12.5 mm effective)</text>
-    <text x="109" y="45" font-family="monospace" font-size="2.6" fill="#334155">Triangular Truss : 3 × M2 Brass Rods on 9.50 mm PCD (8.23 mm center-to-center)</text>
-    <text x="109" y="51" font-family="monospace" font-size="2.6" fill="#334155">Outer Envelope   : Ø14.50 mm (with Ø5.0 M2 washers) in Ø${st.pipeId.toFixed(1)} mm ID Class 18 PVC</text>
-    <text x="109" y="57" font-family="monospace" font-size="2.6" fill="#334155">Electrical Gaps  : 4.73 mm (washer→rod) / 3.23 mm (washer→washer) — Zero Heat-Shrink</text>
-    <text x="109" y="63" font-family="monospace" font-size="2.6" fill="#334155">Spacer Discs     : Ø${st.discOd.toFixed(1)} × 2.0 mm PETG/Nylon · 3 × Ø${st.discBore.toFixed(1)} mm bores every 125 mm</text>
-    <text x="109" y="69" font-family="monospace" font-size="2.6" fill="#334155">Top-Cap Anchor   : ${st.topStub ? '40 mm M2 Stub + ' : ''}15 mm Marine-Epoxy Plug + Ring Lugs + Double M2 Lock Nuts</text>
-    <text x="109" y="75" font-family="monospace" font-size="2.6" fill="#334155">Bottom Float Pad : Unbolted Silicone/Foam Pad absorbs ~1.2 mm/m PVC thermal expansion</text>
-    <text x="109" y="81" font-family="monospace" font-size="2.6" fill="#334155">Desiccant Guard  : 1–2 Silica Gel packets inside bottom cap protect 120–240 kΩ steps</text>
-    <text x="109" y="87" font-family="monospace" font-size="2.6" fill="#0369a1">Controller       : ${ctrl.name} · R_pu = 10 kΩ (1%) + 100 nF on A0 &amp; A1</text>
+    <text x="109" y="32" font-family="Arial,sans-serif" font-size="3.4" font-weight="bold" fill="#0f172a">BUILD CONFIGURATION (${layout.tank.label} · ${layout.pitchMm.toFixed(0)} mm PITCH)</text>
+    <text x="109" y="39" font-family="monospace" font-size="2.5" fill="#334155">Active Span      : ${rodLen} mm (${layout.totalNodes} reeds = ${layout.pairCount} pairs · ${layout.effectiveResMm} mm effective)</text>
+    <text x="109" y="45" font-family="monospace" font-size="2.5" fill="#334155">Nylon Spacers    : ${layout.pitchMode.stackFormula}</text>
+    <text x="109" y="51" font-family="monospace" font-size="2.5" fill="#334155">Spacer BOM Qty   : ${layout.spacers20Mm} × 20mm + ${layout.spacers5Mm} × 5mm (Ø4.5 OD / ID 2.2) + ${layout.midWashers} washers</text>
+    <text x="109" y="57" font-family="monospace" font-size="2.5" fill="#334155">Outer Envelope   : Ø14.50 mm (Ø5.0 washers, Ø4.5 nylon) in Ø${(st.pipeId || 17.0).toFixed(1)} ID Class 18 PVC</text>
+    <text x="109" y="63" font-family="monospace" font-size="2.5" fill="#334155">Centering Discs  : Ø${(st.discOd || 15.5).toFixed(1)} × 2.0 mm PETG · 3 × Ø${(st.discBore || 2.2).toFixed(1)} mm bores every 5 nodes</text>
+    <text x="109" y="69" font-family="monospace" font-size="2.5" fill="#334155">Top-Cap Anchor   : ${st.topStub !== false ? '40 mm M2 Stub + ' : ''}15 mm Marine-Epoxy Plug + Ring Lugs + Double M2 Lock Nuts</text>
+    <text x="109" y="75" font-family="monospace" font-size="2.5" fill="#334155">Bottom Float Pad : Unbolted Silicone Pad absorbs ~${((rodLen / 1000) * 1.53).toFixed(1)} mm PVC thermal expansion</text>
+    <text x="109" y="81" font-family="monospace" font-size="2.5" fill="#334155">Desiccant Guard  : 2 Silica Gel packs keep nylon spacers &amp; 120–240 kΩ steps dry</text>
+    <text x="109" y="87" font-family="monospace" font-size="2.5" fill="#0369a1">Controller       : ${ctrl.name} · R_pu = 10 kΩ (1%) + 100 nF on A0 &amp; A1</text>
 
     <line x1="109" y1="94" x2="281" y2="94" stroke="#cbd5e1" stroke-width="0.3"/>
-    <text x="109" y="101" font-family="Arial,sans-serif" font-size="3.1" font-weight="bold" fill="#0f172a">ASSEMBLY WORKFLOW (CLAMP FIRST, SOLDER CENTER)</text>
-    <text x="109" y="108" font-family="Arial,sans-serif" font-size="2.5" fill="#334155">1. Degrease M2 brass rods &amp; washers with IPA; zip M2 nuts to pitch using rubber drill mandrel.</text>
-    <text x="109" y="114" font-family="Arial,sans-serif" font-size="2.5" fill="#334155">2. Rod 1 (GND): Clamp flat 180° U-hook reed leads: Nut → Ø5 Washer → U-Hook → Ø5 Washer → Nut.</text>
-    <text x="109" y="120" font-family="Arial,sans-serif" font-size="2.5" fill="#334155">3. Rod 2 (ODD) &amp; Rod 3 (EVEN): Clamp 5 odd + 5 even E24 resistors per 250 mm module.</text>
-    <text x="109" y="126" font-family="Arial,sans-serif" font-size="2.5" fill="#334155">4. Slide rods through Ø${st.discOd.toFixed(1)} spacer discs; 1-sec open-air center solder tack + trim tails.</text>
-    <text x="109" y="132" font-family="Arial,sans-serif" font-size="2.5" fill="#334155">5. Threadlock outer nut faces with nail polish / Loctite 222; bench-test float on Module 1 first!</text>
+    <text x="109" y="101" font-family="Arial,sans-serif" font-size="3.1" font-weight="bold" fill="#0f172a">NYLON-SPACER ASSEMBLY WORKFLOW (ALL-METAL CLAMPS)</text>
+    <text x="109" y="108" font-family="Arial,sans-serif" font-size="2.5" fill="#334155">1. Clamp every U-hook strictly all-metal: M2 Nut → Washer → U-Hook → Washer → M2 Nut.</text>
+    <text x="109" y="114" font-family="Arial,sans-serif" font-size="2.5" fill="#334155">2. Slide 2×20 mm unthreaded nylon spacers + middle M2 washer loosely between GND clamps (45 mm).</text>
+    <text x="109" y="120" font-family="Arial,sans-serif" font-size="2.5" fill="#334155">3. On Rods 2 (ODD) &amp; 3 (EVEN), slide 4×20 mm + 1×5 mm spacers + washers between resistor clamps.</text>
+    <text x="109" y="126" font-family="Arial,sans-serif" font-size="2.5" fill="#334155">4. Tack open-air center solder joint between centered vertical reed &amp; E24 resistor; trim tails flush.</text>
+    <text x="109" y="132" font-family="Arial,sans-serif" font-size="2.5" fill="#334155">5. Trim 1 nylon spacer (~10 mm) at each ${layout.rodSegLen} mm brass standoff joint to hold uniform pitch.</text>
 
-    <!-- Bottom Dimension Callouts -->
-    <text x="106" y="170" font-family="monospace" font-size="2.5" fill="#be123c" font-weight="bold">BOTTOM CAP: Unbolted Silicone Thermal Pad + Silica Gel Desiccant</text>
-    <text x="106" y="177" font-family="monospace" font-size="2.5" fill="#0f172a">Total Rod Stock: ${mods * 3} × 250 mm M2 Brass · ${(mods - 1) * 3} × Standoffs (plus 3 if 40 mm Top Stub)</text>
+    <text x="106" y="170" font-family="monospace" font-size="2.5" fill="#be123c" font-weight="bold">FLOAT: Tall 9-Deck Sealed ${shroud.id === '65' ? 'DN40 (Ø6 N35)' : 'DN50 (Ø8 N35)'} · Golden Ratio @ 45 mm!</text>
+    <text x="106" y="177" font-family="monospace" font-size="2.5" fill="#0f172a">Rod Stock: ${layout.segCount * 3} × ${layout.rodSegLen} mm M2 Brass · ${layout.jointYs.length * 3} × Standoffs (+3 Top Stub)</text>
   `;
   return svgFrame(
-    `SHEET 1 OF 4 — 3×M2 INTERLACED TRIANGULAR TRUSS GA (${rodLen} mm)`,
-    `Modular 250 mm Architecture · Rigid Top-Cap Anchor · Floating Silicone Bottom Pad · Silica Gel Guard`,
+    `SHEET 1 OF 4 — 3×M2 NYLON-SPACER TRUSS GA (${layout.tank.label} · ${rodLen} mm)`,
+    `AliExpress 2×20 mm Nylon Spacers (${layout.pitchMm.toFixed(0)} mm Pitch / ${layout.effectiveResMm} mm Res) · 9.5 mm PCD · Zero Heat-Shrink`,
     body
   );
 }
@@ -308,9 +292,10 @@ export function buildM2Sheet3Svg(st) {
 }
 
 /** Sheet 4: Dual-Channel Interlaced Schematic + Full 20-Row E24 Lookup Table (Vector X-Columns!) */
-export function buildM2Sheet4Svg(st) {
-  const ctrl = M2_CONTROLLERS[st.controller] || M2_CONTROLLERS.nano5v;
-  const table = getActiveE24Table(st.modules, st.controller);
+export function buildM2Sheet4Svg(st = {}) {
+  const layout = getM2Layout(st);
+  const ctrl = M2_CONTROLLERS[st.controller] || M2_CONTROLLERS.esp32ads;
+  const table = getActiveE24Table(st);
   const displayRows = table.slice(0, 20);
 
   let tableSvg = '';
@@ -455,8 +440,8 @@ export function buildM2SpacerDxf(st) {
 }
 
 /** Exports the active E24 resistor lookup table as a clean CSV for firmware headers or shopping lists. */
-export function buildM2E24Csv(st) {
-  const table = getActiveE24Table(st.modules, st.controller);
+export function buildM2E24Csv(st = {}) {
+  const table = getActiveE24Table(st);
   const header = 'Step_k,ODD_Height_mm,EVEN_Height_mm,E24_Ohms,E24_Label,Expected_V,Expected_ADC,Source_Z_Ohms';
   const rows = table.map(
     (r) => `${r.k},${r.oddY.toFixed(1)},${r.evenY.toFixed(1)},${r.ohms},"${r.label}",${r.expectedV.toFixed(3)},${r.expectedAdc},${Math.round(r.zSrc)}`

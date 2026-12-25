@@ -2,7 +2,7 @@
  * Mobile-First UI Controller, Bottom-Sheet Tab Manager, Live Interlaced Telemetry,
  * E24 Table, DRC, Pre-Build Checks, Drawings Studio, STL Downloads & Persistent BOM.
  */
-import { M2, E24_SPEC_20, M2_PREBUILD_CHECKS, formatOhms } from './m2Constants.js';
+import { M2, E24_SPEC_20, M2_PREBUILD_CHECKS, formatOhms, getM2Layout } from './m2Constants.js';
 import { m2State, m2Sim, m2Ctx, m2RodLen } from './m2State.js';
 import { rebuildM2Scene, updateM2FloatVisual, highlightM2ActiveReeds } from './m2Scene.js';
 import { setM2CameraPreset, focusM2Point } from './m2Camera.js';
@@ -17,11 +17,11 @@ import {
   encodeM2BinaryStl
 } from './m2StlExporter.js';
 
-const M2_BOM_STORAGE_KEY = 'water_sensor_m2_bom_v3';
+const M2_BOM_STORAGE_KEY = 'water_sensor_m2_bom_v4';
 
 const SHEET_TITLES = {
   sim: 'Interlaced ODD/EVEN Simulator',
-  options: 'Modular Build & View Options',
+  options: '3-Tank & Nylon Spacer Options',
   drc: 'Spatial DRC & 5 Pre-Build Checks',
   drawings: '2D Blueprints, 1:1 Template & DXF',
   stlbom: 'Watertight STLs & Dynamic BOM'
@@ -61,7 +61,6 @@ export function openM2Tab(tabName) {
   const titleEl = document.getElementById('sheet-title');
   if (!sheet) return;
 
-  // Tapping the currently open tab closes the mobile sheet to reveal unobstructed 3D!
   if (tabName === null || m2State.activeTab === tabName) {
     m2State.activeTab = null;
     sheet.classList.add('is-closed');
@@ -92,8 +91,8 @@ export function openM2Tab(tabName) {
 
 export function syncM2ClipPlane() {
   if (!m2Ctx.clipPlanes.length) return;
-  const rodLen = m2RodLen();
-  const totalH = rodLen + (m2State.modules - 1) * (m2State.explode * 42.0) + 120;
+  const layout = getM2Layout(m2State);
+  const totalH = layout.rodLen + (layout.segCount - 1) * (m2State.explode * 42.0) + 120;
   const pct = m2State.clipYPct;
   const lbl = document.getElementById('val-clipy');
   if (pct >= 100) {
@@ -111,7 +110,9 @@ export function syncM2ClipPlane() {
 export function runM2SimStep() {
   const res = evaluateM2Interlaced({
     floatY: m2State.floatY,
-    modules: m2State.modules,
+    tankKey: m2State.tankKey,
+    pitchMode: m2State.pitchMode,
+    rodSegLen: m2State.rodSegLen,
     controller: m2State.controller,
     faultMode: m2State.faultMode,
     prevClosedOdd: m2Sim.prevClosedOdd,
@@ -206,7 +207,9 @@ export function renderM2E24Table() {
   const tbody = document.getElementById('e24-tbody');
   const badge = document.getElementById('e24-ctrl-badge');
   if (!tbody) return;
-  const res = m2Sim.latest || evaluateM2Interlaced({ modules: m2State.modules, controller: m2State.controller });
+  const res = m2Sim.latest || evaluateM2Interlaced({
+    tankKey: m2State.tankKey, pitchMode: m2State.pitchMode, rodSegLen: m2State.rodSegLen, controller: m2State.controller
+  });
   if (badge) badge.textContent = `${res.ctrl.shortName} · ${res.table.length} Steps`;
 
   tbody.innerHTML = res.table
@@ -248,7 +251,6 @@ export function drawM2SimCanvas() {
   const ctx = canvas.getContext('2d');
   ctx.clearRect(0, 0, w, h);
 
-  // Grid lines
   ctx.strokeStyle = 'rgba(148,163,184,0.14)';
   ctx.lineWidth = 1;
   for (let i = 1; i < 4; i++) {
@@ -282,9 +284,10 @@ export function drawM2SimCanvas() {
   ctx.fillStyle = '#34d399';
   ctx.fillText('A1 EVEN', 62, 13);
   if (m2Sim.latest) {
+    const resMm = getM2Layout(m2State).effectiveResMm;
     ctx.fillStyle = '#eab308';
     ctx.textAlign = 'right';
-    ctx.fillText(`12.5 mm: ${m2Sim.latest.decodedHeight.toFixed(1)} mm`, w - 8, 13);
+    ctx.fillText(`${resMm} mm: ${m2Sim.latest.decodedHeight.toFixed(1)} mm`, w - 8, 13);
     ctx.textAlign = 'left';
   }
 }
@@ -406,12 +409,31 @@ export function renderM2Bom() {
 }
 
 function fullM2RebuildAndSync() {
-  const rodLen = m2RodLen();
-  if (m2State.floatY > rodLen) m2State.floatY = rodLen - 12.5;
+  const layout = getM2Layout(m2State);
+  const rodLen = layout.rodLen;
+  if (m2State.floatY > rodLen) m2State.floatY = Math.max(layout.firstNodeY, layout.lastNodeY);
+  const slFloat = document.getElementById('inp-float-mm');
+  if (slFloat) { slFloat.max = String(rodLen); slFloat.value = String(m2State.floatY); }
+
   const spanLbl = document.getElementById('opt-span-lbl');
   const valMods = document.getElementById('val-mods');
+  const valPitch = document.getElementById('val-pitch-mode');
+  const valRodSeg = document.getElementById('val-rodseg');
+  const hdrSub = document.getElementById('m2-hdr-sub');
+  const teleRes = document.getElementById('tele-res-lbl');
+  const lblSteps = document.getElementById('lbl-float-steps');
+  const btnUp = document.getElementById('btn-step-half-up');
+  const btnDn = document.getElementById('btn-step-half-dn');
+
   if (spanLbl) spanLbl.textContent = `${rodLen.toLocaleString()} mm`;
-  if (valMods) valMods.textContent = `${m2State.modules} × 250 mm (${rodLen.toLocaleString()} mm)`;
+  if (valMods) valMods.textContent = `${layout.tank.label} · ${layout.totalNodes} Reeds`;
+  if (valPitch) valPitch.textContent = layout.pitchMode.shortLabel;
+  if (valRodSeg) valRodSeg.textContent = `${layout.rodSegLen} mm`;
+  if (hdrSub) hdrSub.textContent = `${layout.tank.label} · ${layout.pitchMode.shortLabel} (${layout.effectiveResMm} mm Res) · ${layout.spacers20Mm}×20mm Nylon`;
+  if (teleRes) teleRes.textContent = `Decoded Level (${layout.effectiveResMm} mm)`;
+  if (lblSteps) lblSteps.textContent = `Float Height (${layout.effectiveResMm} mm effective steps)`;
+  if (btnUp) btnUp.textContent = `+${layout.effectiveResMm} mm`;
+  if (btnDn) btnDn.textContent = `-${layout.effectiveResMm} mm`;
 
   rebuildM2Scene();
   syncM2ClipPlane();
@@ -621,19 +643,21 @@ export function bindM2Controls(onTogglePostFx) {
     m2Ctx.needsRender = true;
   });
 
-  const stepFloat = (delta) => {
+  const stepFloat = (dir) => {
     m2State.simAuto = false;
     const btnAuto = document.getElementById('btn-sim-auto');
     if (btnAuto) btnAuto.textContent = 'Auto Sweep';
-    const rodLen = m2RodLen();
-    // Snap cleanly to 12.5 mm effective lattice
-    const next = Math.round((m2State.floatY + delta) / 12.5) * 12.5;
-    m2State.floatY = Math.max(12.5, Math.min(rodLen - 12.5, next));
+    const layout = getM2Layout(m2State);
+    const step = layout.effectiveResMm;
+    const idx = Math.round((m2State.floatY - layout.firstNodeY) / step) + dir;
+    const maxIdx = layout.totalNodes * 2 - 2;
+    const clampedIdx = Math.max(0, Math.min(maxIdx, idx));
+    m2State.floatY = +(layout.firstNodeY + clampedIdx * step).toFixed(2);
     updateM2FloatVisual(m2State.floatY);
     runM2SimStep();
   };
-  document.getElementById('btn-step-half-up')?.addEventListener('click', () => stepFloat(12.5));
-  document.getElementById('btn-step-half-dn')?.addEventListener('click', () => stepFloat(-12.5));
+  document.getElementById('btn-step-half-up')?.addEventListener('click', () => stepFloat(1));
+  document.getElementById('btn-step-half-dn')?.addEventListener('click', () => stepFloat(-1));
 
   document.getElementById('btn-fault-cycle')?.addEventListener('click', (e) => {
     const idx = M2_FAULT_MODES.findIndex((f) => f.id === m2State.faultMode);
@@ -644,13 +668,31 @@ export function bindM2Controls(onTogglePostFx) {
     runM2SimStep();
   });
 
-  // Options: Modules (2/4/5/8)
-  document.querySelectorAll('#grp-modules button').forEach((btn) => {
+  // Options: 3-Tank Presets (1.0m / 1.2m / 2.0m / 3.0m)
+  document.querySelectorAll('#grp-tanks button').forEach((btn) => {
     btn.addEventListener('click', () => {
-      m2State.modules = Number(btn.dataset.mods);
-      document.querySelectorAll('#grp-modules button').forEach((b) => b.classList.toggle('is-active', b === btn));
+      m2State.tankKey = btn.dataset.tank;
+      document.querySelectorAll('#grp-tanks button').forEach((b) => b.classList.toggle('is-active', b === btn));
       fullM2RebuildAndSync();
       setM2CameraPreset(m2State.activeCam, false);
+    });
+  });
+
+  // Options: AliExpress Nylon Spacer Stack Pitch (45 / 50 / 25 mm)
+  document.querySelectorAll('#grp-pitch button').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      m2State.pitchMode = btn.dataset.pmode;
+      document.querySelectorAll('#grp-pitch button').forEach((b) => b.classList.toggle('is-active', b === btn));
+      fullM2RebuildAndSync();
+    });
+  });
+
+  // Options: M2 Brass Rod Stock Segment Length (500 mm vs 250 mm)
+  document.querySelectorAll('#grp-rodseg button').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      m2State.rodSegLen = Number(btn.dataset.rodseg);
+      document.querySelectorAll('#grp-rodseg button').forEach((b) => b.classList.toggle('is-active', b === btn));
+      fullM2RebuildAndSync();
     });
   });
 
@@ -705,6 +747,11 @@ export function bindM2Controls(onTogglePostFx) {
   });
 
   // Options: Checkboxes
+  document.getElementById('chk-spacers')?.addEventListener('change', (e) => {
+    m2State.showNylonSpacers = e.target.checked;
+    rebuildM2Scene();
+    runM2SimStep();
+  });
   document.getElementById('chk-pvc')?.addEventListener('change', (e) => {
     m2State.showPvc = e.target.checked;
     rebuildM2Scene();
@@ -749,7 +796,7 @@ export function bindM2Controls(onTogglePostFx) {
     m2DownloadBlob(buildM2SpacerDxf(m2State), `m2_truss_spacer_${m2State.discOd.toFixed(1)}mm.dxf`, 'application/dxf');
   });
   document.getElementById('btn-dl-csv')?.addEventListener('click', () => {
-    m2DownloadBlob(buildM2E24Csv(m2State), `m2_e24_lut_${m2State.modules}mod_${m2State.controller}.csv`, 'text/csv');
+    m2DownloadBlob(buildM2E24Csv(m2State), `m2_e24_lut_${m2State.tankKey}_p${m2State.pitchMode}_${m2State.controller}.csv`, 'text/csv');
   });
   document.getElementById('btn-print-pdf')?.addEventListener('click', () => {
     const pc = document.getElementById('print-sheet-container');

@@ -10,10 +10,10 @@
  *      Arduino Nano OR ESP32+ADS1115) + Bottom Thermal-Float Silicone Pad & Silica Gel Desiccant Pack.
  */
 import * as THREE from 'three';
-import { M2, getM2RodXZ } from './m2Constants.js';
+import { M2, getM2RodXZ, getM2Layout } from './m2Constants.js';
 import { m2State, m2Ctx, m2RodLen } from './m2State.js';
 import { buildM2SpacerDiscMeshData, buildM2TopEpoxyCollarMeshData } from './m2StlExporter.js';
-import { createBadgeTexture } from '../three/textures.js';
+import { createBadgeTexture } from './m2Textures.js';
 
 function stlDataToThreeGeometry(meshData) {
   const { verts, faces } = meshData;
@@ -121,20 +121,36 @@ export function rebuildM2Scene() {
   m2Ctx.scene.add(root);
   m2Ctx.scene.add(dims);
 
-  const mods = m2State.modules;
-  const rodLen = m2RodLen();
+  const layout = getM2Layout(m2State);
+  const segCount = layout.segCount;
+  const rodSegLen = layout.rodSegLen;
+  const rodLen = layout.rodLen;
   const explodeGap = m2State.explode * 42.0;
-  const totalExplodedLen = rodLen + (mods - 1) * explodeGap;
+  const totalExplodedLen = rodLen + (segCount - 1) * explodeGap;
   const cLen = m2State.couplerLen;
   const pipeId = m2State.pipeId;
   const pipeInnerR = pipeId / 2;
 
   const rodsXZ = [0, 1, 2].map((i) => getM2RodXZ(i));
 
+  // Translucent white AliExpress nylon spacer material
+  const nylonMat = new THREE.MeshStandardMaterial({
+    color: 0xf1f5f9,
+    roughness: 0.44,
+    metalness: 0.02,
+    transparent: true,
+    opacity: 0.86,
+    clippingPlanes: m2Ctx.clipPlanes
+  });
+  nylonMat.userData.disposeMat = true;
+
   // Shared geometries for fast low-draw-call rendering
   const sharedGeos = {
     nut: new THREE.CylinderGeometry(M2.nutAC / 2, M2.nutAC / 2, M2.nutH, 6),
     washer: new THREE.CylinderGeometry(M2.washerR, M2.washerR, M2.washerT, 20),
+    midWasher: new THREE.CylinderGeometry(M2.washerR, M2.washerR, M2.midWasherT, 18),
+    nylon20: new THREE.CylinderGeometry(M2.nylonSpacerOD / 2, M2.nylonSpacerOD / 2, 19.6, 16),
+    nylon5: new THREE.CylinderGeometry(M2.nylonSpacerOD / 2, M2.nylonSpacerOD / 2, 4.8, 16),
     uHook: new THREE.TorusGeometry(1.55, 0.28, 8, 16, Math.PI * 1.25),
     standoff: new THREE.CylinderGeometry(M2.couplerR, M2.couplerR, cLen, 20),
     standoffSeam: new THREE.CylinderGeometry(M2.couplerR + 0.04, M2.couplerR + 0.04, 0.25, 20),
@@ -154,158 +170,186 @@ export function rebuildM2Scene() {
   sharedGeos.uHook.rotateX(Math.PI / 2);
   sharedGeos.solderBlob.scale(1.0, 1.35, 1.0);
 
-  // =========================================================================
-  // 1. MODULAR 250 mm TRIANGULAR TRUSS SEGMENTS (3 x M2 RODS + NODES + SPACERS)
-  // =========================================================================
-  for (let m = 0; m < mods; m++) {
-    const modGroup = new THREE.Group();
-    const yBase = m * M2.modLen;
-    const yOff = m * explodeGap;
-    modGroup.position.y = yBase + yOff;
-    root.add(modGroup);
+  const mapExplodedY = (worldY) => {
+    const segIdx = Math.min(segCount - 1, Math.floor(Math.max(0, worldY) / rodSegLen));
+    return worldY + segIdx * explodeGap;
+  };
 
-    // 3 x M2 Brass Threaded Rods (250 mm each)
-    const rodGeo = new THREE.CylinderGeometry(M2.rodR, M2.rodR, M2.modLen, 14);
+  // =========================================================================
+  // 1. MODULAR M2 BRASS ROD SEGMENTS + STANDOFFS + CENTERING DISCS
+  // =========================================================================
+  for (let s = 0; s < segCount; s++) {
+    const segY0 = s * rodSegLen;
+    const segY1 = Math.min(rodLen, (s + 1) * rodSegLen);
+    const segH = segY1 - segY0;
+    if (segH <= 0) continue;
+
+    const segGroup = new THREE.Group();
+    segGroup.position.y = segY0 + s * explodeGap;
+    root.add(segGroup);
+
+    const rodGeo = new THREE.CylinderGeometry(M2.rodR, M2.rodR, segH, 14);
     for (let r = 0; r < 3; r++) {
       const rodMesh = new THREE.Mesh(rodGeo, mats.brassRod);
-      rodMesh.position.set(rodsXZ[r].x, M2.modLen / 2, rodsXZ[r].z);
+      rodMesh.position.set(rodsXZ[r].x, segH / 2, rodsXZ[r].z);
       rodMesh.castShadow = true;
-      modGroup.add(rodMesh);
+      segGroup.add(rodMesh);
     }
+  }
 
-    // Mid-module & end spacer discs (every 125 mm + abutting 250 mm joints)
-    const spacerLocalYs = [125.0 - M2.spacerThick / 2];
-    if (m === 0) spacerLocalYs.push(2.0);
-    if (m > 0) spacerLocalYs.push(cLen / 2); // Directly above lower standoff
-    if (m < mods - 1) spacerLocalYs.push(M2.modLen - cLen / 2 - M2.spacerThick); // Directly below upper standoff
-    if (m === mods - 1) spacerLocalYs.push(M2.modLen - 4.0);
+  // 3 x Ø4.0 mm Round Brass F-F Standoff Couplers at every rod splice joint
+  for (let ji = 0; ji < layout.jointYs.length; ji++) {
+    const jy = layout.jointYs[ji];
+    const visualJY = jy + ji * explodeGap + explodeGap * 0.5;
+    for (let r = 0; r < 3; r++) {
+      const coupler = new THREE.Mesh(sharedGeos.standoff, mats.brassStandoff);
+      coupler.position.set(rodsXZ[r].x, visualJY, rodsXZ[r].z);
+      coupler.castShadow = true;
+      root.add(coupler);
 
-    for (const sy of spacerLocalYs) {
-      const disc = new THREE.Mesh(sharedGeos.spacerDisc, mats.spacerPetg);
-      disc.position.y = sy;
-      disc.castShadow = true;
-      disc.receiveShadow = true;
-      modGroup.add(disc);
+      const seam = new THREE.Mesh(sharedGeos.standoffSeam, mats.epdmGasket);
+      seam.position.set(rodsXZ[r].x, visualJY, rodsXZ[r].z);
+      root.add(seam);
     }
+  }
 
-    // 10 Nodes per 250 mm module (12.5, 37.5 ... 237.5 mm)
-    // Strictly vertical & centered coaxial layout on (x = 0, z = 0):
-    //   - Lower clamp nuts on Rod 1 (GND) connect bottom lead of centered vertical reed switch
-    //   - Open-air center solder tack joins top reed lead to bottom resistor lead on centerline (0, 0)
-    //   - Centered vertical E24 axial resistor rises coaxially above reed switch
-    //   - Higher Y-axis clamp nuts (+17.2 mm) on Rod 2 (ODD) or Rod 3 (EVEN) connect top resistor lead
-    for (let n = 0; n < M2.nodesPerMod; n++) {
-      const localY = M2.firstNodeY + n * M2.nodePitch;
-      const worldY = yBase + localY;
-      const isOdd = n % 2 === 0;
-      const channel = isOdd ? 'ODD' : 'EVEN';
-      const k = m * M2.pairsPerMod + Math.floor(n / 2) + 1;
+  // 3D-Printed Ø15.5 mm PETG Centering Spacer Discs along column (~every 5 nodes + top/bottom)
+  const discYs = [3.0, rodLen - 4.0];
+  for (let n = M2.spacerIntervalNodes; n < layout.totalNodes; n += M2.spacerIntervalNodes) {
+    const dy = layout.firstNodeY + (n - 0.5) * layout.pitchMm;
+    if (dy > 20 && dy < rodLen - 20) discYs.push(dy);
+  }
+  for (const dy of discYs) {
+    const disc = new THREE.Mesh(sharedGeos.spacerDisc, mats.spacerPetg);
+    disc.position.y = mapExplodedY(dy);
+    disc.castShadow = true;
+    disc.receiveShadow = true;
+    root.add(disc);
+  }
 
-      const pGnd = rodsXZ[0];
-      const pCh = isOdd ? rodsXZ[1] : rodsXZ[2];
+  // =========================================================================
+  // 1B. REED + E24 RESISTOR NODES & ALIEXPRESS 2×20 mm NYLON SPACERS + WASHERS
+  // =========================================================================
+  const pGnd = rodsXZ[0];
+  const angleToCenterFromGnd = Math.atan2(pGnd.z, -pGnd.x);
+  const gndNutYs = [];
+  const oddNutYs = [];
+  const evenNutYs = [];
 
-      // Small end-cell clearance shift adjacent to 250 mm standoff + abutting 2 mm spacer discs
-      const halfJoint = cLen / 2 + M2.spacerThick; // 7.0 mm @ 10 mm coupler, 6.0 mm @ 8 mm
-      let yShift = 0;
-      if (m > 0 && n === 0) yShift = Math.max(0, halfJoint - 1.6);
-      if (m < mods - 1 && n === M2.nodesPerMod - 1) yShift = -Math.max(0, halfJoint - 1.0);
-      const yCell = localY + yShift;
+  for (let n = 0; n < layout.totalNodes; n++) {
+    const worldY = layout.firstNodeY + n * layout.pitchMm;
+    const visY = mapExplodedY(worldY);
+    const isOdd = n % 2 === 0;
+    const channel = isOdd ? 'ODD' : 'EVEN';
+    const k = Math.floor(n / 2) + 1;
+    const pCh = isOdd ? rodsXZ[1] : rodsXZ[2];
 
-      const yReedNut = yCell - 8.2;    // Lower clamp nuts on Rod 1 (GND)
-      const yReedBot = yCell - 7.4;    // Bottom of centered vertical reed glass
-      const yReedTop = yCell + 3.8;    // Top of centered vertical reed glass (11.2 mm glass + caps)
-      const yReedMid = (yReedBot + yReedTop) / 2;
-      const ySolder = yCell + 4.3;     // Open-air center solder tack on (0, 0)
-      const yResBot = yCell + 4.8;     // Bottom of centered vertical E24 resistor
-      const yResTop = yCell + 9.6;     // Top of centered vertical E24 resistor (4.8 mm body)
-      const yResMid = (yResBot + yResTop) / 2;
-      const yResNut = yCell + 9.0;     // Higher Y-axis clamp nuts (+17.2 mm) on Rod 2 / Rod 3
+    const yReedNut = visY - 8.2;
+    const yReedBot = visY - 7.4;
+    const yReedTop = visY + 3.8;
+    const yReedMid = (yReedBot + yReedTop) / 2;
+    const ySolder = visY + 4.3;
+    const yResBot = visY + 4.8;
+    const yResTop = visY + 9.6;
+    const yResMid = (yResBot + yResTop) / 2;
+    const yResNut = visY + 9.0;
 
-      // Clamp 1 (LOWER Y) on Rod 1 (GND) pointing radially inward toward center (0, 0)
-      const angleToCenterFromGnd = Math.atan2(pGnd.z, -pGnd.x);
-      addClampAssembly(modGroup, pGnd.x, yReedNut, pGnd.z, angleToCenterFromGnd, mats, sharedGeos);
+    gndNutYs.push(yReedNut);
+    if (isOdd) oddNutYs.push(yResNut);
+    else evenNutYs.push(yResNut);
 
-      // Clamp 2 (HIGHER Y) on Rod 2 (ODD) or Rod 3 (EVEN) pointing radially inward toward center (0, 0)
-      const angleToCenterFromCh = Math.atan2(pCh.z, -pCh.x);
-      addClampAssembly(modGroup, pCh.x, yResNut, pCh.z, angleToCenterFromCh, mats, sharedGeos);
+    addClampAssembly(root, pGnd.x, yReedNut, pGnd.z, angleToCenterFromGnd, mats, sharedGeos);
+    const angleToCenterFromCh = Math.atan2(pCh.z, -pCh.x);
+    addClampAssembly(root, pCh.x, yResNut, pCh.z, angleToCenterFromCh, mats, sharedGeos);
 
-      // Strictly Vertical & Centered Glass Reed Switch on (x = 0, z = 0)
-      const glassMesh = new THREE.Mesh(sharedGeos.reedGlass, mats.reedGlass);
-      glassMesh.position.set(0, yReedMid, 0);
+    const glassMesh = new THREE.Mesh(sharedGeos.reedGlass, mats.reedGlass);
+    glassMesh.position.set(0, yReedMid, 0);
+    const capBot = new THREE.Mesh(sharedGeos.reedEndCap, mats.tinnedLead);
+    capBot.position.set(0, yReedBot - 0.15, 0);
+    const capTop = new THREE.Mesh(sharedGeos.reedEndCap, mats.tinnedLead);
+    capTop.position.set(0, yReedTop + 0.15, 0);
+    const bladeMesh = new THREE.Mesh(sharedGeos.reedBlade, mats.reedBladeIdle);
+    bladeMesh.position.set(0, yReedMid, 0);
+    const haloMesh = new THREE.Mesh(sharedGeos.halo, isOdd ? mats.haloOdd : mats.haloEven);
+    haloMesh.position.set(0, yReedMid, 0);
+    haloMesh.rotation.x = Math.PI / 2;
+    haloMesh.visible = false;
 
-      const capBot = new THREE.Mesh(sharedGeos.reedEndCap, mats.tinnedLead);
-      capBot.position.set(0, yReedBot - 0.15, 0);
-      const capTop = new THREE.Mesh(sharedGeos.reedEndCap, mats.tinnedLead);
-      capTop.position.set(0, yReedTop + 0.15, 0);
+    root.add(glassMesh, capBot, capTop, bladeMesh, haloMesh);
+    m2Ctx.reedNodes.push({ channel, k, y: worldY, bladeMesh, haloMesh });
 
-      const bladeMesh = new THREE.Mesh(sharedGeos.reedBlade, mats.reedBladeIdle);
-      bladeMesh.position.set(0, yReedMid, 0);
+    const solderMesh = new THREE.Mesh(sharedGeos.solderBlob, mats.solderTin);
+    solderMesh.position.set(0, ySolder, 0);
+    root.add(solderMesh);
 
-      const haloMesh = new THREE.Mesh(sharedGeos.halo, isOdd ? mats.haloOdd : mats.haloEven);
-      haloMesh.position.set(0, yReedMid, 0);
-      haloMesh.rotation.x = Math.PI / 2;
-      haloMesh.visible = false;
+    const resMesh = new THREE.Mesh(sharedGeos.resBody, isOdd ? mats.resOdd : mats.resEven);
+    resMesh.position.set(0, yResMid, 0);
+    root.add(resMesh);
 
-      modGroup.add(glassMesh, capBot, capTop, bladeMesh, haloMesh);
-      m2Ctx.reedNodes.push({ channel, k, y: worldY, bladeMesh, haloMesh });
+    root.add(
+      makeWireTube(
+        [[pGnd.x * 0.72, yReedNut, pGnd.z * 0.72], [0, yReedNut, pGnd.z * 0.30], [0, yReedNut, 0], [0, yReedBot, 0]],
+        0.24, mats.tinnedLead, 12
+      ),
+      makeCylinderBetween([0, yReedTop, 0], [0, yResBot, 0], 0.24, mats.tinnedLead, 8),
+      makeWireTube(
+        [[0, yResTop, 0], [0, yResTop + 0.55, 0], [pCh.x * 0.32, yResTop + 0.35, pCh.z * 0.32], [pCh.x * 0.72, yResNut, pCh.z * 0.72]],
+        0.24, mats.tinnedLead, 12
+      )
+    );
+  }
 
-      // Strictly Centered Open-Air Solder Tack on (x = 0, z = 0)
-      const solderMesh = new THREE.Mesh(sharedGeos.solderBlob, mats.solderTin);
-      solderMesh.position.set(0, ySolder, 0);
-      modGroup.add(solderMesh);
-
-      // Strictly Vertical & Centered 1/4W E24 Axial Resistor coaxially above reed on (x = 0, z = 0)
-      const resMesh = new THREE.Mesh(sharedGeos.resBody, isOdd ? mats.resOdd : mats.resEven);
-      resMesh.position.set(0, yResMid, 0);
-      modGroup.add(resMesh);
-
-      // Bottom tinned lead: Rod 1 (GND) lower clamp -> horizontal radial to (0, 0) -> 90 deg up into reed
-      modGroup.add(
-        makeWireTube(
-          [
-            [pGnd.x * 0.72, yReedNut, pGnd.z * 0.72],
-            [0, yReedNut, pGnd.z * 0.30],
-            [0, yReedNut, 0],
-            [0, yReedBot, 0]
-          ],
-          0.24,
-          mats.tinnedLead,
-          12
-        )
-      );
-
-      // Coaxial vertical center stem through open-air solder tack (reed top -> resistor bottom)
-      modGroup.add(makeCylinderBetween([0, yReedTop, 0], [0, yResBot, 0], 0.24, mats.tinnedLead, 8));
-
-      // Top tinned lead: vertical resistor top -> crisp radial bend out to higher Rod 2 / Rod 3 clamp nuts
-      modGroup.add(
-        makeWireTube(
-          [
-            [0, yResTop, 0],
-            [0, yResTop + 0.55, 0],
-            [pCh.x * 0.32, yResTop + 0.35, pCh.z * 0.32],
-            [pCh.x * 0.72, yResNut, pCh.z * 0.72]
-          ],
-          0.24,
-          mats.tinnedLead,
-          12
-        )
-      );
-    }
-
-    // 3 x Ø4.0 mm Round Brass F-F Standoff Couplers at every 250 mm inter-module joint
-    if (m < mods - 1) {
-      const jointY = (m + 1) * M2.modLen + m * explodeGap + explodeGap * 0.5;
-      for (let r = 0; r < 3; r++) {
-        const coupler = new THREE.Mesh(sharedGeos.standoff, mats.brassStandoff);
-        coupler.position.set(rodsXZ[r].x, jointY, rodsXZ[r].z);
-        coupler.castShadow = true;
-        root.add(coupler);
-
-        const seam = new THREE.Mesh(sharedGeos.standoffSeam, mats.epdmGasket);
-        seam.position.set(rodsXZ[r].x, jointY, rodsXZ[r].z);
-        root.add(seam);
+  // Render translucent white AliExpress 20 mm (and 5 mm) Nylon Spacers + Middle M2 Brass Washers along all 3 rods!
+  if (m2State.showNylonSpacers) {
+    const placeNylonStackBetween = (rodXZ, yA, yB, count20, count5) => {
+      const clearSpan = (yB - yA) - M2.clampStackH;
+      if (clearSpan < 16) return;
+      const yMid = (yA + yB) / 2;
+      if (count20 === 2) {
+        const s1 = new THREE.Mesh(sharedGeos.nylon20, nylonMat);
+        s1.position.set(rodXZ.x, yMid - 10.25, rodXZ.z);
+        const mw = new THREE.Mesh(sharedGeos.midWasher, mats.brassWasher);
+        mw.position.set(rodXZ.x, yMid, rodXZ.z);
+        const s2 = new THREE.Mesh(sharedGeos.nylon20, nylonMat);
+        s2.position.set(rodXZ.x, yMid + 10.25, rodXZ.z);
+        root.add(s1, mw, s2);
+        if (count5 > 0) {
+          const s5 = new THREE.Mesh(sharedGeos.nylon5, nylonMat);
+          s5.position.set(rodXZ.x, yMid + 22.6, rodXZ.z);
+          root.add(s5);
+        }
+      } else if (count20 === 4) {
+        const offsets = [-30.6, -10.2, 10.2, 30.6];
+        for (const off of offsets) {
+          const sp = new THREE.Mesh(sharedGeos.nylon20, nylonMat);
+          sp.position.set(rodXZ.x, yMid + off, rodXZ.z);
+          root.add(sp);
+        }
+        for (const wOff of [-20.4, 0, 20.4]) {
+          const mw = new THREE.Mesh(sharedGeos.midWasher, mats.brassWasher);
+          mw.position.set(rodXZ.x, yMid + wOff, rodXZ.z);
+          root.add(mw);
+        }
+        if (count5 > 0) {
+          const s5 = new THREE.Mesh(sharedGeos.nylon5, nylonMat);
+          s5.position.set(rodXZ.x, yMid + 42.9, rodXZ.z);
+          root.add(s5);
+        }
+      } else {
+        const s1 = new THREE.Mesh(sharedGeos.nylon20, nylonMat);
+        s1.position.set(rodXZ.x, yMid, rodXZ.z);
+        root.add(s1);
       }
+    };
+
+    for (let i = 0; i < gndNutYs.length - 1; i++) {
+      placeNylonStackBetween(rodsXZ[0], gndNutYs[i], gndNutYs[i + 1], layout.pitchMode.gndSpacers20, layout.pitchMode.gndSpacers5);
+    }
+    for (let i = 0; i < oddNutYs.length - 1; i++) {
+      placeNylonStackBetween(rodsXZ[1], oddNutYs[i], oddNutYs[i + 1], layout.pitchMode.chSpacers20, layout.pitchMode.chSpacers5);
+    }
+    for (let i = 0; i < evenNutYs.length - 1; i++) {
+      placeNylonStackBetween(rodsXZ[2], evenNutYs[i], evenNutYs[i + 1], layout.pitchMode.chSpacers20, layout.pitchMode.chSpacers5);
     }
   }
 
@@ -624,25 +668,25 @@ export function rebuildM2Scene() {
   dims.visible = m2State.showDims;
   dims.add(
     makeBadgeSprite(
-      '3×M2 TRIANGULAR TRUSS',
-      '9.5mm PCD · 8.23mm C-to-C · 25mm Pitch',
+      `3×M2 NYLON-SPACER TRUSS (${layout.tank.label})`,
+      `9.5mm PCD · ${layout.pitchMm.toFixed(0)}mm Pitch · ${layout.pitchMode.gndSpacers20}×20mm Spacers`,
       '#eab308',
       [54, totalExplodedLen * 0.52, 0],
-      78
+      84
     ),
     makeBadgeSprite(
-      'y = 250 mm STANDOFFS',
+      `y = ${layout.jointYs[0] || layout.rodSegLen} mm STANDOFFS`,
       `3× Ø4.0×${cLen}mm Brass + Ø${m2State.discOd.toFixed(1)} Discs`,
       '#38bdf8',
-      [-48, 250 + explodeGap * 0.5, 10],
+      [-48, (layout.jointYs[0] || layout.rodSegLen) + explodeGap * 0.5, 10],
       68
     ),
     makeBadgeSprite(
       'CENTERED VERTICAL STACK',
-      'Reed + Res @ (0,0) · Res Nuts +17mm Y',
+      'Reed + Res @ (0,0) · 2×20mm Nylon + Washer',
       '#34d399',
-      [44, 212.5, 12],
-      66
+      [44, layout.firstNodeY + layout.pitchMm * 2, 12],
+      70
     ),
     makeBadgeSprite(
       'TOP-CAP EPOXY + 100nF',
@@ -653,7 +697,7 @@ export function rebuildM2Scene() {
     ),
     makeBadgeSprite(
       'THERMAL FLOAT + SILICA',
-      'Unbolted Silicone Pad · Dry 240kΩ Guard',
+      'Unbolted Silicone Pad · Dry Nylon Guard',
       '#fb7185',
       [-50, -8, 12],
       72
@@ -675,12 +719,13 @@ export function rebuildM2Scene() {
   m2Ctx.needsRender = true;
 }
 
-/** Smoothly updates magnetic ring float height, water meniscus, and exploded mapping without scene rebuild. */
+/** Smoothly updates magnetic float height, water meniscus, and exploded mapping without scene rebuild. */
 export function updateM2FloatVisual(floatY) {
   if (!m2Ctx.floatGroup || !m2Ctx.waterGroup) return;
+  const layout = getM2Layout(m2State);
   const explodeGap = m2State.explode * 42.0;
-  const modIdx = Math.min(m2State.modules - 1, Math.floor(Math.max(0, floatY) / M2.modLen));
-  const visualY = floatY + modIdx * explodeGap;
+  const segIdx = Math.min(layout.segCount - 1, Math.floor(Math.max(0, floatY) / layout.rodSegLen));
+  const visualY = floatY + segIdx * explodeGap;
 
   m2Ctx.floatGroup.position.y = visualY;
 
