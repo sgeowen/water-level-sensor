@@ -139,6 +139,16 @@ bundleApp({
   outputPath: path.join(ROOT, 'mount-cad.html')
 });
 
+// 4. Dedicated Float Casing Construction & Cross-Section Studio (v4.3!)
+bundleApp({
+  templatePath: path.join(ROOT, 'src', 'floatbuild', 'fbTemplate.html'),
+  cssPath: path.join(ROOT, 'styles', 'm2-mobile.css'),
+  cssTag: '<link rel="stylesheet" href="./styles/m2-mobile.css" />',
+  entryPath: path.join(ROOT, 'src', 'floatbuild', 'fbMain.js'),
+  scriptTag: '<script type="module" src="./src/floatbuild/fbMain.js"></script>',
+  outputPath: path.join(ROOT, 'float-build-cad.html')
+});
+
 // 4. Export Verified Watertight 12-Part Tall 9-Deck Build Plate STLs (DN50 & DN40, badEdges = 0)
 const exportsDir = path.join(ROOT, 'exports');
 fs.mkdirSync(exportsDir, { recursive: true });

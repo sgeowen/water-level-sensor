@@ -1,0 +1,2336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#070b13" />
+  <title>Float Casing Construction &amp; Cross-Section Studio — v4.3</title>
+  <meta name="description" content="Dedicated mobile-first 3D cutaway and 2D engineering cross-section viewer comparing all 6 PVC float casing options, led by the concentric 50 mm DWV + 40x20 pressure hybrid over DN20." />
+  <link rel="icon" href="data:," />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.168.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.168.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <style>
+:root {
+  --bg: #070b13;
+  --surface: rgba(12, 19, 32, 0.92);
+  --surface-solid: #0c1320;
+  --surface-elev: #131d30;
+  --surface-hover: #1b2942;
+  --border: rgba(148, 163, 184, 0.20);
+  --border-strong: rgba(148, 163, 184, 0.36);
+  --text: #eef2f8;
+  --text-muted: #94a3b8;
+  --text-dim: #64748b;
+  --brass: #eab308;
+  --cyan: #38bdf8;
+  --emerald: #34d399;
+  --amber: #f59e0b;
+  --rose: #fb7185;
+  --odd: #38bdf8;
+  --even: #34d399;
+  --topbar-h: 48px;
+  --camrail-h: 40px;
+  --botnav-h: 56px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --shadow: 0 18px 44px rgba(0, 0, 0, 0.52);
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0; padding: 0; width: 100%; height: 100%; height: 100dvh;
+  overflow: hidden; overscroll-behavior: none;
+  background: var(--bg); color: var(--text); font-family: var(--font-sans);
+  user-select: none; -webkit-font-smoothing: antialiased;
+}
+
+.hidden { display: none !important; }
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+#viewport {
+  position: fixed; inset: 0; width: 100vw; height: 100dvh; touch-action: none;
+}
+#viewport canvas { display: block; width: 100%; height: 100%; }
+
+.cad-scroll { -webkit-overflow-scrolling: touch; }
+.cad-scroll::-webkit-scrollbar { width: 4px; height: 4px; }
+.cad-scroll::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.30); border-radius: 999px; }
+
+/* ==================== MOBILE-FIRST TOP BAR ==================== */
+.m-topbar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 40;
+  min-height: var(--topbar-h);
+  padding: env(safe-area-inset-top, 0px) 10px 0;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  background: var(--surface); backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border);
+}
+.m-brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.m-swatch {
+  width: 8px; height: 28px; border-radius: 4px; flex-shrink: 0;
+  background: linear-gradient(180deg, #facc15 0%, #38bdf8 52%, #34d399 100%);
+}
+.m-title-wrap { min-width: 0; }
+.m-title {
+  margin: 0; font-size: 13px; font-weight: 700; letter-spacing: -0.01em;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.m-sub {
+  margin: 0; font-size: 10.5px; color: var(--text-muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  display: none;
+}
+.m-top-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+.pill-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  min-height: 34px; padding: 0 10px; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--surface-elev); color: var(--text);
+  font-size: 11.5px; font-weight: 600; text-decoration: none; cursor: pointer;
+  white-space: nowrap; transition: 0.14s;
+}
+.pill-btn:active { transform: scale(0.97); }
+.pill-btn:hover { background: var(--surface-hover); border-color: var(--border-strong); }
+.pill-btn.is-ok { color: var(--emerald); border-color: rgba(52, 211, 153, 0.45); background: rgba(52, 211, 153, 0.12); }
+.pill-btn.is-warn { color: var(--amber); border-color: rgba(245, 158, 11, 0.48); background: rgba(245, 158, 11, 0.14); }
+.pill-btn.is-err { color: var(--rose); border-color: rgba(251, 113, 133, 0.55); background: rgba(251, 113, 133, 0.16); }
+.pill-btn.is-active { color: var(--cyan); border-color: rgba(56, 189, 248, 0.50); background: rgba(56, 189, 248, 0.16); }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+
+/* ==================== FLOATING MINI TELEMETRY STRIP ==================== */
+.m-telemetry {
+  position: fixed;
+  top: calc(var(--topbar-h) + env(safe-area-inset-top, 0px) + 8px);
+  left: 8px; right: 8px; z-index: 30;
+  display: grid; grid-template-columns: 1.35fr 1fr 1fr; gap: 6px;
+  pointer-events: none;
+}
+.tele-chip {
+  pointer-events: auto;
+  padding: 6px 8px; border-radius: var(--radius-sm);
+  background: var(--surface); backdrop-filter: blur(12px);
+  border: 1px solid var(--border); box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+  min-width: 0; cursor: pointer;
+}
+.tele-lbl {
+  font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.06em;
+  color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.tele-val {
+  font-family: var(--font-mono); font-size: 12px; font-weight: 700; margin-top: 1px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.tele-val.brass { color: var(--brass); }
+.tele-val.odd { color: var(--odd); }
+.tele-val.even { color: var(--even); }
+.tele-val.warn { color: var(--amber); }
+.tele-val.err { color: var(--rose); }
+.tele-sub {
+  font-family: var(--font-mono); font-size: 10px; color: var(--text-muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* ==================== THUMB-ZONE CAMERA RAIL + BOTTOM NAV ==================== */
+.m-bottom-chrome {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 42;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: linear-gradient(180deg, rgba(7, 11, 19, 0) 0%, rgba(7, 11, 19, 0.85) 26%, var(--surface-solid) 48%);
+}
+
+.cam-rail {
+  display: flex; align-items: center; gap: 6px;
+  padding: 4px 10px 6px; overflow-x: auto; scrollbar-width: none;
+}
+.cam-rail::-webkit-scrollbar { display: none; }
+.cam-chip {
+  flex: 0 0 auto; min-height: 34px; padding: 0 11px; border-radius: 999px;
+  border: 1px solid var(--border); background: rgba(19, 29, 48, 0.90); color: var(--text-muted);
+  font-size: 11.5px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: 0.14s;
+}
+.cam-chip.is-active {
+  color: #070b13; background: var(--cyan); border-color: var(--cyan);
+}
+.cam-chip.is-hero {
+  color: #fde047; border-color: rgba(234, 179, 8, 0.55); background: rgba(234, 179, 8, 0.14);
+}
+.cam-chip.is-hero.is-active {
+  color: #070b13; background: var(--brass); border-color: var(--brass);
+}
+
+/* ==================== SINGLE-REED HERO FLOATING EXPLODE DOCK ==================== */
+.hero-dock {
+  position: fixed;
+  left: 8px; right: 8px;
+  bottom: calc(var(--botnav-h) + var(--camrail-h) + env(safe-area-inset-bottom, 0px) + 6px);
+  z-index: 39;
+  padding: 8px 10px;
+  border-radius: var(--radius-md);
+  background: var(--surface); backdrop-filter: blur(16px);
+  border: 1px solid rgba(234, 179, 8, 0.42);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.50);
+  display: flex; flex-direction: column; gap: 6px;
+}
+body.sheet-open .hero-dock { display: none; }
+body.chrome-hidden .m-telemetry,
+body.chrome-hidden .hero-dock,
+body.chrome-hidden .m-sheet,
+body.chrome-hidden .m-bottom-chrome { display: none !important; }
+.hero-row-top {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+}
+.hero-tag {
+  font-size: 10px; font-weight: 800; letter-spacing: 0.07em; color: var(--brass);
+  white-space: nowrap;
+}
+.hero-band-info {
+  font-size: 10.5px; color: var(--text-muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.hero-explode-row {
+  display: flex; align-items: center; gap: 6px; min-width: 0;
+}
+.hero-exp-lbl {
+  font-size: 11px; color: var(--text-muted); white-space: nowrap; min-width: 72px;
+}
+.hero-exp-lbl strong { color: var(--brass); font-family: var(--font-mono); }
+.hero-explode-row input[type="range"] {
+  flex: 1; min-width: 0; height: 28px; accent-color: var(--brass); cursor: pointer; margin: 0;
+}
+.hero-toggles {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 4px;
+}
+.hero-pill {
+  flex: 0 0 auto; min-height: 28px; padding: 0 7px; border-radius: 7px;
+  border: 1px solid var(--border); background: var(--surface-solid); color: var(--text-muted);
+  font-size: 10.5px; font-weight: 600; cursor: pointer; white-space: nowrap;
+}
+.hero-pill.is-on {
+  color: #070b13; background: var(--cyan); border-color: var(--cyan);
+}
+.hero-pill.is-mag {
+  color: #070b13; background: var(--emerald); border-color: var(--emerald);
+}
+.hero-pill.is-auto {
+  color: #070b13; background: var(--brass); border-color: var(--brass);
+}
+.hero-select {
+  flex: 0 1 auto; max-width: 100%; min-height: 28px; padding: 0 5px; border-radius: 7px;
+  border: 1px solid var(--border); background: var(--surface-solid); color: var(--text);
+  font-family: var(--font-mono); font-size: 10px; cursor: pointer;
+}
+
+.m-botnav {
+  display: grid; grid-template-columns: repeat(5, 1fr);
+  height: var(--botnav-h); border-top: 1px solid var(--border);
+  background: var(--surface); backdrop-filter: blur(16px);
+}
+.nav-tab {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  border: 0; background: transparent; color: var(--text-muted);
+  font-size: 10.5px; font-weight: 600; cursor: pointer; position: relative;
+  min-height: 44px; padding: 4px 2px;
+}
+.nav-tab svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+.nav-tab.is-active { color: var(--cyan); }
+.nav-tab.is-active::after {
+  content: ''; position: absolute; top: 0; left: 22%; right: 22%; height: 2.5px;
+  border-radius: 0 0 3px 3px; background: var(--cyan);
+}
+
+/* ==================== MOBILE BOTTOM SHEET (PROMOTES TO SIDE DOCK ON DESKTOP) ==================== */
+body.sheet-open .cam-rail { display: none; }
+.m-sheet {
+  position: fixed; left: 0; right: 0;
+  bottom: calc(var(--botnav-h) + env(safe-area-inset-bottom, 0px));
+  z-index: 43; max-height: 58dvh;
+  display: flex; flex-direction: column;
+  background: var(--surface-solid); border-top: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  box-shadow: 0 -16px 42px rgba(0, 0, 0, 0.58);
+  transition: transform 0.22s ease, opacity 0.2s ease;
+}
+.m-sheet.is-closed {
+  transform: translateY(108%); opacity: 0; pointer-events: none;
+}
+.sheet-handle-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 14px 6px; border-bottom: 1px solid var(--border); flex-shrink: 0;
+}
+.sheet-pill-grip {
+  width: 38px; height: 4px; border-radius: 999px; background: rgba(148, 163, 184, 0.36);
+  position: absolute; left: 50%; top: 5px; transform: translateX(-50%);
+}
+.sheet-title { margin: 4px 0 0; font-size: 13px; font-weight: 700; }
+.sheet-close {
+  min-width: 34px; min-height: 34px; border-radius: 8px;
+  border: 1px solid var(--border); background: var(--surface-elev); color: var(--text);
+  font-size: 15px; font-weight: 700; cursor: pointer;
+}
+.sheet-body {
+  padding: 12px 14px 16px; overflow-y: auto; flex: 1;
+  display: flex; flex-direction: column; gap: 12px;
+}
+
+/* ==================== CONTROLS INSIDE SHEET ==================== */
+.sec-card {
+  padding: 10px 12px; border-radius: var(--radius-md);
+  background: var(--surface-elev); border: 1px solid var(--border);
+  display: flex; flex-direction: column; gap: 8px;
+}
+.sec-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em;
+  color: var(--text-muted);
+}
+
+.ctrl-field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
+.ctrl-head { display: flex; justify-content: space-between; align-items: baseline; color: var(--text-muted); }
+.ctrl-head strong { color: var(--text); font-family: var(--font-mono); font-size: 11.5px; }
+.ctrl-field input[type="range"] {
+  width: 100%; height: 28px; accent-color: var(--cyan); cursor: pointer; margin: 0;
+}
+.ctrl-select {
+  width: 100%; min-height: 38px; padding: 6px 10px; border-radius: 8px;
+  background: var(--surface-solid); color: var(--text); border: 1px solid var(--border);
+  font-size: 12.5px;
+}
+
+.seg-btns { display: grid; grid-template-columns: repeat(auto-fit, minmax(60px, 1fr)); gap: 5px; }
+.seg-btn {
+  min-height: 36px; padding: 4px 8px; border-radius: 8px; font-size: 11.5px; font-weight: 600;
+  border: 1px solid var(--border); background: var(--surface-solid); color: var(--text-muted);
+  cursor: pointer; text-align: center;
+}
+.seg-btn.is-active { background: var(--cyan); color: #070b13; border-color: var(--cyan); }
+.seg-btn.primary { background: var(--cyan); color: #070b13; border-color: var(--cyan); }
+.seg-btn.warn-btn.is-active { background: var(--amber); color: #070b13; border-color: var(--amber); }
+
+.chk-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; font-size: 12px; }
+.chk-item {
+  display: flex; align-items: center; gap: 8px; min-height: 34px; cursor: pointer;
+  padding: 4px 8px; border-radius: 8px; background: rgba(7, 11, 19, 0.45);
+  border: 1px solid var(--border);
+}
+.chk-item input { width: 16px; height: 16px; accent-color: var(--cyan); margin: 0; }
+
+/* Dual Channel ADC Bars */
+.adc-dual { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.adc-box {
+  padding: 8px; border-radius: 8px; background: rgba(7, 11, 19, 0.65); border: 1px solid var(--border);
+}
+.adc-bar-bg { height: 7px; border-radius: 999px; background: rgba(148, 163, 184, 0.16); overflow: hidden; margin-top: 5px; }
+.adc-bar-fill { height: 100%; border-radius: 999px; transition: width 0.12s; }
+.adc-bar-fill.odd { background: var(--odd); }
+.adc-bar-fill.even { background: var(--even); }
+
+.sim-canvas {
+  width: 100%; height: 104px; border-radius: 8px;
+  background: rgba(7, 11, 19, 0.85); border: 1px solid var(--border);
+}
+
+/* DRC & Checklist Rows */
+.drc-row {
+  display: flex; align-items: flex-start; gap: 8px; padding: 8px; border-radius: 8px;
+  background: rgba(7, 11, 19, 0.55); border: 1px solid var(--border); cursor: pointer;
+}
+.drc-row:hover { border-color: var(--cyan); }
+.tag {
+  font-family: var(--font-mono); font-size: 10px; font-weight: 700;
+  padding: 2px 6px; border-radius: 5px; flex-shrink: 0;
+}
+.tag.ok { background: rgba(52, 211, 153, 0.16); color: var(--emerald); }
+.tag.warn { background: rgba(245, 158, 11, 0.18); color: var(--amber); }
+.tag.err { background: rgba(251, 113, 133, 0.22); color: var(--rose); }
+
+/* Drawings Preview */
+.svg-box {
+  width: 100%; background: #ffffff; border-radius: 8px; padding: 6px;
+  border: 1px solid var(--border); overflow: auto; max-height: 44dvh;
+}
+.svg-box svg { display: block; width: 100%; height: auto; }
+
+/* BOM & STL Lists */
+.bom-item {
+  display: flex; align-items: flex-start; gap: 10px; padding: 8px 10px; border-radius: 8px;
+  background: rgba(7, 11, 19, 0.55); border: 1px solid var(--border); cursor: pointer;
+}
+.bom-item.is-done { opacity: 0.55; }
+.bom-item.is-done .bom-name { text-decoration: line-through; }
+.bom-item input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--emerald); }
+.bom-name { font-size: 12px; font-weight: 600; color: var(--text); }
+.bom-spec { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+.bom-qty {
+  font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--cyan);
+  background: rgba(56, 189, 248, 0.14); padding: 2px 7px; border-radius: 999px; white-space: nowrap;
+}
+
+.e24-table {
+  width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 11px;
+}
+.e24-table th, .e24-table td {
+  padding: 4px 5px; border-bottom: 1px solid var(--border); text-align: left;
+}
+.e24-table th { color: var(--text-muted); font-size: 10px; }
+.e24-table tr.is-active { background: rgba(56, 189, 248, 0.18); color: var(--cyan); }
+
+/* ==================== DESKTOP ENHANCEMENT (>= 960px) ==================== */
+@media (min-width: 960px) {
+  :root { --topbar-h: 54px; }
+  body.sheet-open .cam-rail { display: flex; }
+  .m-topbar { padding: 0 16px; }
+  .m-title { font-size: 14.5px; }
+  .m-sub { display: block; }
+
+  .m-telemetry {
+    left: 14px; right: auto; width: 444px;
+    top: calc(var(--topbar-h) + 12px);
+    grid-template-columns: 1.45fr 1fr 1fr;
+  }
+  .hero-dock {
+    left: 14px; right: auto; width: 444px;
+    bottom: 68px;
+  }
+  body.sheet-open .hero-dock { display: flex; }
+
+  /* Promote bottom sheet to sleek docked right inspector panel on desktop */
+  .m-sheet {
+    left: auto; right: 14px;
+    top: calc(var(--topbar-h) + 12px);
+    bottom: 66px;
+    width: 376px; max-height: none;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-strong);
+    box-shadow: var(--shadow);
+  }
+  .m-sheet.is-closed {
+    transform: translateX(110%);
+  }
+  .sheet-pill-grip { display: none; }
+
+  /* Center camera bar & compact bottom nav pills on desktop */
+  .m-bottom-chrome {
+    left: 50%; right: auto; bottom: 10px; transform: translateX(-50%);
+    background: var(--surface); backdrop-filter: blur(16px);
+    border: 1px solid var(--border); border-radius: 12px;
+    box-shadow: var(--shadow);
+    display: flex; align-items: center; gap: 8px; padding: 4px 8px;
+    max-width: calc(100vw - 28px);
+  }
+  .cam-rail { padding: 0; }
+  .m-botnav {
+    display: flex; height: auto; border-top: 0; border-left: 1px solid var(--border);
+    padding-left: 8px; gap: 4px; background: transparent; backdrop-filter: none;
+  }
+  .nav-tab {
+    flex-direction: row; gap: 5px; min-height: 34px; padding: 0 10px; border-radius: 8px;
+    font-size: 11.5px;
+  }
+  .nav-tab.is-active { background: rgba(56, 189, 248, 0.16); }
+  .nav-tab.is-active::after { display: none; }
+}
+
+/* ==================== 1:1 PRINT MODE ==================== */
+@media print {
+  body > *:not(#print-sheet-container) { display: none !important; }
+  #print-sheet-container { display: block !important; background: #ffffff !important; }
+  #print-sheet-container svg { width: 100%; height: auto; }
+}
+  </style>
+  <style>
+    .opt-card {
+      width:100%; text-align:left; padding:8px 10px; border-radius:10px;
+      background:rgba(7,11,19,0.68); border:1px solid var(--border);
+      color:var(--text); cursor:pointer; display:flex; flex-direction:column; gap:3px;
+    }
+    .opt-card.is-ok { border-left:3px solid var(--emerald); }
+    .opt-card.is-warn { border-left:3px solid var(--amber); }
+    .opt-card.is-err { border-left:3px solid var(--rose); }
+    .opt-card.is-selected { background:rgba(56,189,248,0.16); border-color:var(--cyan); }
+    .opt-top { display:flex; align-items:center; justify-content:space-between; gap:6px; }
+    .opt-name { font-size:11.5px; font-weight:700; }
+    .opt-badge {
+      font:700 9px/1 'JetBrains Mono',monospace; padding:2px 6px; border-radius:5px;
+      background:rgba(52,211,153,0.16); color:var(--emerald); white-space:nowrap;
+    }
+    .opt-card.is-warn .opt-badge { background:rgba(245,158,11,0.18); color:var(--amber); }
+    .opt-card.is-err .opt-badge { background:rgba(251,113,133,0.22); color:var(--rose); }
+    .opt-metrics { font-size:10px; color:var(--cyan); }
+    .opt-desc { font-size:10.5px; color:#cbd5e1; line-height:1.35; }
+    .opt-con { font-size:10px; color:#fca5a5; line-height:1.32; }
+  </style>
+</head>
+<body>
+  <main id="viewport" aria-label="Float Casing Construction 3D Cutaway Viewport"></main>
+
+  <header id="m-topbar" class="m-topbar">
+    <div class="m-brand">
+      <span class="m-swatch" aria-hidden="true" style="background:linear-gradient(180deg,#e2e8f0 0%,#94a3b8 50%,#3b82f6 100%);"></span>
+      <div class="m-title-wrap">
+        <h1 class="m-title">Float Casing Construction</h1>
+        <p id="hdr-spec-sub" class="m-sub">50 mm DWV + 40×20 Pressure Hybrid · AS/NZS 1477 + AS/NZS 1260</p>
+      </div>
+    </div>
+    <div class="m-top-actions">
+      <button id="btn-verdict-pill" type="button" class="pill-btn is-ok" title="Compare All 6 Float Casing Options">
+        <span class="dot"></span>
+        <span id="verdict-pill-txt">PASS · FLOATS</span>
+      </button>
+      <a href="./float-cad.html" class="pill-btn" title="Magnetic Field &amp; Reed Sweep Studio">MagSim</a>
+      <a href="./mount-cad.html" class="pill-btn" title="Tank-Top Stand &amp; Nano Cavity CAD">Mount</a>
+      <button id="btn-hide-chrome" type="button" class="pill-btn is-active" title="Toggle HUD">UI</button>
+    </div>
+  </header>
+
+  <section id="m-telemetry" class="m-telemetry" aria-label="Live Float Casing Telemetry">
+    <div class="tele-chip" data-open-tab="section">
+      <div class="tele-lbl">Net Buoyancy</div>
+      <div id="tele-lift" class="tele-val even">+105.4 g · FLOATS</div>
+      <div id="tele-lift-sub" class="tele-sub">76% draft · 218 cm³ air</div>
+    </div>
+    <div class="tele-chip" data-open-tab="section">
+      <div class="tele-lbl">Max Collar OD</div>
+      <div id="tele-od" class="tele-val odd">Ø62 mm MAX</div>
+      <div id="tele-od-sub" class="tele-sub">DN80: +10.0 mm/side</div>
+    </div>
+    <div class="tele-chip" data-open-tab="options">
+      <div class="tele-lbl">Joint / Cost</div>
+      <div id="tele-fit" class="tele-val brass">+0.4 mm NEST</div>
+      <div id="tele-fit-sub" class="tele-sub">$16–$22 AUD</div>
+    </div>
+  </section>
+
+  <aside id="m-sheet" class="m-sheet is-closed" aria-label="Float Construction Inspector">
+    <div class="sheet-handle-bar">
+      <span class="sheet-pill-grip" aria-hidden="true"></span>
+      <h2 id="sheet-title" class="sheet-title">2D Cross-Section &amp; Casing Controls</h2>
+      <button id="btn-close-sheet" type="button" class="sheet-close" aria-label="Close panel">&times;</button>
+    </div>
+
+    <div class="sheet-body cad-scroll">
+      <!-- TAB 1: LIVE 2D CROSS-SECTION & CUTAWAY CONTROLS -->
+      <div id="tab-section" class="tab-pane">
+        <div class="sec-card">
+          <div class="sec-head">
+            <span>2D Cross-Section (Axial A–A &amp; Radial B–B)</span>
+            <button id="btn-dl-svg" type="button" class="pill-btn" style="min-height:24px;font-size:10px;padding:0 8px;">SVG ⬇</button>
+          </div>
+          <div id="fb-svg-host"></div>
+          <div id="fb-assembly-note" style="font-size:10.5px;color:var(--text-muted);line-height:1.4;"></div>
+        </div>
+
+        <div class="sec-card">
+          <div class="sec-head"><span>Pipe Cut Length, Cutaway &amp; Shroud</span></div>
+          <div class="ctrl-field">
+            <div class="ctrl-head"><span>Outer Pipe Cut Length</span><strong id="val-len">165 mm</strong></div>
+            <input id="inp-len" type="range" min="110" max="210" step="5" value="165" />
+          </div>
+          <div class="seg-btns" style="grid-template-columns:repeat(3,1fr);">
+            <button type="button" class="seg-btn is-active" data-cut="half">Half Cut</button>
+            <button type="button" class="seg-btn" data-cut="quarter">90° Cut</button>
+            <button type="button" class="seg-btn" data-cut="full">Full Solid</button>
+          </div>
+          <div class="seg-btns" style="grid-template-columns:repeat(3,1fr);">
+            <button type="button" class="seg-btn is-active" data-shroud="80">DN80 Shroud</button>
+            <button type="button" class="seg-btn" data-shroud="65">DN65 Shroud</button>
+            <button type="button" class="seg-btn" data-shroud="none">No Shroud</button>
+          </div>
+          <div class="chk-grid">
+            <label class="chk-item"><input id="chk-carrier" type="checkbox" checked />Magnet Carrier</label>
+            <label class="chk-item"><input id="chk-guide" type="checkbox" checked />DN15 + 3×M2</label>
+            <label class="chk-item"><input id="chk-glue" type="checkbox" checked />Cement Beads</label>
+            <label class="chk-item"><input id="chk-water" type="checkbox" checked />Waterline</label>
+            <label class="chk-item"><input id="chk-shroud" type="checkbox" />Outer Shroud</label>
+            <label class="chk-item"><input id="chk-edges" type="checkbox" checked />CAD Edges</label>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: ALL 6 FLOAT CASING OPTIONS CONSIDERED -->
+      <div id="tab-options" class="tab-pane hidden">
+        <div class="sec-card">
+          <div class="sec-head"><span>All 6 Float Casing Options (Tap to Preview)</span></div>
+          <div id="fb-options-list" style="display:flex;flex-direction:column;gap:6px;"></div>
+        </div>
+      </div>
+
+      <!-- TAB 3: AU BUNNINGS / HOLMAN BOM & GLUE NOTES -->
+      <div id="tab-bom" class="tab-pane hidden">
+        <div class="sec-card">
+          <div class="sec-head"><span>AU Hardware BOM &amp; Solvent-Weld Notes</span></div>
+          <div id="fb-bom-list" style="display:flex;flex-direction:column;gap:6px;"></div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <section id="hero-dock" class="hero-dock" aria-label="Quick Explode &amp; Option Switcher">
+    <div class="hero-row-top">
+      <span class="hero-tag" style="color:#38bdf8;">FLOAT CASING STACK</span>
+      <span id="quick-status-txt" class="mono hero-band-info">50 DWV + 40×20 ★ · 165mm · +105g</span>
+    </div>
+    <div class="hero-explode-row">
+      <label class="hero-exp-lbl" for="inp-explode">Explode <strong id="val-explode">0%</strong></label>
+      <input id="inp-explode" type="range" min="0" max="100" step="1" value="0" />
+      <button id="btn-auto-exp" type="button" class="hero-pill">Auto</button>
+    </div>
+    <div class="hero-toggles">
+      <button type="button" class="hero-pill is-on" data-qopt="dwv50_hybrid">50 DWV ★</button>
+      <button type="button" class="hero-pill" data-qopt="dn50_pressure">DN50</button>
+      <button type="button" class="hero-pill" data-qopt="dn40_pressure">DN40</button>
+      <button type="button" class="hero-pill" data-qopt="foam_collar">Foam</button>
+      <button type="button" class="hero-pill" data-qopt="dwv100_taper">100 Taper ⚠</button>
+      <button type="button" class="hero-pill" data-qopt="pdf_baseline">PDF ⚠</button>
+    </div>
+  </section>
+
+  <nav id="m-bottom-chrome" class="m-bottom-chrome" aria-label="Camera and Tool Navigation">
+    <div class="cam-rail" role="group" aria-label="Camera Presets">
+      <button class="cam-chip is-active" data-cam="iso">3/4 Iso</button>
+      <button class="cam-chip" data-cam="joint" style="border-color:rgba(56,189,248,0.6);color:#7dd3fc;">★ Nest Joint</button>
+      <button class="cam-chip" data-cam="section">Cross-Sec</button>
+      <button class="cam-chip" data-cam="top">Top</button>
+      <button class="cam-chip" data-cam="side">Side</button>
+    </div>
+    <div class="m-botnav" role="tablist" style="grid-template-columns:repeat(3,1fr);">
+      <button class="nav-tab" data-tab="section" role="tab">
+        <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 4v16M4 12h16"/></svg>
+        <span>Section</span>
+      </button>
+      <button class="nav-tab" data-tab="options" role="tab">
+        <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        <span>6 Options</span>
+      </button>
+      <button class="nav-tab" data-tab="bom" role="tab">
+        <svg viewBox="0 0 24 24"><path d="M12 2l9 5v10l-9 5-9-5V7l9-5z"/><path d="M12 22V12"/></svg>
+        <span>BOM</span>
+      </button>
+    </div>
+  </nav>
+
+  <script type="module">
+import * as THREE from 'three';
+
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+
+
+// --- Module: src/floatbuild/fbState.js ---
+/**
+ * Reactive state & Three.js runtime context for the Dedicated Float Casing
+ * Construction & Cross-Section Studio (float-build-cad.html, v4.3).
+ */
+
+const fbState = {
+  // Active float casing construction option
+  // 'dwv50_hybrid'  -> NEW WINNER: 2x 40x20 Pressure nested into 2x 50mm DWV Couplings + 50mm DWV Pipe over DN20!
+  // 'dn50_pressure' -> All-Pressure DN50 + 2x 50x25 Reducers over DN25
+  // 'dn40_pressure' -> Compact All-Pressure DN40 + 2x 40x20 Reducers over DN20
+  // 'foam_collar'   -> Closed-Cell EVA Foam Sleeve on DN20
+  // 'dwv100_taper'  -> Considered & Rejected: 100x50 Level Invert Taper (eccentric tilt + shroud clash)
+  // 'pdf_baseline'  -> Considered & Rejected: Original PDF Single DN25 Pipe (sinks -39 g!)
+  optionId: 'dwv50_hybrid',
+  lengthMm: 165,          // Outer pipe cut length (mm)
+  shroud: '80',           // '80' (DN80, 82 ID) | '65' (DN65, 68 ID) | 'none'
+
+  // View, cutaway & explode controls
+  cutMode: 'half',        // 'half' (180 deg) | 'quarter' (90 deg) | 'full' (360 deg solid)
+  explode: 0.0,           // 0..1 axial explode of the 5-part casing stack
+  autoExplode: false,
+  autoExplodeDir: 1,
+  showCarrier: true,      // Internal Tall 9-Deck PETG magnet carrier + 27x N35 magnets
+  showGuide: true,        // Stationary DN15 probe pipe + 3xM2 brass rods
+  showShroud: false,      // Outer perforated DN65/DN80 shroud
+  showGlue: true,         // Highlighted blue gap-filling solvent-cement joint beads
+  showWater: true,        // Live equilibrium waterline plane
+  showEdges: true,
+  activeCam: 'iso',       // 'iso' | 'joint' | 'section' | 'top' | 'side'
+  activeTab: null,        // null | 'section' | 'options' | 'bom'
+  chromeHidden: false
+};
+
+const fbCamLerp = {
+  active: false,
+  t: 0,
+  startPos: null,
+  endPos: null,
+  startTarget: null,
+  endTarget: null
+};
+
+const fbCtx = {
+  scene: null,
+  camera: null,
+  renderer: null,
+  controls: null,
+  rootGroup: null,
+  floatGroup: null,
+  outerPipeGrp: null,
+  topCouplingGrp: null,
+  botCouplingGrp: null,
+  topReducerGrp: null,
+  botReducerGrp: null,
+  innerPipeGrp: null,
+  carrierGrp: null,
+  guideGrp: null,
+  shroudGrp: null,
+  waterGrp: null,
+  latestEval: null,
+  needsRender: true
+};
+
+// --- Module: src/floatbuild/fbPhysics.js ---
+/**
+ * Pure-JS Float Casing Construction Physics, Hydrostatic Buoyancy,
+ * Mixed-Standard Tolerance Analysis (AS/NZS 1477 Pressure + AS/NZS 1260 DWV),
+ * Options Comparison Matrix & AU Bunnings/Holman BOM (v4.3).
+ */
+
+const FB_MAT = {
+  rhoPvcPress: 1.40, // g/cm3 — AS/NZS 1477 Pressure uPVC (white)
+  rhoPvcDwv: 1.38,   // g/cm3 — AS/NZS 1260 DWV uPVC (grey)
+  rhoFoam: 0.04,     // g/cm3 — Closed-cell EVA/PE foam
+  rhoWater: 1.00     // g/cm3 — Fresh rainwater
+};
+
+const FB_OPTIONS = {
+  dwv50_hybrid: {
+    id: 'dwv50_hybrid',
+    order: 1,
+    name: '50 mm DWV + 40×20 Pressure Hybrid',
+    shortName: '50 DWV + 40×20 ★',
+    badge: 'RECOMMENDED · NO 40mm PIPE NEEDED',
+    verdict: 'ok',
+    verdictLabel: 'WINNER · CONCENTRIC',
+    standards: 'AS/NZS 1477 (White) + AS/NZS 1260 (Grey DWV)',
+    concentric: true,
+    eccentricOffsetMm: 0,
+    sealedMagnets: true,
+    defaultLen: 165,
+    minLen: 110,
+    maxLen: 210,
+    // Exact pipe & fitting dimensions (mm)
+    guideOd: 21.3,          // DN15 stationary probe
+    innerOd: 26.7,          // DN20 Class 18 pressure inner pipe
+    innerId: 22.1,
+    reducerSocketOd: 55.5,  // 40x20 white pressure coupling 40mm outer wall (~55–56 mm)
+    couplingId: 55.9,       // 50mm grey DWV coupling female socket (~55.8–56.0 mm)
+    couplingOd: 62.0,       // 50mm grey DWV coupling outer OD
+    outerOd: 55.8,          // 50mm grey DWV pipe OD
+    outerId: 51.4,          // 50mm grey DWV pipe ID (~2.2 mm wall — lighter & roomier!)
+    maxCollarOd: 62.0,      // Max outer diameter for shroud clearance check
+    carrierMassG: 37.1,     // Hardened 12-part DN40 Tall 9-Deck PETG carrier (fits 51.4 ID with huge room!)
+    magMassG: 18.4,         // 27x Ø6 N35 magnets (or up to 32.8 g Ø8 if desired)
+    fittingMassG: 145.0,    // 2x 40x20 pressure couplings (~48g ea) + 2x 50mm DWV couplings (~24.5g ea)
+    endCapsHeightMm: 52.0,  // Combined end overhang beyond outer pipe cut
+    estCostAud: '$16–$22 AUD',
+    shroudFit: 'Fits DN80 (10.0 mm/side) & DN65 (3.0 mm/side)',
+    pros: [
+      'Uses your exact mixed-standard nesting finding: 40×20 pressure OD (~55.5 mm) nests straight into 50 mm DWV coupling (~55.8–56.0 mm ID).',
+      'Zero 40 mm pressure pipe purchase required — 5-part stack is 100% concentric around DN20 inner pipe.',
+      'Thinner 2.2 mm DWV wall is lighter and gives MORE internal air volume than DN40 pressure pipe, while keeping max OD to 62 mm!'
+    ],
+    cons: [
+      'Mixed standards (AS/NZS 1477 + AS/NZS 1260): dry-fit first and use primer + heavy-bodied gap-filling solvent cement if any slip play exists.'
+    ],
+    assemblyNote:
+      'Stack: [40×20 White] → [50 DWV Coupling] → [50 DWV Pipe] → [50 DWV Coupling] → [40×20 White], all slid over one continuous DN20 inner pressure pipe.'
+  },
+  dn50_pressure: {
+    id: 'dn50_pressure',
+    order: 2,
+    name: 'All-Pressure DN50 + 50×25 Reducers',
+    shortName: 'DN50 Pressure',
+    badge: 'SAME-STANDARD · HIGHEST LIFT',
+    verdict: 'ok',
+    verdictLabel: 'PASS · 80mm SHROUD',
+    standards: 'AS/NZS 1477 Pressure PVC Only',
+    concentric: true,
+    eccentricOffsetMm: 0,
+    sealedMagnets: true,
+    defaultLen: 176,
+    minLen: 110,
+    maxLen: 220,
+    guideOd: 21.3,
+    innerOd: 33.5,          // DN25 inner pipe
+    innerId: 28.5,
+    reducerSocketOd: 68.0,  // 50x25 reducer bell OD
+    couplingId: 60.3,
+    couplingOd: 68.0,
+    outerOd: 60.3,
+    outerId: 54.0,
+    maxCollarOd: 68.0,
+    carrierMassG: 61.8,     // DN50 Tall 9-Deck PETG carrier
+    magMassG: 32.8,         // 27x Ø8 N35
+    fittingMassG: 162.0,    // 2x 50x25 pressure reducers
+    endCapsHeightMm: 38.0,
+    estCostAud: '$26–$35 AUD',
+    shroudFit: 'Fits DN80 (7.0 mm/side); clashes DN65 (68 ID)',
+    pros: [
+      '100% matched AS/NZS 1477 solvent-weld interference tolerances (standard Type N cement).',
+      'Houses the full Ø8 N35 DN50 Tall 9-Deck carrier (48/52% Golden Ratio at 45 mm pitch).'
+    ],
+    cons: [
+      'Requires buying both DN50 and DN25 pressure pipe offcuts; 68 mm reducer collars require DN80 shroud.'
+    ],
+    assemblyNote:
+      'Solvent-weld two 50×25 mm pressure reducers onto a 176 mm DN50 outer jacket and continuous DN25 inner core.'
+  },
+  dn40_pressure: {
+    id: 'dn40_pressure',
+    order: 3,
+    name: 'Compact All-Pressure DN40 + 40×20',
+    shortName: 'DN40 Pressure',
+    badge: 'COMPACT · FITS 65mm SHROUD',
+    verdict: 'ok',
+    verdictLabel: 'PASS · 65/80mm',
+    standards: 'AS/NZS 1477 Pressure PVC Only',
+    concentric: true,
+    eccentricOffsetMm: 0,
+    sealedMagnets: true,
+    defaultLen: 164,
+    minLen: 100,
+    maxLen: 210,
+    guideOd: 21.3,
+    innerOd: 26.7,
+    innerId: 22.1,
+    reducerSocketOd: 56.0,
+    couplingId: 48.3,
+    couplingOd: 56.0,
+    outerOd: 48.3,
+    outerId: 42.7,
+    maxCollarOd: 56.0,
+    carrierMassG: 37.1,
+    magMassG: 18.4,
+    fittingMassG: 112.0,
+    endCapsHeightMm: 34.0,
+    estCostAud: '$22–$30 AUD',
+    shroudFit: 'Fits DN65 (6.0 mm/side) & DN80 (13.0 mm/side)',
+    pros: [
+      '100% matched AS/NZS 1477 pressure tolerances; narrowest 56 mm collar fits DN65 shroud easily.'
+    ],
+    cons: [
+      'Must buy a length of 40 mm pressure pipe just for a 164 mm offcut; smaller air volume (+34 g net lift).'
+    ],
+    assemblyNote:
+      'Solvent-weld two 40×20 mm pressure reducers onto a 164 mm DN40 outer pipe and DN20 inner core.'
+  },
+  foam_collar: {
+    id: 'foam_collar',
+    order: 4,
+    name: 'Closed-Cell EVA Foam Collar on DN20',
+    shortName: 'EVA Foam Collar',
+    badge: 'ZERO AIR-LEAK RISK',
+    verdict: 'warn',
+    verdictLabel: 'ALT · FOAM WEAR',
+    standards: 'DN20 Pressure PVC + Closed-Cell PE/EVA',
+    concentric: true,
+    eccentricOffsetMm: 0,
+    sealedMagnets: false,
+    defaultLen: 145,
+    minLen: 100,
+    maxLen: 200,
+    guideOd: 21.3,
+    innerOd: 26.7,
+    innerId: 22.1,
+    reducerSocketOd: 54.0,
+    couplingId: 54.0,
+    couplingOd: 54.0,
+    outerOd: 54.0,
+    outerId: 26.7,
+    maxCollarOd: 54.0,
+    carrierMassG: 37.1,
+    magMassG: 18.4,
+    fittingMassG: 12.0,
+    endCapsHeightMm: 16.0,
+    estCostAud: '$12–$18 AUD',
+    shroudFit: 'Fits DN65 (7.0 mm/side) & DN80 (14.0 mm/side)',
+    pros: [
+      'Cannot flood if a glue joint ever develops a pinhole; huge buoyancy per mm.'
+    ],
+    cons: [
+      'Magnets need separate epoxy potting; foam surface collects tank biofilm/algae over years.'
+    ],
+    assemblyNote:
+      'Slide closed-cell PE/EVA cylinder over DN20 pipe and retain with nylon end collars; epoxy-seal magnets.'
+  },
+  dwv100_taper: {
+    id: 'dwv100_taper',
+    order: 5,
+    name: '100×50 DWV Level Invert Taper (DWVF0392)',
+    shortName: '100×50 Taper ⚠',
+    badge: 'REJECTED · ECCENTRIC & TOO WIDE',
+    verdict: 'err',
+    verdictLabel: 'REJECT · TILTS / CLASH',
+    standards: 'AS/NZS 1477 + AS/NZS 1260 (Eccentric)',
+    concentric: false,
+    eccentricOffsetMm: 27.0, // Level invert offsets 100mm axis by ~27 mm from 50mm axis!
+    sealedMagnets: true,
+    defaultLen: 160,
+    minLen: 120,
+    maxLen: 200,
+    guideOd: 21.3,
+    innerOd: 26.7,
+    innerId: 22.1,
+    reducerSocketOd: 55.5,
+    couplingId: 55.9,
+    couplingOd: 118.0,
+    outerOd: 110.2,
+    outerId: 103.6,
+    maxCollarOd: 118.0,
+    carrierMassG: 37.1,
+    magMassG: 18.4,
+    fittingMassG: 260.0,
+    endCapsHeightMm: 44.0,
+    estCostAud: '$20–$28 AUD',
+    shroudFit: 'CLASHES DN65 & DN80! (118 mm > 82 mm ID)',
+    pros: [
+      'Proved the 40×20 pressure → 50 mm DWV socket nesting trick!'
+    ],
+    cons: [
+      'Level invert taper is ECCENTRIC (~27 mm offset) — creates tilting torque that cocks & binds against DN15 pipe.',
+      '110–118 mm OD cannot fit inside DN65 (68 ID) or DN80 (82 ID) outer tank shrouds.'
+    ],
+    assemblyNote:
+      'Keep the nesting discovery, swap the eccentric 100×50 taper for concentric 50 mm DWV couplings + 50 mm DWV pipe (Option 1).'
+  },
+  pdf_baseline: {
+    id: 'pdf_baseline',
+    order: 6,
+    name: 'Original PDF Single DN25 Pipe Float',
+    shortName: 'PDF DN25 ⚠',
+    badge: 'REJECTED · SINKS (-39 g)',
+    verdict: 'err',
+    verdictLabel: 'FAIL · SINKS!',
+    standards: 'AS/NZS 1477 DN25 Single Wall',
+    concentric: true,
+    eccentricOffsetMm: 0,
+    sealedMagnets: false,
+    defaultLen: 120,
+    minLen: 80,
+    maxLen: 180,
+    guideOd: 21.3,
+    innerOd: 28.5,
+    innerId: 28.5,
+    reducerSocketOd: 33.5,
+    couplingId: 33.5,
+    couplingOd: 33.5,
+    outerOd: 33.5,
+    outerId: 28.5,
+    maxCollarOd: 33.5,
+    carrierMassG: 14.0,
+    magMassG: 12.0,
+    fittingMassG: 8.0,
+    endCapsHeightMm: 0,
+    estCostAud: '$8 AUD',
+    shroudFit: 'Fits DN65/DN80 (but sinks to tank floor!)',
+    pros: [
+      'Smallest OD.'
+    ],
+    cons: [
+      'No sealed annular air chamber! PVC (1.40 g/cm³) + NdFeB (7.5 g/cm³) are denser than water — net buoyancy is negative (sinks!).'
+    ],
+    assemblyNote:
+      'Cannot float without a sealed annular air chamber or buoyancy foam.'
+  }
+};
+
+/**
+ * Evaluate exact hydrostatics, internal annulus, shroud clearance, and mixed-standard fit
+ * for any float casing construction option.
+ */
+function evaluateFloatBuild(st) {
+  const opt = FB_OPTIONS[st.optionId] || FB_OPTIONS.dwv50_hybrid;
+  const len = Math.max(opt.minLen, Math.min(opt.maxLen, Number(st.lengthMm) || opt.defaultLen));
+  const pi = Math.PI;
+
+  const rOut = opt.outerOd / 2;
+  const rOutId = opt.outerId / 2;
+  const rInOd = opt.innerOd / 2;
+  const rInId = opt.innerId / 2;
+  const innerLen = len + opt.endCapsHeightMm;
+
+  let vOuterWallCm3 = 0;
+  let vInnerWallCm3 = 0;
+  let vSealedAirCm3 = 0;
+  let vFoamCm3 = 0;
+  let mOuterG = 0;
+  let mInnerG = 0;
+  let displacedWaterG = 0;
+
+  if (opt.id === 'foam_collar') {
+    vInnerWallCm3 = (pi * (rInOd * rInOd - rInId * rInId) * innerLen) / 1000;
+    vFoamCm3 = (pi * (rOut * rOut - rInOd * rInOd) * len) / 1000;
+    mInnerG = vInnerWallCm3 * FB_MAT.rhoPvcPress;
+    mOuterG = vFoamCm3 * FB_MAT.rhoFoam;
+    displacedWaterG = (vInnerWallCm3 + vFoamCm3) * FB_MAT.rhoWater;
+  } else if (opt.id === 'pdf_baseline') {
+    vOuterWallCm3 = (pi * (rOut * rOut - rOutId * rOutId) * len) / 1000;
+    mOuterG = vOuterWallCm3 * FB_MAT.rhoPvcPress;
+    displacedWaterG = (vOuterWallCm3 + opt.carrierMassG / 1.27 + opt.magMassG / 7.5) * FB_MAT.rhoWater;
+  } else {
+    const rhoOut = opt.id.startsWith('dwv') ? FB_MAT.rhoPvcDwv : FB_MAT.rhoPvcPress;
+    vOuterWallCm3 = (pi * (rOut * rOut - rOutId * rOutId) * len) / 1000;
+    vInnerWallCm3 = (pi * (rInOd * rInOd - rInId * rInId) * innerLen) / 1000;
+    const vAnnulusTotalCm3 = (pi * (rOutId * rOutId - rInOd * rInOd) * len) / 1000;
+    const vCarrierDispCm3 = opt.carrierMassG / 1.27 + opt.magMassG / 7.5;
+    vSealedAirCm3 = Math.max(0, vAnnulusTotalCm3 - vCarrierDispCm3);
+
+    mOuterG = vOuterWallCm3 * rhoOut;
+    mInnerG = vInnerWallCm3 * FB_MAT.rhoPvcPress;
+
+    // Displaced water = outer pipe solid+air volume minus inner DN20 bore + submerged fitting collars
+    const vJacketDispCm3 = (pi * (rOut * rOut - rInId * rInId) * len) / 1000;
+    const vFittingsDispCm3 = opt.fittingMassG / FB_MAT.rhoPvcPress;
+    displacedWaterG = (vJacketDispCm3 + vFittingsDispCm3) * FB_MAT.rhoWater;
+  }
+
+  const totalMassG = mOuterG + mInnerG + opt.fittingMassG + opt.carrierMassG + opt.magMassG;
+  const netBuoyancyG = displacedWaterG - totalMassG;
+  const floats = netBuoyancyG > 8.0;
+  const draftPct = displacedWaterG > 0 ? Math.min(100, Math.max(15, (totalMassG / displacedWaterG) * 100)) : 100;
+
+  // Radial clearances (mm)
+  const guideRadialClrMm = (opt.innerId - opt.guideOd) / 2;
+  const annulusRadialMm = Math.max(0, (opt.outerId - opt.innerOd) / 2);
+  const shroudId = st.shroud === '65' ? 68.0 : st.shroud === '80' ? 82.0 : null;
+  const shroudRadialClrMm = shroudId !== null ? (shroudId - opt.maxCollarOd) / 2 : null;
+  const shroudFits = shroudRadialClrMm === null || shroudRadialClrMm >= 2.5;
+
+  // Mixed-standard nest gap (only relevant for DWV hybrid / taper)
+  const nestGapMm = opt.id.startsWith('dwv') ? +(opt.couplingId - opt.reducerSocketOd).toFixed(2) : 0;
+
+  const overallOk = floats && opt.concentric && shroudFits;
+
+  return {
+    opt,
+    lengthMm: len,
+    totalHeightMm: innerLen,
+    mOuterG,
+    mInnerG,
+    mFittingsG: opt.fittingMassG,
+    mCarrierG: opt.carrierMassG,
+    mMagG: opt.magMassG,
+    totalMassG,
+    displacedWaterG,
+    vSealedAirCm3,
+    vFoamCm3,
+    netBuoyancyG,
+    floats,
+    draftPct,
+    guideRadialClrMm,
+    annulusRadialMm,
+    shroudId,
+    shroudRadialClrMm,
+    shroudFits,
+    nestGapMm,
+    overallOk
+  };
+}
+
+function buildFloatBuildBom(ev) {
+  const { opt, lengthMm } = ev;
+  if (opt.id === 'dwv50_hybrid') {
+    return [
+      { name: 'Holman 40×20 mm Pressure Reducing Coupling (White)', qty: '2', spec: 'AS/NZS 1477 · 20 mm socket → ~55.5 mm 40 mm OD', note: 'Slides over DN20 inner pipe; 40 mm exterior nests directly into 50 mm DWV coupling!' },
+      { name: '50 mm DWV Straight Coupling (Grey)', qty: '2', spec: 'AS/NZS 1260 · ~55.8–56.0 mm female socket (62 mm OD)', note: 'Concentric female sockets receive the white 40×20 couplings at top & bottom.' },
+      { name: '50 mm DWV Pipe (Grey)', qty: `1× ${lengthMm} mm`, spec: 'AS/NZS 1260 · 55.8 mm OD / 51.4 mm ID (2.2 mm wall)', note: 'Lighter & larger ID than DN40 pressure pipe; forms sealed air buoyancy chamber.' },
+      { name: 'DN20 Pressure PVC Inner Guide Pipe (White)', qty: `1× ${Math.round(ev.totalHeightMm)} mm`, spec: 'AS/NZS 1477 Class 18 · 26.7 mm OD / 22.1 mm ID', note: 'Continuous inner core gliding smoothly over DN15 probe (0.4 mm/side gap; ream burrs).' },
+      { name: 'PVC Priming Fluid + Gap-Filling Solvent Cement', qty: '1 set', spec: 'Prime both faces + heavy-bodied cement (Green/Blue)', note: 'Essential for mixed AS/NZS 1477 ↔ AS/NZS 1260 joints. Quarter-turn & hold 20 s.' },
+      { name: 'Tall 9-Deck PETG Magnet Carrier + 27× N35', qty: '1 stack', spec: 'DN40 Ø6 N35 (55.5 g) inside 51.4 mm ID dry chamber', note: '100% hermetically sealed from tank water; zero magnet rust.' }
+    ];
+  }
+  if (opt.id === 'dn50_pressure') {
+    return [
+      { name: 'DN50 × DN25 Pressure Reducing Coupling', qty: '2', spec: 'AS/NZS 1477 · 68 mm collar OD', note: 'Same-standard solvent weld; requires DN80 outer shroud.' },
+      { name: 'DN50 Class 18 Pressure PVC Pipe', qty: `1× ${lengthMm} mm`, spec: '60.3 mm OD / 54.0 mm ID', note: 'Heavy-duty air jacket housing DN50 Ø8 N35 Tall 9-Deck carrier.' },
+      { name: 'DN25 Class 18 Pressure PVC Inner Pipe', qty: `1× ${Math.round(ev.totalHeightMm)} mm`, spec: '33.5 mm OD / 28.5 mm ID', note: 'Add PETG glide rings to center smoothly on DN15 (21.3 OD).' },
+      { name: 'Type N Blue/Clear PVC Solvent Cement + Primer', qty: '1 set', spec: 'AS/NZS 3879 pressure cement', note: 'Standard interference pressure joints.' }
+    ];
+  }
+  if (opt.id === 'dn40_pressure') {
+    return [
+      { name: 'DN40 × DN20 Pressure Reducing Coupling', qty: '2', spec: 'AS/NZS 1477 · 56 mm collar OD', note: 'Fits DN65 & DN80 shrouds cleanly.' },
+      { name: 'DN40 Class 18 Pressure PVC Pipe', qty: `1× ${lengthMm} mm`, spec: '48.3 mm OD / 42.7 mm ID', note: 'Requires buying a full 40 mm pressure pipe length for a short offcut.' },
+      { name: 'DN20 Class 18 Pressure PVC Inner Pipe', qty: `1× ${Math.round(ev.totalHeightMm)} mm`, spec: '26.7 mm OD / 22.1 mm ID', note: 'Glides directly over stationary DN15 probe.' }
+    ];
+  }
+  return [
+    { name: opt.name, qty: '1 set', spec: opt.standards, note: opt.assemblyNote },
+    { name: 'DN20 Pressure PVC Inner Pipe', qty: `1× ${Math.round(ev.totalHeightMm)} mm`, spec: '26.7 mm OD / 22.1 mm ID', note: 'Guides float vertically over stationary DN15 probe.' }
+  ];
+}
+
+// --- Module: src/mount/mountPvcFidelity.js ---
+/**
+ * High-Fidelity Procedural AS/NZS 1477 Pressure PVC Materials, PBR Textures &
+ * Bevelled / Revolved Lathe Fitting Geometry Builders for mount-cad.html.
+ * Zero external image assets — 100% procedural CanvasTexture + Three.js geometry.
+ */
+
+
+function makeCanvas(w, h) {
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  return { c, ctx: c.getContext('2d') };
+}
+
+/**
+ * AS/NZS 1477 Pressure PVC-U extruded pipe texture with satin sheen bands
+ * and crisp blue industrial ink specification stenciling.
+ */
+function createPvcStencilTexture(dnLabel, odMm, pn = 'PN18', repeatY = 1) {
+  const { c, ctx } = makeCanvas(512, 512);
+
+  // Authentic Australian pressure PVC-U warm-cool light grey base
+  ctx.fillStyle = '#d3dae2';
+  ctx.fillRect(0, 0, 512, 512);
+
+  // Subtle longitudinal extrusion sheen streaks
+  for (let x = 0; x < 512; x += 6) {
+    const v = Math.sin(x * 0.21) * 0.5 + Math.cos(x * 0.53) * 0.5;
+    ctx.fillStyle = v > 0
+      ? `rgba(255,255,255,${(v * 0.055).toFixed(3)})`
+      : `rgba(15,23,42,${(-v * 0.032).toFixed(3)})`;
+    ctx.fillRect(x, 0, 4, 512);
+  }
+
+  // Micro satin surface variation
+  for (let i = 0; i < 650; i++) {
+    const x = (i * 41) % 512;
+    const y = (i * 97) % 512;
+    ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.035)' : 'rgba(30,41,59,0.025)';
+    ctx.fillRect(x, y, 2, 18);
+  }
+
+  // Crisp blue ink pipe specification stripe printed along the pipe shaft
+  ctx.save();
+  ctx.translate(148, 256);
+  ctx.rotate(-Math.PI / 2);
+  ctx.fillStyle = 'rgba(29, 78, 216, 0.78)';
+  ctx.font = 'bold 17px "JetBrains Mono", ui-monospace, monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText(`AS/NZS 1477  ${dnLabel}  ${pn}  uPVC  OD ${odMm}mm  W`, 0, 6);
+  ctx.restore();
+
+  // Secondary subtle watermark line on opposite quadrant
+  ctx.save();
+  ctx.translate(404, 256);
+  ctx.rotate(-Math.PI / 2);
+  ctx.fillStyle = 'rgba(30, 58, 138, 0.42)';
+  ctx.font = 'bold 14px "JetBrains Mono", ui-monospace, monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText(`DRINKING WATER  ${dnLabel}  ${pn}  CLASS 18`, 0, 5);
+  ctx.restore();
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(1, repeatY);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  return tex;
+}
+
+/** Fine satin injection-moulding micro-grain bump map for PVC fittings. */
+function createMouldedPvcBumpTexture() {
+  const { c, ctx } = makeCanvas(256, 256);
+  ctx.fillStyle = '#808080';
+  ctx.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 1600; i++) {
+    const x = (i * 53) % 256;
+    const y = (i * 101) % 256;
+    const v = 112 + ((i * 29) % 34);
+    ctx.fillStyle = `rgb(${v},${v},${v})`;
+    ctx.fillRect(x, y, 2, 2);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(3, 3);
+  return tex;
+}
+
+/** Crisp moulded PVC buttress thread bump map for barrel unions & bulkheads. */
+function createUnionThreadBumpTexture(rows = 14) {
+  const { c, ctx } = makeCanvas(256, 256);
+  ctx.fillStyle = '#404040';
+  ctx.fillRect(0, 0, 256, 256);
+  const pitch = 256 / rows;
+  for (let i = -2; i <= rows + 2; i++) {
+    const y = i * pitch;
+    const g = ctx.createLinearGradient(0, y, 0, y + pitch);
+    g.addColorStop(0.0, '#101010');
+    g.addColorStop(0.28, '#c8c8c8');
+    g.addColorStop(0.45, '#ffffff');
+    g.addColorStop(0.75, '#686868');
+    g.addColorStop(1.0, '#101010');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(256, y + pitch * 0.25);
+    ctx.lineTo(256, y + pitch * 1.25);
+    ctx.lineTo(0, y + pitch);
+    ctx.closePath();
+    ctx.fill();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  return tex;
+}
+
+/** Subtle matte EPDM rubber grain bump map for gaskets, O-rings & PG7 glands. */
+function createRubberBumpTexture() {
+  const { c, ctx } = makeCanvas(128, 128);
+  ctx.fillStyle = '#787878';
+  ctx.fillRect(0, 0, 128, 128);
+  for (let i = 0; i < 900; i++) {
+    const x = (i * 31) % 128;
+    const y = (i * 67) % 128;
+    const v = 90 + ((i * 17) % 68);
+    ctx.fillStyle = `rgb(${v},${v},${v})`;
+    ctx.fillRect(x, y, 2, 2);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(2, 2);
+  return tex;
+}
+
+/**
+ * Create a closed revolved solid (with cutaway flat cross-section end caps!)
+ * from a 2D cross-section polygon of [r, y] points ordered CCW in the (r, y) plane.
+ * Angles match makeArcTubeGeo (startDeg, spanDeg in XY -> rotated to XZ around +Y).
+ */
+function makeLatheArcGeo(profilePts, startDeg, spanDeg, segs = 64) {
+  const isFull = spanDeg >= 359.5;
+  const a0 = THREE.MathUtils.degToRad(startDeg);
+  const sp = isFull ? Math.PI * 2 : THREE.MathUtils.degToRad(Math.max(15, Math.min(359, spanDeg)));
+  const nPhi = isFull ? segs : Math.max(8, Math.round((segs * sp) / (Math.PI * 2)));
+  const nP = profilePts.length;
+
+  const pos = [];
+  const uvs = [];
+  const indices = [];
+
+  // Revolved surface vertices
+  for (let ip = 0; ip <= nPhi; ip++) {
+    const u = ip / nPhi;
+    const phi = a0 + u * sp;
+    const cp = Math.cos(phi);
+    const sphi = Math.sin(phi);
+    for (let j = 0; j < nP; j++) {
+      const [r, y] = profilePts[j];
+      pos.push(r * cp, y, -r * sphi);
+      uvs.push(u, j / nP);
+    }
+  }
+
+  for (let ip = 0; ip < nPhi; ip++) {
+    for (let j = 0; j < nP; j++) {
+      const jn = (j + 1) % nP;
+      const i00 = ip * nP + j;
+      const i10 = (ip + 1) * nP + j;
+      const i11 = (ip + 1) * nP + jn;
+      const i01 = ip * nP + jn;
+      indices.push(i00, i10, i11, i00, i11, i01);
+    }
+  }
+
+  // Flat section end caps when cutaway is active (so walls look solid, never paper-thin!)
+  if (!isFull && nP >= 3) {
+    const shape = new THREE.Shape(profilePts.map(([r, y]) => new THREE.Vector2(r, y)));
+    const capGeo = new THREE.ShapeGeometry(shape);
+    const capPos = capGeo.attributes.position;
+    const capIdx = capGeo.index;
+
+    const addEndCap = (phi, flipWinding) => {
+      const base = pos.length / 3;
+      const cp = Math.cos(phi);
+      const sphi = Math.sin(phi);
+      for (let k = 0; k < capPos.count; k++) {
+        const r = capPos.getX(k);
+        const y = capPos.getY(k);
+        pos.push(r * cp, y, -r * sphi);
+        uvs.push(0.5, 0.5);
+      }
+      if (capIdx) {
+        for (let k = 0; k < capIdx.count; k += 3) {
+          const a = base + capIdx.getX(k);
+          const b = base + capIdx.getX(k + 1);
+          const c = base + capIdx.getX(k + 2);
+          if (flipWinding) indices.push(a, c, b);
+          else indices.push(a, b, c);
+        }
+      }
+    };
+    addEndCap(a0, true);
+    addEndCap(a0 + sp, false);
+    capGeo.dispose();
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+/**
+ * Bevelled extruded annular tube (gives crisp studio specular highlights on cut edges!).
+ */
+function makeBeveledArcTubeGeo(rIn, rOut, len, startDeg, spanDeg, segs = 64, bevel = 0.45) {
+  const b = Math.min(bevel, (rOut - rIn) * 0.25, len * 0.15);
+  const effLen = Math.max(0.5, len - 2 * b);
+  if (spanDeg >= 359.5) {
+    const s = new THREE.Shape();
+    s.absarc(0, 0, rOut, 0, Math.PI * 2, false);
+    const hole = new THREE.Path();
+    hole.absarc(0, 0, rIn, 0, Math.PI * 2, true);
+    s.holes.push(hole);
+    const g = new THREE.ExtrudeGeometry(s, {
+      depth: effLen,
+      curveSegments: segs,
+      bevelEnabled: b > 0.05,
+      bevelThickness: b,
+      bevelSize: b,
+      bevelSegments: 2
+    });
+    g.rotateX(-Math.PI / 2);
+    g.translate(0, b, 0);
+    g.computeVertexNormals();
+    return g;
+  }
+  const a0 = THREE.MathUtils.degToRad(startDeg);
+  const sp = THREE.MathUtils.degToRad(Math.max(15, Math.min(359, spanDeg)));
+  const s = new THREE.Shape();
+  s.moveTo(rIn * Math.cos(a0), rIn * Math.sin(a0));
+  s.absarc(0, 0, rIn, a0, a0 + sp, false);
+  s.lineTo(rOut * Math.cos(a0 + sp), rOut * Math.sin(a0 + sp));
+  s.absarc(0, 0, rOut, a0 + sp, a0, true);
+  s.closePath();
+  const g = new THREE.ExtrudeGeometry(s, {
+    depth: effLen,
+    curveSegments: segs,
+    bevelEnabled: b > 0.05,
+    bevelThickness: b,
+    bevelSize: b,
+    bevelSegments: 2
+  });
+  g.rotateX(-Math.PI / 2);
+  g.translate(0, b, 0);
+  g.computeVertexNormals();
+  return g;
+}
+
+/**
+ * Outer cylindrical sleeve strictly for UV-mapped AS/NZS 1477 blue ink pipe stenciling!
+ * Wraps seamlessly onto CylinderGeometry(rOut + 0.06) matching the exact cutaway angle.
+ */
+function makePipeStencilOverlayGeo(rOut, len, startDeg, spanDeg, segs = 64) {
+  const thetaLen = THREE.MathUtils.degToRad(Math.max(15, Math.min(360, spanDeg)));
+  // CylinderGeometry theta=0 is +Z, advancing CCW toward +X; XY angle phi=0 is +X, CCW toward -Z
+  const thetaStart = Math.PI / 2 + THREE.MathUtils.degToRad(startDeg);
+  const g = new THREE.CylinderGeometry(rOut + 0.06, rOut + 0.06, len, segs, 1, true, thetaStart, thetaLen);
+  g.translate(0, len / 2, 0);
+  return g;
+}
+
+// --- Module: src/floatbuild/fbScene.js ---
+/**
+ * High-Fidelity Three.js 3D Cutaway Scene for Float Casing Construction (float-build-cad.html, v4.3).
+ * Reuses mountPvcFidelity.js (RoomEnvironment studio reflections, AS/NZS 1477 white pressure PVC
+ * vs AS/NZS 1260 grey DWV PVC, bevelled edges, lathe-profiled sockets & blue gap-fill cement beads).
+ */
+
+
+
+
+
+
+
+let _tex = null;
+function getTex() {
+  if (_tex) return _tex;
+  _tex = {
+    dn15: createPvcStencilTexture('DN15', '21.3', 'PN18', 2),
+    dn20: createPvcStencilTexture('DN20', '26.7', 'PN18', 1),
+    dn25: createPvcStencilTexture('DN25', '33.5', 'PN18', 1),
+    dn40: createPvcStencilTexture('DN40', '48.3', 'PN18', 1),
+    dn50: createPvcStencilTexture('DN50', '60.3', 'PN18', 1),
+    dwv50: createPvcStencilTexture('DWV 50', '55.8', 'AS/NZS 1260', 1),
+    dwv100: createPvcStencilTexture('DWV 100', '110.2', 'AS/NZS 1260', 1),
+    bump: createMouldedPvcBumpTexture()
+  };
+  return _tex;
+}
+
+function cutParams() {
+  if (fbState.cutMode === 'half') return { startDeg: 90, spanDeg: 185 };
+  if (fbState.cutMode === 'quarter') return { startDeg: 55, spanDeg: 255 };
+  return { startDeg: 0, spanDeg: 360 };
+}
+
+function disposeGroup(grp) {
+  while (grp.children.length > 0) {
+    const ch = grp.children[0];
+    grp.remove(ch);
+    ch.traverse((o) => {
+      if (o.geometry) o.geometry.dispose();
+      if (o.material) {
+        const ms = Array.isArray(o.material) ? o.material : [o.material];
+        ms.forEach((m) => m.dispose());
+      }
+    });
+  }
+}
+
+function addWithEdges(parent, geo, mat, showEdges, edgeColor = 0x0f172a, edgeOp = 0.28) {
+  const m = new THREE.Mesh(geo, mat);
+  m.castShadow = true;
+  m.receiveShadow = true;
+  if (showEdges) {
+    const e = new THREE.LineSegments(
+      new THREE.EdgesGeometry(geo, 36),
+      new THREE.LineBasicMaterial({ color: edgeColor, transparent: true, opacity: edgeOp })
+    );
+    m.add(e);
+  }
+  parent.add(m);
+  return m;
+}
+
+function addCementBead(parent, r, y, startDeg, spanDeg, tubeR = 0.95) {
+  if (!fbState.showGlue) return;
+  const arc = THREE.MathUtils.degToRad(Math.max(15, Math.min(360, spanDeg)));
+  const g = new THREE.TorusGeometry(r, tubeR, 10, 48, arc);
+  g.rotateX(Math.PI / 2);
+  g.rotateY(-THREE.MathUtils.degToRad(startDeg));
+  const m = new THREE.Mesh(
+    g,
+    new THREE.MeshStandardMaterial({ color: 0x3b82f6, roughness: 0.14, metalness: 0.04, transparent: true, opacity: 0.68 })
+  );
+  m.position.y = y;
+  parent.add(m);
+}
+
+function initFloatBuildScene(container) {
+  const w = Math.max(container.clientWidth, 320);
+  const h = Math.max(container.clientHeight, 320);
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(w, h);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.08;
+  container.innerHTML = '';
+  container.appendChild(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x070b13);
+
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  pmrem.dispose();
+
+  const camera = new THREE.PerspectiveCamera(40, w / h, 0.5, 2200);
+  camera.position.set(235, 118, 275);
+
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.07;
+  controls.minDistance = 40;
+  controls.maxDistance = 720;
+  controls.target.set(0, 0, 0);
+  controls.addEventListener('change', () => { fbCtx.needsRender = true; });
+  controls.addEventListener('start', () => { fbCamLerp.active = false; });
+
+  scene.add(new THREE.HemisphereLight(0xeef6ff, 0x1e293b, 0.72));
+  const key = new THREE.DirectionalLight(0xffffff, 1.48);
+  key.position.set(145, 215, 165);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.bias = -0.0004;
+  Object.assign(key.shadow.camera, { near: 20, far: 640, left: -160, right: 160, top: 200, bottom: -200 });
+  scene.add(key);
+
+  const fill = new THREE.DirectionalLight(0x93c5fd, 0.62);
+  fill.position.set(-150, 75, -110);
+  scene.add(fill);
+
+  const rim = new THREE.DirectionalLight(0xfef08a, 0.44);
+  rim.position.set(20, -140, 100);
+  scene.add(rim);
+
+  const grid = new THREE.GridHelper(320, 24, 0x1e3a5f, 0x111c30);
+  grid.position.y = -150;
+  scene.add(grid);
+
+  const rootGroup = new THREE.Group();
+  const floatGroup = new THREE.Group();
+  const outerPipeGrp = new THREE.Group();
+  const topCouplingGrp = new THREE.Group();
+  const botCouplingGrp = new THREE.Group();
+  const topReducerGrp = new THREE.Group();
+  const botReducerGrp = new THREE.Group();
+  const innerPipeGrp = new THREE.Group();
+  const carrierGrp = new THREE.Group();
+  const guideGrp = new THREE.Group();
+  const shroudGrp = new THREE.Group();
+  const waterGrp = new THREE.Group();
+
+  floatGroup.add(
+    innerPipeGrp, carrierGrp, outerPipeGrp,
+    topCouplingGrp, botCouplingGrp, topReducerGrp, botReducerGrp
+  );
+  rootGroup.add(floatGroup, guideGrp, shroudGrp, waterGrp);
+  scene.add(rootGroup);
+
+  Object.assign(fbCtx, {
+    scene, camera, renderer, controls, rootGroup, floatGroup,
+    outerPipeGrp, topCouplingGrp, botCouplingGrp, topReducerGrp, botReducerGrp,
+    innerPipeGrp, carrierGrp, guideGrp, shroudGrp, waterGrp
+  });
+
+  window.addEventListener('resize', () => {
+    const nw = Math.max(container.clientWidth, 320);
+    const nh = Math.max(container.clientHeight, 320);
+    camera.aspect = nw / nh;
+    camera.updateProjectionMatrix();
+    renderer.setSize(nw, nh);
+    fbCtx.needsRender = true;
+  });
+
+  rebuildFloatBuildScene();
+}
+
+function rebuildFloatBuildScene() {
+  [
+    fbCtx.outerPipeGrp, fbCtx.topCouplingGrp, fbCtx.botCouplingGrp,
+    fbCtx.topReducerGrp, fbCtx.botReducerGrp, fbCtx.innerPipeGrp,
+    fbCtx.carrierGrp, fbCtx.guideGrp, fbCtx.shroudGrp, fbCtx.waterGrp
+  ].forEach(disposeGroup);
+
+  const ev = evaluateFloatBuild(fbState);
+  fbCtx.latestEval = ev;
+  const { opt, lengthMm } = ev;
+  const { startDeg, spanDeg } = cutParams();
+  const isCut = spanDeg < 359;
+  const tex = getTex();
+  const e = fbState.showEdges;
+
+  // Distinct authentic Australian PVC materials:
+  // White AS/NZS 1477 Pressure PVC vs Grey AS/NZS 1260 DWV PVC!
+  const whitePressMat = (opacity = 0.94) => new THREE.MeshStandardMaterial({
+    color: 0xeaf0f6, roughness: 0.24, metalness: 0.03,
+    bumpMap: tex.bump, bumpScale: 0.08,
+    transparent: opacity < 0.99, opacity, side: THREE.DoubleSide
+  });
+  const greyDwvMat = (opacity = 0.92) => new THREE.MeshStandardMaterial({
+    color: 0x8e99a8, roughness: 0.30, metalness: 0.04,
+    bumpMap: tex.bump, bumpScale: 0.14,
+    transparent: opacity < 0.99, opacity, side: THREE.DoubleSide
+  });
+  const brassMat = new THREE.MeshStandardMaterial({ color: 0xe5c158, metalness: 0.88, roughness: 0.24 });
+  const halfLen = lengthMm / 2;
+
+  // -------------------------------------------------------------------------
+  // 1. Stationary DN15 Probe Guide Pipe + 3xM2 Brass Rods & Nylon Spacers
+  // -------------------------------------------------------------------------
+  const guideH = 310;
+  const dn15Body = addWithEdges(
+    fbCtx.guideGrp,
+    makeBeveledArcTubeGeo(8.5, 10.65, guideH, startDeg, spanDeg, 48, 0.35),
+    new THREE.MeshStandardMaterial({ color: 0xdbe2ea, roughness: 0.32, transparent: true, opacity: 0.34, side: THREE.DoubleSide }),
+    e, 0x334155, 0.22
+  );
+  dn15Body.position.y = -guideH / 2;
+  const pcdR = 4.75;
+  for (const deg of [90, 210, 330]) {
+    const a = THREE.MathUtils.degToRad(deg);
+    const rod = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.0, guideH - 12, 10), brassMat);
+    rod.position.set(pcdR * Math.cos(a), 0, -pcdR * Math.sin(a));
+    fbCtx.guideGrp.add(rod);
+  }
+  const spMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4, transparent: true, opacity: 0.82 });
+  for (let y = -112; y <= 112; y += 45) {
+    const sp = new THREE.Mesh(new THREE.CylinderGeometry(2.25, 2.25, 40, 10), spMat);
+    sp.position.set(0, y, -pcdR);
+    fbCtx.guideGrp.add(sp);
+  }
+  fbCtx.guideGrp.visible = fbState.showGuide;
+
+  // -------------------------------------------------------------------------
+  // 2. Inner Continuous DN20 / DN25 Pressure Guide Pipe
+  // -------------------------------------------------------------------------
+  if (opt.id !== 'pdf_baseline') {
+    const innerH = ev.totalHeightMm;
+    const inMesh = addWithEdges(
+      fbCtx.innerPipeGrp,
+      makeBeveledArcTubeGeo(opt.innerId / 2, opt.innerOd / 2, innerH, startDeg, spanDeg, 56, 0.35),
+      whitePressMat(0.92), e
+    );
+    inMesh.position.y = -innerH / 2;
+    const ov = new THREE.Mesh(
+      makePipeStencilOverlayGeo(opt.innerOd / 2, innerH, startDeg, spanDeg, 56),
+      new THREE.MeshStandardMaterial({ map: opt.innerOd > 30 ? tex.dn25 : tex.dn20, roughness: 0.28, transparent: true, opacity: 0.72, polygonOffset: true, polygonOffsetFactor: -1 })
+    );
+    ov.position.y = -innerH / 2;
+    fbCtx.innerPipeGrp.add(ov);
+  }
+
+  // -------------------------------------------------------------------------
+  // 3. Internal Tall 9-Deck PETG Magnet Carrier Preview (Seated on Inner Pipe!)
+  // -------------------------------------------------------------------------
+  if (opt.id !== 'pdf_baseline') {
+    const rCarIn = opt.innerOd / 2 + 0.25;
+    const rCarOut = Math.min(opt.outerId / 2 - 1.2, rCarIn + 8.0);
+    const deckCols = [0x38bdf8, 0xf97316, 0x22c55e, 0xa855f7, 0xeab308, 0xec4899, 0x14b8a6, 0xef4444, 0x6366f1];
+    const stepY = Math.min(14.5, (lengthMm - 28) / 9);
+    const yStart = -4.5 * stepY;
+    for (let i = 0; i < 9; i++) {
+      const dm = addWithEdges(
+        fbCtx.carrierGrp,
+        makeBeveledArcTubeGeo(rCarIn, rCarOut, stepY - 1.2, startDeg, spanDeg, 36, 0.25),
+        new THREE.MeshStandardMaterial({ color: deckCols[i], roughness: 0.38, metalness: 0.08, side: THREE.DoubleSide }),
+        e, 0x0f172a, 0.25
+      );
+      dm.position.y = yStart + i * stepY;
+    }
+  }
+  fbCtx.carrierGrp.visible = fbState.showCarrier;
+
+  // -------------------------------------------------------------------------
+  // 4. Outer Float Casing & End Fittings (Specific to Each Considered Option!)
+  // -------------------------------------------------------------------------
+  if (opt.id === 'dwv50_hybrid') {
+    // OPTION 1 (WINNER): 5-Part Concentric Stack over DN20!
+    // Center: 50 mm Grey DWV Pipe (55.8 OD / 51.4 ID)
+    const pipeMesh = addWithEdges(
+      fbCtx.outerPipeGrp,
+      makeBeveledArcTubeGeo(opt.outerId / 2, opt.outerOd / 2, lengthMm, startDeg, spanDeg, 64, 0.4),
+      greyDwvMat(0.84), e
+    );
+    pipeMesh.position.y = -halfLen;
+    const dwvOv = new THREE.Mesh(
+      makePipeStencilOverlayGeo(opt.outerOd / 2, lengthMm, startDeg, spanDeg, 64),
+      new THREE.MeshStandardMaterial({ map: tex.dwv50, color: 0xadb7c4, roughness: 0.32, transparent: true, opacity: 0.72, polygonOffset: true, polygonOffsetFactor: -1 })
+    );
+    dwvOv.position.y = -halfLen;
+    fbCtx.outerPipeGrp.add(dwvOv);
+
+    // Top & Bottom Grey 50 mm DWV Straight Couplings (62.0 OD / 55.9 ID female socket)
+    const mkDwvCoupling = (grp, dir) => {
+      const yPipeEnd = dir * halfLen;
+      const y0 = dir > 0 ? yPipeEnd - 18 : yPipeEnd - 22;
+      const y1 = y0 + 40;
+      const rIn = opt.couplingId / 2;
+      const rOut = opt.couplingOd / 2;
+      const prof = [
+        [rIn, y0], [rOut - 0.8, y0], [rOut, y0 + 1.2], [rOut, y1 - 1.2],
+        [rOut - 0.8, y1], [rIn, y1], [rIn, y0 + 21],
+        [opt.outerId / 2 + 0.6, y0 + 20.5], [opt.outerId / 2 + 0.6, y0 + 19.5],
+        [rIn, y0 + 19], [rIn, y0]
+      ];
+      addWithEdges(grp, makeLatheArcGeo(prof, startDeg, spanDeg, 64), greyDwvMat(0.95), e);
+      // Blue gap-filling cement bead at pipe->coupling AND coupling->40x20 nest!
+      addCementBead(grp, opt.outerOd / 2 + 0.3, dir > 0 ? y0 : y1, startDeg, spanDeg, 0.85);
+      addCementBead(grp, opt.reducerSocketOd / 2 + 0.2, dir > 0 ? y1 : y0, startDeg, spanDeg, 1.05);
+    };
+    mkDwvCoupling(fbCtx.topCouplingGrp, +1);
+    mkDwvCoupling(fbCtx.botCouplingGrp, -1);
+
+    // Top & Bottom White Holman 40x20 mm Pressure Reducing Couplings nested INSIDE the 50 mm DWV Couplings!
+    const mk40x20Pressure = (grp, dir) => {
+      const yBase = dir > 0 ? halfLen + 4 : -halfLen - 4;
+      const r20In = opt.innerOd / 2;
+      const r20Out = r20In + 4.2;
+      const r40Out = opt.reducerSocketOd / 2; // ~27.75 mm (nests cleanly inside 27.95 mm DWV50 socket!)
+      const r40In = 48.3 / 2;
+      const p = dir > 0
+        ? [
+            [r40In, yBase], [r40Out, yBase], [r40Out, yBase + 19],
+            [r20Out, yBase + 27], [r20Out, yBase + 42], [r20Out - 0.8, yBase + 43],
+            [r20In, yBase + 43], [r20In, yBase + 22], [r40In, yBase + 15], [r40In, yBase]
+          ]
+        : [
+            [r40In, yBase], [r40In, yBase - 15], [r20In, yBase - 22],
+            [r20In, yBase - 43], [r20Out - 0.8, yBase - 43], [r20Out, yBase - 42],
+            [r20Out, yBase - 27], [r40Out, yBase - 19], [r40Out, yBase], [r40In, yBase]
+          ];
+      addWithEdges(grp, makeLatheArcGeo(p, startDeg, spanDeg, 64), whitePressMat(0.97), e);
+      addCementBead(grp, r20In + 0.25, dir > 0 ? yBase + 43 : yBase - 43, startDeg, spanDeg, 0.75);
+    };
+    mk40x20Pressure(fbCtx.topReducerGrp, +1);
+    mk40x20Pressure(fbCtx.botReducerGrp, -1);
+
+  } else if (opt.id === 'dn50_pressure' || opt.id === 'dn40_pressure') {
+    // All-Pressure DN50 or DN40
+    const pipeMesh = addWithEdges(
+      fbCtx.outerPipeGrp,
+      makeBeveledArcTubeGeo(opt.outerId / 2, opt.outerOd / 2, lengthMm, startDeg, spanDeg, 64, 0.4),
+      whitePressMat(0.84), e
+    );
+    pipeMesh.position.y = -halfLen;
+    const ov = new THREE.Mesh(
+      makePipeStencilOverlayGeo(opt.outerOd / 2, lengthMm, startDeg, spanDeg, 64),
+      new THREE.MeshStandardMaterial({ map: opt.id === 'dn50_pressure' ? tex.dn50 : tex.dn40, roughness: 0.28, transparent: true, opacity: 0.72, polygonOffset: true, polygonOffsetFactor: -1 })
+    );
+    ov.position.y = -halfLen;
+    fbCtx.outerPipeGrp.add(ov);
+
+    for (const [grp, dir] of [[fbCtx.topReducerGrp, +1], [fbCtx.botReducerGrp, -1]]) {
+      const yB = dir * (halfLen - 12);
+      const rIn = opt.innerOd / 2;
+      const rInS = rIn + 4.2;
+      const rOut = opt.outerOd / 2;
+      const rOutS = opt.maxCollarOd / 2;
+      const prof = dir > 0
+        ? [[rOut, yB], [rOutS, yB], [rOutS, yB + 16], [rInS, yB + 27], [rInS, yB + 38], [rIn, yB + 38], [rIn, yB + 20], [opt.outerId / 2, yB + 12], [rOut, yB]]
+        : [[rOut, yB], [opt.outerId / 2, yB - 12], [rIn, yB - 20], [rIn, yB - 38], [rInS, yB - 38], [rInS, yB - 27], [rOutS, yB - 16], [rOutS, yB], [rOut, yB]];
+      addWithEdges(grp, makeLatheArcGeo(prof, startDeg, spanDeg, 64), whitePressMat(0.96), e);
+      addCementBead(grp, rOut + 0.25, yB, startDeg, spanDeg, 0.9);
+    }
+
+  } else if (opt.id === 'foam_collar') {
+    const fm = addWithEdges(
+      fbCtx.outerPipeGrp,
+      makeBeveledArcTubeGeo(opt.innerOd / 2 + 0.2, opt.outerOd / 2, lengthMm, startDeg, spanDeg, 56, 1.2),
+      new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.78, metalness: 0.02, transparent: true, opacity: 0.76, side: THREE.DoubleSide }),
+      e
+    );
+    fm.position.y = -halfLen;
+
+  } else if (opt.id === 'dwv100_taper') {
+    // Eccentric 100x50 Level Invert Taper — shifted by +27 mm on X so tilt/clash is unmistakably visible!
+    const offX = opt.eccentricOffsetMm;
+    const pipeMesh = addWithEdges(
+      fbCtx.outerPipeGrp,
+      makeBeveledArcTubeGeo(opt.outerId / 2, opt.outerOd / 2, lengthMm * 0.7, startDeg, spanDeg, 64, 0.4),
+      greyDwvMat(0.75), e
+    );
+    pipeMesh.position.set(offX, -lengthMm * 0.35, 0);
+    // Offset eccentric cones at top & bottom
+    for (const [grp, dir] of [[fbCtx.topCouplingGrp, +1], [fbCtx.botCouplingGrp, -1]]) {
+      const cone = addWithEdges(
+        grp,
+        new THREE.CylinderGeometry(dir > 0 ? 28 : 55, dir > 0 ? 55 : 28, 36, 48, 1, false),
+        greyDwvMat(0.86), e
+      );
+      cone.position.set(offX * 0.5, dir * (lengthMm * 0.35 + 18), 0);
+    }
+
+  } else {
+    // PDF Baseline DN25 Single Pipe (sinks!)
+    const pm = addWithEdges(
+      fbCtx.outerPipeGrp,
+      makeBeveledArcTubeGeo(opt.outerId / 2, opt.outerOd / 2, lengthMm, startDeg, spanDeg, 48, 0.35),
+      new THREE.MeshStandardMaterial({ color: 0xfca5a5, roughness: 0.35, transparent: true, opacity: 0.85, side: THREE.DoubleSide }),
+      e
+    );
+    pm.position.y = -halfLen;
+  }
+
+  // -------------------------------------------------------------------------
+  // 5. Optional Outer Shroud (DN65 / DN80) + Waterline Plane
+  // -------------------------------------------------------------------------
+  if (ev.shroudId) {
+    const shCol = ev.shroudFits ? 0x64748b : 0xf43f5e;
+    const sh = addWithEdges(
+      fbCtx.shroudGrp,
+      makeBeveledArcTubeGeo(ev.shroudId / 2, ev.shroudId / 2 + 3.5, 290, 120, 200, 48, 0.3),
+      new THREE.MeshStandardMaterial({ color: shCol, roughness: 0.48, transparent: true, opacity: ev.shroudFits ? 0.24 : 0.38, side: THREE.DoubleSide }),
+      e
+    );
+    sh.position.y = -145;
+  }
+  fbCtx.shroudGrp.visible = fbState.showShroud;
+
+  const wDisk = new THREE.Mesh(
+    new THREE.RingGeometry(opt.outerOd / 2 + 1.5, 118, 56),
+    new THREE.MeshPhysicalMaterial({ color: 0x0ea5e9, roughness: 0.12, transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false })
+  );
+  wDisk.rotation.x = -Math.PI / 2;
+  wDisk.position.y = ev.floats ? -halfLen + (ev.draftPct / 100) * lengthMm : halfLen + 28;
+  fbCtx.waterGrp.add(wDisk);
+  fbCtx.waterGrp.visible = fbState.showWater;
+
+  updateFloatBuildKinematics();
+  return ev;
+}
+
+function updateFloatBuildKinematics() {
+  const e = fbState.explode;
+  if (fbCtx.topCouplingGrp) fbCtx.topCouplingGrp.position.y = e * 34;
+  if (fbCtx.botCouplingGrp) fbCtx.botCouplingGrp.position.y = -e * 34;
+  if (fbCtx.topReducerGrp) fbCtx.topReducerGrp.position.y = e * 76;
+  if (fbCtx.botReducerGrp) fbCtx.botReducerGrp.position.y = -e * 76;
+  if (fbCtx.carrierGrp) fbCtx.carrierGrp.position.x = e * 46;
+  fbCtx.needsRender = true;
+}
+
+function flyFloatBuildCamera(pos, target) {
+  if (!fbCtx.camera || !fbCtx.controls) return;
+  fbCamLerp.active = true;
+  fbCamLerp.t = 0;
+  fbCamLerp.startPos = fbCtx.camera.position.clone();
+  fbCamLerp.endPos = new THREE.Vector3(pos[0], pos[1], pos[2]);
+  fbCamLerp.startTarget = fbCtx.controls.target.clone();
+  fbCamLerp.endTarget = new THREE.Vector3(target[0], target[1], target[2]);
+  fbCtx.needsRender = true;
+}
+
+function setFloatBuildCameraPreset(preset) {
+  fbState.activeCam = preset;
+  const h = (fbState.lengthMm || 165) / 2;
+  if (preset === 'joint') {
+    flyFloatBuildCamera([86, h + 32, 98], [0, h + 8, 0]);
+  } else if (preset === 'section') {
+    flyFloatBuildCamera([0, 8, 255], [0, 0, 0]);
+  } else if (preset === 'top') {
+    flyFloatBuildCamera([0, 265, 0.2], [0, 0, 0]);
+  } else if (preset === 'side') {
+    flyFloatBuildCamera([240, 12, 0], [0, 0, 0]);
+  } else {
+    flyFloatBuildCamera([235, 118, 275], [0, 0, 0]);
+  }
+}
+
+function stepFloatBuildAnimation(dt) {
+  if (fbState.autoExplode) {
+    fbState.explode += dt * 0.34 * fbState.autoExplodeDir;
+    if (fbState.explode >= 1) { fbState.explode = 1; fbState.autoExplodeDir = -1; }
+    else if (fbState.explode <= 0) { fbState.explode = 0; fbState.autoExplodeDir = 1; }
+    updateFloatBuildKinematics();
+  }
+  if (fbCamLerp.active) {
+    fbCamLerp.t = Math.min(1, fbCamLerp.t + dt * 2.6);
+    const k = 1 - Math.pow(1 - fbCamLerp.t, 3);
+    fbCtx.camera.position.lerpVectors(fbCamLerp.startPos, fbCamLerp.endPos, k);
+    fbCtx.controls.target.lerpVectors(fbCamLerp.startTarget, fbCamLerp.endTarget, k);
+    if (fbCamLerp.t >= 1) fbCamLerp.active = false;
+    fbCtx.needsRender = true;
+  }
+  fbCtx.controls.update();
+  if (fbCtx.needsRender) {
+    fbCtx.renderer.render(fbCtx.scene, fbCtx.camera);
+    fbCtx.needsRender = false;
+  }
+}
+
+// --- Module: src/floatbuild/fbCrossSection.js ---
+/**
+ * Crisp Parametric 2D Engineering Cross-Section SVG Generator (Axial Section A-A + Radial Section B-B)
+ * for float-build-cad.html — clearly shows white AS/NZS 1477 pressure PVC vs grey AS/NZS 1260 DWV PVC,
+ * nested joint zones, solvent-cement fillets, sealed air cavity, DN20/DN15 glide gap, and shroud clearance!
+ */
+
+function renderFloatCrossSectionSvg(ev, st) {
+  const { opt, lengthMm } = ev;
+  const W = 540;
+  const H = 370;
+
+  // Left half: Axial Section A-A (cx = 175); Right half: Radial Section B-B (cx = 415)
+  const axCx = 175;
+  const axCy = 185;
+  const sc = Math.min(1.22, 235 / Math.max(ev.totalHeightMm, 140));
+
+  const rGuide = (opt.guideOd / 2) * sc;
+  const rInId = (opt.innerId / 2) * sc;
+  const rInOd = (opt.innerOd / 2) * sc;
+  const rOutId = (opt.outerId / 2) * sc;
+  const rOutOd = (opt.outerOd / 2) * sc;
+  const rCoupOd = (opt.couplingOd / 2) * sc;
+  const rRedOd = (opt.reducerSocketOd / 2) * sc;
+  const eccPx = (opt.eccentricOffsetMm || 0) * sc;
+
+  const hPipe = lengthMm * sc;
+  const hInner = ev.totalHeightMm * sc;
+  const yTop = axCy - hPipe / 2;
+  const yBot = axCy + hPipe / 2;
+  const yInTop = axCy - hInner / 2;
+  const yInBot = axCy + hInner / 2;
+
+  const isHybrid = opt.id === 'dwv50_hybrid';
+  const isTaper = opt.id === 'dwv100_taper';
+  const isFoam = opt.id === 'foam_collar';
+  const isPdf = opt.id === 'pdf_baseline';
+
+  const dwvFill = '#94a3b8';
+  const pressFill = '#e2e8f0';
+  const cementFill = '#3b82f6';
+
+  let axialParts = '';
+
+  // Optional Shroud walls in axial view
+  if (ev.shroudId) {
+    const rSh = (ev.shroudId / 2) * sc;
+    const shCol = ev.shroudFits ? '#64748b' : '#f43f5e';
+    const shTxtCol = ev.shroudFits ? '#94a3b8' : '#fb7185';
+    axialParts += `
+      <rect x="${(axCx - rSh - 4).toFixed(1)}" y="24" width="4" height="320" fill="${shCol}" opacity="0.55" />
+      <rect x="${(axCx + rSh).toFixed(1)}" y="24" width="4" height="320" fill="${shCol}" opacity="0.55" />
+      <text x="${(axCx + rSh + 6).toFixed(1)}" y="38" fill="${shTxtCol}" font-size="9" font-family="monospace">DN${st.shroud} (${ev.shroudId} ID)</text>
+    `;
+  }
+
+  // Waterline draft line
+  const yWater = yBot - (ev.draftPct / 100) * hPipe;
+  axialParts += `
+    <line x1="20" y1="${yWater.toFixed(1)}" x2="310" y2="${yWater.toFixed(1)}" stroke="#0ea5e9" stroke-width="1.2" stroke-dasharray="5 3" />
+    <text x="24" y="${(yWater - 4).toFixed(1)}" fill="#38bdf8" font-size="8.5" font-family="monospace">WL ${ev.draftPct.toFixed(0)}%</text>
+  `;
+
+  // Stationary DN15 probe pipe + 3xM2 brass center
+  axialParts += `
+    <rect x="${(axCx - rGuide).toFixed(1)}" y="22" width="${(rGuide * 2).toFixed(1)}" height="324" fill="#cbd5e1" opacity="0.24" stroke="#64748b" stroke-width="0.8" />
+    <line x1="${(axCx - 3).toFixed(1)}" y1="22" x2="${(axCx - 3).toFixed(1)}" y2="346" stroke="#eab308" stroke-width="1.3" />
+    <line x1="${(axCx + 3).toFixed(1)}" y1="22" x2="${(axCx + 3).toFixed(1)}" y2="346" stroke="#eab308" stroke-width="1.3" />
+  `;
+
+  // Inner DN20 / DN25 pressure PVC pipe walls (left & right)
+  if (!isPdf) {
+    const wIn = Math.max(2.2, rInOd - rInId);
+    axialParts += `
+      <rect x="${(axCx - rInOd).toFixed(1)}" y="${yInTop.toFixed(1)}" width="${wIn.toFixed(1)}" height="${hInner.toFixed(1)}" fill="${pressFill}" stroke="#334155" stroke-width="0.8" />
+      <rect x="${(axCx + rInId).toFixed(1)}" y="${yInTop.toFixed(1)}" width="${wIn.toFixed(1)}" height="${hInner.toFixed(1)}" fill="${pressFill}" stroke="#334155" stroke-width="0.8" />
+    `;
+  }
+
+  // Outer buoyancy chamber & end fittings
+  if (isFoam) {
+    const wFoam = rOutOd - rInOd;
+    axialParts += `
+      <rect x="${(axCx - rOutOd).toFixed(1)}" y="${yTop.toFixed(1)}" width="${wFoam.toFixed(1)}" height="${hPipe.toFixed(1)}" fill="#38bdf8" opacity="0.38" stroke="#0284c7" stroke-width="1" />
+      <rect x="${(axCx + rInOd).toFixed(1)}" y="${yTop.toFixed(1)}" width="${wFoam.toFixed(1)}" height="${hPipe.toFixed(1)}" fill="#38bdf8" opacity="0.38" stroke="#0284c7" stroke-width="1" />
+    `;
+  } else if (isPdf) {
+    const wPdf = Math.max(2.5, rOutOd - rOutId);
+    axialParts += `
+      <rect x="${(axCx - rOutOd).toFixed(1)}" y="${yTop.toFixed(1)}" width="${wPdf.toFixed(1)}" height="${hPipe.toFixed(1)}" fill="#fda4af" stroke="#be123c" stroke-width="0.9" />
+      <rect x="${(axCx + rOutId).toFixed(1)}" y="${yTop.toFixed(1)}" width="${wPdf.toFixed(1)}" height="${hPipe.toFixed(1)}" fill="#fda4af" stroke="#be123c" stroke-width="0.9" />
+    `;
+  } else {
+    const oCx = axCx + eccPx;
+    const wOut = Math.max(2.2, rOutOd - rOutId);
+    const outFill = opt.id.startsWith('dwv') ? dwvFill : pressFill;
+
+    // Sealed dry air chamber tint
+    axialParts += `
+      <rect x="${(oCx - rOutId).toFixed(1)}" y="${yTop.toFixed(1)}" width="${(oCx - rOutId < axCx - rInOd ? (axCx - rInOd) - (oCx - rOutId) : 0).toFixed(1)}" height="${hPipe.toFixed(1)}" fill="#38bdf8" opacity="0.09" />
+      <rect x="${(axCx + rInOd).toFixed(1)}" y="${yTop.toFixed(1)}" width="${Math.max(0, (oCx + rOutId) - (axCx + rInOd)).toFixed(1)}" height="${hPipe.toFixed(1)}" fill="#38bdf8" opacity="0.09" />
+    `;
+
+    // Magnet carrier blocks inside dry annulus
+    const carH = Math.min(hPipe * 0.72, 130);
+    const carY = axCy - carH / 2;
+    const carW = Math.max(4, Math.min(11, rOutId - rInOd - 2));
+    axialParts += `
+      <rect x="${(axCx - rInOd - carW - 1).toFixed(1)}" y="${carY.toFixed(1)}" width="${carW.toFixed(1)}" height="${carH.toFixed(1)}" fill="#f97316" opacity="0.55" stroke="#ea580c" stroke-width="0.8" />
+      <rect x="${(axCx + rInOd + 1).toFixed(1)}" y="${carY.toFixed(1)}" width="${carW.toFixed(1)}" height="${carH.toFixed(1)}" fill="#f97316" opacity="0.55" stroke="#ea580c" stroke-width="0.8" />
+    `;
+
+    // Outer pipe walls (grey DWV or white Pressure)
+    axialParts += `
+      <rect x="${(oCx - rOutOd).toFixed(1)}" y="${yTop.toFixed(1)}" width="${wOut.toFixed(1)}" height="${hPipe.toFixed(1)}" fill="${outFill}" stroke="#1e293b" stroke-width="0.9" />
+      <rect x="${(oCx + rOutId).toFixed(1)}" y="${yTop.toFixed(1)}" width="${wOut.toFixed(1)}" height="${hPipe.toFixed(1)}" fill="${outFill}" stroke="#1e293b" stroke-width="0.9" />
+    `;
+
+    // Top & bottom fittings!
+    const drawEndStack = (isTop) => {
+      const dir = isTop ? -1 : 1;
+      const yEdge = isTop ? yTop : yBot;
+      if (isHybrid) {
+        // 1. Grey 50mm DWV coupling (overlaps outer 50mm DWV pipe AND receives white 40x20 coupling!)
+        const coupH = 26 * sc;
+        const yC = isTop ? yEdge - coupH * 0.55 : yEdge - coupH * 0.45;
+        const wC = Math.max(2.6, rCoupOd - rOutOd + 1.5);
+        axialParts += `
+          <rect x="${(axCx - rCoupOd).toFixed(1)}" y="${yC.toFixed(1)}" width="${wC.toFixed(1)}" height="${coupH.toFixed(1)}" fill="${dwvFill}" stroke="#0f172a" stroke-width="0.9" />
+          <rect x="${(axCx + rCoupOd - wC).toFixed(1)}" y="${yC.toFixed(1)}" width="${wC.toFixed(1)}" height="${coupH.toFixed(1)}" fill="${dwvFill}" stroke="#0f172a" stroke-width="0.9" />
+        `;
+        // 2. White 40x20 pressure reducing coupling nested INSIDE the 50mm DWV coupling & over DN20 pipe!
+        const redH = 24 * sc;
+        const yR = isTop ? yC - redH * 0.45 : yC + coupH - redH * 0.55;
+        const wR = Math.max(3, rRedOd - rInOd);
+        axialParts += `
+          <rect x="${(axCx - rRedOd).toFixed(1)}" y="${yR.toFixed(1)}" width="${wR.toFixed(1)}" height="${redH.toFixed(1)}" fill="${pressFill}" stroke="#0f172a" stroke-width="0.9" />
+          <rect x="${(axCx + rInOd).toFixed(1)}" y="${yR.toFixed(1)}" width="${wR.toFixed(1)}" height="${redH.toFixed(1)}" fill="${pressFill}" stroke="#0f172a" stroke-width="0.9" />
+        `;
+        // 3. Blue gap-filling solvent-cement nest highlights
+        const yGlue = isTop ? yC + 2 : yC + coupH - 2;
+        axialParts += `
+          <circle cx="${(axCx - rRedOd).toFixed(1)}" cy="${yGlue.toFixed(1)}" r="2.6" fill="${cementFill}" />
+          <circle cx="${(axCx + rRedOd).toFixed(1)}" cy="${yGlue.toFixed(1)}" r="2.6" fill="${cementFill}" />
+        `;
+      } else {
+        // Standard pressure reducer bell (or eccentric taper)
+        const redH = 22 * sc;
+        const yR = isTop ? yEdge - redH * 0.7 : yEdge - redH * 0.3;
+        const rOuterBell = isTaper ? rOutOd + 3 : rCoupOd;
+        axialParts += `
+          <polygon points="${(oCx - rOuterBell).toFixed(1)},${(isTop ? yEdge + 4 : yEdge - 4).toFixed(1)} ${(axCx - rInOd).toFixed(1)},${(yR + (isTop ? 0 : redH)).toFixed(1)} ${(axCx - rInOd).toFixed(1)},${(yR + (isTop ? 8 : redH - 8)).toFixed(1)} ${(oCx - rOutId).toFixed(1)},${(isTop ? yEdge + 4 : yEdge - 4).toFixed(1)}" fill="${pressFill}" stroke="#0f172a" stroke-width="0.9" />
+          <polygon points="${(oCx + rOuterBell).toFixed(1)},${(isTop ? yEdge + 4 : yEdge - 4).toFixed(1)} ${(axCx + rInOd).toFixed(1)},${(yR + (isTop ? 0 : redH)).toFixed(1)} ${(axCx + rInOd).toFixed(1)},${(yR + (isTop ? 8 : redH - 8)).toFixed(1)} ${(oCx + rOutId).toFixed(1)},${(isTop ? yEdge + 4 : yEdge - 4).toFixed(1)}" fill="${pressFill}" stroke="#0f172a" stroke-width="0.9" />
+        `;
+      }
+    };
+    drawEndStack(true);
+    drawEndStack(false);
+  }
+
+  // Right half: Radial Section B-B (Concentric Rings & Clearance Check!)
+  const radCx = 425;
+  const radCy = 165;
+  const rSc = 1.45;
+  let radialParts = '';
+  if (ev.shroudId) {
+    const rSh = (ev.shroudId / 2) * rSc;
+    const shCol = ev.shroudFits ? '#475569' : '#f43f5e';
+    radialParts += `<circle cx="${radCx}" cy="${radCy}" r="${rSh.toFixed(1)}" fill="none" stroke="${shCol}" stroke-width="3.5" stroke-dasharray="6 3" />`;
+  }
+  const rEcc = (opt.eccentricOffsetMm || 0) * rSc * 0.55;
+  radialParts += `
+    <circle cx="${(radCx + rEcc).toFixed(1)}" cy="${radCy}" r="${((opt.maxCollarOd / 2) * rSc).toFixed(1)}" fill="none" stroke="${isHybrid ? '#94a3b8' : '#cbd5e1'}" stroke-width="2" stroke-dasharray="3 2" />
+    <circle cx="${(radCx + rEcc).toFixed(1)}" cy="${radCy}" r="${((opt.outerOd / 2) * rSc).toFixed(1)}" fill="${opt.id.startsWith('dwv') ? '#94a3b8' : '#e2e8f0'}" fill-opacity="0.22" stroke="${opt.id.startsWith('dwv') ? '#94a3b8' : '#e2e8f0'}" stroke-width="3.2" />
+    <circle cx="${radCx}" cy="${radCy}" r="${((opt.innerOd / 2) * rSc).toFixed(1)}" fill="#070b13" stroke="#e2e8f0" stroke-width="2.6" />
+    <circle cx="${radCx}" cy="${radCy}" r="${((opt.guideOd / 2) * rSc).toFixed(1)}" fill="#1e293b" stroke="#64748b" stroke-width="1.4" />
+    <circle cx="${radCx}" cy="${radCy - 6}" r="1.8" fill="#eab308" />
+    <circle cx="${radCx - 5.2}" cy="${radCy + 3}" r="1.8" fill="#eab308" />
+    <circle cx="${radCx + 5.2}" cy="${radCy + 3}" r="1.8" fill="#eab308" />
+  `;
+
+  // Callout annotations
+  const verdictCol = ev.overallOk ? '#34d399' : '#fb7185';
+  return `
+<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" style="background:#070d19;border-radius:10px;display:block;width:100%;height:auto;">
+  <text x="14" y="18" fill="#e2e8f0" font-size="11" font-weight="700" font-family="monospace">SECTION A-A · AXIAL STACK (${opt.shortName})</text>
+  <text x="335" y="18" fill="#e2e8f0" font-size="11" font-weight="700" font-family="monospace">SECTION B-B · RADIAL FIT</text>
+  <line x1="322" y1="24" x2="322" y2="352" stroke="#1e293b" stroke-width="1" />
+
+  ${axialParts}
+  ${radialParts}
+
+  <!-- Legend & Live Dimensions -->
+  <g font-family="monospace" font-size="9.5" fill="#cbd5e1">
+    <rect x="335" y="256" width="10" height="8" fill="#e2e8f0" />
+    <text x="350" y="263">White AS/NZS 1477 Pressure</text>
+    <rect x="335" y="270" width="10" height="8" fill="#94a3b8" />
+    <text x="350" y="277">Grey AS/NZS 1260 DWV</text>
+    <rect x="335" y="284" width="10" height="8" fill="#f97316" opacity="0.7" />
+    <text x="350" y="291">Sealed Tall 9-Deck Carrier</text>
+    <circle cx="340" cy="302" r="3.5" fill="#3b82f6" />
+    <text x="350" y="305">Gap-Fill Solvent Cement</text>
+
+    <text x="335" y="324" fill="#38bdf8">Outer Ø${opt.outerOd} / ID Ø${opt.outerId} mm</text>
+    <text x="335" y="338" fill="#cbd5e1">Inner Ø${opt.innerOd} / Max Ø${opt.maxCollarOd} mm</text>
+    <text x="335" y="352" fill="${verdictCol}" font-weight="700">Lift ${ev.netBuoyancyG >= 0 ? '+' : ''}${ev.netBuoyancyG.toFixed(1)} g · ${ev.overallOk ? 'PASS' : 'CHECK'}</text>
+  </g>
+</svg>`.trim();
+}
+
+// --- Module: src/floatbuild/fbControls.js ---
+/**
+ * Mobile-First UI Controllers, Live 2D SVG Cross-Section Renderer,
+ * 6-Option Comparison Matrix & AU Bunnings/Holman BOM for float-build-cad.html (v4.3).
+ */
+
+
+
+
+
+const TAB_TITLES = {
+  section: '2D Cross-Section & Casing Controls',
+  options: 'All 6 Float Casing Options Considered',
+  bom: 'AU Bunnings / Holman BOM & Glue Notes'
+};
+
+const $ = (id) => document.getElementById(id);
+
+function syncFloatBuildUi(evIn = null) {
+  const ev = evIn || evaluateFloatBuild(fbState);
+  fbCtx.latestEval = ev;
+  const { opt } = ev;
+
+  const pill = $('btn-verdict-pill');
+  const pillTxt = $('verdict-pill-txt');
+  if (pill && pillTxt) {
+    pill.classList.remove('is-ok', 'is-warn', 'is-err');
+    pill.classList.add(ev.overallOk ? 'is-ok' : opt.verdict === 'warn' ? 'is-warn' : 'is-err');
+    pillTxt.textContent = ev.overallOk ? 'PASS · FLOATS' : opt.verdictLabel;
+  }
+
+  if ($('hdr-spec-sub')) {
+    $('hdr-spec-sub').textContent = `${opt.name} · ${opt.standards}`;
+  }
+
+  // 3-Chip Telemetry
+  if ($('tele-lift')) {
+    $('tele-lift').textContent = `${ev.netBuoyancyG >= 0 ? '+' : ''}${ev.netBuoyancyG.toFixed(1)} g · ${ev.floats ? 'FLOATS' : 'SINKS!'}`;
+    $('tele-lift').className = 'tele-val ' + (ev.floats ? 'even' : 'err');
+  }
+  if ($('tele-lift-sub')) $('tele-lift-sub').textContent = `${ev.draftPct.toFixed(0)}% draft · ${ev.vSealedAirCm3.toFixed(0)} cm³ air`;
+
+  if ($('tele-od')) {
+    $('tele-od').textContent = `Ø${opt.maxCollarOd} mm MAX`;
+    $('tele-od').className = 'tele-val ' + (ev.shroudFits ? 'odd' : 'err');
+  }
+  if ($('tele-od-sub')) {
+    $('tele-od-sub').textContent = ev.shroudRadialClrMm !== null
+      ? `DN${fbState.shroud}: ${ev.shroudRadialClrMm >= 0 ? '+' : ''}${ev.shroudRadialClrMm.toFixed(1)} mm/side`
+      : 'No outer shroud';
+  }
+
+  if ($('tele-fit')) {
+    $('tele-fit').textContent = opt.concentric ? (ev.nestGapMm > 0 ? `+${ev.nestGapMm} mm NEST` : 'SAME STD') : 'ECCENTRIC!';
+    $('tele-fit').className = 'tele-val ' + (opt.concentric ? 'brass' : 'err');
+  }
+  if ($('tele-fit-sub')) $('tele-fit-sub').textContent = opt.estCostAud;
+
+  if ($('quick-status-txt')) {
+    $('quick-status-txt').textContent = `${opt.shortName} · ${ev.lengthMm}mm · ${ev.netBuoyancyG >= 0 ? '+' : ''}${ev.netBuoyancyG.toFixed(0)}g`;
+  }
+
+  // Cross-Section SVG + Sliders
+  const svgHost = $('fb-svg-host');
+  if (svgHost) svgHost.innerHTML = renderFloatCrossSectionSvg(ev, fbState);
+
+  if ($('val-len')) $('val-len').textContent = `${ev.lengthMm} mm (total ${Math.round(ev.totalHeightMm)} mm)`;
+  if ($('inp-len')) {
+    $('inp-len').min = String(opt.minLen);
+    $('inp-len').max = String(opt.maxLen);
+    $('inp-len').value = String(ev.lengthMm);
+  }
+  if ($('val-explode')) $('val-explode').textContent = `${Math.round(fbState.explode * 100)}%`;
+  if ($('fb-assembly-note')) $('fb-assembly-note').textContent = opt.assemblyNote;
+
+  // All 6 Options Comparison Cards
+  const optList = $('fb-options-list');
+  if (optList) {
+    const ordered = Object.values(FB_OPTIONS).sort((a, b) => a.order - b.order);
+    optList.innerHTML = ordered.map((o) => {
+      const e2 = evaluateFloatBuild({ optionId: o.id, lengthMm: o.defaultLen, shroud: fbState.shroud });
+      const active = o.id === fbState.optionId;
+      const cls = o.verdict === 'ok' ? 'is-ok' : o.verdict === 'warn' ? 'is-warn' : 'is-err';
+      return `
+        <button type="button" class="opt-card ${cls}${active ? ' is-selected' : ''}" data-pick-opt="${o.id}">
+          <div class="opt-top">
+            <span class="opt-name">${o.order}. ${o.name}</span>
+            <span class="opt-badge">${o.verdictLabel}</span>
+          </div>
+          <div class="mono opt-metrics">
+            Lift ${e2.netBuoyancyG >= 0 ? '+' : ''}${e2.netBuoyancyG.toFixed(0)}g · Max Ø${o.maxCollarOd}mm · ${o.estCostAud}
+          </div>
+          <div class="opt-desc">${o.pros[0]}</div>
+          ${o.cons[0] ? `<div class="opt-con">⚠ ${o.cons[0]}</div>` : ''}
+        </button>
+      `;
+    }).join('');
+    optList.querySelectorAll('[data-pick-opt]').forEach((btn) => {
+      btn.onclick = () => selectOption(btn.dataset.pickOpt);
+    });
+  }
+
+  // BOM List
+  const bomEl = $('fb-bom-list');
+  if (bomEl) {
+    bomEl.innerHTML = buildFloatBuildBom(ev).map((it) => `
+      <div style="padding:7px 9px;border-radius:9px;background:rgba(15,23,42,0.72);border:1px solid var(--border);">
+        <div style="display:flex;justify-content:space-between;gap:8px;font-size:11.5px;font-weight:700;">
+          <span>${it.name}</span><span class="mono" style="color:var(--cyan);white-space:nowrap;">${it.qty}</span>
+        </div>
+        <div class="mono" style="font-size:10px;color:#cbd5e1;margin-top:2px;">${it.spec}</div>
+        <div style="font-size:10.5px;color:var(--text-muted);margin-top:2px;">${it.note}</div>
+      </div>
+    `).join('');
+  }
+
+  // Active button highlights
+  document.querySelectorAll('[data-qopt]').forEach((b) => b.classList.toggle('is-on', b.dataset.qopt === fbState.optionId));
+  document.querySelectorAll('[data-cut]').forEach((b) => b.classList.toggle('is-active', b.dataset.cut === fbState.cutMode));
+  document.querySelectorAll('[data-shroud]').forEach((b) => b.classList.toggle('is-active', b.dataset.shroud === fbState.shroud));
+  if ($('btn-auto-exp')) $('btn-auto-exp').classList.toggle('is-on', fbState.autoExplode);
+}
+
+function selectOption(optionId) {
+  const opt = FB_OPTIONS[optionId] || FB_OPTIONS.dwv50_hybrid;
+  fbState.optionId = opt.id;
+  fbState.lengthMm = opt.defaultLen;
+  const ev = rebuildFloatBuildScene();
+  syncFloatBuildUi(ev);
+}
+
+function openFloatBuildTab(tabId) {
+  const sheet = $('m-sheet');
+  if (!sheet) return;
+  if (!tabId) {
+    fbState.activeTab = null;
+    sheet.classList.add('is-closed');
+    document.body.classList.remove('sheet-open');
+    document.querySelectorAll('.nav-tab').forEach((b) => b.classList.remove('is-active'));
+    return;
+  }
+  fbState.activeTab = tabId;
+  sheet.classList.remove('is-closed');
+  document.body.classList.add('sheet-open');
+  if ($('sheet-title')) $('sheet-title').textContent = TAB_TITLES[tabId] || 'Inspector';
+  document.querySelectorAll('.tab-pane').forEach((p) => p.classList.toggle('hidden', p.id !== `tab-${tabId}`));
+  document.querySelectorAll('.nav-tab').forEach((b) => b.classList.toggle('is-active', b.dataset.tab === tabId));
+  syncFloatBuildUi();
+}
+
+function initFloatBuildControls() {
+  document.querySelectorAll('.nav-tab').forEach((b) => {
+    b.onclick = () => openFloatBuildTab(fbState.activeTab === b.dataset.tab ? null : b.dataset.tab);
+  });
+  document.querySelectorAll('[data-open-tab]').forEach((el) => {
+    el.onclick = () => openFloatBuildTab(el.dataset.openTab);
+  });
+  if ($('btn-verdict-pill')) $('btn-verdict-pill').onclick = () => openFloatBuildTab('options');
+  if ($('btn-close-sheet')) $('btn-close-sheet').onclick = () => openFloatBuildTab(null);
+  if ($('btn-hide-chrome')) {
+    $('btn-hide-chrome').onclick = () => {
+      fbState.chromeHidden = !fbState.chromeHidden;
+      document.body.classList.toggle('chrome-hidden', fbState.chromeHidden);
+      $('btn-hide-chrome').classList.toggle('is-active', !fbState.chromeHidden);
+    };
+  }
+
+  document.querySelectorAll('.cam-chip').forEach((b) => {
+    b.onclick = () => {
+      document.querySelectorAll('.cam-chip').forEach((x) => x.classList.toggle('is-active', x === b));
+      setFloatBuildCameraPreset(b.dataset.cam);
+    };
+  });
+
+  document.querySelectorAll('[data-qopt]').forEach((b) => {
+    b.onclick = () => selectOption(b.dataset.qopt);
+  });
+
+  document.querySelectorAll('[data-cut]').forEach((b) => {
+    b.onclick = () => { fbState.cutMode = b.dataset.cut; syncFloatBuildUi(rebuildFloatBuildScene()); };
+  });
+  document.querySelectorAll('[data-shroud]').forEach((b) => {
+    b.onclick = () => { fbState.shroud = b.dataset.shroud; syncFloatBuildUi(rebuildFloatBuildScene()); };
+  });
+
+  if ($('inp-len')) {
+    $('inp-len').oninput = (e) => {
+      fbState.lengthMm = Number(e.target.value);
+      syncFloatBuildUi(rebuildFloatBuildScene());
+    };
+  }
+  if ($('inp-explode')) {
+    $('inp-explode').oninput = (e) => {
+      fbState.explode = Number(e.target.value) / 100;
+      fbState.autoExplode = false;
+      updateFloatBuildKinematics();
+      if ($('val-explode')) $('val-explode').textContent = `${e.target.value}%`;
+      $('btn-auto-exp')?.classList.remove('is-on');
+    };
+  }
+  if ($('btn-auto-exp')) {
+    $('btn-auto-exp').onclick = () => {
+      fbState.autoExplode = !fbState.autoExplode;
+      $('btn-auto-exp').classList.toggle('is-on', fbState.autoExplode);
+    };
+  }
+
+  const bindChk = (id, key) => {
+    const el = $(id);
+    if (!el) return;
+    el.onchange = (e) => { fbState[key] = e.target.checked; syncFloatBuildUi(rebuildFloatBuildScene()); };
+  };
+  bindChk('chk-carrier', 'showCarrier');
+  bindChk('chk-guide', 'showGuide');
+  bindChk('chk-shroud', 'showShroud');
+  bindChk('chk-glue', 'showGlue');
+  bindChk('chk-water', 'showWater');
+  bindChk('chk-edges', 'showEdges');
+
+  if ($('btn-dl-svg')) {
+    $('btn-dl-svg').onclick = () => {
+      const ev = evaluateFloatBuild(fbState);
+      const svg = renderFloatCrossSectionSvg(ev, fbState);
+      const blob = new Blob([svg], { type: 'image/svg+xml' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `float_cross_section_${fbState.optionId}.svg`;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 400);
+    };
+  }
+
+  if (window.innerWidth >= 960) {
+    openFloatBuildTab('section');
+  } else {
+    syncFloatBuildUi();
+  }
+}
+
+// --- Module: src/floatbuild/fbMain.js ---
+/**
+ * Entry point for the Dedicated Float Casing Construction & Cross-Section Studio (v4.3).
+ */
+
+
+
+
+
+function boot() {
+  const viewport = document.getElementById('viewport');
+  if (!viewport) return;
+
+  initFloatBuildScene(viewport);
+  initFloatBuildControls();
+
+  const params = new URLSearchParams(window.location.search);
+  const cam = params.get('cam');
+  if (cam) setFloatBuildCameraPreset(cam);
+  const tab = params.get('tab');
+  if (tab) openFloatBuildTab(tab);
+
+  const clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    const dt = Math.min(clock.getDelta(), 0.05);
+    const wasExp = fbState.autoExplode;
+    stepFloatBuildAnimation(dt);
+    if (wasExp) {
+      const pct = Math.round(fbState.explode * 100);
+      const ve = document.getElementById('val-explode');
+      const ie = document.getElementById('inp-explode');
+      if (ve && ie) { ve.textContent = `${pct}%`; ie.value = String(pct); }
+    }
+  }
+  animate();
+  syncFloatBuildUi();
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', boot);
+} else {
+  boot();
+}
+  </script>
+</body>
+</html>

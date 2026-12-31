@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#070b13" />
+  <title>Float Casing Construction &amp; Cross-Section Studio — v4.3</title>
+  <meta name="description" content="Dedicated mobile-first 3D cutaway and 2D engineering cross-section viewer comparing all 6 PVC float casing options, led by the concentric 50 mm DWV + 40x20 pressure hybrid over DN20." />
+  <link rel="icon" href="data:," />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.168.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.168.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <link rel="stylesheet" href="./styles/m2-mobile.css" />
+  <style>
+    .opt-card {
+      width:100%; text-align:left; padding:8px 10px; border-radius:10px;
+      background:rgba(7,11,19,0.68); border:1px solid var(--border);
+      color:var(--text); cursor:pointer; display:flex; flex-direction:column; gap:3px;
+    }
+    .opt-card.is-ok { border-left:3px solid var(--emerald); }
+    .opt-card.is-warn { border-left:3px solid var(--amber); }
+    .opt-card.is-err { border-left:3px solid var(--rose); }
+    .opt-card.is-selected { background:rgba(56,189,248,0.16); border-color:var(--cyan); }
+    .opt-top { display:flex; align-items:center; justify-content:space-between; gap:6px; }
+    .opt-name { font-size:11.5px; font-weight:700; }
+    .opt-badge {
+      font:700 9px/1 'JetBrains Mono',monospace; padding:2px 6px; border-radius:5px;
+      background:rgba(52,211,153,0.16); color:var(--emerald); white-space:nowrap;
+    }
+    .opt-card.is-warn .opt-badge { background:rgba(245,158,11,0.18); color:var(--amber); }
+    .opt-card.is-err .opt-badge { background:rgba(251,113,133,0.22); color:var(--rose); }
+    .opt-metrics { font-size:10px; color:var(--cyan); }
+    .opt-desc { font-size:10.5px; color:#cbd5e1; line-height:1.35; }
+    .opt-con { font-size:10px; color:#fca5a5; line-height:1.32; }
+  </style>
+</head>
+<body>
+  <main id="viewport" aria-label="Float Casing Construction 3D Cutaway Viewport"></main>
+
+  <header id="m-topbar" class="m-topbar">
+    <div class="m-brand">
+      <span class="m-swatch" aria-hidden="true" style="background:linear-gradient(180deg,#e2e8f0 0%,#94a3b8 50%,#3b82f6 100%);"></span>
+      <div class="m-title-wrap">
+        <h1 class="m-title">Float Casing Construction</h1>
+        <p id="hdr-spec-sub" class="m-sub">50 mm DWV + 40×20 Pressure Hybrid · AS/NZS 1477 + AS/NZS 1260</p>
+      </div>
+    </div>
+    <div class="m-top-actions">
+      <button id="btn-verdict-pill" type="button" class="pill-btn is-ok" title="Compare All 6 Float Casing Options">
+        <span class="dot"></span>
+        <span id="verdict-pill-txt">PASS · FLOATS</span>
+      </button>
+      <a href="./float-cad.html" class="pill-btn" title="Magnetic Field &amp; Reed Sweep Studio">MagSim</a>
+      <a href="./mount-cad.html" class="pill-btn" title="Tank-Top Stand &amp; Nano Cavity CAD">Mount</a>
+      <button id="btn-hide-chrome" type="button" class="pill-btn is-active" title="Toggle HUD">UI</button>
+    </div>
+  </header>
+
+  <section id="m-telemetry" class="m-telemetry" aria-label="Live Float Casing Telemetry">
+    <div class="tele-chip" data-open-tab="section">
+      <div class="tele-lbl">Net Buoyancy</div>
+      <div id="tele-lift" class="tele-val even">+105.4 g · FLOATS</div>
+      <div id="tele-lift-sub" class="tele-sub">76% draft · 218 cm³ air</div>
+    </div>
+    <div class="tele-chip" data-open-tab="section">
+      <div class="tele-lbl">Max Collar OD</div>
+      <div id="tele-od" class="tele-val odd">Ø62 mm MAX</div>
+      <div id="tele-od-sub" class="tele-sub">DN80: +10.0 mm/side</div>
+    </div>
+    <div class="tele-chip" data-open-tab="options">
+      <div class="tele-lbl">Joint / Cost</div>
+      <div id="tele-fit" class="tele-val brass">+0.4 mm NEST</div>
+      <div id="tele-fit-sub" class="tele-sub">$16–$22 AUD</div>
+    </div>
+  </section>
+
+  <aside id="m-sheet" class="m-sheet is-closed" aria-label="Float Construction Inspector">
+    <div class="sheet-handle-bar">
+      <span class="sheet-pill-grip" aria-hidden="true"></span>
+      <h2 id="sheet-title" class="sheet-title">2D Cross-Section &amp; Casing Controls</h2>
+      <button id="btn-close-sheet" type="button" class="sheet-close" aria-label="Close panel">&times;</button>
+    </div>
+
+    <div class="sheet-body cad-scroll">
+      <!-- TAB 1: LIVE 2D CROSS-SECTION & CUTAWAY CONTROLS -->
+      <div id="tab-section" class="tab-pane">
+        <div class="sec-card">
+          <div class="sec-head">
+            <span>2D Cross-Section (Axial A–A &amp; Radial B–B)</span>
+            <button id="btn-dl-svg" type="button" class="pill-btn" style="min-height:24px;font-size:10px;padding:0 8px;">SVG ⬇</button>
+          </div>
+          <div id="fb-svg-host"></div>
+          <div id="fb-assembly-note" style="font-size:10.5px;color:var(--text-muted);line-height:1.4;"></div>
+        </div>
+
+        <div class="sec-card">
+          <div class="sec-head"><span>Pipe Cut Length, Cutaway &amp; Shroud</span></div>
+          <div class="ctrl-field">
+            <div class="ctrl-head"><span>Outer Pipe Cut Length</span><strong id="val-len">165 mm</strong></div>
+            <input id="inp-len" type="range" min="110" max="210" step="5" value="165" />
+          </div>
+          <div class="seg-btns" style="grid-template-columns:repeat(3,1fr);">
+            <button type="button" class="seg-btn is-active" data-cut="half">Half Cut</button>
+            <button type="button" class="seg-btn" data-cut="quarter">90° Cut</button>
+            <button type="button" class="seg-btn" data-cut="full">Full Solid</button>
+          </div>
+          <div class="seg-btns" style="grid-template-columns:repeat(3,1fr);">
+            <button type="button" class="seg-btn is-active" data-shroud="80">DN80 Shroud</button>
+            <button type="button" class="seg-btn" data-shroud="65">DN65 Shroud</button>
+            <button type="button" class="seg-btn" data-shroud="none">No Shroud</button>
+          </div>
+          <div class="chk-grid">
+            <label class="chk-item"><input id="chk-carrier" type="checkbox" checked />Magnet Carrier</label>
+            <label class="chk-item"><input id="chk-guide" type="checkbox" checked />DN15 + 3×M2</label>
+            <label class="chk-item"><input id="chk-glue" type="checkbox" checked />Cement Beads</label>
+            <label class="chk-item"><input id="chk-water" type="checkbox" checked />Waterline</label>
+            <label class="chk-item"><input id="chk-shroud" type="checkbox" />Outer Shroud</label>
+            <label class="chk-item"><input id="chk-edges" type="checkbox" checked />CAD Edges</label>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: ALL 6 FLOAT CASING OPTIONS CONSIDERED -->
+      <div id="tab-options" class="tab-pane hidden">
+        <div class="sec-card">
+          <div class="sec-head"><span>All 6 Float Casing Options (Tap to Preview)</span></div>
+          <div id="fb-options-list" style="display:flex;flex-direction:column;gap:6px;"></div>
+        </div>
+      </div>
+
+      <!-- TAB 3: AU BUNNINGS / HOLMAN BOM & GLUE NOTES -->
+      <div id="tab-bom" class="tab-pane hidden">
+        <div class="sec-card">
+          <div class="sec-head"><span>AU Hardware BOM &amp; Solvent-Weld Notes</span></div>
+          <div id="fb-bom-list" style="display:flex;flex-direction:column;gap:6px;"></div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <section id="hero-dock" class="hero-dock" aria-label="Quick Explode &amp; Option Switcher">
+    <div class="hero-row-top">
+      <span class="hero-tag" style="color:#38bdf8;">FLOAT CASING STACK</span>
+      <span id="quick-status-txt" class="mono hero-band-info">50 DWV + 40×20 ★ · 165mm · +105g</span>
+    </div>
+    <div class="hero-explode-row">
+      <label class="hero-exp-lbl" for="inp-explode">Explode <strong id="val-explode">0%</strong></label>
+      <input id="inp-explode" type="range" min="0" max="100" step="1" value="0" />
+      <button id="btn-auto-exp" type="button" class="hero-pill">Auto</button>
+    </div>
+    <div class="hero-toggles">
+      <button type="button" class="hero-pill is-on" data-qopt="dwv50_hybrid">50 DWV ★</button>
+      <button type="button" class="hero-pill" data-qopt="dn50_pressure">DN50</button>
+      <button type="button" class="hero-pill" data-qopt="dn40_pressure">DN40</button>
+      <button type="button" class="hero-pill" data-qopt="foam_collar">Foam</button>
+      <button type="button" class="hero-pill" data-qopt="dwv100_taper">100 Taper ⚠</button>
+      <button type="button" class="hero-pill" data-qopt="pdf_baseline">PDF ⚠</button>
+    </div>
+  </section>
+
+  <nav id="m-bottom-chrome" class="m-bottom-chrome" aria-label="Camera and Tool Navigation">
+    <div class="cam-rail" role="group" aria-label="Camera Presets">
+      <button class="cam-chip is-active" data-cam="iso">3/4 Iso</button>
+      <button class="cam-chip" data-cam="joint" style="border-color:rgba(56,189,248,0.6);color:#7dd3fc;">★ Nest Joint</button>
+      <button class="cam-chip" data-cam="section">Cross-Sec</button>
+      <button class="cam-chip" data-cam="top">Top</button>
+      <button class="cam-chip" data-cam="side">Side</button>
+    </div>
+    <div class="m-botnav" role="tablist" style="grid-template-columns:repeat(3,1fr);">
+      <button class="nav-tab" data-tab="section" role="tab">
+        <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 4v16M4 12h16"/></svg>
+        <span>Section</span>
+      </button>
+      <button class="nav-tab" data-tab="options" role="tab">
+        <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        <span>6 Options</span>
+      </button>
+      <button class="nav-tab" data-tab="bom" role="tab">
+        <svg viewBox="0 0 24 24"><path d="M12 2l9 5v10l-9 5-9-5V7l9-5z"/><path d="M12 22V12"/></svg>
+        <span>BOM</span>
+      </button>
+    </div>
+  </nav>
+
+  <script type="module" src="./src/floatbuild/fbMain.js"></script>
+</body>
+</html>

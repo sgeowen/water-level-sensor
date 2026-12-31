@@ -251,7 +251,7 @@ test('Bundled Mobile-First HTML Apps & Clean Hub: valid syntax, zero dead M4 lin
   assert.ok(!idxHtml.includes('water-sensor-cad.html'), 'index.html still references deleted M4 app');
   assert.ok(idxHtml.includes('m2-truss-cad.html') && idxHtml.includes('float-cad.html'));
 
-  for (const fname of ['m2-truss-cad.html', 'float-cad.html', 'mount-cad.html']) {
+  for (const fname of ['m2-truss-cad.html', 'float-cad.html', 'mount-cad.html', 'float-build-cad.html']) {
     const html = fs.readFileSync(path.join(ROOT, fname), 'utf8');
     assert.ok(html.length > 50000, `${fname} suspiciously small (${html.length} B)`);
     assert.ok(html.includes('three@0.168.0'), `${fname} should pin Three.js 0.168.0`);
@@ -303,4 +303,29 @@ test('Mount Stand & Nano Cavity DRC + 3 Watertight STLs (badEdges === 0)', () =>
   }
 });
 
-console.log(`\nALL ${passed}/${passed} v4.1 DRC, HYDROSTATIC, RK4 MAGNETIC, MOUNT & MANIFOLD STL TESTS PASSED!`);
+// ===========================================================================
+// PART D — Float Casing Construction & Cross-Section Studio (v4.3)
+// ===========================================================================
+import { FB_OPTIONS, evaluateFloatBuild, buildFloatBuildBom } from '../src/floatbuild/fbPhysics.js';
+import { renderFloatCrossSectionSvg } from '../src/floatbuild/fbCrossSection.js';
+
+test('Float Casing Construction: 50 mm DWV + 40x20 Hybrid wins (+105 g, concentric), 100x50 Taper & PDF fail', () => {
+  assert.equal(Object.keys(FB_OPTIONS).length, 6);
+  const hyb = evaluateFloatBuild({ optionId: 'dwv50_hybrid', lengthMm: 165, shroud: '80' });
+  assert.equal(hyb.overallOk, true);
+  assert.ok(hyb.netBuoyancyG > 90, `Expected >90g net lift, got ${hyb.netBuoyancyG}`);
+  assert.equal(hyb.opt.concentric, true);
+  assert.equal(hyb.shroudRadialClrMm, 10.0);
+  assert.ok(buildFloatBuildBom(hyb).length >= 5);
+  const svg = renderFloatCrossSectionSvg(hyb, { shroud: '80' });
+  assert.ok(svg.includes('<svg') && svg.includes('SECTION A-A') && svg.includes('SECTION B-B'));
+
+  const taper = evaluateFloatBuild({ optionId: 'dwv100_taper', lengthMm: 160, shroud: '80' });
+  assert.equal(taper.overallOk, false);
+  assert.equal(taper.opt.concentric, false);
+
+  const pdf = evaluateFloatBuild({ optionId: 'pdf_baseline', lengthMm: 120, shroud: '80' });
+  assert.equal(pdf.floats, false);
+});
+
+console.log(`\nALL ${passed}/${passed} v4.3 DRC, HYDROSTATIC, RK4 MAGNETIC, MOUNT, FLOAT-BUILD & MANIFOLD STL TESTS PASSED!`);
